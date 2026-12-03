@@ -64,7 +64,7 @@ Strain(株) 1 ── * Replicon(環状DNA / プラスミド) 1 ── * Gene(遺
 | present | boolean | 必須 | false なら「枠だけ表示+この株にはプラスミドなし」(F-04、案3) |
 | refSeqAccession | string \| null | 任意 | 座標の出典となる参照配列の番号(Q-04 で決める) |
 
-MG1655 の例(長さは**未照合**: Q-04 で出典の参照配列と照合してから確定する):
+MG1655 の例(長さ 4,641,652 bp・環状は、NCBI の NC_000913.3 の要約情報で確認済み(2026-12-03)。`refSeqAccession` は 7章のスクリプトで入れる):
 ```json
 {
   "id": "ecoli-k12-mg1655",
@@ -75,7 +75,7 @@ MG1655 の例(長さは**未照合**: Q-04 で出典の参照配列と照合し�
   "replicons": [
     { "id": "ecoli-k12-mg1655:chr", "kind": "chromosome", "name": "染色体",
       "length": 4641652, "circular": true, "present": true,
-      "refSeqAccession": null, "_check": "unchecked" },
+      "refSeqAccession": "NC_000913.3" },
     { "id": "ecoli-k12-mg1655:plasmid", "kind": "plasmid", "name": "プラスミド",
       "length": null, "circular": true, "present": false }
   ]
@@ -328,3 +328,94 @@ RLS では足りないこと:
 | Q-10 | 遺伝子を URL で直接開けるようにするか | **P2 の前**(カメラ状態の持ち方が変わる) |
 | Q-11 | 細菌一覧で MG1655 以外をどう見せるか | **P2 の前**(細菌一覧は F-01) |
 | Q-12 | 並びビューを入れるか | **保留**(P3 でタグ検索の基本表示ができてから) |
+
+---
+
+## 7. 遺伝子データの取得スクリプト(案・承認待ち)
+
+> 状態: **案**(2026-12-03)。実装はまだしない。承認されたら、SPEC.md 7章(取得形式の変更)と 3章の属性定義(項目の追加)を先に直してから実装する。
+
+### 7.1 目的
+アクセッション番号(例 `NC_000913.3`)を渡すだけで、その DNA 分子の遺伝子について、座標・b番号(locus_tag)・UniProt ID・照合状態を data/ に作る。人が書く説明文やタグとは分けて扱い、機械で作る値は**毎回同じ手順で作り直せる**ようにする。
+
+### 7.2 取得元と形式(SPEC.md 7章からの変更を提案)
+SPEC.md 7章では「注釈(GFF3)」としたが、**GenBank 形式(efetch の `rettype=gbwithparts`)に変える**ことを提案する。理由:
+- この作業環境から届くのは `eutils.ncbi.nlm.nih.gov`(E-utilities)だけで、GFF3 を配っている `www.ncbi.nlm.nih.gov` と `api.ncbi.nlm.nih.gov` には接続できなかった(2026-12-03 確認)。E-utilities の efetch は GenBank 形式を返せる。
+- GenBank 形式は、`complement(...)` や `join(...)` で位置の書き方がはっきりしている。簡易な表形式(`rettype=ft`)は、マイナス鎖を「start > end」で表すため、原点をまたぐ遺伝子と区別できない。
+- 同じ RefSeq の注釈なので、中身(座標、遺伝子名、b番号)は GFF3 と同じ。CDS に UniProt の番号(`/db_xref="UniProtKB/Swiss-Prot:P00722"`)も載っている。
+
+予備調査で分かったこと(NC_000913.3、2026-12-03 取得):
+- 長さ 4,641,652 bp、環状、NCBI の更新日 2026-09-02。遺伝子(`gene`)は 4,651 件、うち `/pseudo` の印が付いたものが 145 件。原点をまたぐ遺伝子は 0 件。`join(...)` で区切られた CDS はある(読み枠のずれなど)。
+- 例: lacZ は `complement(363231..366305)`、b0344、UniProt P00722。groL は `4371025..4372671`、b4143、UniProt P0A6F5、別名(`/gene_synonym`)に groEL と mopA。
+
+### 7.3 使い方(案)
+```
+npm run fetch-genes -- NC_000913.3
+```
+- 引数はアクセッション番号だけ。版番号(`.3`)を省いたら、最新版を取って版番号を記録する。
+- 任意の引数: `--curated data/genes_initial.json`(下の 7.5 で、人が書いたデータに座標などを書き込む)、`--offline`(取得済みのキャッシュだけで作り直す)。
+- 細菌の株が増えたら、DNA 分子(染色体、プラスミド)ごとに1回ずつ実行する。
+
+### 7.4 処理の流れ
+1. **取得**: E-utilities で、要約(`esummary`: 版番号、長さ、環状か、更新日、表題)と本体(`efetch` の GenBank 形式)を取る。本体(MG1655 で約11 MB)は `.cache/` に保存し、リポジトリには入れない(.gitignore)。代わりに、取得日時とファイルのハッシュ値(SHA-256)を記録して、同じものを取ったかを後で確かめられるようにする。
+2. **読み取り**: `gene` と `CDS` の項目を読み、b番号(`/locus_tag`)で結びつける。
+   - gene から: 遺伝子名(`/gene`)、別名(`/gene_synonym`)、b番号、位置、`/pseudo` の有無。
+   - CDS から: 産物名(`/product`)、タンパク質番号(`/protein_id`)、UniProt の番号(`/db_xref="UniProtKB/..."`)。
+3. **位置の変換**(DESIGN.md 2.4 の座標系へ):
+   - `a..b` は `start=a, end=b, strand="+"`。`complement(a..b)` は同じ範囲で `strand="-"`。
+   - `join(...)` で原点をまたぐもの(例 `join(4641000..4641652,1..200)`)は `start > end` にする。
+   - それ以外の `join(...)`(読み枠のずれなど)は、外側の両端を `start`・`end` とし、区切りの一覧を `segments` に残す。
+   - `<` や `>`(端が不完全)の印は `partial: true` として残す。
+4. **UniProt との照合**: UniProt の REST API で、まとめて(1回に最大100件)エントリを引き、次を確かめる。
+   - (a) NCBI の CDS に載った UniProt の番号のエントリが実在する。
+   - (b) そのエントリの「Ordered locus names」に、同じ b番号がある。
+   - (c) 生物種が同じ(MG1655 なら E. coli K-12)。
+   - (d) 遺伝子名の一致(NCBI の名前か別名が、UniProt の名前か別名のどれかと一致する)。**(d) が合わなくても照合は失敗にせず、注意として記録する**(groL と groEL のように、データベースごとに正式名が違うことがあるため)。
+5. **照合状態の決め方**:
+   - `positionCheck`: 位置を取得元から機械で取り出し、b番号で特定できたら `verified`。
+   - `uniprotCheck`: (a)(b)(c) がすべて合えば `verified`。どれかが合わなければ `unchecked` とし、理由を `checkNotes` に書く。
+6. **書き出し**(7.5)と**報告書**(7.6)。
+
+### 7.5 書き出すもの
+**(1) 機械で作るファイル**: `data/generated/NC_000913.3.genes.json`(手で直さない。作り直すと上書きされる)
+```json
+{
+  "meta": {
+    "accession": "NC_000913.3", "title": "...", "length": 4641652, "circular": true,
+    "kind": "chromosome", "ncbiUpdateDate": "2026-09-02",
+    "retrievedAt": "2026-12-03T00:00:00Z", "sourceSha256": "...",
+    "uniprotRelease": "...", "script": "scripts/fetch-genes.ts"
+  },
+  "genes": [
+    { "locusTag": "b0344", "symbol": "lacZ", "synonyms": ["ECK0341"],
+      "start": 363231, "end": 366305, "strand": "-", "pseudo": false,
+      "product": "beta-galactosidase", "proteinId": "NP_414878.1",
+      "uniprotId": "P00722", "uniprotCheck": "verified", "positionCheck": "verified",
+      "checkNotes": [] }
+  ]
+}
+```
+- **全遺伝子(約4,600件)を入れる**ことを提案する。大きさは数百KBの見込み。理由: 初期20個の照合に使えるうえ、P3 で訪問者が遺伝子を追加するとき(Q-08)に、名前から座標と UniProt ID を自動で補えるようになる。地図に出すのは、これまでどおり初期データと訪問者の追加分だけ。
+- 遺伝子は `start` の順に並べ、同じ入力からは必ず同じファイルができるようにする(差分をレビューしやすくするため)。
+
+**(2) 人が書いたデータへの書き込み**: `--curated data/genes_initial.json` を付けたとき
+- 初期20個を、b番号(なければ遺伝子名と別名)で (1) の遺伝子と結びつける。候補が2つ以上あれば止まって報告する。
+- 書き込むのは機械の項目だけ: `locusTag`、`position`、`positionCheck`、`positionSource`(例 `NC_000913.3 / 2026-12-03`)、`uniprotCheck`、`checkNotes`。説明文、タグ、日本語のタンパク質名、通称には触れない。
+- **人が書いた UniProt ID が NCBI の番号と違うときは、上書きしない**。`unchecked` にして報告し、人が判断する(CLAUDE.md ルール2・7。araB で起きたような誤りを見つけるため)。
+
+### 7.6 報告書
+`data/generated/NC_000913.3.report.md` に、件数のまとめ、照合に失敗した遺伝子とその理由、名前が食い違った遺伝子(groL など)、人が書いたデータとの食い違いを書く。失敗が1件でもあれば、スクリプトは失敗の終了コードで終わる。
+
+### 7.7 遺伝子データに足す項目(3章への追加の提案)
+| 項目 | 型 | 説明 |
+|---|---|---|
+| locusTag | string | b番号(例 `b0344`)。NCBI と UniProt を結ぶ鍵 |
+| synonyms | string[] | 別名(例 groL の `groEL`、`mopA`)。検索に使う |
+| checkNotes | string[] | 照合で気づいたこと(名前の食い違いなど) |
+| position.segments | {start, end}[] | 任意。`join` で区切られている場合だけ |
+| position.partial | boolean | 任意。端が不完全な場合だけ |
+
+### 7.8 そのほか
+- **作法**: E-utilities は、APIキーなしだと1秒に3回まで。間をあけて呼ぶ。APIキーを使う場合は .env に置く(CLAUDE.md ルール6)。外部に送る名前は一般的なツール名にし、個人の情報は送らない。
+- **テスト**(Vitest): 位置の変換(`complement`、`join`、原点またぎ、`<` `>`)、b番号での結びつけ、照合状態の決め方、人のデータを上書きしないこと。小さな GenBank の断片を手元に置いて試し、テストではネットワークに出ない。
+- **置き場所**: `scripts/fetch-genes.ts`。Node と TypeScript のプロジェクトが必要なので、実装するときに package.json などの最小限の土台を先に作る(P2 の準備も兼ねる)。
