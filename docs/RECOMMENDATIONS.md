@@ -27,7 +27,7 @@
 
 ### 推奨: A(NCBI RefSeq NC_000913.3 の注釈)
 - 手順(案。PROGRESS.md「次にやること」の座標入力のタスクで行う):
-  1. NC_000913.3 の注釈(GFF3)を1回だけダウンロードし、取得日とバージョンを記録する。
+  1. NC_000913.3 の注釈を1回だけダウンロードし(形式は GFF3 から GenBank 形式に変更済み。DESIGN.md 7.2)、取得日とバージョンを記録する。
   2. スクリプトで、20個の symbol に一致する遺伝子の start / end / strand / locus_tag を取り出す。
   3. **照合**: 取り出した locus_tag(b番号)が、UniProt のそのエントリの「Ordered locus names」と一致するかを確かめる。一致すれば、座標と UniProt ID の両方を `verified` にできる。Q-05 と同じ作業でまとめて片づく。
   4. 一致しない、または見つからない遺伝子は `unchecked` のまま残し、理由を書く。
@@ -61,7 +61,7 @@
 | 単体テスト | Vitest | 座標の計算、並び順、座標1をまたぐ弧の計算(DESIGN.md 4.6.3・4.6.5)を確かめる | Jest |
 | 画面のテスト | Playwright | 受け入れ基準 F-01〜F-04 を、実際のブラウザで確かめる | — |
 | lint・整形 | ESLint、Prettier、`tsc --noEmit`(型チェック) | 「完了」前の確認(CLAUDE.md ルール5)に使う | Biome |
-| データの取り込み | TypeScript のスクリプト(scripts/)。Node で実行 | Q-04 の GFF3 の読み取りと照合を、繰り返せる形で残す | Python |
+| データの取り込み | TypeScript のスクリプト(scripts/)。Node で実行 | Q-04 の注釈(GenBank 形式)の読み取りと照合を、繰り返せる形で残す | Python |
 | パッケージ管理 | npm | 追加の道具が要らない | pnpm |
 | 公開先 | 静的ホスティング(Cloudflare Pages、Vercel、Netlify など) | どれでも動く。決めるのは PLAN.md のとおり P3 まででよい | — |
 
@@ -82,6 +82,8 @@
 ---
 
 ## Q-03 遺伝子名の表記(groL / groEL の扱い)
+
+**決定済み**(2026-12-03、推奨案を採用。SPEC.md 7章)
 
 ### 事実(確認済み: 2026-12-03)
 | 出典 | 遺伝子名 | 別名 |
