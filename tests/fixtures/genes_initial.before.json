@@ -1,0 +1,35 @@
+{
+  "strain": "Escherichia coli K-12 MG1655",
+  "source": "Museの書き出し(2026-12-03)。araBのUniProt IDのみClaude側で修正・照合済み。他は未照合。",
+  "fieldNotes": {
+    "symbol": "遺伝子名(表記統一は未決: SPEC.md Q-03)",
+    "alias": "通称",
+    "roleTags": "役割タグ(検索に使う)",
+    "uniprotId": "UniProt ID",
+    "uniprotCheck": "verified=外部ソースで照合済み / unchecked=Museの値のまま未照合",
+    "position": "環状マップ上の位置・範囲。まだ入力していない(取得元は未決: SPEC.md Q-04)",
+    "origin": "initial=初期データ / visitor=訪問者の追加"
+  },
+  "genes": [
+    {"symbol": "lacZ", "proteinName": "β-ガラクトシダーゼ", "alias": "β-gal", "roleTags": ["糖代謝", "ラクトース分解"], "uniprotId": "P00722", "uniprotCheck": "unchecked", "description": "ラクトースをグルコースとガラクトースに分解する酵素。lacオペロンの代表遺伝子で、青白選択のマーカーとしても使われる。", "position": null, "origin": "initial"},
+    {"symbol": "lacY", "proteinName": "ラクトースパーミアーゼ", "alias": "LacY", "roleTags": ["輸送", "ラクトース分解"], "uniprotId": "P02920", "uniprotCheck": "unchecked", "description": "ラクトースを細胞内に取り込む膜輸送タンパク質。プロトンとの共輸送で働く。", "position": null, "origin": "initial"},
+    {"symbol": "lacI", "proteinName": "Lacリプレッサー", "alias": "LacI", "roleTags": ["転写制御", "ラクトース分解"], "uniprotId": "P03023", "uniprotCheck": "unchecked", "description": "lacオペロンの発現を抑える転写抑制因子。ラクトース由来の誘導物質が結合すると抑制が外れる。", "position": null, "origin": "initial"},
+    {"symbol": "trpA", "proteinName": "トリプトファン合成酵素 αサブユニット", "alias": "TrpA", "roleTags": ["アミノ酸合成"], "uniprotId": "P0A877", "uniprotCheck": "unchecked", "description": "トリプトファン合成の最終段階を担う酵素複合体の一部。trpオペロンに含まれる。", "position": null, "origin": "initial"},
+    {"symbol": "araB", "proteinName": "L-リブロキナーゼ", "alias": "AraB", "roleTags": ["糖代謝", "アラビノース代謝"], "uniprotId": "P08204", "uniprotCheck": "verified", "idNote": "Museの書き出しでは P0A9J6 だったが、これはリボキナーゼ(rbsK)のID。araB(L-リブロキナーゼ)は P08204 に修正。", "description": "L-アラビノースの分解経路で働くキナーゼ。araBADオペロンに含まれる。", "position": null, "origin": "initial"},
+    {"symbol": "galK", "proteinName": "ガラクトキナーゼ", "alias": "GalK", "roleTags": ["糖代謝", "ガラクトース代謝"], "uniprotId": "P0A6T3", "uniprotCheck": "unchecked", "description": "ガラクトースをリン酸化して代謝経路に乗せる酵素。galオペロンに含まれる。", "position": null, "origin": "initial"},
+    {"symbol": "dnaA", "proteinName": "複製開始因子 DnaA", "alias": "DnaA", "roleTags": ["DNA複製"], "uniprotId": "P03004", "uniprotCheck": "unchecked", "description": "染色体の複製開始点 oriC に結合し、複製を開始させるタンパク質。細胞周期の起点を決める。", "position": null, "origin": "initial"},
+    {"symbol": "dnaE", "proteinName": "DNAポリメラーゼIII αサブユニット", "alias": "Pol III α", "roleTags": ["DNA複製"], "uniprotId": "P10443", "uniprotCheck": "unchecked", "description": "染色体DNAを実際に合成する主力ポリメラーゼの触媒サブユニット。", "position": null, "origin": "initial"},
+    {"symbol": "gyrA", "proteinName": "DNAジャイレース サブユニットA", "alias": "GyrA", "roleTags": ["DNA複製", "トポロジー制御"], "uniprotId": "P0AES4", "uniprotCheck": "unchecked", "description": "DNAに負の超らせんを導入する酵素の一部。キノロン系抗菌薬の標的としても知られる。", "position": null, "origin": "initial"},
+    {"symbol": "recA", "proteinName": "組換え酵素 RecA", "alias": "RecA", "roleTags": ["DNA修復", "組換え"], "uniprotId": "P0A7G6", "uniprotCheck": "unchecked", "description": "相同組換えの中心タンパク質。DNA損傷時のSOS応答の引き金にもなる。", "position": null, "origin": "initial"},
+    {"symbol": "uvrA", "proteinName": "UvrABCエンドヌクレアーゼ サブユニットA", "alias": "UvrA", "roleTags": ["DNA修復"], "uniprotId": "P0A698", "uniprotCheck": "unchecked", "description": "ヌクレオチド除去修復でDNAの傷を最初に見つけるタンパク質。紫外線損傷の修復に関わる。", "position": null, "origin": "initial"},
+    {"symbol": "rpoB", "proteinName": "RNAポリメラーゼ βサブユニット", "alias": "RNAP β", "roleTags": ["転写"], "uniprotId": "P0A8V2", "uniprotCheck": "unchecked", "description": "転写を担うRNAポリメラーゼの構成要素。抗菌薬リファンピシンの標的。", "position": null, "origin": "initial"},
+    {"symbol": "rpoS", "proteinName": "RNAポリメラーゼ シグマ因子 RpoS", "alias": "σ38 / Sigma S", "roleTags": ["転写", "ストレス応答"], "uniprotId": "P13445", "uniprotCheck": "unchecked", "description": "定常期やストレス時に働くシグマ因子。多数のストレス耐性遺伝子の発現を切り替える。", "position": null, "origin": "initial"},
+    {"symbol": "tufA", "proteinName": "伸長因子 EF-Tu", "alias": "EF-Tu", "roleTags": ["翻訳"], "uniprotId": "P0CE47", "uniprotCheck": "unchecked", "description": "翻訳の伸長段階でアミノアシルtRNAをリボソームへ運ぶ因子。細胞内に最も多いタンパク質のひとつ。", "position": null, "origin": "initial"},
+    {"symbol": "rpsL", "proteinName": "30Sリボソームタンパク質 S12", "alias": "S12", "roleTags": ["翻訳", "リボソーム"], "uniprotId": "P0A7S3", "uniprotCheck": "unchecked", "description": "リボソーム小サブユニットの構成タンパク質。翻訳の正確さに関わり、ストレプトマイシン耐性変異でも知られる。", "position": null, "origin": "initial"},
+    {"symbol": "ftsZ", "proteinName": "細胞分裂タンパク質 FtsZ", "alias": "FtsZ", "roleTags": ["細胞分裂"], "uniprotId": "P0A9A6", "uniprotCheck": "unchecked", "description": "分裂部位にリング(Zリング)を形成し、細胞分裂を開始させるタンパク質。真核生物のチューブリンの祖先型とされる。", "position": null, "origin": "initial"},
+    {"symbol": "ompA", "proteinName": "外膜タンパク質A", "alias": "OmpA", "roleTags": ["外膜・構造"], "uniprotId": "P0A910", "uniprotCheck": "unchecked", "description": "外膜の安定化に関わる豊富な外膜タンパク質。ファージの受容体にもなる。", "position": null, "origin": "initial"},
+    {"symbol": "fliC", "proteinName": "フラジェリン", "alias": "鞭毛フィラメント", "roleTags": ["運動・鞭毛"], "uniprotId": "P04949", "uniprotCheck": "unchecked", "description": "鞭毛フィラメントを構成するタンパク質。H抗原としても知られ、菌の運動を担う。", "position": null, "origin": "initial"},
+    {"symbol": "groL", "proteinName": "シャペロニン GroEL", "alias": "GroEL", "roleTags": ["シャペロン", "ストレス応答"], "uniprotId": "P0A6F5", "uniprotCheck": "unchecked", "description": "他のタンパク質の折りたたみを助ける大型シャペロン。熱ショックで発現が増える。", "position": null, "origin": "initial"},
+    {"symbol": "katG", "proteinName": "カタラーゼ-ペルオキシダーゼ", "alias": "KatG", "roleTags": ["酸化ストレス応答"], "uniprotId": "P13029", "uniprotCheck": "unchecked", "description": "過酸化水素を分解する酵素。酸化ストレスから細胞を守る。", "position": null, "origin": "initial"}
+  ]
+}

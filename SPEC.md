@@ -69,7 +69,7 @@
 - 初期遺伝子20個: data/genes_initial.json
 - 遺伝子1件の項目: 遺伝子名、タンパク質名、通称、役割タグ、環状マップ上の位置・範囲、タンパク質の説明、UniProt ID/リンク、初期データか訪問者追加かの区別、b番号(locus_tag)、別名、照合のメモ(型と必須・任意は docs/DESIGN.md 3章)
 - 遺伝子名(symbol)の表記(Q-03 で決定): 座標の取得元(NCBI RefSeq)の遺伝子名に従う。ほかのデータベースの名前は別名(synonyms)に入れて、検索で見つかるようにする。例: groL(UniProt では groEL)は、symbol を groL、別名に groEL・mopA、通称を GroEL とする
-- 環状マップ上の位置・範囲(座標)は、Museの書き出しに含まれていない。data/genes_initial.json では null のまま(入力は P1 のデータ整備で行う)。
+- 環状マップ上の位置・範囲(座標)は、取得スクリプトで data/genes_initial.json の20件すべてに入力済み(2026-12-03)。
 - 座標の取得元(Q-04 で決定): NCBI RefSeq の MG1655 参照配列 NC_000913.3 の注釈。形式は GenBank 形式で、E-utilities の efetch(`rettype=gbwithparts`)で取得する(当初は GFF3 としていたが変更。docs/DESIGN.md 7.2)。取得は scripts/fetch-genes.ts で行い(docs/DESIGN.md 7章)、一度だけ取り込んで data/ に固定し、取得日とバージョンを記録する。照合は、注釈の locus_tag(b番号)と UniProt の Ordered locus names を突き合わせて行う(docs/RECOMMENDATIONS.md Q-04)
 - 環状DNA/プラスミド枠/遺伝子のデータ構造は、フェーズ1の設計成果物として Claude が提案する。
 
@@ -95,9 +95,6 @@
 - [ ] Q-10: 特定の遺伝子を URL で直接開けるようにするか(共有、ブラウザの「戻る」との連動)。理由: カメラの状態をURLと連動させるかで、P2 のズームUIの状態管理の作りが変わり、後から足すと作り直しになるため
 - [ ] Q-11: 細菌一覧で MG1655 以外の細菌をどう見せるか(「準備中」の見た目だけ置く / MG1655 のみ)。理由: 細菌一覧は P2 の F-01 に含まれるため
 
-### P1 のデータ整備で扱う
-- [ ] Q-05: UniProt ID の照合。araB はMuseの値が誤り(リボキナーゼ rbsK のID)で、P08204 に修正済み。他の19個は未照合(data/genes_initial.json の uniprotCheck を参照)。PLAN.md の P1 完了の定義に含まれる
-
 ### P3 以降でよい
 - [ ] Q-02: 追加データのモデレーション(公開前チェックの要否、荒らし対策の範囲)。削除は管理者だけと決定済み(6章)
 - [ ] Q-07: 訪問者が既存の遺伝子と同じ symbol を追加したときの扱い(拒否 / 別登録として並べる / 既存に追記)。理由: 訪問者の追加(F-09)は P3
@@ -121,3 +118,4 @@
 | 2026-12-03 | 座標の取得形式を GFF3 から GenBank 形式(E-utilities の efetch)に変更 | 作業環境から GFF3 の配布元に接続できない。中身は同じ RefSeq の注釈で、位置の書き方がはっきりしている。ユーザーが承認 |
 | 2026-12-03 | 遺伝子の項目に b番号・別名・照合のメモを追加 | 取得スクリプトの設計(docs/DESIGN.md 7章)。ユーザーが承認 |
 | 2026-12-03 | Q-03 を決定(symbol は NCBI の遺伝子名に従い、ほかの名前は別名へ)し、未決事項から削除 | groL / groEL の食い違いへの推奨案を、ユーザーが承認 |
+| 2026-12-03 | Q-05 を閉じる。取得スクリプトで初期20遺伝子すべての UniProt ID を照合(verified)し、座標を入力 | data/generated/NC_000913.3.report.md のとおり、20件すべて照合に成功 |

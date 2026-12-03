@@ -27,4 +27,8 @@
 8. このファイルは短く保つ。長い説明は docs/ に書き、ここからはファイル名で指す。
 
 ## コマンド
-(技術スタックが決まったら追記する: 開発サーバー、テスト、lint、ビルド)
+- テスト: `npm test`(Vitest)
+- 型チェック: `npm run typecheck`
+- lint・整形の確認: `npm run lint`(ESLint と Prettier)
+- 遺伝子データの取得: `npm run fetch-genes -- <accession> [--curated data/genes_initial.json] [--offline]`(docs/DESIGN.md 7章)
+- 開発サーバーとビルド: P2 でアプリを作ったら追記する
