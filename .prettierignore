@@ -4,3 +4,6 @@ data/
 *.md
 package-lock.json
 tests/fixtures/
+dist/
+test-results/
+playwright-report/

@@ -31,4 +31,8 @@
 - 型チェック: `npm run typecheck`
 - lint・整形の確認: `npm run lint`(ESLint と Prettier)
 - 遺伝子データの取得: `npm run fetch-genes -- <accession> [--curated data/genes_initial.json] [--offline]`(docs/DESIGN.md 7章)
-- 開発サーバーとビルド: P2 でアプリを作ったら追記する
+- 開発サーバー: `npm run dev`(Vite)
+- ビルド: `npm run build`(型チェック → vite build → 配信ファイルに全遺伝子・テスト専用データが混ざっていないかの確認。出力は dist/)
+- ビルド結果を手元で配る: `npm run preview`
+- 画面のテスト: `npm run test:e2e`(Playwright。ビルドしてパソコンとスマートフォンの画面サイズで試す)
+- プレビューの公開: push すると Cloudflare Pages が自動で公開する(docs/PREVIEW.md)
