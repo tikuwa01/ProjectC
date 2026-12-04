@@ -4,6 +4,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
+import { neighborsProblem } from "./lib/neighbors.js";
 
 export interface Marker {
   /** 何を見つけたら問題か(報告に使う) */
@@ -11,10 +12,17 @@ export interface Marker {
   test: (path: string, content: string) => boolean;
 }
 
+/** 周辺の遺伝子の軽いファイル(Q-13。b番号を含んでよい。そのかわり許した項目だけ) */
+const isNeighbors = (p: string) => p.startsWith("neighbors/");
+
 export const MARKERS: Marker[] = [
   { label: "全遺伝子ファイル(ファイル名)", test: (p) => p.includes("NC_000913.3.genes") },
   // 初期20個に含まれない b番号。全遺伝子のデータが混ざると出てくる
-  { label: "全遺伝子ファイルの中身(b0001)", test: (_p, c) => c.includes('"b0001"') },
+  { label: "全遺伝子ファイルの中身(b0001)", test: (p, c) => !isNeighbors(p) && c.includes('"b0001"') },
+  {
+    label: "周辺の遺伝子のファイルに、許していない項目がある",
+    test: (p, c) => isNeighbors(p) && neighborsProblem(c) !== null,
+  },
   { label: "テスト専用の架空データ", test: (_p, c) => c.includes("test-fictional-plasmid-strain") },
   { label: "テスト用フォルダの参照", test: (p, c) => p.includes("tests/fixtures") || c.includes("tests/fixtures") },
 ];

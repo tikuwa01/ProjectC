@@ -1,0 +1,133 @@
+import { describe, expect, it } from "vitest";
+import { screenToWorld, worldToScreen } from "../map/camera";
+import { angleToPoint, spanArc, TAU } from "../model/geometry";
+import { layoutList, type RingLayout } from "../model/layout";
+import { FICT_CHR, FICT_P1, fictionalData, MG_CHR, realData } from "../model/fixtures.test-util";
+import { geneWindowBp, ringsBounds, strainPadding, viewForGene, viewForGroup, viewForStrain, VIEW } from "./viewFor";
+
+const DESKTOP = { width: 1280, height: 720 };
+const PHONE = { width: 412, height: 839 };
+const PHONE_LANDSCAPE = { width: 839, height: 412 };
+
+const real = realData();
+const mg = layoutList(real.strains).find((b) => b.available)!;
+const fict = fictionalData();
+const fb = layoutList([fict.strain])[0]!;
+const ringOf = (b: typeof mg, id: string) => b.rings.find((r) => r.repliconId === id)! as RingLayout;
+
+describe("株の視点", () => {
+  for (const vp of [DESKTOP, PHONE, PHONE_LANDSCAPE]) {
+    it(`環とラベルの余白が画面に収まり、L1 の大きさになる(${vp.width}×${vp.height})`, () => {
+      for (const b of [mg, fb]) {
+        const cam = viewForStrain(b, vp);
+        const box = ringsBounds(b.rings);
+        const tl = worldToScreen(cam, { x: box.x, y: box.y });
+        const br = worldToScreen(cam, { x: box.x + box.width, y: box.y + box.height });
+        const pad = strainPadding(vp);
+        expect(tl.x).toBeGreaterThanOrEqual(pad - 1e-6);
+        expect(tl.y).toBeGreaterThanOrEqual(pad - 1e-6);
+        expect(br.x).toBeLessThanOrEqual(vp.width - pad + 1e-6);
+        expect(br.y).toBeLessThanOrEqual(vp.height - pad + 1e-6);
+        // 染色体の半径が 80px 以上(L1 の濃さが 1)
+        expect(b.rings[0]!.r * cam.k).toBeGreaterThanOrEqual(80);
+      }
+    });
+  }
+});
+
+describe("遺伝子の視点(DESIGN.md 4.6.1)", () => {
+  it("窓は遺伝子の長さの3倍、最小 3 kbp", () => {
+    expect(geneWindowBp({ start: 1, end: 3000, strand: "+" }, 1_000_000)).toBe(9000);
+    expect(geneWindowBp({ start: 1, end: 500, strand: "+" }, 1_000_000)).toBe(VIEW.geneWindowMinBp);
+    expect(geneWindowBp({ start: 1, end: 3000, strand: "+" }, 5000)).toBe(5000);
+  });
+
+  const cases = [
+    ...real.store.all(MG_CHR).map((g) => ({ name: g.symbol, ring: ringOf(mg, MG_CHR), g })),
+    ...fict.store.all(FICT_CHR).map((g) => ({ name: g.symbol, ring: ringOf(fb, FICT_CHR), g })),
+    ...fict.store.all(FICT_P1).map((g) => ({ name: g.symbol, ring: ringOf(fb, FICT_P1), g })),
+  ];
+  for (const vp of [DESKTOP, PHONE]) {
+    it(`遺伝子の中心が画面の中心に来て、窓の弧が画面の短い辺に収まる(${vp.width}px。原点またぎの tstD・tstG を含む)`, () => {
+      for (const { ring, g } of cases) {
+        const cam = viewForGene(ring, g.position, vp);
+        const L = ring.length!;
+        const mid = angleToPoint(ring.cx, ring.cy, ring.r, spanArc(g.position, L).mid);
+        const c = worldToScreen(cam, mid);
+        expect(c.x).toBeCloseTo(vp.width / 2, 6);
+        expect(c.y).toBeCloseTo(vp.height / 2, 6);
+        const arcPx = (geneWindowBp(g.position, L) / L) * TAU * ring.r * cam.k;
+        expect(arcPx).toBeCloseTo(Math.min(vp.width, vp.height) - VIEW.genePadding * 2, 6);
+        // 遺伝子の両端が画面に入っている
+        for (const a of [spanArc(g.position, L).start, spanArc(g.position, L).end]) {
+          const p = worldToScreen(cam, angleToPoint(ring.cx, ring.cy, ring.r, a));
+          expect(p.x).toBeGreaterThan(0);
+          expect(p.x).toBeLessThan(vp.width);
+          expect(p.y).toBeGreaterThan(0);
+          expect(p.y).toBeLessThan(vp.height);
+        }
+      }
+    });
+  }
+});
+
+describe("まとまりのラベルを押したときの視点", () => {
+  it("lacY・lacZ・lacI の目盛りの間が 16px 以上になり、3つとも画面に入る", () => {
+    const ring = ringOf(mg, MG_CHR);
+    const lac = real.store.all(MG_CHR).filter((g) => g.symbol.startsWith("lac"));
+    expect(lac).toHaveLength(3);
+    const cam = viewForGroup(
+      ring,
+      lac.map((g) => g.position),
+      DESKTOP,
+    );
+    const pts = lac.map((g) =>
+      worldToScreen(cam, angleToPoint(ring.cx, ring.cy, ring.r, spanArc(g.position, ring.length!).mid)),
+    );
+    for (let i = 1; i < pts.length; i++)
+      expect(Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.y - pts[i - 1]!.y)).toBeGreaterThanOrEqual(15.9);
+    for (const p of pts) {
+      expect(p.x).toBeGreaterThan(0);
+      expect(p.x).toBeLessThan(DESKTOP.width);
+    }
+  });
+
+  it("原点をまたぐまとまり(tstD・tstA・tstB・tstC)でも、中心が画面の近くに来る", () => {
+    const ring = ringOf(fb, FICT_CHR);
+    const all = fict.store.all(FICT_CHR);
+    const order = ["tstD", "tstA", "tstB", "tstC"].map((s) => all.find((g) => g.symbol === s)!);
+    const cam = viewForGroup(
+      ring,
+      order.map((g) => g.position),
+      DESKTOP,
+    );
+    const center = screenToWorld(cam, { x: DESKTOP.width / 2, y: DESKTOP.height / 2 });
+    // 中心は環の真上(原点)の近く
+    const top = angleToPoint(ring.cx, ring.cy, ring.r, 0);
+    expect(Math.hypot(center.x - top.x, center.y - top.y)).toBeLessThan(ring.r * 0.02);
+  });
+});
+
+describe("遺伝子の視点(詳細パネルが覆う分を除く。T6)", () => {
+  const ring = ringOf(mg, MG_CHR);
+  const lacZ = { start: 363_231, end: 366_305, strand: "-" as const };
+  it("遺伝子の中心が、覆われていない部分の中心に来る。窓はその短い辺に収まる", () => {
+    for (const [vp, insets] of [
+      [DESKTOP, { right: 360, bottom: 0 }],
+      [PHONE, { right: 0, bottom: 360 }],
+    ] as const) {
+      const cam = viewForGene(ring, lacZ, vp, insets);
+      const mid = angleToPoint(ring.cx, ring.cy, ring.r, spanArc(lacZ, ring.length!).mid);
+      const s = worldToScreen(cam, mid);
+      expect(s.x).toBeCloseTo((vp.width - insets.right) / 2, 6);
+      expect(s.y).toBeCloseTo((vp.height - insets.bottom) / 2, 6);
+      const windowPx = (geneWindowBp(lacZ, ring.length!) / ring.length!) * TAU * ring.r * cam.k;
+      const short = Math.min(vp.width - insets.right, vp.height - insets.bottom);
+      expect(windowPx).toBeCloseTo(short - VIEW.genePadding * 2, 6);
+    }
+  });
+
+  it("覆う分がなければ今までと同じ", () => {
+    expect(viewForGene(ring, lacZ, DESKTOP, { right: 0, bottom: 0 })).toEqual(viewForGene(ring, lacZ, DESKTOP));
+  });
+});

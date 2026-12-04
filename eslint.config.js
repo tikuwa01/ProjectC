@@ -18,7 +18,8 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ["src/**/*.{ts,tsx}"],
+    // harness/ はテスト専用ページ。tests/ の架空データを読んでよい(DESIGN.md 4.7)
+    files: ["src/**/*.{ts,tsx}", "harness/**/*.{ts,tsx}"],
     languageOptions: { globals: globals.browser },
     plugins: { "react-hooks": reactHooks },
     rules: reactHooks.configs.recommended.rules,

@@ -1,0 +1,92 @@
+// 遺伝子の詳細パネル(F-03。DESIGN.md 4.6.3)。パソコンは右、スマートフォンは下に、滑って出る(Q-16)。
+// × で閉じても、カメラと URL は変えない(DESIGN.md 4.3)。
+
+import { spanLength } from "../model/geometry";
+import type { Gene, Replicon } from "../model/types";
+
+/** パネルの大きさ(styles.css と同じ値)。遺伝子の視点は、パネルが覆う分を除いた部分の中心に置く */
+export const PANEL = {
+  /** これ以上の幅の画面では右に出す */
+  sideMinWidth: 768,
+  sideWidth: 360,
+  /** スマートフォン: 画面の高さ × ratio(最大 maxHeight) */
+  bottomRatio: 0.45,
+  bottomMaxHeight: 360,
+} as const;
+
+/** パネルが画面を覆う分(px) */
+export function panelInsets(viewport: { width: number; height: number }): { right: number; bottom: number } {
+  if (viewport.width >= PANEL.sideMinWidth) return { right: PANEL.sideWidth, bottom: 0 };
+  return { right: 0, bottom: Math.min(viewport.height * PANEL.bottomRatio, PANEL.bottomMaxHeight) };
+}
+
+const ORIGIN_TEXT: Record<Gene["origin"], string> = {
+  initial: "初期データ",
+  visitor: "訪問者の追加",
+  neighbor: "周辺の遺伝子",
+};
+
+/** 位置・鎖・長さ(例「363,231–366,305 / −鎖 / 3,075 bp」) */
+export function positionText(gene: Gene, replicon: Replicon | undefined): string | null {
+  if (!gene.position || !replicon?.length) return null;
+  const { start, end, strand } = gene.position;
+  const n = (x: number) => x.toLocaleString("en-US");
+  const len = spanLength(gene.position, replicon.length);
+  return `${n(start)}–${n(end)} / ${strand === "+" ? "+鎖" : "−鎖"} / ${n(len)} bp`;
+}
+
+interface Props {
+  gene: Gene;
+  replicon: Replicon | undefined;
+  onClose: () => void;
+}
+
+export function GenePanel({ gene, replicon, onClose }: Props) {
+  const detailed = gene.origin !== "neighbor" ? gene : null;
+  const pos = positionText(gene, replicon);
+  const rows: [string, string | null][] = [
+    ["説明", detailed?.description ?? null],
+    ["b番号", gene.locusTag],
+    ["位置", pos],
+    ["DNA 分子", replicon?.name ?? null],
+    ["UniProt", detailed?.uniprotId ?? null],
+  ];
+  return (
+    <aside className="gene-panel" data-testid="gene-panel" aria-label={`遺伝子 ${gene.symbol} の詳細`}>
+      <div className="gene-panel-head">
+        <div>
+          <h2 className="gene-panel-symbol">{gene.symbol}</h2>
+          {detailed?.proteinName && <p className="gene-panel-protein">{detailed.proteinName}</p>}
+          {detailed?.alias && <p className="gene-panel-alias">通称 {detailed.alias}</p>}
+        </div>
+        <button
+          type="button"
+          className="gene-panel-close"
+          data-testid="gene-panel-close"
+          aria-label="詳細を閉じる"
+          onClick={onClose}
+        >
+          ×
+        </button>
+      </div>
+      <div className="gene-panel-chips">
+        <span className="gene-panel-badge">{ORIGIN_TEXT[gene.origin]}</span>
+        {detailed?.roleTags.map((t) => (
+          <span key={t} className="gene-panel-chip">
+            {t}
+          </span>
+        ))}
+      </div>
+      <dl className="gene-panel-rows">
+        {rows
+          .filter((r): r is [string, string] => !!r[1])
+          .map(([k, v]) => (
+            <div key={k} className="gene-panel-row">
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+      </dl>
+    </aside>
+  );
+}

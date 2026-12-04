@@ -3,6 +3,26 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkDist } from "../scripts/check-dist.js";
+import { formatNeighbors } from "../scripts/lib/neighbors.js";
+import type { GeneratedGene } from "../scripts/lib/verify.js";
+
+const gene = (locusTag: string, start: number, extra: Partial<GeneratedGene> = {}): GeneratedGene => ({
+  locusTag,
+  symbol: null,
+  synonyms: [],
+  start,
+  end: start + 99,
+  strand: "+",
+  pseudo: false,
+  product: "secret product",
+  proteinId: "NP_1",
+  uniprotId: "P00001",
+  uniprotCheck: "verified",
+  positionCheck: "verified",
+  checkNotes: ["note"],
+  ...extra,
+});
+const META = { accession: "NC_000913.3", length: 4641652, source: "NC_000913.3 / 2026-12-03" };
 
 async function makeDist(files: Record<string, string>): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), "dist-"));
@@ -32,5 +52,21 @@ describe("checkDist", () => {
   it("テスト専用の架空データが混ざると見つける", async () => {
     const dir = await makeDist({ "assets/app.js": 'id:"test-fictional-plasmid-strain"' });
     expect((await checkDist(dir)).map((f) => f.label)).toEqual(["テスト専用の架空データ"]);
+  });
+
+  it("周辺の遺伝子の軽いファイルは、b0001 を含んでも通る", async () => {
+    const dir = await makeDist({ "neighbors/NC_000913.3.json": formatNeighbors(META, [gene("b0001", 190)]) });
+    expect(await checkDist(dir)).toEqual([]);
+  });
+
+  it("周辺の遺伝子のファイルに許していない項目があると見つける", async () => {
+    const bad = JSON.stringify({ meta: {}, genes: [{ locusTag: "b0001", product: "x" }] });
+    const dir = await makeDist({ "neighbors/NC_000913.3.json": bad });
+    expect((await checkDist(dir)).map((f) => f.label)).toEqual(["周辺の遺伝子のファイルに、許していない項目がある"]);
+  });
+
+  it("neighbors/ の外にある b0001 は今までどおり見つける", async () => {
+    const dir = await makeDist({ "assets/neighbors.js": formatNeighbors(META, [gene("b0001", 190)]) });
+    expect((await checkDist(dir)).map((f) => f.label)).toEqual(["全遺伝子ファイルの中身(b0001)"]);
   });
 });

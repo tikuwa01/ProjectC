@@ -1,35 +1,73 @@
+import { interpolateZoom } from "d3-interpolate";
 import { select } from "d3-selection";
+import "d3-transition";
 import { zoom, type ZoomBehavior, zoomIdentity } from "d3-zoom";
 import { useEffect, useRef, useState } from "react";
+import {
+  type Focus,
+  focusKey,
+  focusToQuery,
+  GENE_NOT_FOUND_MESSAGE,
+  LIST,
+  parentFocus,
+  queryToFocus,
+  sameFocus,
+  strainOfGene,
+} from "../focus/focus";
+import { viewForGene, viewForGroup, viewForList, viewForStrain } from "../focus/viewFor";
+import type { GeneStore } from "../model/geneStore";
 import type { BacteriumLayout } from "../model/layout";
-import type { Strain } from "../model/types";
-import { type Camera, fitBounds, type Point, screenToWorld, unionBoxes, worldToScreen, ZOOM_RANGE } from "./camera";
-import { drawScene } from "./drawScene";
-import { bacteriumAt } from "./hitTest";
+import { createNeighborLoader, NEIGHBORS_LOAD_BP_PER_PX } from "../model/neighbors";
+import type { Gene, Strain } from "../model/types";
+import { type Camera, type Point, screenToWorld, unionBoxes, worldToScreen, ZOOM_RANGE } from "./camera";
+import type { DrawnLabel } from "./drawGenes";
+import { drawScene, type SceneInfo } from "./drawScene";
+import { GenePanel, panelInsets } from "./GenePanel";
+import { bacteriumAt, labelAt } from "./hitTest";
+import { bpPerPx } from "./scaleBar";
 
 export const PLACEHOLDER_MESSAGE = "この細菌のデータは準備中です";
 const MESSAGE_MS = 2500;
-const FIT_PADDING = 32;
+/** 注目点へのアニメーションの長さ(ms)。interpolateZoom のすすめる長さをこの範囲に収める(DESIGN.md 4.3) */
+export const ANIMATION_MS = { min: 500, max: 1600 } as const;
+/** 菌の体を押して株へ寄るのは、いまの倍率が株の視点のこの倍以下のときだけ(遺伝子を見ている途中で急に引かないように) */
+const STRAIN_CLICK_MAX_RATIO = 1.05;
+
+/** 履歴に持たせる状態: このアプリの中で積んだ深さ(0 なら、ここより前はこのアプリの履歴ではない) */
+interface HistoryState {
+  projectcDepth: number;
+}
+
+const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 interface Props {
   bacteria: BacteriumLayout[];
   strains: Strain[];
+  genes: GeneStore;
 }
 
 interface Message {
   x: number;
   y: number;
   key: number;
+  text: string;
 }
 
 /**
  * 地図(1枚のキャンバス)。カメラは d3-zoom が持ち、変わるたびに1コマだけ描き直す。
  * 操作: ドラッグでパン、ホイール・ピンチでズーム、ダブルクリック・ダブルタップで2倍(DESIGN.md 4.3)。
  */
-export function MapView({ bacteria, strains }: Props) {
+export function MapView({ bacteria, strains, genes }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const labelsRef = useRef<HTMLUListElement>(null);
+  const scaleRef = useRef<HTMLDivElement>(null);
+  const backRef = useRef<() => void>(() => {});
+  const closePanelRef = useRef<() => void>(() => {});
   const [message, setMessage] = useState<Message | null>(null);
+  const [focusUi, setFocusUi] = useState<Focus>(LIST);
+  /** 詳細パネルに出している遺伝子(閉じていれば null) */
+  const [panelGene, setPanelGene] = useState<Gene | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -41,6 +79,17 @@ export function MapView({ bacteria, strains }: Props) {
     let size = { width: 0, height: 0 };
     let frame = 0;
     let fitted = false;
+    let info: SceneInfo = { labels: [], notes: [], scaleBar: null };
+    let hover: { strainId: string | null; labelKey: string | null } = { strainId: null, labelKey: null };
+    const focusCtx = { strains, genes };
+    /** 詳細パネルが開いているか(遺伝子にフォーカスすると開き、× で閉じる) */
+    let panelOpen = false;
+    // 周辺の遺伝子(Q-13): 寄ったときに1回だけ読む。読めたら描き直す
+    const neighbors = createNeighborLoader(
+      strains.flatMap((s) => s.replicons),
+      genes,
+      { base: import.meta.env.BASE_URL, fetch: (url) => fetch(url), onLoaded: () => schedule() },
+    );
 
     const draw = () => {
       frame = 0;
@@ -48,7 +97,14 @@ export function MapView({ bacteria, strains }: Props) {
       if (!ctx || size.width === 0) return;
       const dpr = window.devicePixelRatio || 1;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawScene(ctx, { bacteria, strains }, camera, size);
+      const focusGeneId = focus.kind === "gene" ? focus.geneId : null;
+      info = drawScene(ctx, { bacteria, strains, genes, hover, focusGeneId }, camera, size);
+      publish(info);
+      // 周辺の遺伝子: どこかの環で 1px あたりの塩基数が閾値以下になったら読み始める
+      for (const b of bacteria)
+        for (const r of b.rings)
+          if (r.present && r.length !== null && bpPerPx(r.length, r.r * camera.k) <= NEIGHBORS_LOAD_BP_PER_PX)
+            neighbors.request(r.repliconId);
       // テストと読み上げ用: カメラと、各細菌の画面上の位置
       canvas.dataset.camera = `${camera.x},${camera.y},${camera.k}`;
       canvas.dataset.fitK = String(fitK);
@@ -62,7 +118,59 @@ export function MapView({ bacteria, strains }: Props) {
           const c = worldToScreen(camera, { x: chr.cx, y: chr.cy });
           li.dataset.chromosome = [c.x, c.y, chr.r * camera.k].join(",");
         }
+        // すべての環(プラスミドの枠を含む)。「id,cx,cy,r」を「;」でつなぐ
+        li.dataset.rings = b.rings
+          .map((r) => {
+            const c = worldToScreen(camera, { x: r.cx, y: r.cy });
+            return [r.repliconId, c.x, c.y, r.r * camera.k].join(",");
+          })
+          .join(";");
       });
+    };
+    // 描いた結果を、縮尺バーと見えない一覧(読み上げ・テスト用)へ
+    const publish = (info: SceneInfo) => {
+      const bar = scaleRef.current;
+      if (bar) {
+        const s = info.scaleBar;
+        bar.hidden = !s;
+        if (s) {
+          bar.style.opacity = String(s.alpha);
+          bar.dataset.ring = s.ringName;
+          (bar.querySelector(".scale-bar-line") as HTMLElement).style.width = `${s.px}px`;
+          // 縦のバー(縦横の縮尺は同じなので、横と同じ長さ。SPEC.md 7章)。角(横のバーの左下)から測る
+          // ので、横のバーの高さ(6px。styles.css)の分だけ短くする
+          (bar.querySelector(".scale-bar-vline") as HTMLElement).style.height = `${Math.max(0, s.px - 6)}px`;
+          (bar.querySelector(".scale-bar-text") as HTMLElement).textContent = `${s.text}（${s.ringName}）`;
+        }
+      }
+      const ul = labelsRef.current;
+      if (ul) {
+        const items = [
+          ...info.labels.map((l) => {
+            const li = document.createElement("li");
+            li.textContent = l.symbols.join("、");
+            li.dataset.kind = "label";
+            li.dataset.text = l.text;
+            li.dataset.replicon = l.repliconId;
+            li.dataset.symbols = l.symbols.join(",");
+            li.dataset.starts = l.starts.join(",");
+            li.dataset.box = [l.box.x, l.box.y, l.box.width, l.box.height].join(",");
+            li.dataset.ringCenter = [l.ringCenter.x, l.ringCenter.y].join(",");
+            li.dataset.origin = l.neighborOnly ? "neighbor" : "detailed";
+            if (l.focused) li.dataset.focused = "true";
+            return li;
+          }),
+          ...info.notes.map((n) => {
+            const li = document.createElement("li");
+            li.textContent = n.text;
+            li.dataset.kind = "note";
+            li.dataset.replicon = n.repliconId;
+            li.dataset.pos = [n.x, n.y].join(",");
+            return li;
+          }),
+        ];
+        ul.replaceChildren(...items);
+      }
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(draw);
@@ -80,12 +188,15 @@ export function MapView({ bacteria, strains }: Props) {
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
       if (width === 0 || height === 0) return;
+      // 大きさが変わっていなければ何もしない。ResizeObserver は監視を始めた直後にも1回呼ぶので、
+      // ここでカメラを置き直すと、URL から開いたときの寄るアニメーションが止まってしまう
+      if (fitted && width === size.width && height === size.height) return;
       const dpr = window.devicePixelRatio || 1;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       const prevCenter = size.width ? screenToWorld(camera, { x: size.width / 2, y: size.height / 2 }) : null;
       size = { width, height };
-      fitK = fitBounds(world, size, FIT_PADDING).k;
+      fitK = viewForList(world, size).k;
       behavior
         .scaleExtent([fitK * ZOOM_RANGE.min, fitK * ZOOM_RANGE.max])
         // 一覧の外に大きく迷い出ないように。余白は一覧の幅の2倍を上下左右に同じだけ足す
@@ -96,7 +207,13 @@ export function MapView({ bacteria, strains }: Props) {
         ]);
       if (!fitted || !prevCenter) {
         fitted = true;
-        setCamera(fitBounds(world, size, FIT_PADDING));
+        setCamera(viewForList(world, size));
+        // URL から開いたとき: 一覧から目的の視点へ短いアニメーションで寄る(SPEC.md 4章)
+        if (focus.kind !== "list") animateTo(viewFor(focus));
+        if (initial.geneNotFound) show({ x: width / 2, y: 96 }, GENE_NOT_FOUND_MESSAGE);
+      } else if (canvas.dataset.animating) {
+        // 寄っている途中で大きさが変わったら、新しい大きさでの注目点の視点へ寄り直す
+        animateTo(viewFor(focus));
       } else {
         // 画面の中心にあった場所を、新しい画面の中心に保つ
         setCamera({ k: camera.k, x: width / 2 - prevCenter.x * camera.k, y: height / 2 - prevCenter.y * camera.k });
@@ -104,52 +221,218 @@ export function MapView({ bacteria, strains }: Props) {
       draw();
     };
 
-    // 準備中の枠に触れたとき(クリック・タップ・マウスを乗せたとき)
-    let hideTimer = 0;
-    let hovered: string | null = null;
-    const placeholderAt = (p: Point) => {
-      const b = bacteriumAt(bacteria, screenToWorld(camera, p));
-      return b && !b.available ? b : undefined;
+    // ---- 注目点(一覧 → 株 → 遺伝子)と、そのカメラ(DESIGN.md 4.3) ----
+    const bacteriumOf = (strainId: string) => bacteria.find((b) => b.strainId === strainId);
+    const ringOf = (repliconId: string) =>
+      bacteria.flatMap((b) => b.rings).find((r) => r.repliconId === repliconId && r.length !== null);
+    const viewFor = (f: Focus): Camera => {
+      if (f.kind === "strain" || f.kind === "gene") {
+        const b = bacteriumOf(f.strainId);
+        if (f.kind === "gene") {
+          const g = genes.findById(f.geneId);
+          const ring = g && ringOf(g.repliconId);
+          // 詳細パネルが覆う分を除いた部分の中心に置く
+          if (g?.position && ring) return viewForGene(ring, g.position, size, panelInsets(size));
+        }
+        if (b) return viewForStrain(b, size);
+      }
+      return viewForList(world, size);
     };
-    const show = (p: Point) => {
-      setMessage({ x: p.x, y: p.y, key: Date.now() });
+    // 倍率をズームの範囲に収める(画面の中心に来る場所は変えない)
+    const clampCamera = (c: Camera): Camera => {
+      const k = Math.min(fitK * ZOOM_RANGE.max, Math.max(fitK * ZOOM_RANGE.min, c.k));
+      if (k === c.k) return c;
+      const center = screenToWorld(c, { x: size.width / 2, y: size.height / 2 });
+      return { k, x: size.width / 2 - center.x * k, y: size.height / 2 - center.y * k };
+    };
+    const animateTo = (target: Camera) => {
+      const t = clampCamera(target);
+      const transform = zoomIdentity.translate(t.x, t.y).scale(t.k);
+      sel.interrupt();
+      if (reducedMotion() || size.width === 0) {
+        delete canvas.dataset.animating;
+        behavior.transform(sel, transform);
+        return;
+      }
+      // interpolateZoom(対数スケールの補間)のすすめる長さを、範囲に収める
+      const view = (c: Camera): [number, number, number] => {
+        const center = screenToWorld(c, { x: size.width / 2, y: size.height / 2 });
+        return [center.x, center.y, size.width / c.k];
+      };
+      const ms = interpolateZoom(view(camera), view(t)).duration;
+      const duration = Math.min(ANIMATION_MS.max, Math.max(ANIMATION_MS.min, ms));
+      canvas.dataset.animating = "true";
+      sel
+        .transition()
+        .duration(duration)
+        .call(behavior.transform, transform)
+        .on("end interrupt", () => {
+          delete canvas.dataset.animating;
+        });
+    };
+
+    const initial = queryToFocus(window.location.search, focusCtx);
+    let focus: Focus = initial.focus;
+    const urlFor = (f: Focus) => `${window.location.pathname}${focusToQuery(f, focusCtx)}${window.location.hash}`;
+    const prevState = window.history.state as HistoryState | null;
+    let depth = typeof prevState?.projectcDepth === "number" ? prevState.projectcDepth : 0;
+    window.history.replaceState({ ...prevState, projectcDepth: depth } satisfies HistoryState, "", urlFor(focus));
+    const publishFocus = () => {
+      canvas.dataset.focus = focusKey(focus);
+      setFocusUi(focus);
+      setPanelGene(panelOpen && focus.kind === "gene" ? (genes.findById(focus.geneId) ?? null) : null);
+      document.body.classList.toggle("panel-open", panelOpen && focus.kind === "gene");
+    };
+    panelOpen = focus.kind === "gene";
+    publishFocus();
+
+    /** 注目点を変える、ただ1つの入口(クリック・「戻る」・URL。Q-14 の「次の菌へ」もここを通す) */
+    const go = (next: Focus, history: "push" | "replace" | "none") => {
+      if (history === "push" && !sameFocus(next, focus)) {
+        depth += 1;
+        window.history.pushState({ projectcDepth: depth } satisfies HistoryState, "", urlFor(next));
+      } else if (history === "replace") {
+        window.history.replaceState({ projectcDepth: depth } satisfies HistoryState, "", urlFor(next));
+      }
+      focus = next;
+      // 遺伝子にフォーカスしたら(同じ遺伝子をもう一度押したときも)詳細パネルを開く。株・一覧では閉じる
+      panelOpen = next.kind === "gene";
+      publishFocus();
+      animateTo(viewFor(next));
+      schedule();
+    };
+    /** 詳細パネルの ×: 閉じるだけ。カメラも URL も変えない(DESIGN.md 4.3) */
+    closePanelRef.current = () => {
+      panelOpen = false;
+      publishFocus();
+    };
+    /** 画面の「戻る」ボタンと Esc: ブラウザの「戻る」と同じ。積んだ履歴がなければ、親へ置き換える */
+    const back = () => {
+      if (focus.kind === "list") return;
+      if (depth > 0) window.history.back();
+      else go(parentFocus(focus), "replace");
+    };
+    backRef.current = back;
+    const onPopState = (e: PopStateEvent) => {
+      const st = e.state as HistoryState | null;
+      depth = typeof st?.projectcDepth === "number" ? st.projectcDepth : 0;
+      go(queryToFocus(window.location.search, focusCtx).focus, "none");
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") back();
+    };
+
+    // ---- 押したとき(DESIGN.md 4.3) ----
+    let hideTimer = 0;
+    let hoveredPlaceholder: string | null = null;
+    const show = (p: Point, text: string) => {
+      setMessage({ x: p.x, y: p.y, key: Date.now(), text });
       window.clearTimeout(hideTimer);
       hideTimer = window.setTimeout(() => setMessage(null), MESSAGE_MS);
     };
-    const local = (e: MouseEvent): Point => {
+    const local = (e: { clientX: number; clientY: number }): Point => {
       const r = canvas.getBoundingClientRect();
       return { x: e.clientX - r.left, y: e.clientY - r.top };
     };
+    const bodyAt = (p: Point) => bacteriumAt(bacteria, screenToWorld(camera, p));
+    /** 体を押したら株へ寄るか(すでに株の視点より大きく寄っているときは寄らない) */
+    const strainClickable = (b: BacteriumLayout) =>
+      b.available && camera.k <= viewForStrain(b, size).k * STRAIN_CLICK_MAX_RATIO;
+    const pressLabel = (l: DrawnLabel) => {
+      if (l.geneIds.length === 1) {
+        const g = genes.findById(l.geneIds[0]!);
+        const s = g && strainOfGene(g, strains);
+        if (g && s) go({ kind: "gene", strainId: s.id, geneId: g.id }, "push");
+        return;
+      }
+      // まとまり(「lac ×3」): URL は変えず、分かれるところまで寄る(DESIGN.md 4.6.2)
+      const ring = ringOf(l.repliconId);
+      const positions = l.geneIds.flatMap((id) => genes.findById(id)?.position ?? []);
+      if (ring && positions.length > 0) animateTo(viewForGroup(ring, positions, size));
+    };
     const onClick = (e: MouseEvent) => {
       const p = local(e);
-      if (placeholderAt(p)) show(p);
+      const label = labelAt(info.labels, p);
+      if (label) return pressLabel(label);
+      const b = bodyAt(p);
+      if (!b) return;
+      if (!b.available) return show(p, PLACEHOLDER_MESSAGE);
+      if (strainClickable(b)) go({ kind: "strain", strainId: b.strainId }, "push");
     };
+    // ダブルクリック・ダブルタップで2倍(T3)は、何もない所だけ。菌とラベルの上では、1回目の押しで寄る動きと重ねない
+    const dblZoom = sel.on("dblclick.zoom");
+    sel.on("dblclick.zoom", function (this: HTMLCanvasElement, event: MouseEvent | TouchEvent, d: unknown) {
+      const src = "changedTouches" in event ? event.changedTouches[0] : event;
+      if (src) {
+        const p = local(src);
+        if (labelAt(info.labels, p) || bodyAt(p)) return;
+      }
+      // ダブルタップのときも、d3-zoom は touchend をこの処理へ回す(d3-zoom の作り)
+      dblZoom?.call(this, event as MouseEvent, d);
+    });
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" || e.buttons !== 0) return;
       const p = local(e);
-      const b = placeholderAt(p);
-      if (b && hovered !== b.strainId) show(p);
-      hovered = b?.strainId ?? null;
+      const label = labelAt(info.labels, p);
+      const b = label ? undefined : bodyAt(p);
+      // 準備中の枠: 乗せたらメッセージ(T3)
+      if (b && !b.available && hoveredPlaceholder !== b.strainId) show(p, PLACEHOLDER_MESSAGE);
+      hoveredPlaceholder = b && !b.available ? b.strainId : null;
+      // 押せる手応え(Q-16): 指のカーソルと、少し濃くする
+      const next = {
+        strainId: b && strainClickable(b) ? b.strainId : null,
+        labelKey: label?.key ?? null,
+      };
+      canvas.style.cursor = next.strainId || next.labelKey ? "pointer" : "";
+      if (next.strainId !== hover.strainId || next.labelKey !== hover.labelKey) {
+        hover = next;
+        schedule();
+      }
+    };
+    const onPointerLeave = () => {
+      if (hover.strainId || hover.labelKey) {
+        hover = { strainId: null, labelKey: null };
+        schedule();
+      }
     };
     canvas.addEventListener("click", onClick);
     canvas.addEventListener("pointermove", onPointerMove);
+    canvas.addEventListener("pointerleave", onPointerLeave);
+    window.addEventListener("popstate", onPopState);
+    window.addEventListener("keydown", onKeyDown);
 
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     resize();
     return () => {
       observer.disconnect();
+      sel.interrupt();
       sel.on(".zoom", null);
       canvas.removeEventListener("click", onClick);
       canvas.removeEventListener("pointermove", onPointerMove);
+      canvas.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("popstate", onPopState);
+      window.removeEventListener("keydown", onKeyDown);
       window.clearTimeout(hideTimer);
+      document.body.classList.remove("panel-open");
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [bacteria, strains]);
+  }, [bacteria, strains, genes]);
 
   const names = new Map(strains.map((s) => [s.id, s.displayName]));
+  const parent = parentFocus(focusUi);
+  const backLabel = parent.kind === "strain" ? (names.get(parent.strainId) ?? parent.strainId) : "一覧";
+  const panelReplicon = panelGene
+    ? strains.flatMap((s) => s.replicons).find((r) => r.id === panelGene.repliconId)
+    : undefined;
+
   return (
     <>
+      {focusUi.kind !== "list" && (
+        <button type="button" className="back-button" data-testid="back" onClick={() => backRef.current()}>
+          ‹ {backLabel}
+        </button>
+      )}
       <canvas ref={canvasRef} className="map" data-testid="map" aria-label="ゲノムの地図" />
       <ul ref={listRef} className="sr-only" aria-label="細菌の一覧" data-testid="bacteria">
         {bacteria.map((b) => (
@@ -159,18 +442,32 @@ export function MapView({ bacteria, strains }: Props) {
           </li>
         ))}
       </ul>
+      <ul ref={labelsRef} className="sr-only" aria-label="地図の上の遺伝子" data-testid="gene-labels" />
+      <div ref={scaleRef} className="scale-bar" data-testid="scale-bar" hidden>
+        <div className="scale-bar-vline" data-testid="scale-bar-vertical" />
+        <div className="scale-bar-line" data-testid="scale-bar-horizontal" />
+        <div className="scale-bar-text" />
+      </div>
+      {panelGene && (
+        <GenePanel
+          key={panelGene.id}
+          gene={panelGene}
+          replicon={panelReplicon}
+          onClose={() => closePanelRef.current()}
+        />
+      )}
       <div className="map-message-area" role="status" aria-live="polite">
         {message && (
           <div
             key={message.key}
             className="map-message"
-            data-testid="placeholder-message"
+            data-testid="map-message"
             style={{
               left: Math.min(Math.max(message.x, 120), window.innerWidth - 120),
               top: Math.max(message.y - 44, 8),
             }}
           >
-            {PLACEHOLDER_MESSAGE}
+            {message.text}
           </div>
         )}
       </div>

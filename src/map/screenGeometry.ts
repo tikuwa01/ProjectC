@@ -180,3 +180,61 @@ export function clipClosedPolyline(points: Point[], rect: Rect): Point[][] {
   }
   return runs;
 }
+
+/**
+ * 環に沿った扇形の帯の輪郭(中心 cx, cy、半径 r0〜r1、角度 a0〜a1。角度は「0 が真上、時計回り」)。
+ * 遺伝子の本当の長さの目盛りに使う。
+ */
+export function annularSectorOutline(
+  cx: number,
+  cy: number,
+  r0: number,
+  r1: number,
+  a0: number,
+  a1: number,
+  rect: Rect,
+): Point[] {
+  if (cx + r1 < rect.minX || cx - r1 > rect.maxX || cy + r1 < rect.minY || cy - r1 > rect.maxY) return [];
+  // 「0 が真上、時計回り」→ 数学の角度(0 が右、y が下向きの画面では時計回り)は θ - π/2
+  const m0 = a0 - Math.PI / 2;
+  const m1 = a1 - Math.PI / 2;
+  const outer = sampleArc(cx, cy, r1, m0, m1, rect);
+  outer.push({ x: cx + r1 * Math.cos(m1), y: cy + r1 * Math.sin(m1) });
+  const inner = sampleArc(cx, cy, r0, m0, m1, rect);
+  inner.push({ x: cx + r0 * Math.cos(m1), y: cy + r0 * Math.sin(m1) });
+  return [...outer, ...inner.reverse()];
+}
+
+/**
+ * 鎖の向きの矢印の形の帯(L2)。annularSectorOutline と同じ帯の先(dir が 1 なら a1 の側、-1 なら a0 の側)を、
+ * 長さ head(角度)の矢じりにする。矢じりの先は帯の太さの真ん中。head は弧の長さの 0.9 倍までに抑える。
+ */
+export function arrowSectorOutline(
+  cx: number,
+  cy: number,
+  r0: number,
+  r1: number,
+  a0: number,
+  a1: number,
+  head: number,
+  dir: 1 | -1,
+  rect: Rect,
+): Point[] {
+  if (cx + r1 < rect.minX || cx - r1 > rect.maxX || cy + r1 < rect.minY || cy - r1 > rect.maxY) return [];
+  const h = Math.min(head, (a1 - a0) * 0.9);
+  const at = (r: number, a: number): Point => ({ x: cx + r * Math.sin(a), y: cy - r * Math.cos(a) });
+  const rm = (r0 + r1) / 2;
+  // 体の部分(矢じりを除いた帯)
+  const b0 = dir === 1 ? a0 : a0 + h;
+  const b1 = dir === 1 ? a1 - h : a1;
+  const m0 = b0 - Math.PI / 2;
+  const m1 = b1 - Math.PI / 2;
+  const outer = sampleArc(cx, cy, r1, m0, m1, rect);
+  outer.push(at(r1, b1));
+  const inner = sampleArc(cx, cy, r0, m0, m1, rect);
+  inner.push(at(r0, b1));
+  inner.reverse();
+  const tip = at(rm, dir === 1 ? a1 : a0);
+  // 外側の弧(b0→b1)→(+向きなら先)→ 内側の弧(b1→b0)→(−向きなら先)
+  return dir === 1 ? [...outer, tip, ...inner] : [...outer, ...inner, tip];
+}

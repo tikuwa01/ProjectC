@@ -197,10 +197,10 @@ test("準備中の枠に触れると「この細菌のデータは準備中で�
   const k = (await camera(page)).k;
   if (isMobile(page)) await page.touchscreen.tap(center.x, center.y);
   else await page.mouse.click(center.x, center.y);
-  await expect(page.getByTestId("placeholder-message")).toHaveText(MESSAGE);
+  await expect(page.getByTestId("map-message")).toHaveText(MESSAGE);
   expect((await camera(page)).k).toBe(k);
   // 少しして消える
-  await expect(page.getByTestId("placeholder-message")).toHaveCount(0, { timeout: 5000 });
+  await expect(page.getByTestId("map-message")).toHaveCount(0, { timeout: 5000 });
 });
 
 test("パソコン: 準備中の枠にマウスを乗せるとメッセージが出る", async ({ page }) => {
@@ -208,7 +208,7 @@ test("パソコン: 準備中の枠にマウスを乗せるとメッセージが
   await open(page);
   const [x, y, w, h] = await body(page, "placeholder-2");
   await page.mouse.move(x! + w! / 2, y! + h! / 2);
-  await expect(page.getByTestId("placeholder-message")).toHaveText(MESSAGE);
+  await expect(page.getByTestId("map-message")).toHaveText(MESSAGE);
 });
 
 test("スマートフォン: 準備中の枠の上からなぞったときは、メッセージを出さない", async ({ page }) => {
@@ -219,5 +219,5 @@ test("スマートフォン: 準備中の枠の上からなぞったときは、
   await swipe(page, { x: x! + w! / 2, y: y! + h! / 2 }, 80, 0);
   await expect.poll(async () => (await body(page, "placeholder-1"))[0]! - before[0]!).toBeCloseTo(80, 0);
   await page.waitForTimeout(400);
-  await expect(page.getByTestId("placeholder-message")).toHaveCount(0);
+  await expect(page.getByTestId("map-message")).toHaveCount(0);
 });
