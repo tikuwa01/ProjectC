@@ -28,6 +28,10 @@ import { bpPerPx } from "./scaleBar";
 
 export const PLACEHOLDER_MESSAGE = "この細菌のデータは準備中です";
 const MESSAGE_MS = 2500;
+/** 性能の測定の印(e2e/perf.spec.ts が読む。docs/PERFORMANCE.md) */
+export const FIRST_DRAW_MARK = "projectc:first-draw";
+export const DRAW_MEASURE = "projectc:draw";
+const DRAW_MEASURE_KEEP = 2000;
 /** 注目点へのアニメーションの長さ(ms)。interpolateZoom のすすめる長さをこの範囲に収める(DESIGN.md 4.3) */
 export const ANIMATION_MS = { min: 500, max: 1600 } as const;
 /** 菌の体を押して株へ寄るのは、いまの倍率が株の視点のこの倍以下のときだけ(遺伝子を見ている途中で急に引かないように) */
@@ -79,6 +83,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
     let size = { width: 0, height: 0 };
     let frame = 0;
     let fitted = false;
+    let firstDrawn = false;
+    let drawCount = 0;
     let info: SceneInfo = { labels: [], notes: [], scaleBar: null };
     let hover: { strainId: string | null; labelKey: string | null } = { strainId: null, labelKey: null };
     const focusCtx = { strains, genes };
@@ -98,7 +104,16 @@ export function MapView({ bacteria, strains, genes }: Props) {
       const dpr = window.devicePixelRatio || 1;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const focusGeneId = focus.kind === "gene" ? focus.geneId : null;
+      const t0 = performance.now();
       info = drawScene(ctx, { bacteria, strains, genes, hover, focusGeneId }, camera, size);
+      // 性能の測定用(docs/PERFORMANCE.md): 1回の描画にかかった時間と、最初に描いた時刻
+      performance.measure(DRAW_MEASURE, { start: t0 });
+      // 記録がたまり続けないように、ときどき消す(測定は1回あたり数百コマなので足りる)
+      if (++drawCount % DRAW_MEASURE_KEEP === 0) performance.clearMeasures(DRAW_MEASURE);
+      if (!firstDrawn) {
+        firstDrawn = true;
+        performance.mark(FIRST_DRAW_MARK);
+      }
       publish(info);
       // 周辺の遺伝子: どこかの環で 1px あたりの塩基数が閾値以下になったら読み始める
       for (const b of bacteria)
@@ -145,31 +160,36 @@ export function MapView({ bacteria, strains, genes }: Props) {
       }
       const ul = labelsRef.current;
       if (ul) {
-        const items = [
-          ...info.labels.map((l) => {
-            const li = document.createElement("li");
-            li.textContent = l.symbols.join("、");
-            li.dataset.kind = "label";
-            li.dataset.text = l.text;
-            li.dataset.replicon = l.repliconId;
-            li.dataset.symbols = l.symbols.join(",");
-            li.dataset.starts = l.starts.join(",");
-            li.dataset.box = [l.box.x, l.box.y, l.box.width, l.box.height].join(",");
-            li.dataset.ringCenter = [l.ringCenter.x, l.ringCenter.y].join(",");
-            li.dataset.origin = l.neighborOnly ? "neighbor" : "detailed";
-            if (l.focused) li.dataset.focused = "true";
-            return li;
-          }),
-          ...info.notes.map((n) => {
-            const li = document.createElement("li");
-            li.textContent = n.text;
-            li.dataset.kind = "note";
-            li.dataset.replicon = n.repliconId;
-            li.dataset.pos = [n.x, n.y].join(",");
-            return li;
-          }),
+        // 毎コマ作り直すと、スマートフォンで重くなる(T7 の測定)。項目の数だけそろえて使い回し、
+        // 変わった中身だけを書き換える
+        const items: { text: string; data: Record<string, string> }[] = [
+          ...info.labels.map((l) => ({
+            text: l.symbols.join("、"),
+            data: {
+              kind: "label",
+              text: l.text,
+              replicon: l.repliconId,
+              symbols: l.symbols.join(","),
+              starts: l.starts.join(","),
+              box: [l.box.x, l.box.y, l.box.width, l.box.height].join(","),
+              ringCenter: [l.ringCenter.x, l.ringCenter.y].join(","),
+              origin: l.neighborOnly ? "neighbor" : "detailed",
+              ...(l.focused ? { focused: "true" } : {}),
+            },
+          })),
+          ...info.notes.map((n) => ({
+            text: n.text,
+            data: { kind: "note", replicon: n.repliconId, pos: [n.x, n.y].join(",") },
+          })),
         ];
-        ul.replaceChildren(...items);
+        while (ul.children.length > items.length) ul.lastElementChild!.remove();
+        while (ul.children.length < items.length) ul.appendChild(document.createElement("li"));
+        items.forEach((item, i) => {
+          const li = ul.children[i] as HTMLLIElement;
+          if (li.textContent !== item.text) li.textContent = item.text;
+          for (const k of Object.keys(li.dataset)) if (!(k in item.data)) delete li.dataset[k];
+          for (const [k, v] of Object.entries(item.data)) if (li.dataset[k] !== v) li.dataset[k] = v;
+        });
       }
     };
     const schedule = () => {

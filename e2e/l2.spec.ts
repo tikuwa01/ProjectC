@@ -1,95 +1,26 @@
 // 遺伝子のレベル(L2)と詳細パネルの画面のテスト(PLAN.md P2 T6、F-03、Q-13)。パソコンとスマートフォンの両方で流す。
 
 import { expect, type Page, test } from "@playwright/test";
+import {
+  bodyCenter,
+  camera as cameraOf,
+  chromosome,
+  focus,
+  isMobile,
+  labels,
+  MG,
+  MG_LENGTH as LENGTH,
+  open,
+  pixel as pixelAt,
+  pointOnChromosome as pointAt,
+  press,
+  settle,
+  waitLabel,
+} from "./helpers.js";
 
-const MG = "ecoli-k12-mg1655";
-const LENGTH = 4_641_652;
-
-const isMobile = (page: Page) => (page.viewportSize()?.width ?? 1000) < 600;
-
-async function open(page: Page, url = "/") {
-  const errors: string[] = [];
-  const neighborRequests: string[] = [];
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("request", (r) => r.url().includes("/neighbors/") && neighborRequests.push(r.url()));
-  await page.goto(url);
-  await expect(page.getByTestId("map")).toHaveAttribute("data-camera", /,/);
-  return { errors, neighborRequests };
-}
-
-async function settle(page: Page) {
-  await expect(page.getByTestId("map")).not.toHaveAttribute("data-animating", /.*/, { timeout: 5000 });
-  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-}
-
-const focus = (page: Page) => page.getByTestId("map").getAttribute("data-focus");
-const cameraText = (page: Page) => page.getByTestId("map").getAttribute("data-camera");
-
-async function body(page: Page) {
-  const [x, y, w, h] = await page
-    .locator(`li[data-strain="${MG}"]`)
-    .evaluate((li: HTMLElement) => (li.dataset.body ?? "").split(",").map(Number));
-  return { x: x! + w! / 2, y: y! + h! / 2 };
-}
-
-async function chromosome(page: Page) {
-  const [cx, cy, r] = await page
-    .locator(`li[data-strain="${MG}"]`)
-    .evaluate((li: HTMLElement) => (li.dataset.chromosome ?? "").split(",").map(Number));
-  return { cx: cx!, cy: cy!, r: r! };
-}
-
-interface Label {
-  symbols: string[];
-  origin: string;
-  x: number;
-  y: number;
-}
-
-async function labels(page: Page): Promise<Label[]> {
-  return page.locator('[data-testid="gene-labels"] li[data-kind="label"]').evaluateAll((lis: HTMLElement[]) =>
-    lis.map((li) => {
-      const [x, y, w, h] = (li.dataset.box ?? "").split(",").map(Number);
-      return {
-        symbols: (li.dataset.symbols ?? "").split(","),
-        origin: li.dataset.origin ?? "",
-        x: x! + w! / 2,
-        y: y! + h! / 2,
-      };
-    }),
-  );
-}
-
-async function waitLabel(page: Page, symbol: string) {
-  await expect
-    .poll(async () => (await labels(page)).some((l) => l.symbols.length === 1 && l.symbols[0] === symbol))
-    .toBe(true);
-  return (await labels(page)).find((l) => l.symbols.length === 1 && l.symbols[0] === symbol)!;
-}
-
-async function press(page: Page, p: { x: number; y: number }) {
-  if (isMobile(page)) await page.touchscreen.tap(p.x, p.y);
-  else await page.mouse.click(p.x, p.y);
-}
-
-/** 環の上の塩基 bp の位置(画面座標)。radiusOffset は環から外側への px */
-async function pointAt(page: Page, bp: number, radiusOffset = 0) {
-  const c = await chromosome(page);
-  const a = ((bp - 1) / LENGTH) * 2 * Math.PI;
-  return { x: c.cx + (c.r + radiusOffset) * Math.sin(a), y: c.cy - (c.r + radiusOffset) * Math.cos(a) };
-}
-
-async function pixel(page: Page, p: { x: number; y: number }): Promise<number[]> {
-  return page.getByTestId("map").evaluate(
-    (c: HTMLCanvasElement, [px, py]) => {
-      const dpr = window.devicePixelRatio || 1;
-      const d = c.getContext("2d")!.getImageData(Math.round(px! * dpr), Math.round(py! * dpr), 1, 1).data;
-      return [d[0]!, d[1]!, d[2]!];
-    },
-    [p.x, p.y],
-  );
-}
+const cameraText = async (page: Page) => JSON.stringify(await cameraOf(page));
+const body = (page: Page) => bodyCenter(page);
+const pixel = (page: Page, p: { x: number; y: number }) => pixelAt(page, p.x, p.y);
 
 const dark = (rgb: number[]) => rgb[0]! + rgb[1]! + rgb[2]! < 360;
 
