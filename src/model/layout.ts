@@ -37,6 +37,8 @@ export interface Box {
 export interface RingLayout {
   repliconId: string;
   kind: Replicon["kind"];
+  /** DNA 分子の名前(例「染色体」「pSYSA」)。プラスミドの環の中に出す(Q-18) */
+  name: string;
   present: boolean;
   /** 長さ(bp)。present: false の枠は null */
   length: number | null;
@@ -86,6 +88,7 @@ export function layoutStrain(strain: Strain): StrainRings {
   const ring = (r: Replicon, cx: number, cy: number, radius: number): RingLayout => ({
     repliconId: r.id,
     kind: r.kind,
+    name: r.name,
     present: r.present,
     length: r.present ? r.length : null,
     cx,

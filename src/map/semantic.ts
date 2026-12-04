@@ -57,3 +57,19 @@ export function visibleAngleRange(
   });
   return { from: normAngle(ref + Math.min(...rel)), to: normAngle(ref + Math.max(...rel)) };
 }
+
+/** 環の線(半径 radiusPx の円)が画面に一部でも入っているか(周辺の遺伝子を読むかの判断に使う。Q-18) */
+export function ringOnScreen(center: Point, radiusPx: number, viewport: Viewport): boolean {
+  const nx = Math.min(Math.max(center.x, 0), viewport.width);
+  const ny = Math.min(Math.max(center.y, 0), viewport.height);
+  const near = Math.hypot(center.x - nx, center.y - ny);
+  const far = Math.max(
+    ...[
+      [0, 0],
+      [viewport.width, 0],
+      [0, viewport.height],
+      [viewport.width, viewport.height],
+    ].map(([x, y]) => Math.hypot(center.x - x!, center.y - y!)),
+  );
+  return near <= radiusPx && radiusPx <= far;
+}

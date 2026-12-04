@@ -33,7 +33,11 @@ export interface GeneStore {
    */
   inArc(repliconId: string, fromBp: number, toBp: number): PlacedGene[];
   findById(id: string): Gene | undefined;
-  findByLocusTag(locusTag: string): Gene | undefined;
+  /**
+   * 遺伝子の番号で探す(Q-18)。大文字・小文字は区別しない。locusTag のほか refSeqLocusTag でも見つける。
+   * repliconIds を渡すと、その DNA 分子の遺伝子だけから探す(URL の遺伝子は株の中だけで探す。SPEC.md 4章)
+   */
+  findByLocusTag(locusTag: string, repliconIds?: ReadonlySet<string>): Gene | undefined;
   /** 位置のない遺伝子(地図には置けない。「位置不明」の一覧用) */
   unplaced(): readonly Gene[];
   size(): number;
@@ -52,7 +56,15 @@ export function createGeneStore(replicons: Replicon[]): GeneStore {
     if (isPresent(r)) index.set(r.id, { length: r.length, genes: [], segments: [], maxSegmentLength: 0, dirty: false });
   }
   const byId = new Map<string, Gene>();
-  const byLocusTag = new Map<string, Gene>();
+  /** 小文字にした番号 → 遺伝子(足した順。locusTag と refSeqLocusTag の両方で引ける) */
+  const byLocusTag = new Map<string, Gene[]>();
+  const indexTag = (tag: string | null | undefined, g: Gene) => {
+    if (!tag) return;
+    const k = tag.toLowerCase();
+    const list = byLocusTag.get(k);
+    if (!list) byLocusTag.set(k, [g]);
+    else if (!list.includes(g)) list.push(g);
+  };
   const unplaced: Gene[] = [];
 
   function rebuild(ix: RepliconIndex): void {
@@ -83,7 +95,8 @@ export function createGeneStore(replicons: Replicon[]): GeneStore {
       }
       for (const g of genes) {
         byId.set(g.id, g);
-        if (g.locusTag && !byLocusTag.has(g.locusTag)) byLocusTag.set(g.locusTag, g);
+        indexTag(g.locusTag, g);
+        indexTag(g.refSeqLocusTag, g);
         if (isPlaced(g)) {
           const ix = index.get(g.repliconId)!;
           ix.genes.push(g);
@@ -120,7 +133,12 @@ export function createGeneStore(replicons: Replicon[]): GeneStore {
     },
 
     findById: (id) => byId.get(id),
-    findByLocusTag: (tag) => byLocusTag.get(tag),
+    findByLocusTag(tag, repliconIds) {
+      const list = byLocusTag.get(tag.toLowerCase()) ?? [];
+      // その株でよく使う番号(locusTag)での一致を、RefSeq の番号での一致より先にする
+      const ok = list.filter((g) => !repliconIds || repliconIds.has(g.repliconId));
+      return ok.find((g) => g.locusTag?.toLowerCase() === tag.toLowerCase()) ?? ok[0];
+    },
     unplaced: () => unplaced,
     size: () => byId.size,
   };

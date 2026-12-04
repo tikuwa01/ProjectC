@@ -38,15 +38,18 @@ export function positionText(gene: Gene, replicon: Replicon | undefined): string
 interface Props {
   gene: Gene;
   replicon: Replicon | undefined;
+  /** 遺伝子の番号の呼び名(株ごと。例「b番号」「遺伝子番号(Kazusa)」。Q-18) */
+  locusTagLabel?: string | null;
   onClose: () => void;
 }
 
-export function GenePanel({ gene, replicon, onClose }: Props) {
+export function GenePanel({ gene, replicon, locusTagLabel, onClose }: Props) {
   const detailed = gene.origin !== "neighbor" ? gene : null;
   const pos = positionText(gene, replicon);
   const rows: [string, string | null][] = [
     ["説明", detailed?.description ?? null],
-    ["b番号", gene.locusTag],
+    [locusTagLabel ?? "遺伝子の番号", gene.locusTag],
+    ["RefSeq の番号", gene.refSeqLocusTag ?? null],
     ["位置", pos],
     ["DNA 分子", replicon?.name ?? null],
     ["UniProt", detailed?.uniprotId ?? null],

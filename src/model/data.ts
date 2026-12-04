@@ -2,7 +2,8 @@
 // 全遺伝子のファイル(data/generated/)はここで読まない(DESIGN.md 7.5。ビルド後の確認で混入を検出する)。
 // テスト専用の架空データ(tests/)も読まない(DESIGN.md 4.7)。
 
-import genesJson from "../../data/genes_initial.json";
+import mg1655Json from "../../data/genes_initial.json";
+import pcc6803Json from "../../data/genes_initial.synechocystis-pcc6803.json";
 import strainsJson from "../../data/strains.json";
 import { createGeneStore, type GeneStore } from "./geneStore";
 import { parseGenes, parseStrains } from "./load";
@@ -19,6 +20,9 @@ export function loadAppData(): AppData {
   const strains = parseStrains(strainsJson);
   const replicons = strains.flatMap((s) => s.replicons);
   const genes = createGeneStore(replicons);
-  genes.add(parseGenes(genesJson, replicons, { defaultRepliconId: MG1655_CHROMOSOME_ID }));
+  // MG1655 の初期データは染色体だけなので repliconId を持たない
+  genes.add(parseGenes(mg1655Json, replicons, { defaultRepliconId: MG1655_CHROMOSOME_ID }));
+  // PCC 6803(Q-18)はプラスミドの遺伝子があるので、各遺伝子が repliconId を持つ。id は株ごとに分ける
+  genes.add(parseGenes(pcc6803Json, replicons, { idPrefix: "init:synechocystis-pcc6803:" }));
   return { strains, genes };
 }

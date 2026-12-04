@@ -275,7 +275,8 @@ test.describe("F-04: MG1655 のプラスミド表示を開く → 「この株�
   test("株の視点で、点線の枠の下に文が描かれ、画面の中にある。さらに寄っても崩れない", async ({ page }) => {
     const { errors } = await open(page);
     await toStrain(page);
-    const note = page.locator('[data-testid="gene-labels"] li[data-kind="note"]');
+    // 隣の菌(PCC 6803)のプラスミドの名前も注記なので、MG1655 の分だけを見る
+    const note = page.locator(`[data-testid="gene-labels"] li[data-kind="note"][data-replicon^="${MG}:"]`);
     await expect(note).toHaveCount(1);
     await expect(note).toHaveText(NO_PLASMID);
     const rings = await page

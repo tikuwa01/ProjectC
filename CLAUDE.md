@@ -30,7 +30,7 @@
 - テスト: `npm test`(Vitest)
 - 型チェック: `npm run typecheck`
 - lint・整形の確認: `npm run lint`(ESLint と Prettier)
-- 遺伝子データの取得: `npm run fetch-genes -- <accession> [--curated data/genes_initial.json] [--offline]`(docs/DESIGN.md 7章)
+- 遺伝子データの取得: `npm run fetch-genes -- <accession> [--curated data/genes_initial.json] [--offline]`、株ごとは `npm run fetch-genes -- --strain <株の id> [--curated <初期データ>] [--offline]`(docs/DESIGN.md 7章・7.10)
 - 開発サーバー: `npm run dev`(Vite)
 - ビルド: `npm run build`(型チェック → vite build → 配信ファイルに全遺伝子・テスト専用データが混ざっていないかの確認。出力は dist/)
 - ビルド結果を手元で配る: `npm run preview`

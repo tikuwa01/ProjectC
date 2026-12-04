@@ -11,7 +11,7 @@ describe("MG1655 の初期20遺伝子", () => {
     const { store } = realData();
     const all = store.all(MG_CHR);
     expect(all).toHaveLength(20);
-    expect(store.size()).toBe(20);
+    expect(store.size()).toBe(40); // PCC 6803 の20件を含む(Q-18)
     expect(store.unplaced()).toHaveLength(0);
     const starts = all.map((g) => g.position.start);
     expect(starts).toEqual([...starts].sort((a, b) => a - b));
@@ -23,6 +23,15 @@ describe("MG1655 の初期20遺伝子", () => {
     expect(store.findByLocusTag("b0344")?.symbol).toBe("lacZ");
     expect(store.findById("init:groL")?.locusTag).toBe("b4143");
     expect(store.findByLocusTag("b9999")).toBeUndefined();
+  });
+
+  it("番号は大文字・小文字を区別せず、RefSeq の番号でも引ける。DNA 分子の集まりで絞れる(Q-18)", () => {
+    const { store } = realData();
+    expect(store.findByLocusTag("B0344")?.symbol).toBe("lacZ");
+    const gyrA = store.findByLocusTag("slr0417")!;
+    expect(store.findByLocusTag("SGL_RS14415")).toBe(gyrA);
+    expect(store.findByLocusTag("slr0417", new Set([MG_CHR]))).toBeUndefined();
+    expect(store.findByLocusTag("b0344", new Set(["synechocystis-pcc6803:chr"]))).toBeUndefined();
   });
 
   it("lac の範囲(361926〜367510)を引くと lacY・lacZ・lacI の3件", () => {

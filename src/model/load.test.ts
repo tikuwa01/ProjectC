@@ -22,24 +22,39 @@ const gene = (over: Record<string, unknown> = {}) => ({
 });
 
 describe("本物のデータ", () => {
-  it("株は MG1655 と準備中の枠2つ、displayOrder の順", () => {
+  it("株は MG1655、PCC 6803、準備中の枠1つ、displayOrder の順(Q-18)", () => {
     const { strains } = realData();
     expect(strains.map((s) => [s.id, s.available])).toEqual([
       ["ecoli-k12-mg1655", true],
-      ["placeholder-1", false],
+      ["synechocystis-pcc6803", true],
       ["placeholder-2", false],
     ]);
-    expect(strains[1]!.displayName).toBe("準備中");
-    expect(strains[1]!.replicons).toEqual([]);
+    expect(strains[0]!.locusTagLabel).toBe("b番号");
+    expect(strains[1]!.locusTagLabel).toBe("遺伝子番号(Kazusa)");
+    expect(strains[1]!.replicons.map((r) => r.name)).toEqual(["染色体", "pSYSM", "pSYSX", "pSYSA", "pSYSG"]);
+    expect(strains[2]!.displayName).toBe("準備中");
+    expect(strains[2]!.replicons).toEqual([]);
   });
 
-  it("初期20遺伝子が染色体に入り、id は init:<symbol>", () => {
-    const { genes } = realData();
+  it("MG1655 の初期20遺伝子が染色体に入り、id は init:<symbol>", () => {
+    const all = realData().genes;
+    expect(all).toHaveLength(40);
+    const genes = all.filter((g) => g.repliconId === "ecoli-k12-mg1655:chr");
     expect(genes).toHaveLength(20);
-    expect(genes.every((g) => g.repliconId === "ecoli-k12-mg1655:chr" && g.position !== null)).toBe(true);
+    expect(all.every((g) => g.position !== null && g.origin === "initial")).toBe(true);
     const lacZ = genes.find((g) => g.symbol === "lacZ")!;
     expect(lacZ).toMatchObject({ id: "init:lacZ", locusTag: "b0344", origin: "initial", uniprotId: "P00722" });
     expect(lacZ.position).toEqual({ start: 363231, end: 366305, strand: "-" });
+  });
+
+  it("PCC 6803 の初期遺伝子は repliconId・refSeqLocusTag を持ち、id は株ごとに分かれる(Q-18)", () => {
+    const recD2 = realData().genes.find((g) => g.locusTag === "sll7106")!;
+    expect(recD2).toMatchObject({
+      id: "init:synechocystis-pcc6803:recD2",
+      repliconId: "synechocystis-pcc6803:pSYSA",
+      refSeqLocusTag: "SGL_RS00625",
+      uniprotCheck: "verified",
+    });
   });
 
   it("架空データが読める(3本の DNA 分子、11遺伝子)", () => {
@@ -88,6 +103,7 @@ describe("合わないデータはエラーにする", () => {
       repliconId: chr.id,
       symbol: "nbrA",
       locusTag: null,
+      refSeqLocusTag: null,
       synonyms: [],
       position: { start: 1, end: 5, strand: "-" },
       origin: "neighbor",

@@ -20,6 +20,7 @@ import type { BacteriumLayout } from "../model/layout";
 import { createNeighborLoader, NEIGHBORS_LOAD_BP_PER_PX } from "../model/neighbors";
 import type { Gene, Strain } from "../model/types";
 import { type Camera, type Point, screenToWorld, unionBoxes, worldToScreen, ZOOM_RANGE } from "./camera";
+import { ringOnScreen } from "./semantic";
 import type { DrawnLabel } from "./drawGenes";
 import { drawScene, type SceneInfo } from "./drawScene";
 import { GenePanel, panelInsets } from "./GenePanel";
@@ -115,10 +116,16 @@ export function MapView({ bacteria, strains, genes }: Props) {
         performance.mark(FIRST_DRAW_MARK);
       }
       publish(info);
-      // 周辺の遺伝子: どこかの環で 1px あたりの塩基数が閾値以下になったら読み始める
+      // 周辺の遺伝子: 画面に見えている環で 1px あたりの塩基数が閾値以下になったら読み始める
+      // (見えていない隣の菌の分は読まない。Q-18 で株が2つになったため)
       for (const b of bacteria)
         for (const r of b.rings)
-          if (r.present && r.length !== null && bpPerPx(r.length, r.r * camera.k) <= NEIGHBORS_LOAD_BP_PER_PX)
+          if (
+            r.present &&
+            r.length !== null &&
+            bpPerPx(r.length, r.r * camera.k) <= NEIGHBORS_LOAD_BP_PER_PX &&
+            ringOnScreen(worldToScreen(camera, { x: r.cx, y: r.cy }), r.r * camera.k, size)
+          )
             neighbors.request(r.repliconId);
       // テストと読み上げ用: カメラと、各細菌の画面上の位置
       canvas.dataset.camera = `${camera.x},${camera.y},${camera.k}`;
@@ -442,9 +449,10 @@ export function MapView({ bacteria, strains, genes }: Props) {
   const names = new Map(strains.map((s) => [s.id, s.displayName]));
   const parent = parentFocus(focusUi);
   const backLabel = parent.kind === "strain" ? (names.get(parent.strainId) ?? parent.strainId) : "一覧";
-  const panelReplicon = panelGene
-    ? strains.flatMap((s) => s.replicons).find((r) => r.id === panelGene.repliconId)
+  const panelStrain = panelGene
+    ? strains.find((s) => s.replicons.some((r) => r.id === panelGene.repliconId))
     : undefined;
+  const panelReplicon = panelStrain?.replicons.find((r) => r.id === panelGene?.repliconId);
 
   return (
     <>
@@ -473,6 +481,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
           key={panelGene.id}
           gene={panelGene}
           replicon={panelReplicon}
+          locusTagLabel={panelStrain?.locusTagLabel ?? null}
           onClose={() => closePanelRef.current()}
         />
       )}

@@ -112,7 +112,8 @@ test("MG1655 の L1: 初期20遺伝子のラベル、プラスミドなし(F-04)
   expect(cyclicOrderMatches(ls)).toBe(true);
 
   // F-04: プラスミドの枠の下に「この株にはプラスミドなし」
-  const note = page.locator('[data-testid="gene-labels"] li[data-kind="note"]');
+  // 隣の菌(PCC 6803)のプラスミドの名前も注記なので、MG1655 の分だけを見る
+  const note = page.locator(`[data-testid="gene-labels"] li[data-kind="note"][data-replicon^="${MG}:"]`);
   await expect(note).toHaveCount(1);
   await expect(note).toHaveText("この株にはプラスミドなし");
   const [nx, ny] = ((await note.getAttribute("data-pos")) ?? "").split(",").map(Number);
@@ -188,7 +189,10 @@ test("テスト専用ページ: 架空のプラスミド2本が重ならず、�
     const mine = ls.filter((l) => l.replicon === id);
     if (mine.length > 1) expect(cyclicOrderMatches(mine), id).toBe(true);
   }
-  await expect(page.locator('[data-testid="gene-labels"] li[data-kind="note"]')).toHaveCount(0);
+  // 「プラスミドなし」は出ない(Q-18 から、プラスミドの環の中に名前が出る)
+  await expect(
+    page.locator('[data-testid="gene-labels"] li[data-kind="note"]').filter({ hasText: "プラスミドなし" }),
+  ).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("fictional-plasmids.png") });
   expect(errors).toEqual([]);
 });

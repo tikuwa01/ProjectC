@@ -9,6 +9,8 @@ export interface CuratedDoc {
 
 export interface CuratedGene {
   symbol: string;
+  /** プラスミドの遺伝子がある株では必須(DESIGN.md 7.10) */
+  repliconId?: string;
   uniprotId?: string | null;
   locusTag?: string | null;
   [key: string]: unknown;
@@ -34,18 +36,50 @@ export const MACHINE_KEYS = [
   "checkNotes",
 ] as const;
 
+/** 1本の DNA 分子の、機械で作った遺伝子 */
+export interface CuratedSource {
+  generated: GeneratedGene[];
+  failedTags: ReadonlySet<string>;
+  /** 例 "NC_000913.3 / 2026-12-03" */
+  positionSource: string;
+}
+
+/** DNA 分子1本だけの株(MG1655)。人のデータの遺伝子は、すべてこの DNA 分子のもの */
 export function applyToCurated(
   doc: CuratedDoc,
   generated: GeneratedGene[],
   failedTags: ReadonlySet<string>,
   positionSource: string,
 ): CuratedResult {
+  return applyWith(doc, () => ({ generated, failedTags, positionSource }));
+}
+
+/** DNA 分子が複数の株。人のデータの各遺伝子の repliconId で、どの DNA 分子かを決める */
+export function applyToCuratedByReplicon(doc: CuratedDoc, sources: ReadonlyMap<string, CuratedSource>): CuratedResult {
+  return applyWith(doc, (cg) => {
+    if (!cg.repliconId) return "repliconId がありません";
+    return sources.get(cg.repliconId) ?? `DNA 分子 ${cg.repliconId} を取得していません`;
+  });
+}
+
+function applyWith(doc: CuratedDoc, sourceOf: (cg: CuratedGene) => CuratedSource | string): CuratedResult {
   const failures: string[] = [];
   const notes: string[] = [];
   const matched: CuratedResult["matched"] = [];
 
-  const byTag = new Map(generated.map((g) => [g.locusTag, g]));
+  const indexes = new Map<CuratedSource, Map<string, GeneratedGene>>();
   const genes = doc.genes.map((cg) => {
+    const src = sourceOf(cg);
+    if (typeof src === "string") {
+      failures.push(`${cg.symbol}: ${src}`);
+      return cg;
+    }
+    const { generated, failedTags, positionSource } = src;
+    let byTag = indexes.get(src);
+    if (!byTag) {
+      byTag = new Map(generated.map((g) => [g.locusTag, g]));
+      indexes.set(src, byTag);
+    }
     const found = findGene(cg, generated, byTag);
     if (typeof found === "string") {
       failures.push(`${cg.symbol}: ${found}`);
@@ -74,7 +108,7 @@ export function applyToCurated(
     if (g.segments) position.segments = g.segments;
     if (g.partial) position.partial = true;
 
-    const values: Record<(typeof MACHINE_KEYS)[number], unknown> = {
+    const values: Record<(typeof MACHINE_KEYS)[number], unknown> & { refSeqLocusTag?: string } = {
       locusTag: g.locusTag,
       synonyms: g.synonyms,
       position,
@@ -91,6 +125,9 @@ export function applyToCurated(
     for (const k of MACHINE_KEYS) {
       if (!(k in out)) out[k] = values[k];
     }
+    // RefSeq の番号が別にある株だけ(DESIGN.md 7.10)
+    if (g.refSeqLocusTag) out.refSeqLocusTag = g.refSeqLocusTag;
+    else delete out.refSeqLocusTag;
     return out as CuratedGene;
   });
 

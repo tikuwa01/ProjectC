@@ -8,6 +8,8 @@ export type Check = "verified" | "unchecked";
 
 export interface GeneratedGene {
   locusTag: string;
+  /** NCBI の /locus_tag。locusTag と違う株だけ(DESIGN.md 7.10) */
+  refSeqLocusTag?: string;
   symbol: string | null;
   synonyms: string[];
   start: number;
@@ -34,19 +36,80 @@ export interface VerifiedGene {
 }
 
 export const NOTE_NO_UNIPROT = "UniProt の対応なし(NCBI の CDS に UniProt の番号が載っていない)";
+export const NOTE_NO_UNIPROT_OLN = "UniProt の対応なし(この生物の UniProt の Ordered locus names にこの番号がない)";
 
 /**
- * @param lineage GenBank の生物(taxon)とその祖先の分類番号。UniProt の生物がこの中にあれば (c) は合格
+ * UniProt の番号をどこから得たか(DESIGN.md 7.10)。
+ * - ncbi: NCBI の CDS の /db_xref(道 A、MG1655)
+ * - uniprot-oln: UniProt 側の Ordered locus names を遺伝子の番号で引いた(道 B、PCC 6803)
+ */
+export type XrefSource = "ncbi" | "uniprot-oln";
+
+/**
+ * 道 B: その生物の UniProt の項目から、遺伝子の番号ごとの候補(reviewed を先、次に番号の順)を作る。
+ * reviewed の候補が2つ以上ある番号は ambiguous に入れる(照合失敗にする)。
+ */
+export function xrefsByOrderedLocus(entries: Iterable<UniProtEntry>): {
+  xrefs: Map<string, string[]>;
+  ambiguous: Set<string>;
+} {
+  const byTag = new Map<string, UniProtEntry[]>();
+  for (const e of entries) {
+    for (const t of new Set(e.orderedLocusNames)) {
+      const list = byTag.get(t) ?? [];
+      list.push(e);
+      byTag.set(t, list);
+    }
+  }
+  const xrefs = new Map<string, string[]>();
+  const ambiguous = new Set<string>();
+  for (const [t, list] of byTag) {
+    list.sort((a, b) =>
+      a.reviewed !== b.reviewed
+        ? a.reviewed
+          ? -1
+          : 1
+        : a.accession < b.accession
+          ? -1
+          : a.accession > b.accession
+            ? 1
+            : 0,
+    );
+    xrefs.set(
+      t,
+      list.map((e) => e.accession),
+    );
+    if (list.filter((e) => e.reviewed).length > 1) ambiguous.add(t);
+  }
+  return { xrefs, ambiguous };
+}
+
+export interface VerifyOptions {
+  source?: XrefSource;
+  /** 道 B で、reviewed の候補が2つ以上あった */
+  ambiguous?: boolean;
+}
+
+/**
+ * @param lineage GenBank の生物(taxon)とその祖先の分類番号(UniProt の生物がこの中にあれば (c) は合格)、
+ *   または (c) を判断する関数(亜株を許すときなど。DESIGN.md 7.10)
  */
 export function verifyGene(
   g: ParsedGene,
   entries: Map<string, UniProtEntry>,
-  lineage: ReadonlySet<number>,
+  lineage: ReadonlySet<number> | ((taxonId: number) => boolean),
+  opts: VerifyOptions = {},
 ): VerifiedGene {
+  const source = opts.source ?? "ncbi";
+  const taxonOk = typeof lineage === "function" ? lineage : (t: number) => lineage.has(t);
   const notes: string[] = [];
   const uniprotId = g.uniprotXrefs[0] ?? null;
   if (g.uniprotXrefs.length > 1) {
-    notes.push(`NCBI に UniProt の番号が複数あります(${g.uniprotXrefs.join(", ")})。最初のものを使います`);
+    notes.push(
+      source === "ncbi"
+        ? `NCBI に UniProt の番号が複数あります(${g.uniprotXrefs.join(", ")})。最初のものを使います`
+        : `UniProt に ${g.locusTag} の項目が複数あります(${g.uniprotXrefs.join(", ")})。reviewed を先に、最初のものを使います`,
+    );
   }
 
   let uniprotCheck: Check = "unchecked";
@@ -54,11 +117,13 @@ export function verifyGene(
   let nameMismatch = false;
 
   if (uniprotId === null) {
-    notes.push(NOTE_NO_UNIPROT);
+    notes.push(source === "ncbi" ? NOTE_NO_UNIPROT : NOTE_NO_UNIPROT_OLN);
     status = "no-uniprot";
   } else {
     const e = entries.get(uniprotId);
     const failures: string[] = [];
+    if (opts.ambiguous)
+      failures.push(`(b) UniProt の reviewed の項目のうち、${g.locusTag} を持つものが2つ以上あります`);
     if (!e) {
       failures.push(`(a) UniProt に ${uniprotId} が見つかりません(古い番号の可能性)`);
     } else {
@@ -67,7 +132,7 @@ export function verifyGene(
           `(b) UniProt ${uniprotId} の Ordered locus names に ${g.locusTag} がありません(${e.orderedLocusNames.join(", ") || "なし"})`,
         );
       }
-      if (e.taxonId === null || !lineage.has(e.taxonId)) {
+      if (e.taxonId === null || !taxonOk(e.taxonId)) {
         failures.push(`(c) 生物種が合いません(UniProt の taxon ${e.taxonId ?? "なし"})`);
       }
       const ncbiNames = [g.symbol, ...g.synonyms].filter((x): x is string => !!x).map((x) => x.toLowerCase());
@@ -96,6 +161,7 @@ export function verifyGene(
 
   const gene: GeneratedGene = {
     locusTag: g.locusTag,
+    ...(g.refSeqLocusTag ? { refSeqLocusTag: g.refSeqLocusTag } : {}),
     symbol: g.symbol,
     synonyms: g.synonyms,
     start: g.position.start,
