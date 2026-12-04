@@ -189,6 +189,9 @@ test.describe("履歴と「戻る」", () => {
     await expect.poll(() => focus(page)).toBe(`strain:${MG}`);
     await expect(page.getByTestId("map-message")).toHaveText("この遺伝子は見つかりませんでした");
     await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}$`));
+    // カメラも株のレベルまで寄っている
+    await settle(page);
+    expect((await chromosome(page)).r).toBeGreaterThanOrEqual(80);
 
     await open(page, "/?strain=nope&gene=b0344");
     expect(await focus(page)).toBe("list");
@@ -274,4 +277,37 @@ test("アニメーション中にドラッグ(スマートフォンはなぞる)
   expect((await camera(page)).k).toBe(k1);
   // 注目点は株のまま(自由なパン・ズームでは変えない)
   expect(await focus(page)).toBe(`strain:${MG}`);
+});
+
+test.describe("URL から開いたとき(アニメーションあり)", () => {
+  test("見つからない遺伝子の URL でも、メッセージを出して株のレベルまで寄る", async ({ page }) => {
+    // 比べる相手: 株の URL を開いたときの視点
+    await open(page, `/?strain=${MG}`);
+    await settle(page);
+    const strainView = await camera(page);
+
+    const errors = await open(page, `/?strain=${MG}&gene=b9999`);
+    await expect(page.getByTestId("map-message")).toHaveText("この遺伝子は見つかりませんでした");
+    await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}$`));
+    expect(await focus(page)).toBe(`strain:${MG}`);
+    await settle(page);
+    const c = await camera(page);
+    expect(c.k / c.fitK).toBeGreaterThan(1.5);
+    expect(c.k).toBeCloseTo(strainView.k, 3);
+    expect(c.x).toBeCloseTo(strainView.x, 1);
+    expect(c.y).toBeCloseTo(strainView.y, 1);
+    expect((await chromosome(page)).r).toBeGreaterThanOrEqual(80);
+    await expect(page.locator('[data-testid="gene-labels"] li[data-kind="label"]').first()).toBeAttached();
+    await expect(page.getByTestId("back")).toHaveText(/一覧/);
+    expect(errors).toEqual([]);
+  });
+
+  test("遺伝子の URL を開くと、一覧からその遺伝子まで寄る", async ({ page }) => {
+    await open(page, `/?strain=${MG}&gene=b0344`);
+    await expect(page.getByTestId("map")).toHaveAttribute("data-animating", "true");
+    await settle(page);
+    expect(await focus(page)).toMatch(/^gene:/);
+    expect(await ringThroughCenter(page)).toBeLessThan(3);
+    await expect(page.getByTestId("scale-bar")).toHaveText(/^\d+ (bp|kbp)/);
+  });
 });

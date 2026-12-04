@@ -166,6 +166,9 @@ export function MapView({ bacteria, strains, genes }: Props) {
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
       if (width === 0 || height === 0) return;
+      // 大きさが変わっていなければ何もしない。ResizeObserver は監視を始めた直後にも1回呼ぶので、
+      // ここでカメラを置き直すと、URL から開いたときの寄るアニメーションが止まってしまう
+      if (fitted && width === size.width && height === size.height) return;
       const dpr = window.devicePixelRatio || 1;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
@@ -186,6 +189,9 @@ export function MapView({ bacteria, strains, genes }: Props) {
         // URL から開いたとき: 一覧から目的の視点へ短いアニメーションで寄る(SPEC.md 4章)
         if (focus.kind !== "list") animateTo(viewFor(focus));
         if (initial.geneNotFound) show({ x: width / 2, y: 96 }, GENE_NOT_FOUND_MESSAGE);
+      } else if (canvas.dataset.animating) {
+        // 寄っている途中で大きさが変わったら、新しい大きさでの注目点の視点へ寄り直す
+        animateTo(viewFor(focus));
       } else {
         // 画面の中心にあった場所を、新しい画面の中心に保つ
         setCamera({ k: camera.k, x: width / 2 - prevCenter.x * camera.k, y: height / 2 - prevCenter.y * camera.k });
