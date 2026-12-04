@@ -1,0 +1,12 @@
+// Cloudflare Workers(静的アセット)の設定。手順は docs/PREVIEW.md
+{
+  "name": "projectc",
+  "compatibility_date": "2026-12-04",
+  // npm run build の出力(配信ファイルの確認を通ったもの)だけを公開する
+  "assets": {
+    "directory": "./dist",
+  },
+  // 本番の workers.dev のURLと、ブランチごとのプレビューのURLを有効にする(省略時の警告を消すため明示)
+  "workers_dev": true,
+  "preview_urls": true,
+}

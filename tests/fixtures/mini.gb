@@ -1,0 +1,58 @@
+LOCUS       TEST000001              1000 bp    DNA     circular CON 02-SEP-2026
+DEFINITION  Test organism, complete genome.
+ACCESSION   TEST000001
+VERSION     TEST000001.1
+FEATURES             Location/Qualifiers
+     source          1..1000
+                     /organism="Test organism"
+                     /db_xref="taxon:511145"
+     gene            10..99
+                     /gene="aaaA"
+                     /locus_tag="b0001"
+                     /gene_synonym="ECK0001; aaaX"
+     CDS             10..99
+                     /gene="aaaA"
+                     /locus_tag="b0001"
+                     /product="first protein with a
+                     long name"
+                     /protein_id="NP_000001.1"
+                     /db_xref="UniProtKB/Swiss-Prot:P00001"
+                     /translation="MKV
+                     LLA"
+     gene            complement(200..299)
+                     /gene="bbbB"
+                     /locus_tag="b0002"
+     CDS             complement(200..299)
+                     /gene="bbbB"
+                     /locus_tag="b0002"
+                     /product="second protein"
+                     /protein_id="NP_000002.1"
+                     /db_xref="UniProtKB/Swiss-Prot:P00002"
+     gene            300..420
+                     /gene="cccC"
+                     /locus_tag="b0003"
+     CDS             join(300..350,350..420)
+                     /gene="cccC"
+                     /locus_tag="b0003"
+                     /product="frameshift protein"
+                     /db_xref="UniProtKB/Swiss-Prot:P00003"
+     gene            500..580
+                     /gene="dddD"
+                     /locus_tag="b0004"
+                     /pseudo
+     gene            600..680
+                     /gene="rrsA"
+                     /locus_tag="b0005"
+     rRNA            600..680
+                     /gene="rrsA"
+                     /locus_tag="b0005"
+                     /product="16S ribosomal RNA"
+     gene            <700..>750
+                     /gene="eeeE"
+                     /locus_tag="b0006"
+     gene            join(951..1000,
+                     1..40)
+                     /gene="fffF"
+                     /locus_tag="b0007"
+CONTIG      join(TEST000001.1:1..1000)
+//

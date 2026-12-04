@@ -27,4 +27,12 @@
 8. このファイルは短く保つ。長い説明は docs/ に書き、ここからはファイル名で指す。
 
 ## コマンド
-(技術スタックが決まったら追記する: 開発サーバー、テスト、lint、ビルド)
+- テスト: `npm test`(Vitest)
+- 型チェック: `npm run typecheck`
+- lint・整形の確認: `npm run lint`(ESLint と Prettier)
+- 遺伝子データの取得: `npm run fetch-genes -- <accession> [--curated data/genes_initial.json] [--offline]`(docs/DESIGN.md 7章)
+- 開発サーバー: `npm run dev`(Vite)
+- ビルド: `npm run build`(型チェック → vite build → 配信ファイルに全遺伝子・テスト専用データが混ざっていないかの確認。出力は dist/)
+- ビルド結果を手元で配る: `npm run preview`
+- 画面のテスト: `npm run test:e2e`(Playwright。ビルドしてパソコンとスマートフォンの画面サイズで試す)
+- プレビューの公開: push すると Cloudflare Workers(静的アセット、wrangler.jsonc)が自動で公開する(docs/PREVIEW.md)

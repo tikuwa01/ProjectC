@@ -1,0 +1,25 @@
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #f9fafb;
+  font-family: system-ui, sans-serif;
+}
+
+.map {
+  display: block;
+  width: 100vw;
+  height: 100dvh;
+  touch-action: none;
+}
+
+.build-info {
+  position: fixed;
+  right: 8px;
+  bottom: calc(6px + env(safe-area-inset-bottom));
+  font-size: 11px;
+  color: #9ca3af;
+  pointer-events: none;
+}
