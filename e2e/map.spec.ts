@@ -1,48 +1,9 @@
 // 細菌一覧(L0)と、自由なパン・ズーム(F-02)の画面のテスト。パソコンとスマートフォン(タッチ)の両方で流す。
 
-import { type CDPSession, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+import { bodyRect as body, camera, chromosome, isMobile, open as openPage, pixel, swipe, pinch } from "./helpers.js";
 
 const MESSAGE = "この細菌のデータは準備中です";
-
-interface Cam {
-  x: number;
-  y: number;
-  k: number;
-  fitK: number;
-}
-
-async function camera(page: Page): Promise<Cam> {
-  return page.getByTestId("map").evaluate((c: HTMLCanvasElement) => {
-    const [x, y, k] = (c.dataset.camera ?? "").split(",").map(Number);
-    return { x: x!, y: y!, k: k!, fitK: Number(c.dataset.fitK) };
-  });
-}
-
-/** 細菌の体の画面上の矩形 [x, y, w, h] */
-async function body(page: Page, strain: string): Promise<number[]> {
-  return page
-    .locator(`li[data-strain="${strain}"]`)
-    .evaluate((li: HTMLElement) => (li.dataset.body ?? "").split(",").map(Number));
-}
-
-/** 染色体の環の画面上の中心と半径 [cx, cy, r] */
-async function chromosome(page: Page): Promise<number[]> {
-  return page
-    .locator('li[data-strain="ecoli-k12-mg1655"]')
-    .evaluate((li: HTMLElement) => (li.dataset.chromosome ?? "").split(",").map(Number));
-}
-
-/** キャンバスの1点(CSS px)の色 [r, g, b] */
-async function pixel(page: Page, x: number, y: number): Promise<number[]> {
-  return page.getByTestId("map").evaluate(
-    (c: HTMLCanvasElement, [px, py]) => {
-      const dpr = window.devicePixelRatio || 1;
-      const d = c.getContext("2d")!.getImageData(Math.round(px! * dpr), Math.round(py! * dpr), 1, 1).data;
-      return [d[0]!, d[1]!, d[2]!];
-    },
-    [x, y],
-  );
-}
 
 /** 縦の短い範囲に、環の線(暗い色)があるか */
 async function darkLineNear(page: Page, x: number, y: number, range = 4): Promise<boolean> {
@@ -53,45 +14,7 @@ async function darkLineNear(page: Page, x: number, y: number, range = 4): Promis
   return false;
 }
 
-async function open(page: Page): Promise<string[]> {
-  const errors: string[] = [];
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/");
-  await expect(page.getByTestId("map")).toHaveAttribute("data-camera", /,/);
-  return errors;
-}
-
-async function touch(
-  cdp: CDPSession,
-  type: "touchStart" | "touchMove" | "touchEnd",
-  points: { x: number; y: number }[],
-) {
-  await cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points.map((p, id) => ({ ...p, id })) });
-}
-
-/** 1本指でなぞる */
-async function swipe(page: Page, from: { x: number; y: number }, dx: number, dy: number) {
-  const cdp = await page.context().newCDPSession(page);
-  await touch(cdp, "touchStart", [from]);
-  for (let i = 1; i <= 10; i++)
-    await touch(cdp, "touchMove", [{ x: from.x + (dx * i) / 10, y: from.y + (dy * i) / 10 }]);
-  await touch(cdp, "touchEnd", []);
-}
-
-/** 2本指のピンチ(center を中心に、指の間隔を from から to へ) */
-async function pinch(page: Page, center: { x: number; y: number }, from: number, to: number) {
-  const cdp = await page.context().newCDPSession(page);
-  const pts = (d: number) => [
-    { x: center.x - d / 2, y: center.y },
-    { x: center.x + d / 2, y: center.y },
-  ];
-  await touch(cdp, "touchStart", pts(from));
-  for (let i = 1; i <= 10; i++) await touch(cdp, "touchMove", pts(from + ((to - from) * i) / 10));
-  await touch(cdp, "touchEnd", []);
-}
-
-const isMobile = (page: Page) => page.context().browser() !== null && (page.viewportSize()?.width ?? 1000) < 600;
+const open = async (page: Page) => (await openPage(page)).errors;
 
 test("一覧(L0): 3匹が画面に収まり、MG1655 と準備中の枠が描かれる", async ({ page }) => {
   const errors = await open(page);
@@ -108,8 +31,8 @@ test("一覧(L0): 3匹が画面に収まり、MG1655 と準備中の枠が描か
     expect(await pixel(page, x! + w! * 0.75, y! + h! * 0.2)).not.toEqual(background);
   }
   // MG1655 の環の線が描かれている(環の上端)
-  const [cx, cy, r] = await chromosome(page);
-  expect(await darkLineNear(page, cx!, cy! - r!)).toBe(true);
+  const { cx, cy, r } = await chromosome(page);
+  expect(await darkLineNear(page, cx, cy - r)).toBe(true);
   expect(errors).toEqual([]);
 });
 
@@ -160,25 +83,25 @@ test("1万倍・最大倍率(3万倍)まで拡大しても、環の線が正し�
   };
   const zoomOnRing = async () => {
     // 環の上端にカーソルを置き直してから拡大する(カーソルは整数の px なので、毎回置き直す)
-    const [cx, cy, r] = await chromosome(page);
-    await page.mouse.move(Math.round(cx!), Math.round(cy! - r!));
+    const { cx, cy, r } = await chromosome(page);
+    await page.mouse.move(Math.round(cx), Math.round(cy - r));
     const k = (await camera(page)).k;
     await page.mouse.wheel(0, -1000);
     await expect.poll(async () => (await camera(page)).k).not.toBe(k);
   };
   const checkRing = async () => {
-    const [cx, cy, r] = await chromosome(page);
+    const { cx, cy, r } = await chromosome(page);
     const vp = page.viewportSize()!;
     // 画面の左・真ん中・右で、円の式から計算した位置に線がある(曲がり具合も含めて)
     for (const x of [vp.width * 0.1, vp.width * 0.5, vp.width * 0.9]) {
-      const dx = x - cx!;
-      const y = cy! - Math.sqrt(r! * r! - dx * dx);
+      const dx = x - cx;
+      const y = cy - Math.sqrt(r * r - dx * dx);
       expect(y).toBeGreaterThan(0);
       expect(y).toBeLessThan(vp.height);
       expect(await darkLineNear(page, x, y)).toBe(true);
     }
     // 線から離れた場所には線がない(体の塗りの色)
-    expect(await darkLineNear(page, cx!, cy! - r! + 40, 2)).toBe(false);
+    expect(await darkLineNear(page, cx, cy - r + 40, 2)).toBe(false);
   };
 
   while ((await rel()) < 10_000) await zoomOnRing();

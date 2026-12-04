@@ -35,4 +35,5 @@
 - ビルド: `npm run build`(型チェック → vite build → 配信ファイルに全遺伝子・テスト専用データが混ざっていないかの確認。出力は dist/)
 - ビルド結果を手元で配る: `npm run preview`
 - 画面のテスト: `npm run test:e2e`(Playwright。ビルドしてパソコンとスマートフォンの画面サイズで試す)
+- 性能の測定: `npm run perf`(最初の表示とパン・ズームのなめらかさ。結果は docs/PERFORMANCE.md)
 - プレビューの公開: push すると Cloudflare Workers(静的アセット、wrangler.jsonc)が自動で公開する(docs/PREVIEW.md)

@@ -2,97 +2,33 @@
 // パソコン(マウス)とスマートフォン(タッチ)の両方で流す。
 
 import { expect, type Page, test } from "@playwright/test";
+import {
+  bodyCenter,
+  camera,
+  chromosome,
+  focus,
+  freeArea,
+  isMobile,
+  MG,
+  open as openPage,
+  press,
+  pressTwice,
+  settle,
+  waitLabel as waitLabelBy,
+} from "./helpers.js";
 
-const MG = "ecoli-k12-mg1655";
 const PLACEHOLDER = "placeholder-1";
 
-const isMobile = (page: Page) => (page.viewportSize()?.width ?? 1000) < 600;
+const open = async (page: Page, url = "/") => (await openPage(page, url)).errors;
+const body = (page: Page, strain: string) => bodyCenter(page, strain);
 
-async function open(page: Page, url = "/"): Promise<string[]> {
-  const errors: string[] = [];
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(url);
-  await expect(page.getByTestId("map")).toHaveAttribute("data-camera", /,/);
-  return errors;
-}
+const waitLabel = (page: Page, match: (symbols: string[]) => boolean) => waitLabelBy(page, match);
 
-async function camera(page: Page) {
-  return page.getByTestId("map").evaluate((c: HTMLCanvasElement) => {
-    const [x, y, k] = (c.dataset.camera ?? "").split(",").map(Number);
-    return { x: x!, y: y!, k: k!, fitK: Number(c.dataset.fitK) };
-  });
-}
-
-/** アニメーションが終わり、描き直し(次のコマ)が済むまで待つ */
-async function settle(page: Page) {
-  await expect(page.getByTestId("map")).not.toHaveAttribute("data-animating", /.*/, { timeout: 5000 });
-  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-}
-
-async function focus(page: Page) {
-  return page.getByTestId("map").getAttribute("data-focus");
-}
-
-async function body(page: Page, strain: string) {
-  const [x, y, w, h] = await page
-    .locator(`li[data-strain="${strain}"]`)
-    .evaluate((li: HTMLElement) => (li.dataset.body ?? "").split(",").map(Number));
-  return { x: x! + w! / 2, y: y! + h! / 2 };
-}
-
-async function chromosome(page: Page) {
-  const [cx, cy, r] = await page
-    .locator(`li[data-strain="${MG}"]`)
-    .evaluate((li: HTMLElement) => (li.dataset.chromosome ?? "").split(",").map(Number));
-  return { cx: cx!, cy: cy!, r: r! };
-}
-
-/** 遺伝子のラベル(symbols で探す)の中心 */
-async function labelCenter(page: Page, match: (symbols: string[]) => boolean) {
-  const labels = await page
-    .locator('[data-testid="gene-labels"] li[data-kind="label"]')
-    .evaluateAll((lis: HTMLElement[]) =>
-      lis.map((li) => ({ symbols: (li.dataset.symbols ?? "").split(","), box: (li.dataset.box ?? "").split(",") })),
-    );
-  const l = labels.find((x) => match(x.symbols));
-  if (!l) return null;
-  const [x, y, w, h] = l.box.map(Number);
-  return { x: x! + w! / 2, y: y! + h! / 2 };
-}
-
-/** ラベルが描かれるまで待って、その中心を返す(描き直しは次のコマなので、少し遅れる) */
-async function waitLabel(page: Page, match: (symbols: string[]) => boolean) {
-  await expect.poll(async () => (await labelCenter(page, match)) !== null).toBe(true);
-  return (await labelCenter(page, match))!;
-}
-
-/** 押す(スマートフォンはタップ) */
-async function press(page: Page, p: { x: number; y: number }) {
-  if (isMobile(page)) await page.touchscreen.tap(p.x, p.y);
-  else await page.mouse.click(p.x, p.y);
-}
-
-/** 2回続けて押す(ダブルクリック・ダブルタップ) */
-async function pressTwice(page: Page, p: { x: number; y: number }) {
-  if (isMobile(page)) {
-    await page.touchscreen.tap(p.x, p.y);
-    await page.touchscreen.tap(p.x, p.y);
-  } else {
-    await page.mouse.dblclick(p.x, p.y);
-  }
-}
-
-/**
- * 環が、詳細パネルが覆う分を除いた画面の中心を通っているか(遺伝子の視点では、その遺伝子がそこに来る。T6)。
- * パネルはパソコン(幅 768px 以上)で右 360px、スマートフォンで下(高さの 45%、最大 360px)
- */
+/** 環が、詳細パネルが覆う分を除いた画面の中心を通っているか(遺伝子の視点では、その遺伝子がそこに来る。T6) */
 async function ringThroughCenter(page: Page) {
-  const vp = page.viewportSize()!;
-  const right = vp.width >= 768 ? 360 : 0;
-  const bottom = vp.width >= 768 ? 0 : Math.min(vp.height * 0.45, 360);
+  const a = freeArea(page);
   const c = await chromosome(page);
-  return Math.abs(Math.hypot((vp.width - right) / 2 - c.cx, (vp.height - bottom) / 2 - c.cy) - c.r);
+  return Math.abs(Math.hypot(a.width / 2 - c.cx, a.height / 2 - c.cy) - c.r);
 }
 
 test("F-01: 一覧で菌を押す → 環へ寄る → 遺伝子の名前を押す → 遺伝子へ寄る。画面遷移はない", async ({ page }) => {

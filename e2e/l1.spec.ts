@@ -2,10 +2,9 @@
 // 遺伝子の目盛りとラベル、「この株にはプラスミドなし」(F-04)、縮尺バー、架空のプラスミド2本(テスト専用ページ)。
 
 import { expect, type Page, test } from "@playwright/test";
+import { HARNESS, labels as allLabels, type LabelInfo, MG, open as openPage, pixel as pixelAt } from "./helpers.js";
 
-const MG = "ecoli-k12-mg1655";
 const FICT = "test-fictional-plasmid-strain";
-const HARNESS = "http://localhost:4175/plasmids.html";
 
 interface Ring {
   id: string;
@@ -14,23 +13,11 @@ interface Ring {
   r: number;
 }
 
-interface Label {
-  text: string;
-  replicon: string;
-  symbols: string[];
-  starts: number[];
-  box: { x: number; y: number; w: number; h: number };
-  ringCenter: { x: number; y: number };
-}
+type Label = Omit<LabelInfo, "box"> & { box: { x: number; y: number; w: number; h: number } };
 
-async function open(page: Page, url = "/"): Promise<string[]> {
-  const errors: string[] = [];
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto(url);
-  await expect(page.getByTestId("map")).toHaveAttribute("data-camera", /,/);
-  return errors;
-}
+const open = async (page: Page, url = "/") => (await openPage(page, url)).errors;
+const labels = (page: Page): Promise<Label[]> => allLabels(page);
+const pixel = (page: Page, x: number, y: number) => pixelAt(page, x, y);
 
 async function rings(page: Page, strain: string): Promise<Ring[]> {
   const s = await page.locator(`li[data-strain="${strain}"]`).evaluate((li: HTMLElement) => li.dataset.rings ?? "");
@@ -38,35 +25,6 @@ async function rings(page: Page, strain: string): Promise<Ring[]> {
     const [id, cx, cy, r] = part.split(",");
     return { id: id!, cx: Number(cx), cy: Number(cy), r: Number(r) };
   });
-}
-
-async function labels(page: Page): Promise<Label[]> {
-  return page.locator('[data-testid="gene-labels"] li[data-kind="label"]').evaluateAll((lis: HTMLElement[]) =>
-    lis.map((li) => {
-      const d = li.dataset;
-      const [x, y, w, h] = (d.box ?? "").split(",").map(Number);
-      const [cx, cy] = (d.ringCenter ?? "").split(",").map(Number);
-      return {
-        text: d.text ?? "",
-        replicon: d.replicon ?? "",
-        symbols: (d.symbols ?? "").split(","),
-        starts: (d.starts ?? "").split(",").map(Number),
-        box: { x: x!, y: y!, w: w!, h: h! },
-        ringCenter: { x: cx!, y: cy! },
-      };
-    }),
-  );
-}
-
-async function pixel(page: Page, x: number, y: number): Promise<number[]> {
-  return page.getByTestId("map").evaluate(
-    (c: HTMLCanvasElement, [px, py]) => {
-      const dpr = window.devicePixelRatio || 1;
-      const d = c.getContext("2d")!.getImageData(Math.round(px! * dpr), Math.round(py! * dpr), 1, 1).data;
-      return [d[0]!, d[1]!, d[2]!];
-    },
-    [x, y],
-  );
 }
 
 /** 染色体の環を画面の中心へ動かし、半径が画面の短い辺の fraction 倍になるまでホイールで寄る(または引く) */

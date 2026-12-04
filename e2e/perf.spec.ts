@@ -1,0 +1,169 @@
+// 性能の測定(PLAN.md P2 T7、SPEC.md 6章、docs/PERFORMANCE.md)。`npm run perf` で流す(いつもの画面のテストには入れない)。
+// - 最初の表示: 回線と CPU を遅くして、最初に地図を描くまでの時間(アプリの印 projectc:first-draw)
+// - パン・ズームのなめらかさ: 毎コマ動かしながら、コマの間隔と1回の描画の時間(projectc:draw)
+// 結果は表にして出力する。目安(パソコンの値)を満たさなければ失敗にする。スマートフォン相当の値は記録だけ。
+
+import { type Browser, devices, expect, type Page, test } from "@playwright/test";
+
+const MG = "ecoli-k12-mg1655";
+const MANY = "http://localhost:4175/many-genes.html?strain=test-fictional-plasmid-strain";
+
+/** 回線の条件(Chrome の開発者ツールの値に近いもの) */
+const NETWORK = {
+  "4G": { latency: 150, downloadThroughput: (9e6 / 8) | 0, uploadThroughput: (1.5e6 / 8) | 0 },
+  遅い3G: { latency: 562, downloadThroughput: (1.6e6 / 8) | 0, uploadThroughput: (0.75e6 / 8) | 0 },
+} as const;
+
+const DEVICES = {
+  パソコン: devices["Desktop Chrome"],
+  スマートフォン: devices["Pixel 7"],
+} as const;
+
+const rows: string[][] = [];
+
+async function newPage(
+  browser: Browser,
+  device: keyof typeof DEVICES,
+  opts: { network?: keyof typeof NETWORK; cpu?: number },
+) {
+  const context = await browser.newContext({ ...DEVICES[device] });
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  if (opts.network) {
+    await cdp.send("Network.enable");
+    await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+    await cdp.send("Network.emulateNetworkConditions", { offline: false, ...NETWORK[opts.network] });
+  }
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: opts.cpu ?? 1 });
+  return { page, close: () => context.close() };
+}
+
+const pct = (xs: number[], p: number) => {
+  const s = [...xs].sort((a, b) => a - b);
+  return s[Math.min(s.length - 1, Math.floor(s.length * p))] ?? NaN;
+};
+const ms = (x: number) => x.toFixed(1);
+
+test.describe.configure({ mode: "serial" });
+
+test.afterAll(() => {
+  const head = ["項目", "条件", "値", "目安"];
+  const line = (r: string[]) => `| ${r.join(" | ")} |`;
+  console.log(["", line(head), line(head.map(() => "---")), ...rows.map(line), ""].join("\n"));
+});
+
+for (const [device, network, cpu, limit] of [
+  ["パソコン", "4G", 1, 3000],
+  ["スマートフォン", "4G", 4, 3000],
+  ["スマートフォン", "遅い3G", 4, null],
+] as const) {
+  test(`最初の表示: ${device}、${network}、CPU 1/${cpu}`, async ({ browser }) => {
+    const { page, close } = await newPage(browser, device, { network, cpu });
+    await page.goto("/");
+    await page.waitForFunction(() => performance.getEntriesByName("projectc:first-draw").length > 0, null, {
+      timeout: 60_000,
+    });
+    const t = await page.evaluate(() => performance.getEntriesByName("projectc:first-draw")[0]!.startTime);
+    rows.push([
+      "最初の表示",
+      `${device}、${network}、CPU 1/${cpu}`,
+      `${(t / 1000).toFixed(2)} 秒`,
+      limit ? `${limit / 1000} 秒以内` : "参考",
+    ]);
+    await close();
+    if (limit) expect(t).toBeLessThan(limit);
+  });
+}
+
+/**
+ * 毎コマ動かす(前半はホイールで拡大・縮小を行き来、後半はドラッグ)。コマの間隔と描画の時間を返す。
+ * 入力はページの中で作る(1コマごとに Playwright から送ると、送る時間が混ざるため)。
+ */
+async function moveEveryFrame(page: Page, frames = 240) {
+  await page.evaluate(() => performance.clearMeasures("projectc:draw"));
+  const intervals = await page.evaluate(async (n) => {
+    const c = document.querySelector("canvas")!;
+    const r = c.getBoundingClientRect();
+    const cx = r.width / 2;
+    const cy = r.height / 2;
+    const ts: number[] = [];
+    await new Promise<void>((done) => {
+      let i = 0;
+      const half = n / 2;
+      const step = (t: number) => {
+        ts.push(t);
+        if (i < half) {
+          // 30コマごとに拡大と縮小を入れ替える(ズームの範囲の端に張り付かないように)
+          const dir = Math.floor(i / 30) % 2 === 0 ? -1 : 1;
+          c.dispatchEvent(
+            new WheelEvent("wheel", { deltaY: 8 * dir, clientX: cx, clientY: cy, bubbles: true, cancelable: true }),
+          );
+        } else {
+          const j = i - half;
+          const x = cx + 120 * Math.sin(j / 15);
+          if (j === 0)
+            c.dispatchEvent(
+              new MouseEvent("mousedown", { clientX: cx, clientY: cy, button: 0, bubbles: true, view: window }),
+            );
+          window.dispatchEvent(
+            new MouseEvent("mousemove", { clientX: x, clientY: cy, buttons: 1, bubbles: true, view: window }),
+          );
+          if (j === half - 1)
+            window.dispatchEvent(
+              new MouseEvent("mouseup", { clientX: x, clientY: cy, button: 0, bubbles: true, view: window }),
+            );
+        }
+        if (++i < n) requestAnimationFrame(step);
+        else done();
+      };
+      requestAnimationFrame(step);
+    });
+    return ts.slice(1).map((t, k) => t - ts[k]!);
+  }, frames);
+  const draws = await page.evaluate(() => performance.getEntriesByName("projectc:draw").map((e) => e.duration));
+  return { intervals, draws };
+}
+
+const SCENES = [
+  { name: "一覧(L0)", url: "/" },
+  { name: "株の視点(L1、初期20遺伝子)", url: `/?strain=${MG}` },
+  { name: "遺伝子の視点(L2、周辺の遺伝子あり)", url: `/?strain=${MG}&gene=b0344` },
+  { name: "株の視点(L1、遺伝子 1,000件、テスト専用ページ)", url: MANY },
+] as const;
+
+for (const [device, cpu, strict] of [
+  ["パソコン", 1, true],
+  ["スマートフォン", 4, false],
+] as const) {
+  for (const scene of SCENES) {
+    test(`なめらかさ: ${scene.name}、${device}、CPU 1/${cpu}`, async ({ browser }) => {
+      const { page, close } = await newPage(browser, device, { cpu });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(scene.url);
+      await expect(page.getByTestId("map")).toHaveAttribute("data-camera", /,/);
+      await expect(page.getByTestId("map")).not.toHaveAttribute("data-animating", /.*/);
+      if (scene.url.includes("gene=")) {
+        // 周辺の遺伝子を読み終えて、灰色の名前が出るまで待つ
+        await expect
+          .poll(() => page.locator('[data-testid="gene-labels"] li[data-origin="neighbor"]').count())
+          .toBeGreaterThan(0);
+      }
+      const labelCount = await page.locator('[data-testid="gene-labels"] li[data-kind="label"]').count();
+      const { intervals, draws } = await moveEveryFrame(page);
+      await close();
+      const interval95 = pct(intervals, 0.95);
+      const draw95 = pct(draws, 0.95);
+      rows.push([
+        `なめらかさ: ${scene.name}`,
+        `${device}、CPU 1/${cpu}(ラベル ${labelCount})`,
+        `コマの間隔 p95 ${ms(interval95)} ms(最大 ${ms(Math.max(...intervals))})、描画 p50 ${ms(pct(draws, 0.5))} / p95 ${ms(draw95)} ms(${draws.length} 回)`,
+        strict ? "間隔 p95 ≤ 17.5 ms、描画 p95 ≤ 8 ms" : "参考(描画 16 ms 以下)",
+      ]);
+      expect(draws.length).toBeGreaterThan(100);
+      if (strict) {
+        expect(interval95).toBeLessThanOrEqual(17.5);
+        expect(draw95).toBeLessThanOrEqual(8);
+      }
+    });
+  }
+}

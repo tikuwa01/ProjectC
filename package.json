@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "perf": "playwright test -c playwright.perf.config.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.app.json",
     "lint": "eslint . && prettier --check .",
     "fetch-genes": "tsx scripts/fetch-genes.ts"

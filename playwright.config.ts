@@ -4,6 +4,8 @@ import { defineConfig, devices } from "@playwright/test";
 // テスト専用ページだけは、別の開発サーバー(4175)で開く。
 export default defineConfig({
   testDir: "e2e",
+  // 性能の測定(e2e/perf.spec.ts)は時間が機械によって変わるので、いつもの画面のテストには入れない(npm run perf)
+  testIgnore: /perf\.spec\.ts/,
   reporter: "list",
   use: {
     baseURL: "http://localhost:4173",
@@ -12,6 +14,8 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
+    // P2 の受け入れ確認(T7)は、スマートフォンの横向きでも流す
+    { name: "mobile-landscape", use: { ...devices["Pixel 7 landscape"] }, testMatch: /acceptance\.spec\.ts/ },
   ],
   webServer: [
     {
