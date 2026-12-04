@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -68,5 +68,31 @@ describe("checkDist", () => {
   it("neighbors/ の外にある b0001 は今までどおり見つける", async () => {
     const dir = await makeDist({ "assets/neighbors.js": formatNeighbors(META, [gene("b0001", 190)]) });
     expect((await checkDist(dir)).map((f) => f.label)).toEqual(["全遺伝子ファイルの中身(b0001)"]);
+  });
+
+  // Q-18: 株によらず効くこと(DESIGN.md 7.10)
+  it("PCC 6803 の全遺伝子ファイルが混ざると見つける(ファイル名・sourceSha256・初期にない番号)", async () => {
+    const dir = await makeDist({
+      "assets/NC_000911.1.genes-xyz.json": '{"meta":{"sourceSha256":"abc"},"genes":[{"locusTag":"slr0612"}]}',
+      "assets/app.js": 'x={"locusTag":"sll5002"}',
+    });
+    const labels = (await checkDist(dir)).map((f) => f.label);
+    expect(labels).toContain("全遺伝子ファイル(ファイル名)");
+    expect(labels).toContain("全遺伝子ファイルの中身(sourceSha256)");
+    expect(labels).toContain("全遺伝子ファイルの中身(slr0612)");
+    expect(labels).toContain("全遺伝子ファイルの中身(sll5002)");
+  });
+
+  it("PCC 6803 の初期データ(説明に出てくる番号を含む)と周辺の遺伝子のファイルは通る", async () => {
+    const initial = await readFile("data/genes_initial.synechocystis-pcc6803.json", "utf8");
+    const nb = await readFile("public/neighbors/NC_000911.1.json", "utf8");
+    const dir = await makeDist({ "assets/app.js": initial, "neighbors/NC_000911.1.json": nb });
+    expect(await checkDist(dir)).toEqual([]);
+  });
+
+  it("照合のメモ(checkNotes)などが入った周辺の遺伝子のファイルは見つける", async () => {
+    const bad = JSON.stringify({ meta: {}, genes: [["slr0612", "x", 1, 2, "+", "note"]] });
+    const dir = await makeDist({ "neighbors/NC_000911.1.json": bad });
+    expect((await checkDist(dir)).map((f) => f.label)).toEqual(["周辺の遺伝子のファイルに、許していない項目がある"]);
   });
 });

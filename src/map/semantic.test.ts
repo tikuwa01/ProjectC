@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { angleOf, l1Alpha, visibleAngleRange } from "./semantic";
+import { angleOf, l1Alpha, ringOnScreen, visibleAngleRange } from "./semantic";
 
 describe("l1Alpha", () => {
   it("40px 以下は 0、80px 以上は 1、間は増えていく", () => {
@@ -31,5 +31,17 @@ describe("visibleAngleRange", () => {
     const range = visibleAngleRange({ x: 640, y: 300 + r }, r, vp, 64)!;
     expect(range.from).toBeGreaterThan(Math.PI); // 少し左(角度 2π の手前)から
     expect(range.to).toBeLessThan(0.01); // 少し右まで
+  });
+});
+
+describe("ringOnScreen", () => {
+  const vp = { width: 800, height: 600 };
+  it("画面の中の環、画面をまたぐ大きな環は true", () => {
+    expect(ringOnScreen({ x: 400, y: 300 }, 100, vp)).toBe(true);
+    expect(ringOnScreen({ x: 400, y: 5000 }, 4800, vp)).toBe(true);
+  });
+  it("画面の外の環、画面を囲んで線が画面の外にある環は false", () => {
+    expect(ringOnScreen({ x: 3000, y: 300 }, 1000, vp)).toBe(false);
+    expect(ringOnScreen({ x: 400, y: 300 }, 5000, vp)).toBe(false);
   });
 });

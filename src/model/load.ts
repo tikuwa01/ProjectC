@@ -96,6 +96,7 @@ function parseStrain(v: unknown, where: string): Strain {
     displayName: str(o, "displayName", w),
     displayOrder: int(o.displayOrder, `${w}.displayOrder`),
     available,
+    locusTagLabel: optStr(o, "locusTagLabel", w),
     replicons,
   };
   if (available) {
@@ -167,6 +168,7 @@ export function parseGenes(json: unknown, replicons: Replicon[], opts: ParseGene
       repliconId,
       symbol,
       locusTag: optStr(o, "locusTag", w),
+      refSeqLocusTag: optStr(o, "refSeqLocusTag", w),
       synonyms: strList(o, "synonyms", w),
       position: parsePosition(o.position, w, rep.length),
     };

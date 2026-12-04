@@ -128,6 +128,7 @@ const SCENES = [
   { name: "一覧(L0)", url: "/" },
   { name: "株の視点(L1、初期20遺伝子)", url: `/?strain=${MG}` },
   { name: "遺伝子の視点(L2、周辺の遺伝子あり)", url: `/?strain=${MG}&gene=b0344` },
+  { name: "株の視点(L1、PCC 6803、プラスミド4本)", url: "/?strain=synechocystis-pcc6803" },
   { name: "株の視点(L1、遺伝子 1,000件、テスト専用ページ)", url: MANY },
 ] as const;
 

@@ -32,7 +32,7 @@ export function parentFocus(f: Focus): Focus {
   return LIST;
 }
 
-/** URL で遺伝子を指す値: 初期データは b番号、訪問者の追加分は id(SPEC.md 4章) */
+/** URL で遺伝子を指す値: 初期データはその株でよく使う番号(b番号、Kazusa の番号)、訪問者の追加分は id(SPEC.md 4章) */
 export function geneUrlKey(g: Gene): string {
   return g.locusTag ?? g.id;
 }
@@ -69,9 +69,13 @@ export function queryToFocus(search: string, ctx: FocusContext): ResolvedQuery {
   const q = new URLSearchParams(search);
   const strainParam = q.get("strain");
   const geneParam = q.get("gene");
-  const gene = geneParam ? (ctx.genes.findByLocusTag(geneParam) ?? ctx.genes.findById(geneParam)) : undefined;
-
   let strain = strainParam ? ctx.strains.find((s) => s.id === strainParam) : undefined;
+  // 遺伝子は、株が指定されていればその株の中だけで探す(Q-18。株ごとに番号の付け方が違うため)
+  const scope = strain ? new Set(strain.replicons.map((r) => r.id)) : undefined;
+  const gene = geneParam
+    ? (ctx.genes.findByLocusTag(geneParam, scope) ??
+      [ctx.genes.findById(geneParam)].find((g) => g && (!scope || scope.has(g.repliconId))))
+    : undefined;
   if (!strainParam && gene) strain = strainOfGene(gene, ctx.strains);
   if (!strain || !strain.available) return { focus: LIST, geneNotFound: false };
 

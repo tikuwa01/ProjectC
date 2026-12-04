@@ -17,7 +17,7 @@ import {
   waitLabel as waitLabelBy,
 } from "./helpers.js";
 
-const PLACEHOLDER = "placeholder-1";
+const PLACEHOLDER = "placeholder-2";
 
 const open = async (page: Page, url = "/") => (await openPage(page, url)).errors;
 const body = (page: Page, strain: string) => bodyCenter(page, strain);

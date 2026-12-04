@@ -2,6 +2,33 @@
 
 > scripts/fetch-genes.ts が作るファイル。手で直さない。
 
+## 人が書いたデータ(data/genes_initial.synechocystis-pcc6803.json)
+- 結びつけた遺伝子: 20 / 20
+- 失敗: 0 件
+
+| 遺伝子名 | 遺伝子番号(Kazusa) | 位置 | 鎖 | UniProt | UniProt 照合 | メモ |
+|---|---|---|---|---|---|---|
+| psbA | slr1311 | 7229..8311 | + | P16033 | verified | (d) 遺伝子名が UniProt と一致しません(UniProt: psbA2, psbA3, psbA-2, psbA-3) |
+| atpA | sll1326 | 173014..174525 | - | P27179 | verified |  |
+| glnA | slr1756 | 531446..532867 | + | P77961 | verified |  |
+| cpcA | sll1578 | 726349..726837 | - | Q54715 | verified |  |
+| rpoB | sll1787 | 857558..860866 | - | P77965 | verified |  |
+| psaA | slr1834 | 941686..943941 | + | P29254 | verified |  |
+| ftsZ | sll1633 | 1013045..1014337 | - | P73456 | verified |  |
+| dnaA | sll0848 | 1350236..1351579 | - | P49995 | verified |  |
+| ntcA | sll1423 | 1589384..1590061 | - | P33779 | verified |  |
+| psbO | sll0427 | 2086305..2087129 | - | P10549 | verified |  |
+| petE | sll0199 | 2525827..2526207 | - | P21697 | verified |  |
+| gyrA | slr0417 | 2687952..2690534 | + | Q55738 | verified |  |
+| bicA | sll0834 | 2835816..2837510 | - | Q55415 | verified |  |
+| rpaA | slr0115 | 2995908..2996633 | + | Q55890 | verified |  |
+| kaiC | slr0758 | 3434876..3436435 | + | P74646 | verified | (d) 遺伝子名が UniProt と一致しません(UniProt: kaiC1) |
+| recA | sll0569 | 3549956..3551020 | - | P74737 | verified |  |
+| chrA | slr5038 | 36906..38144 | + | Q6ZEU2 | verified | (d) 遺伝子名が UniProt と一致しません(UniProt: なし) |
+| rppA | slr6040 | 35381..36079 | + | Q6YRW4 | verified | (d) 遺伝子名が UniProt と一致しません(UniProt: なし) |
+| recD2 | sll7106 | 101524..85 | - | Q6ZE92 | verified | (d) 遺伝子名が UniProt と一致しません(UniProt: なし) |
+| darT | sll8002 | 2983..3621 | - | Q6ZE90 | verified | (d) 遺伝子名が UniProt と一致しません(UniProt: なし) |
+
 ## 取得報告: NC_000911.1
 
 ### 取得元

@@ -50,7 +50,7 @@ describe("layoutStrain", () => {
   });
 
   it("present な染色体がない株はエラー", () => {
-    const placeholder = realData().strains[1]!;
+    const placeholder = realData().strains[2]!;
     expect(() => layoutStrain(placeholder)).toThrow(/染色体がありません/);
   });
 });
@@ -66,11 +66,11 @@ describe("layoutList", () => {
     return Math.hypot(ring.cx - nearestX, ring.cy - cy) + ring.r <= rad + 1e-9;
   }
 
-  it("MG1655 と準備中2つが順に横に並び、重ならず、全体の中心が (0, 0)", () => {
+  it("MG1655、PCC 6803、準備中1つが順に横に並び、重ならず、全体の中心が (0, 0)", () => {
     const list = layoutList(realData().strains);
     expect(list.map((b) => [b.strainId, b.available])).toEqual([
       ["ecoli-k12-mg1655", true],
-      ["placeholder-1", false],
+      ["synechocystis-pcc6803", true],
       ["placeholder-2", false],
     ]);
     for (let i = 1; i < list.length; i++) {
@@ -83,14 +83,28 @@ describe("layoutList", () => {
     expect(first.y + first.height / 2).toBeCloseTo(0);
   });
 
-  it("MG1655 の環は体の内側に収まり、準備中の枠には環がない", () => {
-    const [mg, p1, p2] = layoutList(realData().strains);
+  it("MG1655 と PCC 6803 の環は体の内側に収まり、準備中の枠には環がない", () => {
+    const [mg, syn, p2] = layoutList(realData().strains);
     expect(mg!.rings).toHaveLength(2);
     expect(mg!.scale).toBeGreaterThan(0);
     for (const r of mg!.rings) expect(insideCapsule(r, mg!.body)).toBe(true);
     expect(noOverlap(mg!.rings)).toBe(true);
-    expect(p1!.rings).toEqual([]);
+    expect(syn!.rings).toHaveLength(5);
+    for (const r of syn!.rings) expect(insideCapsule(r, syn!.body)).toBe(true);
+    expect(noOverlap(syn!.rings)).toBe(true);
     expect(p2!.rings).toEqual([]);
+  });
+
+  it("PCC 6803: プラスミド4本は染色体の右に長い順で縦に並び、列の高さは染色体の直径に収まる(Q-18)", () => {
+    const { rings } = layoutStrain(realData().strains[1]!);
+    const [chr, ...plasmids] = rings;
+    expect(plasmids.map((r) => r.name)).toEqual(["pSYSM", "pSYSX", "pSYSA", "pSYSG"]);
+    for (const p of plasmids) expect(p.cx).toBeGreaterThan(chr!.cx + chr!.r);
+    const top = Math.min(...plasmids.map((p) => p.cy - p.r));
+    const bottom = Math.max(...plasmids.map((p) => p.cy + p.r));
+    expect(bottom - top).toBeLessThanOrEqual(2 * chr!.r + 1e-9);
+    expect(plasmids[3]!.r).toBeCloseTo(0.15);
+    expect(noOverlap(rings)).toBe(true);
   });
 
   it("架空データの株(プラスミド2本)も体の内側に収まる", () => {

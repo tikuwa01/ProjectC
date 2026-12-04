@@ -33,6 +33,8 @@ export interface Strain {
   displayOrder: number;
   /** false なら準備中の枠(Q-11) */
   available: boolean;
+  /** 遺伝子の番号(locusTag)の呼び名。例「b番号」「遺伝子番号(Kazusa)」(DESIGN.md 2.2、Q-18) */
+  locusTagLabel: string | null;
   replicons: Replicon[];
 }
 
@@ -40,7 +42,10 @@ interface GeneBase {
   id: string;
   repliconId: string;
   symbol: string;
+  /** その株でよく使う遺伝子の番号(MG1655 は b番号、PCC 6803 は Kazusa の番号)。URL に使う */
   locusTag: string | null;
+  /** NCBI RefSeq の locus_tag(locusTag と違う株だけ。URL で開くときの別名) */
+  refSeqLocusTag?: string | null;
   synonyms: string[];
   position: Position | null;
 }

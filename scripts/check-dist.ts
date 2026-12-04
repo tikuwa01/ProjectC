@@ -12,13 +12,17 @@ export interface Marker {
   test: (path: string, content: string) => boolean;
 }
 
-/** 周辺の遺伝子の軽いファイル(Q-13。b番号を含んでよい。そのかわり許した項目だけ) */
+/** 周辺の遺伝子の軽いファイル(Q-13。遺伝子の番号を含んでよい。そのかわり許した項目だけ) */
 const isNeighbors = (p: string) => p.startsWith("neighbors/");
 
+/** 全遺伝子のファイルの名前の形(例 NC_000913.3.genes、NC_000911.1.genes-abc.json)。株によらない(Q-18) */
+export const GENES_FILE_NAME = /[A-Z]{1,2}_?\d+\.\d+\.genes/;
+
+/** 株によらない印 */
 export const MARKERS: Marker[] = [
-  { label: "全遺伝子ファイル(ファイル名)", test: (p) => p.includes("NC_000913.3.genes") },
-  // 初期20個に含まれない b番号。全遺伝子のデータが混ざると出てくる
-  { label: "全遺伝子ファイルの中身(b0001)", test: (p, c) => !isNeighbors(p) && c.includes('"b0001"') },
+  { label: "全遺伝子ファイル(ファイル名)", test: (p) => GENES_FILE_NAME.test(p) },
+  // 全遺伝子のファイルにだけある項目(初期データ・周辺の遺伝子のファイルにはない。DESIGN.md 7.10)
+  { label: "全遺伝子ファイルの中身(sourceSha256)", test: (_p, c) => c.includes('"sourceSha256"') },
   {
     label: "周辺の遺伝子のファイルに、許していない項目がある",
     test: (p, c) => isNeighbors(p) && neighborsProblem(c) !== null,
@@ -26,6 +30,30 @@ export const MARKERS: Marker[] = [
   { label: "テスト専用の架空データ", test: (_p, c) => c.includes("test-fictional-plasmid-strain") },
   { label: "テスト用フォルダの参照", test: (p, c) => p.includes("tests/fixtures") || c.includes("tests/fixtures") },
 ];
+
+/**
+ * 全遺伝子のファイルごとに、初期データに出てこない遺伝子の番号を1つ選び、それを neighbors/ の外で見つけたら問題にする
+ * (MG1655 は b0001。DESIGN.md 7.5・7.10)。初期データの文字列に出てくる番号(説明の中の番号を含む)は選ばない。
+ */
+export async function geneMarkers(generatedDir = "data/generated", dataDir = "data"): Promise<Marker[]> {
+  const initialText = (
+    await Promise.all(
+      (await readdir(dataDir))
+        .filter((n) => /^genes_initial.*\.json$/.test(n))
+        .map((n) => readFile(join(dataDir, n), "utf8")),
+    )
+  ).join("\n");
+  const files = (await readdir(generatedDir)).filter((n) => n.endsWith(".genes.json")).sort();
+  const markers: Marker[] = [];
+  for (const name of files) {
+    const doc = JSON.parse(await readFile(join(generatedDir, name), "utf8")) as { genes: { locusTag: string }[] };
+    const tag = doc.genes.map((g) => g.locusTag).find((t) => !initialText.includes(t));
+    if (!tag) throw new Error(`${name}: 初期データに出てこない遺伝子の番号が見つかりません`);
+    const quoted = `"${tag}"`;
+    markers.push({ label: `全遺伝子ファイルの中身(${tag})`, test: (p, c) => !isNeighbors(p) && c.includes(quoted) });
+  }
+  return markers;
+}
 
 export interface Finding {
   file: string;
@@ -40,7 +68,8 @@ async function listFiles(dir: string): Promise<string[]> {
   return files.flat();
 }
 
-export async function checkDist(dir: string, markers: Marker[] = MARKERS): Promise<Finding[]> {
+export async function checkDist(dir: string, markers?: Marker[]): Promise<Finding[]> {
+  markers ??= [...MARKERS, ...(await geneMarkers())];
   const findings: Finding[] = [];
   for (const file of await listFiles(dir)) {
     const rel = relative(dir, file).split("\\").join("/");

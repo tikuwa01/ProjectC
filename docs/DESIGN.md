@@ -52,7 +52,7 @@ Strain(株) 1 ── * Replicon(環状DNA / プラスミド) 1 ── * Gene(遺
 | displayName | string | 必須 | 一覧に出す名前。準備中の枠は「準備中」 |
 | displayOrder | integer | 必須 | 細菌一覧での並び順 |
 | replicons | Replicon[] | 必須 | available が true なら1本以上。準備中の枠は空 |
-| locusTagLabel | string \| null | available が true なら必須 | 遺伝子の番号(locusTag)の呼び名。詳細パネルの行の見出しに使う。MG1655 は「b番号」、PCC 6803 は「遺伝子番号(Kazusa)」(Q-18、2026-12-04) |
+| locusTagLabel | string \| null | 任意(ないときは「遺伝子の番号」と出す) | 遺伝子の番号(locusTag)の呼び名。詳細パネルの行の見出しに使う。MG1655 は「b番号」、PCC 6803 は「遺伝子番号(Kazusa)」(Q-18、2026-12-04) |
 | locusTagSource | `"locus_tag"` \| `"old_locus_tag"` \| null | available が true なら必須 | 取得スクリプトが、GenBank のどの項目を locusTag にするか。MG1655 は `locus_tag`(b番号)、PCC 6803 は `old_locus_tag`(Kazusa の番号。RefSeq の `locus_tag` は SGL_RS… の形で、よく使われる番号ではない) |
 | available | boolean | 必須 | データがあり、ズームインできるか。false の株は灰色のシルエットで描き、クリックしてもズームせず、触れると「この細菌のデータは準備中です」と出す(Q-11 で決定: MG1655 + 名前のない準備中の枠2つ。SPEC.md 4章) |
 
@@ -533,4 +533,6 @@ npm run fetch-genes -- NC_000913.3
 - **照合の道 B**: CDS の `/db_xref` に UniProt の番号が1つもない株では、UniProt からその生物(PCC 6803 は 1111708)の項目をまとめて取り(`organism_id:<生物>`、ページ送り)、Ordered locus names に locusTag(Kazusa の番号)がある項目と結びつける。2つ以上あれば reviewed(Swiss-Prot)を先にし、それでも2つ以上なら照合失敗として記録する。(a) は「結びつく項目がある」、(b) は Ordered locus names で結びつけたことで満たす。
 - **(c) 生物の確かめ**: UniProt の生物が、NCBI の生物かその祖先か、**または NCBI の生物の子孫**(亜株)なら合格。PCC 6803 は NCBI が 1148(種)、UniProt が 1111708(Kazusa の亜株)。子孫かどうかは、UniProt の生物の系統を NCBI の taxonomy で引いて確かめる。
 - **初期データの置き場所**: 株ごとに `data/genes_initial.<株の id>.json`(MG1655 は今の data/genes_initial.json のまま)。プラスミドの遺伝子があるので、各遺伝子に repliconId を書く。
+- **画面での見せ方**: プラスミドの環の中に、名前と長さを2行で出す(例「pSYSA」「103 kbp」)。環の半径が 28px 未満のときは出さない。環の下ではなく中にしたのは、環の外側に遺伝子の名前が並ぶため(重なりを避ける)。詳細パネルの番号の行の見出しは株の locusTagLabel、RefSeq の番号があれば「RefSeq の番号」の行も出す。
+- **周辺の遺伝子の読み込み**: 1px あたりの塩基数が閾値以下で、**画面に環の線が入っている** DNA 分子だけ読む(株が2つになり、隣の菌の分まで読まないように)。
 - **漏れの確認(7.5)の一般化**: ファイル名の印は `<番号>.genes` の形すべて。中身の印は、全遺伝子のファイルにだけある `"sourceSha256"` と、各 `data/generated/*.genes.json` から選んだ「初期データにない遺伝子の番号」(neighbors/ の外で見つかれば失敗)。neighbors/ の下はすべて、許した項目だけかを確かめる。

@@ -36,6 +36,8 @@ export const L1_STYLE = {
   labelFont: "12px system-ui, sans-serif",
   labelHeight: 16,
   noteFont: "12px system-ui, sans-serif",
+  /** プラスミドの名前を環の中に出す、環の半径の下限(px) */
+  plasmidNameMinRadius: 28,
 } as const;
 
 const COLORS = {
@@ -296,6 +298,27 @@ function drawNoPlasmid(ctx: CanvasRenderingContext2D, ring: RingLayout, c: Point
   notes.push({ repliconId: ring.repliconId, text: NO_PLASMID_TEXT, x: c.x, y: y + 6 });
 }
 
+/** プラスミドの名前と長さ(例「pSYSA」「103 kbp」。Q-18) */
+export function plasmidNameLines(ring: RingLayout): [string, string] | null {
+  if (ring.kind !== "plasmid" || !ring.present || ring.length === null) return null;
+  const len =
+    ring.length >= 10_000 ? `${Math.round(ring.length / 1000)} kbp` : `${(ring.length / 1000).toFixed(1)} kbp`;
+  return [ring.name, len];
+}
+
+/** プラスミドの環の中に名前と長さを出す(環が小さすぎるときは出さない) */
+function drawPlasmidName(ctx: CanvasRenderingContext2D, ring: RingLayout, c: Point, rPx: number, notes: DrawnNote[]) {
+  const lines = plasmidNameLines(ring);
+  if (!lines || rPx < L1_STYLE.plasmidNameMinRadius) return;
+  ctx.font = L1_STYLE.noteFont;
+  ctx.fillStyle = COLORS.note;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(lines[0], c.x, c.y - 8);
+  ctx.fillText(lines[1], c.x, c.y + 8);
+  notes.push({ repliconId: ring.repliconId, text: lines.join(" "), x: c.x, y: c.y });
+}
+
 /** ラベルを見分ける値: まとめた遺伝子の id をつないだもの */
 export function labelKey(geneIds: string[]): string {
   return geneIds.join("|");
@@ -333,6 +356,7 @@ export function drawGenes(
       drawNoPlasmid(ctx, ring, c, rPx, notes);
       continue;
     }
+    drawPlasmidName(ctx, ring, c, rPx, notes);
     const proj = projectionFor(ring);
     const neighbors = showsNeighbors(ring.length, rPx);
     const list = visibleGenes(genes, ring, c, rPx, viewport).filter((g) => neighbors || g.origin !== "neighbor");

@@ -16,10 +16,10 @@ async function darkLineNear(page: Page, x: number, y: number, range = 4): Promis
 
 const open = async (page: Page) => (await openPage(page)).errors;
 
-test("一覧(L0): 3匹が画面に収まり、MG1655 と準備中の枠が描かれる", async ({ page }) => {
+test("一覧(L0): 3匹が画面に収まり、MG1655・PCC 6803 と準備中の枠が描かれる", async ({ page }) => {
   const errors = await open(page);
   const vp = page.viewportSize()!;
-  const strains = ["ecoli-k12-mg1655", "placeholder-1", "placeholder-2"];
+  const strains = ["ecoli-k12-mg1655", "synechocystis-pcc6803", "placeholder-2"];
   const background = await pixel(page, 2, 2);
   for (const s of strains) {
     const [x, y, w, h] = await body(page, s);
@@ -115,7 +115,7 @@ test("1万倍・最大倍率(3万倍)まで拡大しても、環の線が正し�
 
 test("準備中の枠に触れると「この細菌のデータは準備中です」と出る。ズームはしない", async ({ page }) => {
   await open(page);
-  const [x, y, w, h] = await body(page, "placeholder-1");
+  const [x, y, w, h] = await body(page, "placeholder-2");
   const center = { x: x! + w! / 2, y: y! + h! / 2 };
   const k = (await camera(page)).k;
   if (isMobile(page)) await page.touchscreen.tap(center.x, center.y);
@@ -137,10 +137,10 @@ test("パソコン: 準備中の枠にマウスを乗せるとメッセージが
 test("スマートフォン: 準備中の枠の上からなぞったときは、メッセージを出さない", async ({ page }) => {
   test.skip(!isMobile(page), "タッチの端末だけ");
   await open(page);
-  const [x, y, w, h] = await body(page, "placeholder-1");
-  const before = await body(page, "placeholder-1");
+  const [x, y, w, h] = await body(page, "placeholder-2");
+  const before = await body(page, "placeholder-2");
   await swipe(page, { x: x! + w! / 2, y: y! + h! / 2 }, 80, 0);
-  await expect.poll(async () => (await body(page, "placeholder-1"))[0]! - before[0]!).toBeCloseTo(80, 0);
+  await expect.poll(async () => (await body(page, "placeholder-2"))[0]! - before[0]!).toBeCloseTo(80, 0);
   await page.waitForTimeout(400);
   await expect(page.getByTestId("map-message")).toHaveCount(0);
 });

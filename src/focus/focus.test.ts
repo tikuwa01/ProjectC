@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fictionalData, FICT, realData } from "../model/fixtures.test-util";
+import { fictionalData, FICT, realData, SYN } from "../model/fixtures.test-util";
 import { focusKey, focusToQuery, LIST, parentFocus, queryToFocus } from "./focus";
 
 const MG = "ecoli-k12-mg1655";
@@ -41,7 +41,7 @@ describe("URL のクエリ → 注目点(SPEC.md 4章)", () => {
 
   it("見つからない株・準備中の株 → 一覧", () => {
     expect(queryToFocus("?strain=nope&gene=b0344", ctx).focus).toEqual(LIST);
-    expect(queryToFocus("?strain=placeholder-1", ctx).focus).toEqual(LIST);
+    expect(queryToFocus("?strain=placeholder-2", ctx).focus).toEqual(LIST);
     expect(queryToFocus("?gene=b9999", ctx).focus).toEqual(LIST);
   });
 
@@ -51,6 +51,26 @@ describe("URL のクエリ → 注目点(SPEC.md 4章)", () => {
       focus: { kind: "strain", strainId: FICT },
       geneNotFound: true,
     });
+  });
+
+  it("PCC 6803: Kazusa の番号で開ける。大文字や RefSeq の番号でも見つかり、URL は Kazusa の番号に直る(Q-18)", () => {
+    const recD2 = store.findByLocusTag("sll7106")!;
+    const want = { focus: { kind: "gene", strainId: SYN, geneId: recD2.id }, geneNotFound: false };
+    for (const q of ["sll7106", "SLL7106", "SGL_RS00625", "sgl_rs00625"]) {
+      const r = queryToFocus(`?strain=${SYN}&gene=${q}`, ctx);
+      expect(r).toEqual(want);
+      expect(focusToQuery(r.focus, ctx)).toBe(`?strain=${SYN}&gene=sll7106`);
+    }
+  });
+
+  it("遺伝子は指定した株の中だけで探す(別の株の番号は見つからない)", () => {
+    expect(queryToFocus(`?strain=${SYN}&gene=b0344`, ctx)).toEqual({
+      focus: { kind: "strain", strainId: SYN },
+      geneNotFound: true,
+    });
+    expect(queryToFocus(`?strain=${MG}&gene=slr0417`, ctx).geneNotFound).toBe(true);
+    // 株を指定しなければ、遺伝子から株を決める
+    expect(queryToFocus("?gene=slr0417", ctx).focus).toMatchObject({ kind: "gene", strainId: SYN });
   });
 
   it("余計なパラメータは無視する", () => {
@@ -69,6 +89,12 @@ describe("注目点 → URL のクエリ", () => {
     for (const g of store.all("ecoli-k12-mg1655:chr")) {
       const f = { kind: "gene", strainId: MG, geneId: g.id } as const;
       expect(queryToFocus(focusToQuery(f, ctx), ctx).focus).toEqual(f);
+    }
+    for (const s of strains.find((x) => x.id === SYN)!.replicons) {
+      for (const g of store.all(s.id)) {
+        const f = { kind: "gene", strainId: SYN, geneId: g.id } as const;
+        expect(queryToFocus(focusToQuery(f, ctx), ctx).focus).toEqual(f);
+      }
     }
   });
 });
