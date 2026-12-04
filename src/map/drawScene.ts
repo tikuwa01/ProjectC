@@ -1,8 +1,12 @@
 // 細菌一覧(L0)を描く(DESIGN.md 4.2)。データはすべて引数で受け取る(DESIGN.md 4.7)。
 // 図形は screenGeometry で画面の近くだけの点列にしてから描く(1万倍でも崩れないように)。
 
+import type { GeneStore } from "../model/geneStore";
 import type { BacteriumLayout, RingLayout } from "../model/layout";
 import type { Strain } from "../model/types";
+import { type DrawnLabel, type DrawnNote, drawL1 } from "./drawL1";
+import { bpPerPx, niceScaleBar, type ScaleBar } from "./scaleBar";
+import { l1Alpha } from "./semantic";
 import { type Camera, type Point, type Viewport, worldToScreen } from "./camera";
 import { capsuleOutline, circleOutline, clipClosedPolyline, clipPolygon, clipRect, type Rect } from "./screenGeometry";
 
@@ -21,6 +25,14 @@ export const COLORS = {
 export interface Scene {
   bacteria: BacteriumLayout[];
   strains: Strain[];
+  genes: GeneStore;
+}
+
+/** 描いた結果のうち、画面の外(読み上げ・縮尺バー・テスト)へ伝えるもの */
+export interface SceneInfo {
+  labels: DrawnLabel[];
+  notes: DrawnNote[];
+  scaleBar: (ScaleBar & { ringName: string; alpha: number }) | null;
 }
 
 function fillOutline(ctx: CanvasRenderingContext2D, outline: Point[], rect: Rect, color: string): void {
@@ -65,7 +77,7 @@ function drawRing(ctx: CanvasRenderingContext2D, ring: RingLayout, camera: Camer
   }
 }
 
-export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: Camera, viewport: Viewport): void {
+export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: Camera, viewport: Viewport): SceneInfo {
   const rect = clipRect(viewport.width, viewport.height);
   ctx.fillStyle = COLORS.background;
   ctx.fillRect(0, 0, viewport.width, viewport.height);
@@ -92,4 +104,34 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
       ctx.fillText(names.get(b.strainId) ?? b.strainId, labelX, labelY);
     }
   }
+
+  // 株のレベル(L1): 染色体の環が画面上で大きくなった細菌だけ
+  const info: SceneInfo = { labels: [], notes: [], scaleBar: null };
+  const repliconNames = new Map(scene.strains.flatMap((s) => s.replicons.map((r) => [r.id, r.name] as const)));
+  let viewing: { ring: RingLayout; dist: number; rPx: number; alpha: number } | null = null;
+  const center = { x: viewport.width / 2, y: viewport.height / 2 };
+  for (const b of scene.bacteria) {
+    const chr = b.rings[0];
+    if (!chr) continue;
+    const alpha = l1Alpha(chr.r * camera.k);
+    if (alpha <= 0) continue;
+    drawL1(ctx, b.rings, scene.genes, camera, viewport, rect, alpha, info.labels, info.notes);
+    // 縮尺バーの「見ている環」: 画面の中心に一番近い環(中心が環の中なら距離 0)
+    for (const ring of b.rings) {
+      if (!ring.present || ring.length === null) continue;
+      const c = worldToScreen(camera, { x: ring.cx, y: ring.cy });
+      const rPx = ring.r * camera.k;
+      const dist = Math.max(0, Math.hypot(c.x - center.x, c.y - center.y) - rPx);
+      if (!viewing || dist < viewing.dist || (dist === viewing.dist && rPx > viewing.rPx))
+        viewing = { ring, dist, rPx, alpha };
+    }
+  }
+  if (viewing && viewing.ring.length !== null) {
+    info.scaleBar = {
+      ...niceScaleBar(bpPerPx(viewing.ring.length, viewing.rPx)),
+      ringName: repliconNames.get(viewing.ring.repliconId) ?? "",
+      alpha: viewing.alpha,
+    };
+  }
+  return info;
 }

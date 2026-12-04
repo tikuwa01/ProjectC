@@ -1,10 +1,11 @@
 import { select } from "d3-selection";
 import { zoom, type ZoomBehavior, zoomIdentity } from "d3-zoom";
 import { useEffect, useRef, useState } from "react";
+import type { GeneStore } from "../model/geneStore";
 import type { BacteriumLayout } from "../model/layout";
 import type { Strain } from "../model/types";
 import { type Camera, fitBounds, type Point, screenToWorld, unionBoxes, worldToScreen, ZOOM_RANGE } from "./camera";
-import { drawScene } from "./drawScene";
+import { drawScene, type SceneInfo } from "./drawScene";
 import { bacteriumAt } from "./hitTest";
 
 export const PLACEHOLDER_MESSAGE = "この細菌のデータは準備中です";
@@ -14,6 +15,7 @@ const FIT_PADDING = 32;
 interface Props {
   bacteria: BacteriumLayout[];
   strains: Strain[];
+  genes: GeneStore;
 }
 
 interface Message {
@@ -26,9 +28,11 @@ interface Message {
  * 地図(1枚のキャンバス)。カメラは d3-zoom が持ち、変わるたびに1コマだけ描き直す。
  * 操作: ドラッグでパン、ホイール・ピンチでズーム、ダブルクリック・ダブルタップで2倍(DESIGN.md 4.3)。
  */
-export function MapView({ bacteria, strains }: Props) {
+export function MapView({ bacteria, strains, genes }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const labelsRef = useRef<HTMLUListElement>(null);
+  const scaleRef = useRef<HTMLDivElement>(null);
   const [message, setMessage] = useState<Message | null>(null);
 
   useEffect(() => {
@@ -48,7 +52,8 @@ export function MapView({ bacteria, strains }: Props) {
       if (!ctx || size.width === 0) return;
       const dpr = window.devicePixelRatio || 1;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawScene(ctx, { bacteria, strains }, camera, size);
+      const info = drawScene(ctx, { bacteria, strains, genes }, camera, size);
+      publish(info);
       // テストと読み上げ用: カメラと、各細菌の画面上の位置
       canvas.dataset.camera = `${camera.x},${camera.y},${camera.k}`;
       canvas.dataset.fitK = String(fitK);
@@ -62,7 +67,54 @@ export function MapView({ bacteria, strains }: Props) {
           const c = worldToScreen(camera, { x: chr.cx, y: chr.cy });
           li.dataset.chromosome = [c.x, c.y, chr.r * camera.k].join(",");
         }
+        // すべての環(プラスミドの枠を含む)。「id,cx,cy,r」を「;」でつなぐ
+        li.dataset.rings = b.rings
+          .map((r) => {
+            const c = worldToScreen(camera, { x: r.cx, y: r.cy });
+            return [r.repliconId, c.x, c.y, r.r * camera.k].join(",");
+          })
+          .join(";");
       });
+    };
+    // 描いた結果を、縮尺バーと見えない一覧(読み上げ・テスト用)へ
+    const publish = (info: SceneInfo) => {
+      const bar = scaleRef.current;
+      if (bar) {
+        const s = info.scaleBar;
+        bar.hidden = !s;
+        if (s) {
+          bar.style.opacity = String(s.alpha);
+          bar.dataset.ring = s.ringName;
+          (bar.querySelector(".scale-bar-line") as HTMLElement).style.width = `${s.px}px`;
+          (bar.querySelector(".scale-bar-text") as HTMLElement).textContent = `${s.text}（${s.ringName}）`;
+        }
+      }
+      const ul = labelsRef.current;
+      if (ul) {
+        const items = [
+          ...info.labels.map((l) => {
+            const li = document.createElement("li");
+            li.textContent = l.symbols.join("、");
+            li.dataset.kind = "label";
+            li.dataset.text = l.text;
+            li.dataset.replicon = l.repliconId;
+            li.dataset.symbols = l.symbols.join(",");
+            li.dataset.starts = l.starts.join(",");
+            li.dataset.box = [l.box.x, l.box.y, l.box.width, l.box.height].join(",");
+            li.dataset.ringCenter = [l.ringCenter.x, l.ringCenter.y].join(",");
+            return li;
+          }),
+          ...info.notes.map((n) => {
+            const li = document.createElement("li");
+            li.textContent = n.text;
+            li.dataset.kind = "note";
+            li.dataset.replicon = n.repliconId;
+            li.dataset.pos = [n.x, n.y].join(",");
+            return li;
+          }),
+        ];
+        ul.replaceChildren(...items);
+      }
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(draw);
@@ -145,7 +197,7 @@ export function MapView({ bacteria, strains }: Props) {
       window.clearTimeout(hideTimer);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [bacteria, strains]);
+  }, [bacteria, strains, genes]);
 
   const names = new Map(strains.map((s) => [s.id, s.displayName]));
   return (
@@ -159,6 +211,11 @@ export function MapView({ bacteria, strains }: Props) {
           </li>
         ))}
       </ul>
+      <ul ref={labelsRef} className="sr-only" aria-label="地図の上の遺伝子" data-testid="gene-labels" />
+      <div ref={scaleRef} className="scale-bar" data-testid="scale-bar" hidden>
+        <div className="scale-bar-line" />
+        <div className="scale-bar-text" />
+      </div>
       <div className="map-message-area" role="status" aria-live="polite">
         {message && (
           <div

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Point } from "./camera";
 import {
+  annularSectorOutline,
   capsuleOutline,
   circleOutline,
   CLIP_MARGIN_PX,
@@ -104,5 +105,53 @@ describe("小さな円とカプセル形", () => {
     expect(poly.length).toBeGreaterThanOrEqual(3);
     expect(poly.every(inRect)).toBe(true);
     expect(CLIP_MARGIN_PX).toBeGreaterThan(0);
+  });
+});
+
+describe("扇形の帯(遺伝子の目盛りが2pxより太いとき)", () => {
+  /** 上が0・時計回りの角度 */
+  const clock = (cx: number, cy: number, p: Point) => {
+    const a = Math.atan2(p.x - cx, -(p.y - cy));
+    return a < 0 ? a + 2 * Math.PI : a;
+  };
+
+  it("小さな環: 輪郭の点は内側と外側の円の上にあり、角度の範囲に入る", () => {
+    const [cx, cy, r0, r1, a0, a1] = [640, 360, 200, 208, 0.3, 0.6];
+    const pts = annularSectorOutline(cx, cy, r0, r1, a0, a1, rect);
+    expect(pts.length).toBeGreaterThan(4);
+    for (const p of pts) {
+      const d = Math.hypot(p.x - cx, p.y - cy);
+      expect(Math.min(Math.abs(d - r0), Math.abs(d - r1))).toBeLessThan(1e-6);
+      const a = clock(cx, cy, p);
+      expect(a).toBeGreaterThanOrEqual(a0 - 1e-9);
+      expect(a).toBeLessThanOrEqual(a1 + 1e-9);
+    }
+    // 外側の弧の両端が、角度 a0・a1 にある
+    expect(clock(cx, cy, pts[0]!)).toBeCloseTo(a0, 9);
+    expect(Math.hypot(pts[0]!.x - cx, pts[0]!.y - cy)).toBeCloseTo(r1, 9);
+  });
+
+  it("角度0(真上)をまたぐ帯(-0.1〜0.1)も、上の方に描かれる", () => {
+    const [cx, cy] = [640, 360];
+    const pts = annularSectorOutline(cx, cy, 100, 108, -0.1, 0.1, rect);
+    for (const p of pts) expect(p.y).toBeLessThan(cy - 90);
+  });
+
+  it("大きく拡大した環: 画面の近くに収まり、帯の幅は8px", () => {
+    const { cx, cy, r } = hugeRing(3_000_000);
+    // 画面の真上(角度0)の近くに、幅 200px ほどの帯
+    const half = 100 / r;
+    const pts = annularSectorOutline(cx, cy, r - 8, r, -half, half, rect);
+    expect(pts.length).toBeGreaterThan(3);
+    for (const p of pts) {
+      expect(p.x).toBeGreaterThan(rect.minX - 300);
+      expect(p.x).toBeLessThan(rect.maxX + 300);
+      expect(p.y).toBeGreaterThan(290 - 1);
+      expect(p.y).toBeLessThan(300 + 8 + 1);
+    }
+  });
+
+  it("画面から遠い環では、何も返さない", () => {
+    expect(annularSectorOutline(-5000, -5000, 100, 108, 0, 1, rect)).toEqual([]);
   });
 });

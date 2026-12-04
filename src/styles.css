@@ -47,3 +47,23 @@ body,
   white-space: nowrap;
   pointer-events: none;
 }
+
+.scale-bar {
+  position: fixed;
+  left: 12px;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  font-size: 12px;
+  color: #374151;
+  pointer-events: none;
+}
+
+.scale-bar[hidden] {
+  display: none;
+}
+
+.scale-bar-line {
+  height: 6px;
+  border: 2px solid #374151;
+  border-top: none;
+  margin-bottom: 2px;
+}
