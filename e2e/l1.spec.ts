@@ -173,6 +173,14 @@ test("MG1655 の L1: 初期20遺伝子のラベル、プラスミドなし(F-04)
   // 縮尺バー: 単位つきで出ている
   const bar = page.getByTestId("scale-bar");
   await expect(bar).toBeVisible();
+  // 横と縦の2本が L字形(同じ長さで、縦は横の左端から上へ伸びる)
+  const h = (await page.getByTestId("scale-bar-horizontal").boundingBox())!;
+  const v = (await page.getByTestId("scale-bar-vertical").boundingBox())!;
+  expect(h.width).toBeGreaterThanOrEqual(60);
+  // 角(横のバーの左下)から測った長さが、縦と横で同じ
+  expect(Math.abs(h.y + h.height - v.y - h.width)).toBeLessThan(1);
+  expect(Math.abs(v.x - h.x)).toBeLessThan(1);
+  expect(v.y + v.height).toBeLessThanOrEqual(h.y + 1);
   await expect(bar).toHaveText(/^\d+ (bp|kbp|Mbp)\uFF08染色体\uFF09$/);
   expect(errors).toEqual([]);
 });

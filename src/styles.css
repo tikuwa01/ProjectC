@@ -61,7 +61,17 @@ body,
   display: none;
 }
 
+/* 縦のバー: 横のバーの左端から上へ伸ばし、L字形にする。上の端に短い目盛り */
+.scale-bar-vline {
+  box-sizing: border-box;
+  width: 6px;
+  border: 2px solid #374151;
+  border-right: none;
+  border-bottom: none;
+}
+
 .scale-bar-line {
+  box-sizing: border-box;
   height: 6px;
   border: 2px solid #374151;
   border-top: none;

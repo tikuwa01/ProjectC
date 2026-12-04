@@ -86,6 +86,9 @@ export function MapView({ bacteria, strains, genes }: Props) {
           bar.style.opacity = String(s.alpha);
           bar.dataset.ring = s.ringName;
           (bar.querySelector(".scale-bar-line") as HTMLElement).style.width = `${s.px}px`;
+          // 縦のバー(縦横の縮尺は同じなので、横と同じ長さ。SPEC.md 7章)。角(横のバーの左下)から測る
+          // ので、横のバーの高さ(6px。styles.css)の分だけ短くする
+          (bar.querySelector(".scale-bar-vline") as HTMLElement).style.height = `${Math.max(0, s.px - 6)}px`;
           (bar.querySelector(".scale-bar-text") as HTMLElement).textContent = `${s.text}（${s.ringName}）`;
         }
       }
@@ -213,7 +216,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
       </ul>
       <ul ref={labelsRef} className="sr-only" aria-label="地図の上の遺伝子" data-testid="gene-labels" />
       <div ref={scaleRef} className="scale-bar" data-testid="scale-bar" hidden>
-        <div className="scale-bar-line" />
+        <div className="scale-bar-vline" data-testid="scale-bar-vertical" />
+        <div className="scale-bar-line" data-testid="scale-bar-horizontal" />
         <div className="scale-bar-text" />
       </div>
       <div className="map-message-area" role="status" aria-live="polite">
