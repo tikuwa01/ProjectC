@@ -1,0 +1,51 @@
+{
+  "note": "細菌一覧の株と DNA 分子(docs/DESIGN.md 2.2・2.3・2.6)。MG1655 の長さ・環状は NCBI NC_000913.3 の要約で確認(2026-12-03)、data/generated/NC_000913.3.genes.json の meta.length と一致することをテストで確かめる。準備中の枠は Q-11 で決定(名前を出さない)。",
+  "strains": [
+    {
+      "id": "ecoli-k12-mg1655",
+      "scientificName": "Escherichia coli",
+      "strainName": "K-12 MG1655",
+      "displayName": "E. coli K-12 MG1655",
+      "displayOrder": 1,
+      "available": true,
+      "replicons": [
+        {
+          "id": "ecoli-k12-mg1655:chr",
+          "kind": "chromosome",
+          "name": "染色体",
+          "length": 4641652,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "NC_000913.3"
+        },
+        {
+          "id": "ecoli-k12-mg1655:plasmid",
+          "kind": "plasmid",
+          "name": "プラスミド",
+          "length": null,
+          "circular": true,
+          "present": false,
+          "refSeqAccession": null
+        }
+      ]
+    },
+    {
+      "id": "placeholder-1",
+      "scientificName": null,
+      "strainName": null,
+      "displayName": "準備中",
+      "displayOrder": 2,
+      "available": false,
+      "replicons": []
+    },
+    {
+      "id": "placeholder-2",
+      "scientificName": null,
+      "strainName": null,
+      "displayName": "準備中",
+      "displayOrder": 3,
+      "available": false,
+      "replicons": []
+    }
+  ]
+}

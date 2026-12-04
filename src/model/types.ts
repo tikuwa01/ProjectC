@@ -1,0 +1,76 @@
+// 株・DNA 分子・遺伝子の型(docs/DESIGN.md 2章・3章)。
+
+export type Strand = "+" | "-";
+export type Check = "verified" | "unchecked";
+
+/** 1始まり、両端を含む。start > end は原点(座標1)をまたぐ(DESIGN.md 2.4) */
+export interface Position {
+  start: number;
+  end: number;
+  strand: Strand;
+}
+
+export interface Replicon {
+  id: string;
+  kind: "chromosome" | "plasmid";
+  name: string;
+  /** present が true なら必ず数値 */
+  length: number | null;
+  circular: boolean;
+  /** false なら「枠だけ + この株にはプラスミドなし」(F-04) */
+  present: boolean;
+  refSeqAccession: string | null;
+}
+
+/** present な DNA 分子(長さが必ずある) */
+export type PresentReplicon = Replicon & { present: true; length: number };
+
+export interface Strain {
+  id: string;
+  scientificName: string | null;
+  strainName: string | null;
+  displayName: string;
+  displayOrder: number;
+  /** false なら準備中の枠(Q-11) */
+  available: boolean;
+  replicons: Replicon[];
+}
+
+interface GeneBase {
+  id: string;
+  repliconId: string;
+  symbol: string;
+  locusTag: string | null;
+  synonyms: string[];
+  position: Position | null;
+}
+
+/** 詳細のある遺伝子: 初期データ・訪問者の追加 */
+export interface DetailedGene extends GeneBase {
+  origin: "initial" | "visitor";
+  proteinName: string | null;
+  alias: string | null;
+  roleTags: string[];
+  description: string | null;
+  uniprotId: string | null;
+  uniprotCheck: Check;
+  positionCheck: Check | null;
+}
+
+/** 周辺の遺伝子(Q-13 用): 位置・向き・名前だけ。説明やタグはない(DESIGN.md 3章) */
+export interface NeighborGene extends GeneBase {
+  origin: "neighbor";
+}
+
+export type Gene = DetailedGene | NeighborGene;
+
+/** 位置のある遺伝子 */
+export type PlacedGene = Gene & { position: Position };
+
+export function isPresent(r: Replicon): r is PresentReplicon {
+  return r.present && r.length !== null;
+}
+
+export function isPlaced(g: Gene): g is PlacedGene {
+  return g.position !== null;
+}
