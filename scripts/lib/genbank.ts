@@ -17,7 +17,10 @@ export interface GenBankRecord {
 }
 
 export interface ParsedGene {
+  /** その株でよく使う遺伝子の番号(MG1655 は b番号、PCC 6803 は Kazusa の番号。DESIGN.md 7.10) */
   locusTag: string;
+  /** NCBI の /locus_tag。locusTag と違うときだけ */
+  refSeqLocusTag?: string;
   symbol: string | null;
   synonyms: string[];
   position: Position;
@@ -114,8 +117,19 @@ function unquote(v: string): string {
   return t;
 }
 
+/** 遺伝子の番号をどの項目から取るか(株の locusTagSource。DESIGN.md 2.2・7.10) */
+export type LocusTagSource = "locus_tag" | "old_locus_tag";
+
+/** Kazusa の番号の形(sll0001、slr0611、ssl0020、smr0001 など) */
+export const KAZUSA_TAG = /^s[slm][lr]\d{4}$/;
+
+export interface ExtractOptions {
+  locusTagSource?: LocusTagSource;
+}
+
 /** gene の項目を中心に、同じ b番号の CDS の情報を足す */
-export function extractGenes(record: GenBankRecord): GeneParseResult {
+export function extractGenes(record: GenBankRecord, opts: ExtractOptions = {}): GeneParseResult {
+  const source = opts.locusTagSource ?? "locus_tag";
   const warnings: string[] = [];
   const cdsByTag = new Map<string, Feature[]>();
   for (const f of record.features) {
@@ -142,6 +156,18 @@ export function extractGenes(record: GenBankRecord): GeneParseResult {
     }
     seen.add(locusTag);
 
+    // old_locus_tag を使う株では、Kazusa の番号の形のものを主な番号にする(なければ RefSeq の番号)
+    let mainTag = locusTag;
+    if (source === "old_locus_tag") {
+      const olds = f.qualifiers.get("old_locus_tag") ?? [];
+      const kazusa = olds.find((t) => KAZUSA_TAG.test(t));
+      if (kazusa) mainTag = kazusa;
+      else if (olds.length > 0)
+        warnings.push(
+          `${locusTag}: old_locus_tag が番号の形ではありません(${olds.join(", ")})。RefSeq の番号を使います`,
+        );
+    }
+
     const cdsList = cdsByTag.get(locusTag) ?? [];
     if (cdsList.length > 1) warnings.push(`${locusTag}: CDS が ${cdsList.length} 件あります。最初のものを使います`);
     const cds = cdsList[0];
@@ -154,7 +180,8 @@ export function extractGenes(record: GenBankRecord): GeneParseResult {
 
     const proteinRaw = cds ? first(cds, "protein_id") : null;
     genes.push({
-      locusTag,
+      locusTag: mainTag,
+      ...(mainTag !== locusTag ? { refSeqLocusTag: locusTag } : {}),
       symbol: first(f, "gene"),
       synonyms: (f.qualifiers.get("gene_synonym") ?? [])
         .flatMap((s) => s.split(";"))
@@ -166,6 +193,20 @@ export function extractGenes(record: GenBankRecord): GeneParseResult {
       proteinId: proteinRaw,
       uniprotXrefs: xrefs,
     });
+  }
+
+  if (source === "old_locus_tag") {
+    const count = new Map<string, number>();
+    for (const g of genes) count.set(g.locusTag, (count.get(g.locusTag) ?? 0) + 1);
+    for (const g of genes) {
+      if ((count.get(g.locusTag) ?? 0) > 1 && g.refSeqLocusTag) {
+        warnings.push(
+          `${g.refSeqLocusTag}: old_locus_tag ${g.locusTag} が2つ以上の gene にあります。RefSeq の番号を使います`,
+        );
+        g.locusTag = g.refSeqLocusTag;
+        delete g.refSeqLocusTag;
+      }
+    }
   }
 
   genes.sort(

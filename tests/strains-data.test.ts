@@ -24,11 +24,35 @@ describe("data/strains.json", () => {
     expect(generated.meta.circular).toBe(true);
   });
 
-  it("MG1655 のプラスミドは枠だけ(present: false)、準備中の枠は2つで DNA 分子なし", () => {
+  it("MG1655 のプラスミドは枠だけ(present: false)、準備中の枠は1つで DNA 分子なし", () => {
     const mg = strains.strains.find((s) => s.id === "ecoli-k12-mg1655")!;
     expect(mg.replicons.filter((r) => !r.present)).toHaveLength(1);
     const placeholders = strains.strains.filter((s) => !s.available);
-    expect(placeholders).toHaveLength(2);
+    expect(placeholders).toHaveLength(1);
     expect(placeholders.every((s) => s.replicons.length === 0)).toBe(true);
+  });
+
+  // Q-18(2026-12-04): 第2株の DNA 分子5本。長さ・環状を、取得した生成ファイルと突き合わせる
+  it("PCC 6803 の DNA 分子5本の番号・長さ・環状が、生成ファイルの meta と一致する", () => {
+    const syn = strains.strains.find((s) => s.id === "synechocystis-pcc6803")!;
+    expect(syn.available).toBe(true);
+    const present = syn.replicons.filter((r) => r.present);
+    expect(present.map((r) => r.refSeqAccession)).toEqual([
+      "NC_000911.1",
+      "NC_005229.1",
+      "NC_005232.1",
+      "NC_005230.1",
+      "NC_005231.1",
+    ]);
+    for (const r of present) {
+      const meta = (
+        JSON.parse(readFileSync(`data/generated/${r.refSeqAccession}.genes.json`, "utf8")) as {
+          meta: { accession: string; length: number; circular: boolean };
+        }
+      ).meta;
+      expect(meta.accession).toBe(r.refSeqAccession);
+      expect(r.length).toBe(meta.length);
+      expect(meta.circular).toBe(true);
+    }
   });
 });

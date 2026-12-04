@@ -12,6 +12,8 @@ export interface ReportInput {
   verified: VerifiedGene[];
   parseWarnings: string[];
   curated: { path: string; result: CuratedResult } | null;
+  /** 遺伝子の番号の呼び名(既定は「b番号」) */
+  locusTagLabel?: string;
 }
 
 export function buildReport(r: ReportInput): string {
@@ -52,32 +54,7 @@ export function buildReport(r: ReportInput): string {
   out.push(`| 端が不完全(partial) | ${partial} |`);
   out.push("");
 
-  if (r.curated) {
-    const c = r.curated.result;
-    out.push(`## 人が書いたデータ(${r.curated.path})`);
-    out.push(`- 結びつけた遺伝子: ${c.matched.length} / ${c.doc.genes.length}`);
-    out.push(`- 失敗: ${c.failures.length} 件`);
-    out.push("");
-    out.push("| 遺伝子名 | b番号 | 位置 | 鎖 | UniProt | UniProt 照合 | メモ |");
-    out.push("|---|---|---|---|---|---|---|");
-    for (const m of c.matched) {
-      const g = m.gene;
-      out.push(
-        `| ${m.symbol} | ${g.locusTag} | ${g.start}..${g.end} | ${g.strand} | ${g.uniprotId ?? "なし"} | ${g.uniprotCheck} | ${escape(g.checkNotes.join(" / "))} |`,
-      );
-    }
-    out.push("");
-    if (c.failures.length > 0) {
-      out.push("### 失敗(人の判断が必要)");
-      for (const f of c.failures) out.push(`- ${escape(f)}`);
-      out.push("");
-    }
-    if (c.notes.length > 0) {
-      out.push("### 注意");
-      for (const n of c.notes) out.push(`- ${escape(n)}`);
-      out.push("");
-    }
-  }
+  if (r.curated) out.push(...curatedSection(r.curated, r.locusTagLabel ?? "b番号"));
 
   out.push("## 照合に失敗した遺伝子(全遺伝子)");
   if (failed.length === 0) out.push("なし");
@@ -85,7 +62,7 @@ export function buildReport(r: ReportInput): string {
     out.push(`- ${v.gene.locusTag} ${v.gene.symbol ?? ""}: ${escape(v.gene.checkNotes.join(" / "))}`);
   }
   out.push("");
-  out.push("## 遺伝子名が UniProt と違う遺伝子(注意だけ。照合は b番号で行う)");
+  out.push(`## 遺伝子名が UniProt と違う遺伝子(注意だけ。照合は ${r.locusTagLabel ?? "b番号"}で行う)`);
   if (mismatched.length === 0) out.push("なし");
   for (const v of mismatched) {
     out.push(
@@ -99,6 +76,55 @@ export function buildReport(r: ReportInput): string {
     out.push("");
   }
   return out.join("\n");
+}
+
+/** 人が書いたデータの節 */
+export function curatedSection(curated: { path: string; result: CuratedResult }, label: string): string[] {
+  const out: string[] = [];
+  const c = curated.result;
+  out.push(`## 人が書いたデータ(${curated.path})`);
+  out.push(`- 結びつけた遺伝子: ${c.matched.length} / ${c.doc.genes.length}`);
+  out.push(`- 失敗: ${c.failures.length} 件`);
+  out.push("");
+  out.push(`| 遺伝子名 | ${label} | 位置 | 鎖 | UniProt | UniProt 照合 | メモ |`);
+  out.push("|---|---|---|---|---|---|---|");
+  for (const m of c.matched) {
+    const g = m.gene;
+    out.push(
+      `| ${m.symbol} | ${g.locusTag} | ${g.start}..${g.end} | ${g.strand} | ${g.uniprotId ?? "なし"} | ${g.uniprotCheck} | ${escape(g.checkNotes.join(" / "))} |`,
+    );
+  }
+  out.push("");
+  if (c.failures.length > 0) {
+    out.push("### 失敗(人の判断が必要)");
+    for (const f of c.failures) out.push(`- ${escape(f)}`);
+    out.push("");
+  }
+  if (c.notes.length > 0) {
+    out.push("### 注意");
+    for (const n of c.notes) out.push(`- ${escape(n)}`);
+    out.push("");
+  }
+  return out;
+}
+
+/** DNA 分子が複数の株の報告書(DESIGN.md 7.10)。人のデータの節と、DNA 分子ごとの節 */
+export function buildStrainReport(
+  title: string,
+  parts: ReportInput[],
+  curated: { path: string; result: CuratedResult } | null,
+  label: string,
+): string {
+  const out: string[] = [`# 取得報告: ${title}`, "", "> scripts/fetch-genes.ts が作るファイル。手で直さない。", ""];
+  if (curated) out.push(...curatedSection(curated, label));
+  for (const p of parts) {
+    const body = buildReport({ ...p, curated: null, locusTagLabel: label })
+      .split("\n")
+      .filter((l) => !l.startsWith("> scripts/"))
+      .map((l) => (l.startsWith("#") ? "#" + l : l));
+    out.push(...body);
+  }
+  return out.join("\n").replace(/\n{3,}/g, "\n\n");
 }
 
 function escape(s: string): string {

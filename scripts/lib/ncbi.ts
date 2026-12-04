@@ -146,3 +146,25 @@ function sameAccession(arg: string, actual: string): boolean {
 export function sha256(text: string): string {
   return createHash("sha256").update(text).digest("hex");
 }
+
+/**
+ * 分類番号の系統(その番号と祖先)を NCBI の taxonomy で引く。.cache/ncbi/taxonomy/<番号>.json に保存する。
+ * UniProt の生物が NCBI の生物の子孫(亜株)かを確かめるのに使う(DESIGN.md 7.10)。
+ */
+export async function fetchTaxonLineage(taxonId: number, opts: NcbiOptions): Promise<number[]> {
+  const dir = join(opts.cacheDir, "ncbi", "taxonomy");
+  const file = join(dir, `${taxonId}.json`);
+  if (opts.offline) {
+    const text = await readFile(file, "utf8").catch(() => {
+      throw new Error(`分類のキャッシュがありません: ${file}(先に --offline なしで実行してください)`);
+    });
+    return (JSON.parse(text) as { lineage: number[] }).lineage;
+  }
+  const key = opts.apiKey ? `&api_key=${encodeURIComponent(opts.apiKey)}` : "";
+  await new RateLimiter(opts.apiKey ? 110 : 350).wait();
+  const res = await fetchText(`${EUTILS}/efetch.fcgi?db=taxonomy&id=${taxonId}${key}`);
+  const lineage = parseLineage(res.body, taxonId);
+  await mkdir(dir, { recursive: true });
+  await writeFile(file, JSON.stringify({ taxonId, lineage }) + "\n");
+  return lineage;
+}

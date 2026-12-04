@@ -52,6 +52,8 @@ Strain(株) 1 ── * Replicon(環状DNA / プラスミド) 1 ── * Gene(遺
 | displayName | string | 必須 | 一覧に出す名前。準備中の枠は「準備中」 |
 | displayOrder | integer | 必須 | 細菌一覧での並び順 |
 | replicons | Replicon[] | 必須 | available が true なら1本以上。準備中の枠は空 |
+| locusTagLabel | string \| null | available が true なら必須 | 遺伝子の番号(locusTag)の呼び名。詳細パネルの行の見出しに使う。MG1655 は「b番号」、PCC 6803 は「遺伝子番号(Kazusa)」(Q-18、2026-12-04) |
+| locusTagSource | `"locus_tag"` \| `"old_locus_tag"` \| null | available が true なら必須 | 取得スクリプトが、GenBank のどの項目を locusTag にするか。MG1655 は `locus_tag`(b番号)、PCC 6803 は `old_locus_tag`(Kazusa の番号。RefSeq の `locus_tag` は SGL_RS… の形で、よく使われる番号ではない) |
 | available | boolean | 必須 | データがあり、ズームインできるか。false の株は灰色のシルエットで描き、クリックしてもズームせず、触れると「この細菌のデータは準備中です」と出す(Q-11 で決定: MG1655 + 名前のない準備中の枠2つ。SPEC.md 4章) |
 
 ### 2.3 Replicon(環状DNA / プラスミド)
@@ -120,7 +122,8 @@ MG1655 の例(長さ 4,641,652 bp・環状は、NCBI の NC_000913.3 の要約�
 | id | string | 必須 | `init:<symbol>` を付与 | サーバーで UUID を付与(入力させない) | 一意 | `init:lacZ` |
 | repliconId | string | 必須 | 付与 | 選択式(MG1655 では染色体のみ) | 実在する present な Replicon | `ecoli-k12-mg1655:chr` |
 | symbol | string | 必須 | 既存 | 入力 | 1〜20文字。表記は座標の取得元(NCBI)の名前に従う(SPEC.md 7章)。重複の扱いは Q-07 | `lacZ` |
-| locusTag | string \| null | 初期データは必須 | 取得スクリプトが付与 | 入力させない(P3 で補完する場合は自動) | `b` +4桁の数字(MG1655 の場合) | `b0344` |
+| locusTag | string \| null | 初期データは必須 | 取得スクリプトが付与 | 入力させない(P3 で補完する場合は自動) | その株でよく使う遺伝子の番号(株の locusTagSource で決まる)。MG1655 は `b` +4桁、PCC 6803 は Kazusa の番号(`sll0001` など)。Kazusa の番号がない遺伝子は RefSeq の番号。URL の遺伝子の指定に使う(SPEC.md 4章) | `b0344`、`slr0009` |
+| refSeqLocusTag | string | 任意 | 取得スクリプトが付与(locusTag と違うときだけ) | 入力させない | NCBI の `/locus_tag`。URL で開いたときの別名として探す(Q-18) | `SGL_RS01875` |
 | synonyms | string[] | 任意 | 取得スクリプトが NCBI の別名から付与 | 入力させない | | `["groEL","mopA"]` |
 | proteinName | string | 任意 | 既存 | 入力 | 〜100文字 | `β-ガラクトシダーゼ` |
 | alias | string | 任意 | 既存 | 入力 | 〜50文字 | `β-gal` |
@@ -438,7 +441,7 @@ npm run fetch-genes -- NC_000913.3
 ```
 - 引数はアクセッション番号だけ。版番号(`.3`)を省いたら、最新版を取って版番号を記録する。
 - 任意の引数: `--curated data/genes_initial.json`(下の 7.5 で、人が書いたデータに座標などを書き込む)、`--offline`(取得済みのキャッシュだけで作り直す)。
-- 細菌の株が増えたら、DNA 分子(染色体、プラスミド)ごとに1回ずつ実行する。
+- 株の DNA 分子をまとめて取るときは `npm run fetch-genes -- --strain <株の id> [--curated <初期データ>] [--offline]`。data/strains.json の、その株の present な DNA 分子の番号をすべて順に取る(Q-18、7.10)。
 
 ### 7.4 処理の流れ
 1. **取得**: E-utilities で、要約(`esummary`: 版番号、長さ、環状か、更新日、表題)と本体(`efetch` の GenBank 形式)を取る。本体(MG1655 で約11 MB)は `.cache/` に保存し、リポジトリには入れない(.gitignore)。代わりに、取得日時とファイルのハッシュ値(SHA-256)を記録して、同じものを取ったかを後で確かめられるようにする。
@@ -522,3 +525,12 @@ npm run fetch-genes -- NC_000913.3
 実行結果(NC_000913.3、UniProt 2026_04):
 - 遺伝子 4,651 件: 照合済み 4,273、UniProt の対応なし 376、照合失敗 2(b0282 yagP、b4583 phnE1。どちらも NCBI が指す UniProt のエントリに、別の b番号が載っている。初期20個とは関係しない)。主な遺伝子名が UniProt と違うもの 120 件(注意だけ)。区切りのある位置・原点またぎ・端が不完全な gene は 0 件。
 - 初期20個: すべて結びつき、座標を入力し、UniProt の照合は 20 件とも verified。groL は別名で一致(UniProt の主な名前は groEL、別名に groL)。
+
+### 7.10 複数の DNA 分子と、CDS に UniProt の番号がない株(Q-18、2026-12-04)
+第2株 Synechocystis sp. PCC 6803(Kazusa、GCF_000009725.1)を足すときに広げたこと。決めた理由は docs/RECOMMENDATIONS.md Q-18。
+- **株ごとにまとめて取る**: `--strain <株の id>` で、data/strains.json のその株の present な DNA 分子の番号を全部取る。番号ごとに、今までと同じ形の `data/generated/<番号>.genes.json` と `public/neighbors/<番号>.json` を作る。報告書は `data/generated/<株の id>.report.md` に1つにまとめる(MG1655 の `NC_000913.3.report.md` は1本だけの株なので今の名前のまま)。
+- **遺伝子の番号**: 株の `locusTagSource` が `old_locus_tag` なら、`/old_locus_tag` のうち Kazusa の番号の形(`s` + `l`・`s`・`m` のどれか + `l`・`r` + 4桁の数字)のものを locusTag にし、NCBI の `/locus_tag` を `refSeqLocusTag` に入れる。形に合う番号がない遺伝子(後から足された注釈など)は、RefSeq の番号を locusTag にする。
+- **照合の道 B**: CDS の `/db_xref` に UniProt の番号が1つもない株では、UniProt からその生物(PCC 6803 は 1111708)の項目をまとめて取り(`organism_id:<生物>`、ページ送り)、Ordered locus names に locusTag(Kazusa の番号)がある項目と結びつける。2つ以上あれば reviewed(Swiss-Prot)を先にし、それでも2つ以上なら照合失敗として記録する。(a) は「結びつく項目がある」、(b) は Ordered locus names で結びつけたことで満たす。
+- **(c) 生物の確かめ**: UniProt の生物が、NCBI の生物かその祖先か、**または NCBI の生物の子孫**(亜株)なら合格。PCC 6803 は NCBI が 1148(種)、UniProt が 1111708(Kazusa の亜株)。子孫かどうかは、UniProt の生物の系統を NCBI の taxonomy で引いて確かめる。
+- **初期データの置き場所**: 株ごとに `data/genes_initial.<株の id>.json`(MG1655 は今の data/genes_initial.json のまま)。プラスミドの遺伝子があるので、各遺伝子に repliconId を書く。
+- **漏れの確認(7.5)の一般化**: ファイル名の印は `<番号>.genes` の形すべて。中身の印は、全遺伝子のファイルにだけある `"sourceSha256"` と、各 `data/generated/*.genes.json` から選んだ「初期データにない遺伝子の番号」(neighbors/ の外で見つかれば失敗)。neighbors/ の下はすべて、許した項目だけかを確かめる。
