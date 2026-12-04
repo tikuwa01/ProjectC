@@ -4,7 +4,7 @@
 import type { GeneStore } from "../model/geneStore";
 import type { BacteriumLayout, RingLayout } from "../model/layout";
 import type { Strain } from "../model/types";
-import { type DrawnLabel, type DrawnNote, drawL1 } from "./drawL1";
+import { type DrawnLabel, type DrawnNote, drawGenes } from "./drawGenes";
 import { bpPerPx, niceScaleBar, type ScaleBar } from "./scaleBar";
 import { l1Alpha } from "./semantic";
 import { type Camera, type Point, type Viewport, worldToScreen } from "./camera";
@@ -28,6 +28,8 @@ export interface Scene {
   genes: GeneStore;
   /** マウスを乗せているもの(押せる手応え。Q-16): 菌の id と、ラベルの key(DrawnLabel.key) */
   hover?: { strainId: string | null; labelKey: string | null };
+  /** 注目している遺伝子の id(L2 で濃い青にする) */
+  focusGeneId?: string | null;
 }
 
 /** 描いた結果のうち、画面の外(読み上げ・縮尺バー・テスト)へ伝えるもの */
@@ -119,7 +121,10 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
     if (!chr) continue;
     const alpha = l1Alpha(chr.r * camera.k);
     if (alpha <= 0) continue;
-    drawL1(ctx, b.rings, scene.genes, camera, viewport, rect, alpha, info.labels, info.notes, scene.hover?.labelKey);
+    drawGenes(ctx, b.rings, scene.genes, camera, viewport, rect, alpha, info.labels, info.notes, {
+      hoverLabel: scene.hover?.labelKey,
+      focusGeneId: scene.focusGeneId,
+    });
     // 縮尺バーの「見ている環」: 画面の中心に一番近い環(中心が環の中なら距離 0)
     for (const ring of b.rings) {
       if (!ring.present || ring.length === null) continue;

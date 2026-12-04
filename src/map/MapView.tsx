@@ -17,11 +17,14 @@ import {
 import { viewForGene, viewForGroup, viewForList, viewForStrain } from "../focus/viewFor";
 import type { GeneStore } from "../model/geneStore";
 import type { BacteriumLayout } from "../model/layout";
-import type { Strain } from "../model/types";
+import { createNeighborLoader, NEIGHBORS_LOAD_BP_PER_PX } from "../model/neighbors";
+import type { Gene, Strain } from "../model/types";
 import { type Camera, type Point, screenToWorld, unionBoxes, worldToScreen, ZOOM_RANGE } from "./camera";
-import type { DrawnLabel } from "./drawL1";
+import type { DrawnLabel } from "./drawGenes";
 import { drawScene, type SceneInfo } from "./drawScene";
+import { GenePanel, panelInsets } from "./GenePanel";
 import { bacteriumAt, labelAt } from "./hitTest";
+import { bpPerPx } from "./scaleBar";
 
 export const PLACEHOLDER_MESSAGE = "この細菌のデータは準備中です";
 const MESSAGE_MS = 2500;
@@ -60,8 +63,11 @@ export function MapView({ bacteria, strains, genes }: Props) {
   const labelsRef = useRef<HTMLUListElement>(null);
   const scaleRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<() => void>(() => {});
+  const closePanelRef = useRef<() => void>(() => {});
   const [message, setMessage] = useState<Message | null>(null);
   const [focusUi, setFocusUi] = useState<Focus>(LIST);
+  /** 詳細パネルに出している遺伝子(閉じていれば null) */
+  const [panelGene, setPanelGene] = useState<Gene | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -76,6 +82,14 @@ export function MapView({ bacteria, strains, genes }: Props) {
     let info: SceneInfo = { labels: [], notes: [], scaleBar: null };
     let hover: { strainId: string | null; labelKey: string | null } = { strainId: null, labelKey: null };
     const focusCtx = { strains, genes };
+    /** 詳細パネルが開いているか(遺伝子にフォーカスすると開き、× で閉じる) */
+    let panelOpen = false;
+    // 周辺の遺伝子(Q-13): 寄ったときに1回だけ読む。読めたら描き直す
+    const neighbors = createNeighborLoader(
+      strains.flatMap((s) => s.replicons),
+      genes,
+      { base: import.meta.env.BASE_URL, fetch: (url) => fetch(url), onLoaded: () => schedule() },
+    );
 
     const draw = () => {
       frame = 0;
@@ -83,8 +97,14 @@ export function MapView({ bacteria, strains, genes }: Props) {
       if (!ctx || size.width === 0) return;
       const dpr = window.devicePixelRatio || 1;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      info = drawScene(ctx, { bacteria, strains, genes, hover }, camera, size);
+      const focusGeneId = focus.kind === "gene" ? focus.geneId : null;
+      info = drawScene(ctx, { bacteria, strains, genes, hover, focusGeneId }, camera, size);
       publish(info);
+      // 周辺の遺伝子: どこかの環で 1px あたりの塩基数が閾値以下になったら読み始める
+      for (const b of bacteria)
+        for (const r of b.rings)
+          if (r.present && r.length !== null && bpPerPx(r.length, r.r * camera.k) <= NEIGHBORS_LOAD_BP_PER_PX)
+            neighbors.request(r.repliconId);
       // テストと読み上げ用: カメラと、各細菌の画面上の位置
       canvas.dataset.camera = `${camera.x},${camera.y},${camera.k}`;
       canvas.dataset.fitK = String(fitK);
@@ -136,6 +156,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
             li.dataset.starts = l.starts.join(",");
             li.dataset.box = [l.box.x, l.box.y, l.box.width, l.box.height].join(",");
             li.dataset.ringCenter = [l.ringCenter.x, l.ringCenter.y].join(",");
+            li.dataset.origin = l.neighborOnly ? "neighbor" : "detailed";
+            if (l.focused) li.dataset.focused = "true";
             return li;
           }),
           ...info.notes.map((n) => {
@@ -209,7 +231,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
         if (f.kind === "gene") {
           const g = genes.findById(f.geneId);
           const ring = g && ringOf(g.repliconId);
-          if (g?.position && ring) return viewForGene(ring, g.position, size);
+          // 詳細パネルが覆う分を除いた部分の中心に置く
+          if (g?.position && ring) return viewForGene(ring, g.position, size, panelInsets(size));
         }
         if (b) return viewForStrain(b, size);
       }
@@ -257,7 +280,10 @@ export function MapView({ bacteria, strains, genes }: Props) {
     const publishFocus = () => {
       canvas.dataset.focus = focusKey(focus);
       setFocusUi(focus);
+      setPanelGene(panelOpen && focus.kind === "gene" ? (genes.findById(focus.geneId) ?? null) : null);
+      document.body.classList.toggle("panel-open", panelOpen && focus.kind === "gene");
     };
+    panelOpen = focus.kind === "gene";
     publishFocus();
 
     /** 注目点を変える、ただ1つの入口(クリック・「戻る」・URL。Q-14 の「次の菌へ」もここを通す) */
@@ -269,8 +295,16 @@ export function MapView({ bacteria, strains, genes }: Props) {
         window.history.replaceState({ projectcDepth: depth } satisfies HistoryState, "", urlFor(next));
       }
       focus = next;
+      // 遺伝子にフォーカスしたら(同じ遺伝子をもう一度押したときも)詳細パネルを開く。株・一覧では閉じる
+      panelOpen = next.kind === "gene";
       publishFocus();
       animateTo(viewFor(next));
+      schedule();
+    };
+    /** 詳細パネルの ×: 閉じるだけ。カメラも URL も変えない(DESIGN.md 4.3) */
+    closePanelRef.current = () => {
+      panelOpen = false;
+      publishFocus();
     };
     /** 画面の「戻る」ボタンと Esc: ブラウザの「戻る」と同じ。積んだ履歴がなければ、親へ置き換える */
     const back = () => {
@@ -380,6 +414,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
       window.removeEventListener("popstate", onPopState);
       window.removeEventListener("keydown", onKeyDown);
       window.clearTimeout(hideTimer);
+      document.body.classList.remove("panel-open");
       if (frame) cancelAnimationFrame(frame);
     };
   }, [bacteria, strains, genes]);
@@ -387,6 +422,9 @@ export function MapView({ bacteria, strains, genes }: Props) {
   const names = new Map(strains.map((s) => [s.id, s.displayName]));
   const parent = parentFocus(focusUi);
   const backLabel = parent.kind === "strain" ? (names.get(parent.strainId) ?? parent.strainId) : "一覧";
+  const panelReplicon = panelGene
+    ? strains.flatMap((s) => s.replicons).find((r) => r.id === panelGene.repliconId)
+    : undefined;
 
   return (
     <>
@@ -410,6 +448,14 @@ export function MapView({ bacteria, strains, genes }: Props) {
         <div className="scale-bar-line" data-testid="scale-bar-horizontal" />
         <div className="scale-bar-text" />
       </div>
+      {panelGene && (
+        <GenePanel
+          key={panelGene.id}
+          gene={panelGene}
+          replicon={panelReplicon}
+          onClose={() => closePanelRef.current()}
+        />
+      )}
       <div className="map-message-area" role="status" aria-live="polite">
         {message && (
           <div

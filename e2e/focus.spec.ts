@@ -83,11 +83,16 @@ async function pressTwice(page: Page, p: { x: number; y: number }) {
   }
 }
 
-/** 環が画面の中心を通っているか(遺伝子の視点では、その遺伝子が画面の中心に来る) */
+/**
+ * 環が、詳細パネルが覆う分を除いた画面の中心を通っているか(遺伝子の視点では、その遺伝子がそこに来る。T6)。
+ * パネルはパソコン(幅 768px 以上)で右 360px、スマートフォンで下(高さの 45%、最大 360px)
+ */
 async function ringThroughCenter(page: Page) {
   const vp = page.viewportSize()!;
+  const right = vp.width >= 768 ? 360 : 0;
+  const bottom = vp.width >= 768 ? 0 : Math.min(vp.height * 0.45, 360);
   const c = await chromosome(page);
-  return Math.abs(Math.hypot(vp.width / 2 - c.cx, vp.height / 2 - c.cy) - c.r);
+  return Math.abs(Math.hypot((vp.width - right) / 2 - c.cx, (vp.height - bottom) / 2 - c.cy) - c.r);
 }
 
 test("F-01: 一覧で菌を押す → 環へ寄る → 遺伝子の名前を押す → 遺伝子へ寄る。画面遷移はない", async ({ page }) => {

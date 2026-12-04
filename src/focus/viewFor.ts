@@ -1,6 +1,7 @@
 // 注目点ごとの「既定の視点」(カメラ)。DESIGN.md 4.3・4.6.1。画面を使わない純粋な関数。
 
-import { angleToPoint, spanArc, spanLength, TAU } from "../model/geometry";
+import { angleToPoint, spanLength, TAU } from "../model/geometry";
+import { projectionFor } from "../model/projection";
 import type { BacteriumLayout, Box, RingLayout } from "../model/layout";
 import type { Position } from "../model/types";
 import { type Camera, fitBounds, type Viewport } from "../map/camera";
@@ -44,14 +45,32 @@ export function viewForStrain(b: BacteriumLayout, viewport: Viewport): Camera {
   return fitBounds(ringsBounds(b.rings), viewport, strainPadding(viewport));
 }
 
-/** 弧(角度 from〜to、to は from より大きい)の中心を画面の中心に置き、弧の長さが画面の短い辺に収まる倍率 */
-function viewForArc(ring: RingLayout, midAngle: number, arcBp: number, viewport: Viewport): Camera {
-  const length = ring.length!;
-  const target = Math.max(1, Math.min(viewport.width, viewport.height) - VIEW.genePadding * 2);
-  const arcWorld = (arcBp / length) * TAU * ring.r;
-  const k = target / arcWorld;
-  const p = angleToPoint(ring.cx, ring.cy, ring.r, midAngle);
-  return { k, x: viewport.width / 2 - p.x * k, y: viewport.height / 2 - p.y * k };
+/** 画面のうち、詳細パネルなどが覆う分(px)。遺伝子は残りの部分の中心に置く */
+export interface Insets {
+  right: number;
+  bottom: number;
+}
+
+export const NO_INSETS: Insets = { right: 0, bottom: 0 };
+
+/** 覆われていない部分の大きさと中心 */
+function freeArea(viewport: Viewport, insets: Insets) {
+  const width = Math.max(1, viewport.width - insets.right);
+  const height = Math.max(1, viewport.height - insets.bottom);
+  return { width, height, cx: width / 2, cy: height / 2 };
+}
+
+/** 角度 midAngle を画面(覆われていない部分)の中心に置き、角度 arcAngle の弧が短い辺に収まる倍率 */
+function viewForArc(ring: RingLayout, midAngle: number, arcAngle: number, viewport: Viewport, insets: Insets): Camera {
+  const area = freeArea(viewport, insets);
+  const target = Math.max(1, Math.min(area.width, area.height) - VIEW.genePadding * 2);
+  const k = target / (arcAngle * ring.r);
+  return centerOn(ring, midAngle, k, area);
+}
+
+function centerOn(ring: RingLayout, angle: number, k: number, area: { cx: number; cy: number }): Camera {
+  const p = angleToPoint(ring.cx, ring.cy, ring.r, angle);
+  return { k, x: area.cx - p.x * k, y: area.cy - p.y * k };
 }
 
 /** 遺伝子の窓(DESIGN.md 4.6.1): 遺伝子の長さの3倍、最小 3 kbp。環の長さは超えない */
@@ -60,10 +79,16 @@ export function geneWindowBp(position: Position, length: number): number {
   return Math.min(bp, length);
 }
 
-/** 遺伝子の視点: 窓の弧が画面の短い辺に収まり、遺伝子の中心が画面の中心 */
-export function viewForGene(ring: RingLayout, position: Position, viewport: Viewport): Camera {
-  const length = ring.length!;
-  return viewForArc(ring, spanArc(position, length).mid, geneWindowBp(position, length), viewport);
+/** 遺伝子の視点: 窓の弧が画面の短い辺に収まり、遺伝子の中心が画面の中心(パネルが覆う分を除く) */
+export function viewForGene(
+  ring: RingLayout,
+  position: Position,
+  viewport: Viewport,
+  insets: Insets = NO_INSETS,
+): Camera {
+  const proj = projectionFor(ring);
+  const window = geneWindowBp(position, proj.length);
+  return viewForArc(ring, proj.arcOf(position).mid, proj.angleForBp(window), viewport, insets);
 }
 
 /**
@@ -72,25 +97,29 @@ export function viewForGene(ring: RingLayout, position: Position, viewport: View
  * positions は並び順(start の順。原点をまたぐまとまりも、環をまわる順)。
  */
 export function viewForGroup(ring: RingLayout, positions: Position[], viewport: Viewport): Camera {
-  const length = ring.length!;
-  const mids = positions.map((p) => spanArc(p, length).mid);
+  const proj = projectionFor(ring);
+  const mids = positions.map((p) => proj.arcOf(p).mid);
   // 最初の中心から時計回りに測った角度(原点をまたいでも連続にする)
   const rel = mids.map((m) => (((m - mids[0]!) % TAU) + TAU) % TAU);
   let minGap = Infinity;
   for (let i = 1; i < rel.length; i++) minGap = Math.min(minGap, rel[i]! - rel[i - 1]!);
-  const first = spanArc(positions[0]!, length).start;
-  const last = spanArc(positions[positions.length - 1]!, length).end;
+  const first = proj.arcOf(positions[0]!).start;
+  const last = proj.arcOf(positions[positions.length - 1]!).end;
   const spanAngle = (((last - first) % TAU) + TAU) % TAU || TAU;
   const mid = (first + spanAngle / 2) % TAU;
-  const spanBp = (spanAngle / TAU) * length;
-  const cam = viewForArc(ring, mid, Math.max(spanBp * 1.5, VIEW.geneWindowMinBp), viewport);
+  const area = freeArea(viewport, NO_INSETS);
+  const cam = viewForArc(
+    ring,
+    mid,
+    Math.max(spanAngle * 1.5, proj.angleForBp(VIEW.geneWindowMinBp)),
+    viewport,
+    NO_INSETS,
+  );
   // 目盛りの間が足りなければ、さらに寄る(まとまりの中心を画面の中心に保つ)
   if (Number.isFinite(minGap) && minGap > 0) {
     const gapPx = minGap * ring.r * cam.k;
     if (gapPx < VIEW.groupSplitPx) {
-      const k = (cam.k * VIEW.groupSplitPx) / gapPx;
-      const p = angleToPoint(ring.cx, ring.cy, ring.r, mid);
-      return { k, x: viewport.width / 2 - p.x * k, y: viewport.height / 2 - p.y * k };
+      return centerOn(ring, mid, (cam.k * VIEW.groupSplitPx) / gapPx, area);
     }
   }
   return cam;

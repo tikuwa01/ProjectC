@@ -7,12 +7,15 @@ import { parseArgs } from "node:util";
 import { applyToCurated, formatCurated, type CuratedDoc } from "./lib/curated.js";
 import { extractGenes, parseGenBank } from "./lib/genbank.js";
 import { fetchNcbi } from "./lib/ncbi.js";
+import { formatNeighbors } from "./lib/neighbors.js";
 import { buildReport } from "./lib/report.js";
 import { fetchUniProt } from "./lib/uniprot.js";
 import { verifyGene } from "./lib/verify.js";
 
 const CACHE_DIR = ".cache";
 const OUT_DIR = join("data", "generated");
+/** 周辺の遺伝子の軽いファイル(配信する。DESIGN.md 7.5) */
+const NEIGHBORS_DIR = join("public", "neighbors");
 
 async function main(): Promise<number> {
   const { values, positionals } = parseArgs({
@@ -76,6 +79,20 @@ async function main(): Promise<number> {
   await writeFile(
     genesPath,
     `{\n  "meta": ${JSON.stringify(generated.meta, null, 2).replace(/\n/g, "\n  ")},\n  "genes": [\n${body}\n  ]\n}\n`,
+  );
+
+  // 周辺の遺伝子の軽いファイル(Q-13)。b番号・名前・位置・鎖だけ
+  await mkdir(NEIGHBORS_DIR, { recursive: true });
+  await writeFile(
+    join(NEIGHBORS_DIR, `${record.accession}.json`),
+    formatNeighbors(
+      {
+        accession: record.accession,
+        length: record.length,
+        source: `${record.accession} / ${ncbi.retrievedAt.slice(0, 10)}`,
+      },
+      generated.genes,
+    ),
   );
 
   let curated: { path: string; result: ReturnType<typeof applyToCurated> } | null = null;

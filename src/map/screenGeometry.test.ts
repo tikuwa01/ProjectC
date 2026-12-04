@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Point } from "./camera";
 import {
   annularSectorOutline,
+  arrowSectorOutline,
   capsuleOutline,
   circleOutline,
   CLIP_MARGIN_PX,
@@ -153,5 +154,51 @@ describe("扇形の帯(遺伝子の目盛りが2pxより太いとき)", () => {
 
   it("画面から遠い環では、何も返さない", () => {
     expect(annularSectorOutline(-5000, -5000, 100, 108, 0, 1, rect)).toEqual([]);
+  });
+});
+
+describe("鎖の向きの矢印(L2)", () => {
+  const clock = (cx: number, cy: number, p: Point) => {
+    const a = Math.atan2(p.x - cx, -(p.y - cy));
+    return a < 0 ? a + 2 * Math.PI : a;
+  };
+
+  for (const dir of [1, -1] as const) {
+    it(`矢じりの先は帯の真ん中の太さで、${dir === 1 ? "時計回り(+鎖)" : "反時計回り(−鎖)"}の端にある`, () => {
+      const [cx, cy, r0, r1, a0, a1, head] = [640, 360, 200, 212, 0.3, 0.6, 0.06];
+      const pts = arrowSectorOutline(cx, cy, r0, r1, a0, a1, head, dir, rect);
+      // 先(角度がいちばん端の点)は1つだけで、半径は真ん中
+      const tipAngle = dir === 1 ? a1 : a0;
+      const tips = pts.filter((p) => Math.abs(clock(cx, cy, p) - tipAngle) < 1e-9);
+      expect(tips).toHaveLength(1);
+      expect(Math.hypot(tips[0]!.x - cx, tips[0]!.y - cy)).toBeCloseTo((r0 + r1) / 2, 9);
+      // 反対の端は、内側と外側の2点(平らな端)
+      const tail = dir === 1 ? a0 : a1;
+      expect(pts.filter((p) => Math.abs(clock(cx, cy, p) - tail) < 1e-9)).toHaveLength(2);
+      for (const p of pts) {
+        const a = clock(cx, cy, p);
+        expect(a).toBeGreaterThanOrEqual(a0 - 1e-9);
+        expect(a).toBeLessThanOrEqual(a1 + 1e-9);
+      }
+    });
+  }
+
+  it("矢じりは弧より長くならない(短い遺伝子)", () => {
+    const pts = arrowSectorOutline(640, 360, 200, 212, 0.3, 0.31, 1, 1, rect);
+    for (const p of pts) expect(Math.atan2(p.x - 640, -(p.y - 360))).toBeGreaterThanOrEqual(0.3 - 1e-9);
+    expect(pts.length).toBeGreaterThan(4);
+  });
+
+  it("3万倍の環でも画面の近くに収まる", () => {
+    const { cx, cy, r } = hugeRing(3_000_000);
+    const half = 100 / r;
+    const pts = arrowSectorOutline(cx, cy, r - 12, r, -half, half, 12 / r, -1, rect);
+    expect(pts.length).toBeGreaterThan(3);
+    for (const p of pts) {
+      expect(p.x).toBeGreaterThan(rect.minX - 300);
+      expect(p.x).toBeLessThan(rect.maxX + 300);
+      expect(p.y).toBeGreaterThan(299);
+      expect(p.y).toBeLessThan(313);
+    }
   });
 });

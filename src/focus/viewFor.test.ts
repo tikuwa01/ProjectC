@@ -107,3 +107,27 @@ describe("まとまりのラベルを押したときの視点", () => {
     expect(Math.hypot(center.x - top.x, center.y - top.y)).toBeLessThan(ring.r * 0.02);
   });
 });
+
+describe("遺伝子の視点(詳細パネルが覆う分を除く。T6)", () => {
+  const ring = ringOf(mg, MG_CHR);
+  const lacZ = { start: 363_231, end: 366_305, strand: "-" as const };
+  it("遺伝子の中心が、覆われていない部分の中心に来る。窓はその短い辺に収まる", () => {
+    for (const [vp, insets] of [
+      [DESKTOP, { right: 360, bottom: 0 }],
+      [PHONE, { right: 0, bottom: 360 }],
+    ] as const) {
+      const cam = viewForGene(ring, lacZ, vp, insets);
+      const mid = angleToPoint(ring.cx, ring.cy, ring.r, spanArc(lacZ, ring.length!).mid);
+      const s = worldToScreen(cam, mid);
+      expect(s.x).toBeCloseTo((vp.width - insets.right) / 2, 6);
+      expect(s.y).toBeCloseTo((vp.height - insets.bottom) / 2, 6);
+      const windowPx = (geneWindowBp(lacZ, ring.length!) / ring.length!) * TAU * ring.r * cam.k;
+      const short = Math.min(vp.width - insets.right, vp.height - insets.bottom);
+      expect(windowPx).toBeCloseTo(short - VIEW.genePadding * 2, 6);
+    }
+  });
+
+  it("覆う分がなければ今までと同じ", () => {
+    expect(viewForGene(ring, lacZ, DESKTOP, { right: 0, bottom: 0 })).toEqual(viewForGene(ring, lacZ, DESKTOP));
+  });
+});

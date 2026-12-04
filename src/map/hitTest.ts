@@ -2,7 +2,7 @@
 
 import type { BacteriumLayout, Box } from "../model/layout";
 import type { Point } from "./camera";
-import type { DrawnLabel } from "./drawL1";
+import type { DrawnLabel } from "./drawGenes";
 
 /** ラベルの当たり判定の広さ: 左右に足す px と、最低の高さ(スマートフォンで押しやすいように) */
 export const LABEL_HIT = { padX: 6, minHeight: 32 } as const;
@@ -22,11 +22,12 @@ export function bacteriumAt(list: BacteriumLayout[], world: Point): BacteriumLay
   return list.find((b) => pointInCapsule(world, b.body));
 }
 
-/** 画面の点にあるラベル(重なるときは、ラベルの中心に一番近いもの) */
+/** 画面の点にある、押せるラベル(重なるときは、ラベルの中心に一番近いもの。周辺の遺伝子だけのラベルは除く) */
 export function labelAt(labels: readonly DrawnLabel[], p: Point): DrawnLabel | undefined {
   let best: DrawnLabel | undefined;
   let bestDist = Infinity;
   for (const l of labels) {
+    if (!l.clickable) continue;
     const { x, y, width, height } = l.box;
     const cy = y + height / 2;
     const h = Math.max(height, LABEL_HIT.minHeight);
