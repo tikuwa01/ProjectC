@@ -4,7 +4,17 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["node_modules/", ".cache/", "data/generated/", "dist/", "test-results/", "playwright-report/"] },
+  {
+    ignores: [
+      "node_modules/",
+      ".cache/",
+      "data/generated/",
+      "dist/",
+      "test-results/",
+      "playwright-report/",
+      ".wrangler/",
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
