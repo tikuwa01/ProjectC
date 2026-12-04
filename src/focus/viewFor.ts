@@ -124,3 +124,41 @@ export function viewForGroup(ring: RingLayout, positions: Position[], viewport: 
   }
   return cam;
 }
+
+/** ヒットに合わせる視点(DESIGN.md 4.6.5)の決まりの値 */
+export const HITS_VIEW = {
+  /** 最小の弧がこれを超えたら、寄らずに株の視点にする */
+  maxArc: (TAU * 120) / 360,
+  /** 弧の両端に足す余白(弧の長さに対する割合) */
+  arcPaddingRatio: 0.1,
+} as const;
+
+/**
+ * 1本の環のヒットに合わせる視点(F-05、DESIGN.md 4.6.5)。
+ * ヒットがすべて収まる最小の弧(いちばん長い間を除いた残り。原点をまたぐこともある)へ寄る。
+ * ヒットが1個なら遺伝子の視点と同じ。弧が大きすぎるときと、ヒットがないときは null(呼ぶ側で株の視点にする)。
+ * hits は並び順(start の順)。
+ */
+export function viewForHits(ring: RingLayout, hits: readonly Position[], viewport: Viewport): Camera | null {
+  if (hits.length === 0) return null;
+  if (hits.length === 1) return viewForGene(ring, hits[0]!, viewport);
+  const proj = projectionFor(ring);
+  const arcs = hits.map((h) => proj.arcOf(h));
+  // いちばん長い間(前の終わり → 次の始まり)を探す。最後 → 最初は原点をまたぐ間
+  let longest = -1;
+  let after = 0;
+  for (let i = 0; i < arcs.length; i++) {
+    const next = (i + 1) % arcs.length;
+    const gap = (((arcs[next]!.start - arcs[i]!.end) % TAU) + TAU) % TAU;
+    if (gap > longest) {
+      longest = gap;
+      after = next;
+    }
+  }
+  // 弧は「いちばん長い間の次のヒット」から始まり、「その前のヒット」で終わる
+  const start = arcs[after]!.start;
+  const arc = Math.max(0, TAU - longest);
+  if (arc > HITS_VIEW.maxArc) return null;
+  const padded = Math.max(arc * (1 + HITS_VIEW.arcPaddingRatio * 2), proj.angleForBp(VIEW.geneWindowMinBp));
+  return viewForArc(ring, (start + arc / 2) % TAU, padded, viewport, NO_INSETS);
+}

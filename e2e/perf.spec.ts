@@ -129,8 +129,13 @@ const SCENES = [
   { name: "株の視点(L1、初期20遺伝子)", url: `/?strain=${MG}` },
   { name: "遺伝子の視点(L2、周辺の遺伝子あり)", url: `/?strain=${MG}&gene=b0344` },
   { name: "株の視点(L1、PCC 6803、プラスミド4本)", url: "/?strain=synechocystis-pcc6803" },
+  {
+    name: "株の視点(L1、PCC 6803、タグ「光合成」で絞り込み中)",
+    url: "/?strain=synechocystis-pcc6803",
+    tags: ["光合成"],
+  },
   { name: "株の視点(L1、遺伝子 1,000件、テスト専用ページ)", url: MANY },
-] as const;
+] as { name: string; url: string; tags?: string[] }[];
 
 for (const [device, cpu, strict] of [
   ["パソコン", 1, true],
@@ -148,6 +153,13 @@ for (const [device, cpu, strict] of [
         await expect
           .poll(() => page.locator('[data-testid="gene-labels"] li[data-origin="neighbor"]').count())
           .toBeGreaterThan(0);
+      }
+      if (scene.tags) {
+        // 役割タグの絞り込み(F-05)
+        await page.getByTestId("tag-button").click();
+        for (const t of scene.tags) await page.locator(`.tag-chip[data-tag="${t}"]`).click();
+        await page.getByTestId("tag-close").click();
+        await expect(page.getByTestId("map")).not.toHaveAttribute("data-animating", /.*/);
       }
       const labelCount = await page.locator('[data-testid="gene-labels"] li[data-kind="label"]').count();
       const { intervals, draws } = await moveEveryFrame(page);

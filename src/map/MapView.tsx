@@ -15,7 +15,8 @@ import {
   sameFocus,
   strainOfGene,
 } from "../focus/focus";
-import { viewForGene, viewForGroup, viewForList, viewForStrain } from "../focus/viewFor";
+import { placedHits, tagCounts, type TagCount } from "../filter/tagFilter";
+import { viewForGene, viewForGroup, viewForHits, viewForList, viewForStrain } from "../focus/viewFor";
 import type { GeneStore } from "../model/geneStore";
 import type { BacteriumLayout } from "../model/layout";
 import { createNeighborLoader, NEIGHBORS_LOAD_BP_PER_PX } from "../model/neighbors";
@@ -25,6 +26,7 @@ import { ringOnScreen } from "./semantic";
 import type { DrawnLabel } from "./drawGenes";
 import { drawScene, type SceneInfo } from "./drawScene";
 import { GenePanel, panelInsets } from "./GenePanel";
+import { TagFilter } from "./TagFilter";
 import { bacteriumAt, labelAt } from "./hitTest";
 import { bpPerPx } from "./scaleBar";
 
@@ -38,6 +40,8 @@ function isTextInput(t: EventTarget | null): boolean {
     t instanceof HTMLSelectElement
   );
 }
+
+export const NO_HITS_MESSAGE = "該当なし: この株には、選んだタグの遺伝子がありません";
 
 export const PLACEHOLDER_MESSAGE = "この細菌のデータは準備中です";
 const MESSAGE_MS = 2500;
@@ -83,6 +87,12 @@ export function MapView({ bacteria, strains, genes }: Props) {
   /** 隣の菌へ(Q-14): -1 は前、+1 は次 */
   const stepRef = useRef<(dir: -1 | 1) => void>(() => {});
   const closePanelRef = useRef<() => void>(() => {});
+  /** 役割タグの絞り込み(F-05)を地図へ伝える */
+  const filterRef = useRef<(tags: ReadonlySet<string>) => void>(() => {});
+  /** タグの一覧が開いているか(Esc はまず一覧を閉じる) */
+  const tagPanelRef = useRef({ open: false, close: () => {} });
+  const [selectedTags, setSelectedTags] = useState<ReadonlySet<string>>(() => new Set());
+  const [tagPanelOpen, setTagPanelOpen] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
   const [focusUi, setFocusUi] = useState<Focus>(LIST);
   /** 詳細パネルに出している遺伝子(閉じていれば null) */
@@ -105,6 +115,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
     const focusCtx = { strains, genes };
     /** 詳細パネルが開いているか(遺伝子にフォーカスすると開き、× で閉じる) */
     let panelOpen = false;
+    /** 役割タグの絞り込み(F-05)で選んだタグ。表示の設定なので、注目点・URL とは別に持つ */
+    let filter: ReadonlySet<string> = new Set();
     // 周辺の遺伝子(Q-13): 寄ったときに1回だけ読む。読めたら描き直す
     const neighbors = createNeighborLoader(
       strains.flatMap((s) => s.replicons),
@@ -120,7 +132,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const focusGeneId = focus.kind === "gene" ? focus.geneId : null;
       const t0 = performance.now();
-      info = drawScene(ctx, { bacteria, strains, genes, hover, focusGeneId }, camera, size);
+      info = drawScene(ctx, { bacteria, strains, genes, hover, focusGeneId, filter }, camera, size);
       // 性能の測定用(docs/PERFORMANCE.md): 1回の描画にかかった時間と、最初に描いた時刻
       performance.measure(DRAW_MEASURE, { start: t0 });
       // 記録がたまり続けないように、ときどき消す(測定は1回あたり数百コマなので足りる)
@@ -200,7 +212,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
           })),
           ...info.notes.map((n) => ({
             text: n.text,
-            data: { kind: "note", replicon: n.repliconId, pos: [n.x, n.y].join(",") },
+            data: { kind: n.kind, replicon: n.repliconId, pos: [n.x, n.y].join(",") },
           })),
         ];
         while (ul.children.length > items.length) ul.lastElementChild!.remove();
@@ -335,12 +347,55 @@ export function MapView({ bacteria, strains, genes }: Props) {
       } else if (history === "replace") {
         window.history.replaceState({ projectcDepth: depth } satisfies HistoryState, "", urlFor(next));
       }
+      const prevStrain = focus.kind === "list" ? null : focus.strainId;
       focus = next;
+      // 絞り込んだまま別の株へ移ったとき、その株にヒットがなければ知らせる(F-05)
+      if (
+        next.kind !== "list" &&
+        next.strainId !== prevStrain &&
+        filter.size > 0 &&
+        strainHits(next.strainId).length === 0
+      )
+        show({ x: size.width / 2, y: 96 }, NO_HITS_MESSAGE);
       // 遺伝子にフォーカスしたら(同じ遺伝子をもう一度押したときも)詳細パネルを開く。株・一覧では閉じる
       panelOpen = next.kind === "gene";
       publishFocus();
       animateTo(viewFor(next));
       schedule();
+    };
+    /** その株の、絞り込みのヒット(位置のある遺伝子)。DNA 分子ごと */
+    const strainHitsByRing = (strainId: string) =>
+      (bacteriumOf(strainId)?.rings ?? [])
+        .filter((r) => r.present && r.length !== null)
+        .map((ring) => ({ ring, hits: placedHits(genes.all(ring.repliconId), filter) }))
+        .filter((x) => x.hits.length > 0);
+    const strainHits = (strainId: string) => strainHitsByRing(strainId).flatMap((x) => x.hits);
+    /**
+     * 絞り込みを変えたとき(F-05。SPEC.md 4章): 株の視点なら、ヒットに合わせて寄る
+     * (1本の環なら最小の弧、2本以上なら株の視点)。注目点と URL は変えない。遺伝子の視点ではカメラを動かさない。
+     */
+    filterRef.current = (tags) => {
+      filter = tags;
+      schedule();
+      if (focus.kind === "list") return;
+      const b = bacteriumOf(focus.strainId);
+      if (!b) return;
+      if (filter.size === 0) {
+        if (focus.kind === "strain") animateTo(viewForStrain(b, size));
+        return;
+      }
+      const byRing = strainHitsByRing(focus.strainId);
+      if (byRing.length === 0) return show({ x: size.width / 2, y: 96 }, NO_HITS_MESSAGE);
+      if (focus.kind !== "strain") return;
+      const only = byRing.length === 1 ? byRing[0]! : null;
+      const cam = only
+        ? viewForHits(
+            only.ring,
+            only.hits.map((g) => g.position),
+            size,
+          )
+        : null;
+      animateTo(cam ?? viewForStrain(b, size));
     };
     /** 詳細パネルの ×: 閉じるだけ。カメラも URL も変えない(DESIGN.md 4.3) */
     closePanelRef.current = () => {
@@ -367,8 +422,11 @@ export function MapView({ bacteria, strains, genes }: Props) {
       go(queryToFocus(window.location.search, focusCtx).focus, "none");
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") back();
-      else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      if (e.key === "Escape") {
+        // タグの一覧が開いていれば、まず閉じる
+        if (tagPanelRef.current.open) tagPanelRef.current.close();
+        else back();
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         // Alt+← はブラウザの「戻る」。押しっぱなしの連続入力と、文字の入力中は使わない
         if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat || isTextInput(e.target)) return;
         if (focus.kind !== "strain") return;
@@ -474,6 +532,17 @@ export function MapView({ bacteria, strains, genes }: Props) {
     };
   }, [bacteria, strains, genes]);
 
+  tagPanelRef.current = { open: tagPanelOpen && focusUi.kind !== "list", close: () => setTagPanelOpen(false) };
+  const changeTags = (next: ReadonlySet<string>) => {
+    setSelectedTags(next);
+    filterRef.current(next);
+  };
+  const viewStrain = focusUi.kind === "list" ? undefined : strains.find((s) => s.id === focusUi.strainId);
+  const strainGenes = viewStrain ? viewStrain.replicons.flatMap((r) => (r.present ? genes.all(r.id) : [])) : [];
+  const tagList: TagCount[] = tagCounts(strainGenes);
+  for (const t of selectedTags) if (!tagList.some((x) => x.tag === t)) tagList.push({ tag: t, count: 0 });
+  const hitCount = placedHits(strainGenes, selectedTags).length;
+
   const names = new Map(strains.map((s) => [s.id, s.displayName]));
   const parent = parentFocus(focusUi);
   const backLabel = parent.kind === "strain" ? (names.get(parent.strainId) ?? parent.strainId) : "一覧";
@@ -510,6 +579,16 @@ export function MapView({ bacteria, strains, genes }: Props) {
             </button>
           ))}
         </nav>
+      )}
+      {focusUi.kind !== "list" && (
+        <TagFilter
+          tags={tagList}
+          selected={selectedTags}
+          hitCount={hitCount}
+          open={tagPanelOpen}
+          onOpenChange={setTagPanelOpen}
+          onChange={changeTags}
+        />
       )}
       <canvas ref={canvasRef} className="map" data-testid="map" aria-label="ゲノムの地図" />
       <ul ref={listRef} className="sr-only" aria-label="細菌の一覧" data-testid="bacteria">

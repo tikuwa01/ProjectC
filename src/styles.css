@@ -151,6 +151,140 @@ body,
   cursor: default;
 }
 
+/* 役割タグの絞り込み(F-05。DESIGN.md 4.6.4 C)。ボタンは「戻る」の下、一覧はパソコンでは左の小窓 */
+.tag-button {
+  position: fixed;
+  top: calc(58px + env(safe-area-inset-top));
+  left: calc(10px + env(safe-area-inset-left));
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1f2937;
+  font:
+    600 14px system-ui,
+    sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.tag-button:hover {
+  background: #fff;
+  border-color: #9ca3af;
+}
+
+.tag-button-active {
+  border-color: #2563eb;
+  color: #1d4ed8;
+}
+
+.tag-button:focus-visible,
+.tag-chip:focus-visible,
+.tag-panel button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.tag-panel {
+  position: fixed;
+  z-index: 20;
+  top: calc(106px + env(safe-area-inset-top));
+  left: calc(10px + env(safe-area-inset-left));
+  box-sizing: border-box;
+  width: 300px;
+  max-height: calc(100dvh - 130px);
+  overflow-y: auto;
+  padding: 10px 12px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.97);
+  color: #1f2937;
+  font-size: 13px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.tag-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tag-panel-count {
+  flex: 1;
+  color: #4b5563;
+}
+
+.tag-panel-clear,
+.tag-panel-close {
+  min-height: 32px;
+  min-width: 32px;
+  padding: 4px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 16px;
+  background: #fff;
+  color: #1f2937;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tag-panel-clear:disabled {
+  color: #9ca3af;
+  cursor: default;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag-chip {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 18px;
+  background: #fff;
+  color: #1f2937;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tag-chip:hover {
+  border-color: #9ca3af;
+}
+
+.tag-chip[aria-pressed="true"] {
+  border-color: #2563eb;
+  background: #dbeafe;
+  color: #1e3a8a;
+  font-weight: 600;
+}
+
+.tag-chip-count {
+  color: #6b7280;
+  font-weight: 400;
+}
+
+/* スマートフォン: 下から出るシート(詳細パネルより上に重ねる) */
+@media (max-width: 767px) {
+  .tag-panel {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: 50dvh;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    border-radius: 12px 12px 0 0;
+  }
+}
+
 /* 遺伝子の詳細パネル(F-03。DESIGN.md 4.6.3)。大きさは GenePanel.tsx の PANEL と同じ値 */
 .gene-panel {
   position: fixed;

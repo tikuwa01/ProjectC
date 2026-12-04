@@ -2,6 +2,7 @@
 // プラスミドの枠の「この株にはプラスミドなし」。寄ると(L2)、目盛りが鎖の向きの矢印になり、
 // 周辺の遺伝子(Q-13)が灰色で並ぶ。注目している遺伝子は濃い青で、両端の座標を出す。L1 の濃さ(alpha)で重ねる。
 
+import { formatDistance, hitNumber, isHit, type RingHits, ringHits } from "../filter/tagFilter";
 import type { GeneStore } from "../model/geneStore";
 import { NEIGHBORS_SHOW_BP_PER_PX } from "../model/neighbors";
 import { type Projection, projectionFor } from "../model/projection";
@@ -38,6 +39,15 @@ export const L1_STYLE = {
   noteFont: "12px system-ui, sans-serif",
   /** プラスミドの名前を環の中に出す、環の半径の下限(px) */
   plasmidNameMinRadius: 28,
+  /** 原点(座標1)の印: 環をまたぐ線の、環からの長さ(px)と、「1」を出す環の半径の下限(px) */
+  originMark: 6,
+  originTextMinRadius: 40,
+  originFont: "10px system-ui, sans-serif",
+  /** 絞り込み(F-05): 隣り合うヒットの間の距離を書く、環の内側の位置(環の半径 − これ) */
+  distanceInset: 26,
+  distanceFont: "11px system-ui, sans-serif",
+  /** 距離を書く環の半径の下限(px) */
+  distanceMinRadius: 60,
 } as const;
 
 const COLORS = {
@@ -53,6 +63,8 @@ const COLORS = {
   /** マウスを乗せたラベル(押せる手応え。Q-16) */
   labelHover: "#1d4ed8",
   note: "#6b7280",
+  origin: "#6b7280",
+  distance: "#475569",
 } as const;
 
 /** 描いたラベル(読み上げとテストのために画面の外へ伝える) */
@@ -78,6 +90,8 @@ export interface DrawnLabel {
 }
 
 export interface DrawnNote {
+  /** note: 環の注記(「プラスミドなし」・プラスミドの名前)、distance: ヒットの間の距離(F-05)、origin: 原点の印 */
+  kind: "note" | "distance" | "origin";
   repliconId: string;
   text: string;
   x: number;
@@ -196,15 +210,25 @@ function drawLabels(
   out: DrawnLabel[],
   hoverKey: string | null,
   focusGeneId: string | null,
+  numbers: ReadonlyMap<string, number> | null,
 ) {
   const ticks: Tick<PlacedGene>[] = list.map((g) => ({ item: g, symbol: g.symbol, angle: proj.arcOf(g.position).mid }));
-  const groups = groupTicks(ticks, rPx).map((g) => {
-    // 周辺の遺伝子と混ざったまとまりは、詳細のある遺伝子の名前を先に出す
-    const detailed = g.members.filter((m) => m.item.origin !== "neighbor");
-    if (detailed.length === 0 || detailed.length === g.members.length) return g;
-    const rest = g.members.filter((m) => m.item.origin === "neighbor");
-    return { ...g, text: groupName([...detailed, ...rest].map((m) => m.symbol)) };
-  });
+  const groups = groupTicks(ticks, rPx)
+    .map((g) => {
+      // 周辺の遺伝子と混ざったまとまりは、詳細のある遺伝子の名前を先に出す
+      const detailed = g.members.filter((m) => m.item.origin !== "neighbor");
+      if (detailed.length === 0 || detailed.length === g.members.length) return g;
+      const rest = g.members.filter((m) => m.item.origin === "neighbor");
+      return { ...g, text: groupName([...detailed, ...rest].map((m) => m.symbol)) };
+    })
+    .map((g) => {
+      // 絞り込み中(F-05): ヒットの通し番号を名前の前に付ける(まとまりは「①〜③」)
+      const nums = numbers ? g.members.flatMap((m) => numbers.get(m.item.id) ?? []) : [];
+      if (nums.length === 0) return g;
+      const prefix =
+        nums.length === 1 ? hitNumber(nums[0]!) : `${hitNumber(nums[0]!)}〜${hitNumber(nums[nums.length - 1]!)}`;
+      return { ...g, text: `${prefix} ${g.text}` };
+    });
   if (groups.length === 0) return;
   ctx.font = L1_STYLE.labelFont;
   const boxes = groups.map((g) => ({ width: ctx.measureText(g.text).width + 6, height: L1_STYLE.labelHeight }));
@@ -295,7 +319,7 @@ function drawNoPlasmid(ctx: CanvasRenderingContext2D, ring: RingLayout, c: Point
   } else {
     ctx.fillText(NO_PLASMID_TEXT, c.x, y);
   }
-  notes.push({ repliconId: ring.repliconId, text: NO_PLASMID_TEXT, x: c.x, y: y + 6 });
+  notes.push({ kind: "note", repliconId: ring.repliconId, text: NO_PLASMID_TEXT, x: c.x, y: y + 6 });
 }
 
 /** プラスミドの名前と長さ(例「pSYSA」「103 kbp」。Q-18) */
@@ -316,7 +340,77 @@ function drawPlasmidName(ctx: CanvasRenderingContext2D, ring: RingLayout, c: Poi
   ctx.textBaseline = "middle";
   ctx.fillText(lines[0], c.x, c.y - 8);
   ctx.fillText(lines[1], c.x, c.y + 8);
-  notes.push({ repliconId: ring.repliconId, text: lines.join(" "), x: c.x, y: c.y });
+  notes.push({ kind: "note", repliconId: ring.repliconId, text: lines.join(" "), x: c.x, y: c.y });
+}
+
+const onScreen = (p: Point, viewport: Viewport, margin = 0) =>
+  p.x >= -margin && p.x <= viewport.width + margin && p.y >= -margin && p.y <= viewport.height + margin;
+
+/** 原点(座標1)の印: 環をまたぐ短い線と「1」(DESIGN.md 4.6.4 A-5。絞り込みに関係なくいつも出す) */
+function drawOrigin(
+  ctx: CanvasRenderingContext2D,
+  ring: RingLayout,
+  proj: Projection,
+  c: Point,
+  rPx: number,
+  viewport: Viewport,
+  notes: DrawnNote[],
+) {
+  const a = proj.angleOf(1);
+  const p = polar(c, rPx - L1_STYLE.originMark, a);
+  const q = polar(c, rPx + L1_STYLE.originMark, a);
+  if (!onScreen(p, viewport, 20) && !onScreen(q, viewport, 20)) return;
+  ctx.strokeStyle = COLORS.origin;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(p.x, p.y);
+  ctx.lineTo(q.x, q.y);
+  ctx.stroke();
+  const t = polar(c, rPx - L1_STYLE.originMark - 8, a);
+  if (rPx >= L1_STYLE.originTextMinRadius) {
+    ctx.font = L1_STYLE.originFont;
+    ctx.fillStyle = COLORS.origin;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("1", t.x, t.y);
+  }
+  notes.push({ kind: "origin", repliconId: ring.repliconId, text: "1", x: t.x, y: t.y });
+}
+
+/**
+ * 絞り込み中(F-05): 隣り合うヒットの間の弧の真ん中に、間の長さを書く(DESIGN.md 4.6.3・4.6.4 A-4)。
+ * 弧が文字より短いところと、画面の外は書かない。
+ */
+function drawDistances(
+  ctx: CanvasRenderingContext2D,
+  hits: RingHits,
+  proj: Projection,
+  c: Point,
+  rPx: number,
+  viewport: Viewport,
+  notes: DrawnNote[],
+) {
+  if (rPx < L1_STYLE.distanceMinRadius) return;
+  ctx.font = L1_STYLE.distanceFont;
+  ctx.fillStyle = COLORS.distance;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const r = rPx - L1_STYLE.distanceInset;
+  for (const gap of hits.gaps) {
+    const from = proj.arcOf(gap.from.position);
+    const to = proj.arcOf(gap.to.position);
+    // 重なりは2つの遺伝子の真ん中どうしの間、そうでなければ前の終わりから次の始まりまで
+    const a0 = gap.overlap ? from.mid : from.end;
+    let a1 = gap.overlap ? to.mid : to.start;
+    while (a1 < a0) a1 += Math.PI * 2;
+    const text = gap.overlap ? "重なり" : formatDistance(gap.bp);
+    const arcPx = (a1 - a0) * r;
+    if (arcPx < ctx.measureText(text).width + 8) continue;
+    const p = polar(c, r, (a0 + a1) / 2);
+    if (!onScreen(p, viewport)) continue;
+    ctx.fillText(text, p.x, p.y);
+    notes.push({ kind: "distance", repliconId: hits.repliconId, text, x: p.x, y: p.y });
+  }
 }
 
 /** ラベルを見分ける値: まとめた遺伝子の id をつないだもの */
@@ -329,6 +423,8 @@ export interface GeneDrawOptions {
   hoverLabel?: string | null;
   /** 注目している遺伝子の id */
   focusGeneId?: string | null;
+  /** 役割タグの絞り込み(F-05)。選んだタグ。空なら絞り込みなし */
+  filter?: ReadonlySet<string> | null;
 }
 
 /** 1つの細菌の環の上の遺伝子を描く。描いたラベルと注記を labels・notes に足す */
@@ -346,6 +442,7 @@ export function drawGenes(
 ): void {
   const hoverLabel = options.hoverLabel ?? null;
   const focusGeneId = options.focusGeneId ?? null;
+  const filter = options.filter && options.filter.size > 0 ? options.filter : null;
   if (alpha <= 0) return;
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -358,10 +455,17 @@ export function drawGenes(
     }
     drawPlasmidName(ctx, ring, c, rPx, notes);
     const proj = projectionFor(ring);
-    const neighbors = showsNeighbors(ring.length, rPx);
-    const list = visibleGenes(genes, ring, c, rPx, viewport).filter((g) => neighbors || g.origin !== "neighbor");
+    // 絞り込み中は、周辺の遺伝子を出さず、ヒットと注目している遺伝子だけを描く(SPEC.md 4章)
+    const neighbors = !filter && showsNeighbors(ring.length, rPx);
+    const list = visibleGenes(genes, ring, c, rPx, viewport).filter(
+      (g) => (neighbors || g.origin !== "neighbor") && (!filter || g.id === focusGeneId || isHit(g, filter)),
+    );
+    const hits = filter ? ringHits(ring.repliconId, ring.length, genes.all(ring.repliconId), filter) : null;
+    const numbers = hits ? new Map(hits.hits.map((g, i) => [g.id, i + 1])) : null;
+    drawOrigin(ctx, ring, proj, c, rPx, viewport, notes);
     drawTicks(ctx, list, proj, c, rPx, rect, focusGeneId);
-    drawLabels(ctx, ring, list, proj, c, rPx, viewport, labels, hoverLabel, focusGeneId);
+    drawLabels(ctx, ring, list, proj, c, rPx, viewport, labels, hoverLabel, focusGeneId, numbers);
+    if (hits) drawDistances(ctx, hits, proj, c, rPx, viewport, notes);
   }
   ctx.restore();
 }

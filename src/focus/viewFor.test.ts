@@ -3,7 +3,17 @@ import { screenToWorld, worldToScreen } from "../map/camera";
 import { angleToPoint, spanArc, TAU } from "../model/geometry";
 import { layoutList, type RingLayout } from "../model/layout";
 import { FICT_CHR, FICT_P1, fictionalData, MG_CHR, realData } from "../model/fixtures.test-util";
-import { geneWindowBp, ringsBounds, strainPadding, viewForGene, viewForGroup, viewForStrain, VIEW } from "./viewFor";
+import {
+  geneWindowBp,
+  HITS_VIEW,
+  ringsBounds,
+  strainPadding,
+  viewForGene,
+  viewForGroup,
+  viewForHits,
+  viewForStrain,
+  VIEW,
+} from "./viewFor";
 
 const DESKTOP = { width: 1280, height: 720 };
 const PHONE = { width: 412, height: 839 };
@@ -129,5 +139,62 @@ describe("遺伝子の視点(詳細パネルが覆う分を除く。T6)", () => 
 
   it("覆う分がなければ今までと同じ", () => {
     expect(viewForGene(ring, lacZ, DESKTOP, { right: 0, bottom: 0 })).toEqual(viewForGene(ring, lacZ, DESKTOP));
+  });
+});
+
+describe("ヒットに合わせる視点(F-05、DESIGN.md 4.6.5)", () => {
+  const ring = ringOf(mg, MG_CHR);
+  const L = ring.length!;
+  const pos = (start: number, end: number) => ({ start, end, strand: "+" as const });
+  /** 画面の中心にある角度 */
+  const centerAngle = (cam: { x: number; y: number; k: number }, vp: { width: number; height: number }) => {
+    const c = screenToWorld(cam, { x: vp.width / 2, y: vp.height / 2 });
+    return (Math.atan2(c.x - ring.cx, -(c.y - ring.cy)) + TAU) % TAU;
+  };
+  const angle = (bp: number) => ((bp - 1) / L) * TAU;
+
+  it("ヒットがなければ null", () => {
+    expect(viewForHits(ring, [], DESKTOP)).toBeNull();
+  });
+
+  it("ヒットが1個なら、遺伝子の視点と同じ", () => {
+    const p = pos(363231, 366305);
+    expect(viewForHits(ring, [p], DESKTOP)).toEqual(viewForGene(ring, p, DESKTOP));
+  });
+
+  it("いちばん長い間を除いた最小の弧の真ん中が、画面の中心に来る(余白を足しても画面に収まる)", () => {
+    const hits = [pos(100_000, 101_000), pos(200_000, 201_000), pos(300_000, 301_000)];
+    const cam = viewForHits(ring, hits, DESKTOP)!;
+    expect(centerAngle(cam, DESKTOP)).toBeCloseTo((angle(100_000) + angle(301_001)) / 2, 4);
+    for (const h of hits) {
+      const p = worldToScreen(cam, angleToPoint(ring.cx, ring.cy, ring.r, spanArc(h, L).mid));
+      expect(p.x).toBeGreaterThan(0);
+      expect(p.x).toBeLessThan(DESKTOP.width);
+      expect(p.y).toBeGreaterThan(0);
+      expect(p.y).toBeLessThan(DESKTOP.height);
+    }
+  });
+
+  it("最小の弧が原点をまたぐ場合: 弧の真ん中は原点の近く", () => {
+    const hits = [pos(10_000, 11_000), pos(L - 50_000, L - 49_000)];
+    const cam = viewForHits(ring, hits, DESKTOP)!;
+    const mid = centerAngle(cam, DESKTOP);
+    const expected = (angle(L - 50_000) + (angle(11_001) + TAU)) / 2 - TAU;
+    expect(Math.abs(((mid - expected + TAU / 2) % TAU) - TAU / 2)).toBeLessThan(1e-4);
+  });
+
+  it(`弧が ${Math.round((HITS_VIEW.maxArc / TAU) * 360)}° を超えると null(株の視点にする)`, () => {
+    const hits = [
+      pos(1, 1000),
+      pos(Math.round(L / 3), Math.round(L / 3) + 1000),
+      pos(Math.round((2 * L) / 3), Math.round((2 * L) / 3) + 1000),
+    ];
+    expect(viewForHits(ring, hits, DESKTOP)).toBeNull();
+  });
+
+  it("近い2つでも、遺伝子の窓の最小(3 kbp)より寄りすぎない", () => {
+    const cam = viewForHits(ring, [pos(5000, 5100), pos(5200, 5300)], DESKTOP)!;
+    const gene = viewForGene(ring, pos(5000, 5100), DESKTOP);
+    expect(cam.k).toBeLessThanOrEqual(gene.k * 1.0001);
   });
 });
