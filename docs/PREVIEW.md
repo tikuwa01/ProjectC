@@ -27,6 +27,7 @@
 | `assets.directory` | `./dist` | `npm run build` の出力だけを公開する |
 | `workers_dev` | `true` | 本番の `projectc.<サブドメイン>.workers.dev` を有効にする |
 | `preview_urls` | `true` | ブランチごとのプレビューのURLを有効にする |
+| `previews` | `{}`(空) | プレビューの設定欄。**この欄がないと `npx wrangler preview` が失敗する**(2026-12-04、225f17f のビルドで確認)。中身は空でよい |
 
 - `workers_dev` と `preview_urls` は書かなくても動く。省略したときに出る警告を消すために明示している。
 - Worker のコード(`main`)は書いていない。静的なファイルを配るだけなので不要。

@@ -9,4 +9,6 @@
   // 本番の workers.dev のURLと、ブランチごとのプレビューのURLを有効にする(省略時の警告を消すため明示)
   "workers_dev": true,
   "preview_urls": true,
+  // ブランチごとのプレビュー(npx wrangler preview)の設定。この欄がないと preview が失敗するので、空でも置く
+  "previews": {},
 }

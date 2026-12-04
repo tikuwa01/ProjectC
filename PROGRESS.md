@@ -27,6 +27,7 @@
 - [x] 2026-12-04 **P2 T1 完了**: ユーザーがプレビューをパソコンとスマートフォンで開けた(右下の表示 `claude/pensive-ritchie-1a59go @ 245cae2`、ビルドの Node 22.23)
 - [x] 2026-12-04 **P2 T2 完了**: data/strains.json、src/model/(型・読み込みと検証・角度と弧・環と細菌の配置・遺伝子の集まり)、テスト専用の架空データ tests/fixtures/strain-with-plasmids.json、tests/ と data/generated/ の import を禁じる lint。SPEC.md 7章(プラスミドの環の大きさ)、DESIGN.md 2.6・3章(neighbor)を更新。単体テスト 78件
 - [x] 2026-12-04 P2 T3 の実装: 細菌一覧(L0)の描画、d3-zoom でのパン・ズーム(ドラッグ・ホイール・ピンチ・ダブルクリック/タップ)、1万倍・3万倍でも崩れない描き方、準備中の枠のメッセージ。画面のテスト(パソコン・スマートフォン)14件。docs/PREVIEW.md に実機での確認の手順(6章)
+- [x] 2026-12-04 プレビューのビルド(225f17f)が `npx wrangler preview` で失敗(wrangler.jsonc に `previews` の欄がない)。`"previews": {}` を足し、docs/PREVIEW.md に記載
 
 ## 作業中
 - P2 T3: ユーザーの実機での確認待ち(docs/PREVIEW.md 6章の手順)
