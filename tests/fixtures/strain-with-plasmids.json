@@ -1,0 +1,240 @@
+{
+  "note": "架空。照合の対象外。テスト専用(docs/DESIGN.md 4.7)。実在の株名・遺伝子名・UniProt ID は使っていない。画面に出さず、配信ファイルにも入れない。",
+  "strain": {
+    "id": "test-fictional-plasmid-strain",
+    "scientificName": "Fictional testbacter",
+    "strainName": "TEST-1",
+    "displayName": "テスト用(架空)",
+    "displayOrder": 1,
+    "available": true,
+    "replicons": [
+      {
+        "id": "test-fictional-plasmid-strain:chr",
+        "kind": "chromosome",
+        "name": "染色体",
+        "length": 1000000,
+        "circular": true,
+        "present": true,
+        "refSeqAccession": null
+      },
+      {
+        "id": "test-fictional-plasmid-strain:p1",
+        "kind": "plasmid",
+        "name": "プラスミド1",
+        "length": 100000,
+        "circular": true,
+        "present": true,
+        "refSeqAccession": null
+      },
+      {
+        "id": "test-fictional-plasmid-strain:p2",
+        "kind": "plasmid",
+        "name": "プラスミド2",
+        "length": 5000,
+        "circular": true,
+        "present": true,
+        "refSeqAccession": null
+      }
+    ]
+  },
+  "genes": [
+    {
+      "symbol": "tstA",
+      "repliconId": "test-fictional-plasmid-strain:chr",
+      "locusTag": "TST_0001",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1000,
+        "end": 2500,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "tstB",
+      "repliconId": "test-fictional-plasmid-strain:chr",
+      "locusTag": "TST_0002",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2400,
+        "end": 3800,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "tstC",
+      "repliconId": "test-fictional-plasmid-strain:chr",
+      "locusTag": "TST_0003",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3801,
+        "end": 4500,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "tstD",
+      "repliconId": "test-fictional-plasmid-strain:chr",
+      "locusTag": "TST_0004",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 999000,
+        "end": 1500,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "tstE",
+      "repliconId": "test-fictional-plasmid-strain:chr",
+      "locusTag": "TST_0005",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 500000,
+        "end": 501200,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "tstF",
+      "repliconId": "test-fictional-plasmid-strain:p1",
+      "locusTag": "TST_0006",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 10000,
+        "end": 11000,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "tstG",
+      "repliconId": "test-fictional-plasmid-strain:p1",
+      "locusTag": "TST_0007",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 99500,
+        "end": 300,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "tstH",
+      "repliconId": "test-fictional-plasmid-strain:p1",
+      "locusTag": "TST_0008",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 50000,
+        "end": 52000,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "tstI",
+      "repliconId": "test-fictional-plasmid-strain:p2",
+      "locusTag": "TST_0009",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 100,
+        "end": 900,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "tstJ",
+      "repliconId": "test-fictional-plasmid-strain:p2",
+      "locusTag": "TST_0010",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 4800,
+        "end": 200,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "tstK",
+      "repliconId": "test-fictional-plasmid-strain:p2",
+      "locusTag": "TST_0011",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 850,
+        "end": 1500,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    }
+  ]
+}

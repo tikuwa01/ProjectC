@@ -23,4 +23,20 @@ export default tseslint.config(
     plugins: { "react-hooks": reactHooks },
     rules: reactHooks.configs.recommended.rules,
   },
+  {
+    // アプリのコードから、テスト専用の架空データと全遺伝子のファイルを読まない(DESIGN.md 4.7・7.5)
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/**/*.test.ts", "src/**/*.test-util.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { group: ["**/tests/**"], message: "アプリのコードから tests/ を読まないでください(DESIGN.md 4.7)" },
+            { group: ["**/data/generated/**"], message: "全遺伝子のファイルはアプリに入れません(DESIGN.md 7.5)" },
+          ],
+        },
+      ],
+    },
+  },
 );
