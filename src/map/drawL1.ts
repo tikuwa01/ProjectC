@@ -32,6 +32,8 @@ const COLORS = {
   tickNeighbor: "#9ca3af",
   leader: "#9ca3af",
   label: "#1f2937",
+  /** マウスを乗せたラベル(押せる手応え。Q-16) */
+  labelHover: "#1d4ed8",
   note: "#6b7280",
 } as const;
 
@@ -41,6 +43,10 @@ export interface DrawnLabel {
   text: string;
   symbols: string[];
   starts: number[];
+  /** まとめた遺伝子の id(並び順) */
+  geneIds: string[];
+  /** ラベルを見分ける値(マウスを乗せたラベルの印に使う) */
+  key: string;
   /** ラベルの矩形(画面座標) */
   box: { x: number; y: number; width: number; height: number };
   /** 環の中心(画面座標) */
@@ -115,6 +121,7 @@ function drawLabels(
   rPx: number,
   viewport: Viewport,
   out: DrawnLabel[],
+  hoverKey: string | null,
 ) {
   const L = ring.length!;
   const ticks: Tick<PlacedGene>[] = list.map((g) => ({ item: g, symbol: g.symbol, angle: spanArc(g.position, L).mid }));
@@ -156,7 +163,11 @@ function drawLabels(
     ctx.lineTo(anchor.x, anchor.y);
     ctx.stroke();
 
-    ctx.fillStyle = COLORS.label;
+    const geneIds = g.members.map((m) => m.item.id);
+    const key = labelKey(geneIds);
+    const hovered = key === hoverKey;
+    ctx.fillStyle = hovered ? COLORS.labelHover : COLORS.label;
+    ctx.font = hovered ? `600 ${L1_STYLE.labelFont}` : L1_STYLE.labelFont;
     ctx.textAlign = right ? "left" : "right";
     ctx.fillText(g.text, right ? anchor.x + 3 : anchor.x - 3, anchor.y);
     out.push({
@@ -164,6 +175,8 @@ function drawLabels(
       text: g.text,
       symbols: g.members.map((m) => m.symbol),
       starts: g.members.map((m) => m.item.position.start),
+      geneIds,
+      key,
       box,
       ringCenter: c,
     });
@@ -186,6 +199,11 @@ function drawNoPlasmid(ctx: CanvasRenderingContext2D, ring: RingLayout, c: Point
   notes.push({ repliconId: ring.repliconId, text: NO_PLASMID_TEXT, x: c.x, y: y + 6 });
 }
 
+/** ラベルを見分ける値: まとめた遺伝子の id をつないだもの */
+export function labelKey(geneIds: string[]): string {
+  return geneIds.join("|");
+}
+
 /** 1つの細菌の L1 を描く。描いたラベルと注記を labels・notes に足す */
 export function drawL1(
   ctx: CanvasRenderingContext2D,
@@ -197,6 +215,7 @@ export function drawL1(
   alpha: number,
   labels: DrawnLabel[],
   notes: DrawnNote[],
+  hoverLabel: string | null = null,
 ): void {
   if (alpha <= 0) return;
   ctx.save();
@@ -210,7 +229,7 @@ export function drawL1(
     }
     const list = visibleGenes(genes, ring, c, rPx, viewport);
     drawTicks(ctx, list, ring.length, c, rPx, rect);
-    drawLabels(ctx, ring, list, c, rPx, viewport, labels);
+    drawLabels(ctx, ring, list, c, rPx, viewport, labels, hoverLabel);
   }
   ctx.restore();
 }

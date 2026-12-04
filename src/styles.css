@@ -77,3 +77,35 @@ body,
   border-top: none;
   margin-bottom: 2px;
 }
+
+/* 画面の「戻る」ボタン(注目点の親へ。DESIGN.md 4.3) */
+.back-button {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  left: calc(10px + env(safe-area-inset-left));
+  max-width: calc(100vw - 20px);
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1f2937;
+  font:
+    600 14px system-ui,
+    sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.back-button:hover {
+  background: #fff;
+  border-color: #9ca3af;
+}
+
+.back-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}

@@ -1,0 +1,89 @@
+import { describe, expect, it } from "vitest";
+import { fictionalData, FICT, realData } from "../model/fixtures.test-util";
+import { focusKey, focusToQuery, LIST, parentFocus, queryToFocus } from "./focus";
+
+const MG = "ecoli-k12-mg1655";
+const { strains, store } = realData();
+const ctx = { strains, genes: store };
+const lacZ = store.findByLocusTag("b0344")!;
+
+describe("URL のクエリ → 注目点(SPEC.md 4章)", () => {
+  it("空なら一覧", () => {
+    expect(queryToFocus("", ctx)).toEqual({ focus: LIST, geneNotFound: false });
+  });
+
+  it("株だけ", () => {
+    expect(queryToFocus(`?strain=${MG}`, ctx).focus).toEqual({ kind: "strain", strainId: MG });
+  });
+
+  it("株と遺伝子(b番号)", () => {
+    const r = queryToFocus(`?strain=${MG}&gene=b0344`, ctx);
+    expect(r).toEqual({ focus: { kind: "gene", strainId: MG, geneId: lacZ.id }, geneNotFound: false });
+  });
+
+  it("遺伝子だけなら、株を遺伝子から決める", () => {
+    expect(queryToFocus("?gene=b0344", ctx).focus).toEqual({ kind: "gene", strainId: MG, geneId: lacZ.id });
+  });
+
+  it("id でも指せる(訪問者の追加分の将来用)", () => {
+    expect(queryToFocus(`?strain=${MG}&gene=${encodeURIComponent(lacZ.id)}`, ctx).focus).toMatchObject({
+      kind: "gene",
+      geneId: lacZ.id,
+    });
+  });
+
+  it("見つからない遺伝子 → 株のレベルで知らせる", () => {
+    expect(queryToFocus(`?strain=${MG}&gene=b9999`, ctx)).toEqual({
+      focus: { kind: "strain", strainId: MG },
+      geneNotFound: true,
+    });
+  });
+
+  it("見つからない株・準備中の株 → 一覧", () => {
+    expect(queryToFocus("?strain=nope&gene=b0344", ctx).focus).toEqual(LIST);
+    expect(queryToFocus("?strain=placeholder-1", ctx).focus).toEqual(LIST);
+    expect(queryToFocus("?gene=b9999", ctx).focus).toEqual(LIST);
+  });
+
+  it("別の株の遺伝子は、見つからない扱い", () => {
+    const { strain } = fictionalData();
+    expect(queryToFocus(`?strain=${FICT}&gene=b0344`, { strains: [...strains, strain], genes: store })).toEqual({
+      focus: { kind: "strain", strainId: FICT },
+      geneNotFound: true,
+    });
+  });
+
+  it("余計なパラメータは無視する", () => {
+    expect(queryToFocus(`?strain=${MG}&utm=x`, ctx).focus).toEqual({ kind: "strain", strainId: MG });
+  });
+});
+
+describe("注目点 → URL のクエリ", () => {
+  it("一覧・株・遺伝子", () => {
+    expect(focusToQuery(LIST, ctx)).toBe("");
+    expect(focusToQuery({ kind: "strain", strainId: MG }, ctx)).toBe(`?strain=${MG}`);
+    expect(focusToQuery({ kind: "gene", strainId: MG, geneId: lacZ.id }, ctx)).toBe(`?strain=${MG}&gene=b0344`);
+  });
+
+  it("行って戻ると同じ注目点", () => {
+    for (const g of store.all("ecoli-k12-mg1655:chr")) {
+      const f = { kind: "gene", strainId: MG, geneId: g.id } as const;
+      expect(queryToFocus(focusToQuery(f, ctx), ctx).focus).toEqual(f);
+    }
+  });
+});
+
+describe("親(「戻る」の行き先)と印", () => {
+  it("遺伝子 → 株 → 一覧", () => {
+    const g = { kind: "gene", strainId: MG, geneId: lacZ.id } as const;
+    expect(parentFocus(g)).toEqual({ kind: "strain", strainId: MG });
+    expect(parentFocus(parentFocus(g))).toEqual(LIST);
+    expect(parentFocus(LIST)).toEqual(LIST);
+  });
+
+  it("focusKey", () => {
+    expect(focusKey(LIST)).toBe("list");
+    expect(focusKey({ kind: "strain", strainId: MG })).toBe(`strain:${MG}`);
+    expect(focusKey({ kind: "gene", strainId: MG, geneId: "x" })).toBe("gene:x");
+  });
+});

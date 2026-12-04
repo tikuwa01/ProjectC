@@ -26,6 +26,8 @@ export interface Scene {
   bacteria: BacteriumLayout[];
   strains: Strain[];
   genes: GeneStore;
+  /** マウスを乗せているもの(押せる手応え。Q-16): 菌の id と、ラベルの key(DrawnLabel.key) */
+  hover?: { strainId: string | null; labelKey: string | null };
 }
 
 /** 描いた結果のうち、画面の外(読み上げ・縮尺バー・テスト)へ伝えるもの */
@@ -90,7 +92,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
     const h = b.body.height * camera.k;
     const outline = capsuleOutline(tl.x, tl.y, w, h, rect);
     fillOutline(ctx, outline, rect, b.available ? COLORS.bodyFill : COLORS.placeholderFill);
-    strokeOutline(ctx, outline, rect, b.available ? COLORS.bodyStroke : COLORS.placeholderStroke, 2);
+    // マウスを乗せた、寄れる菌は縁を太くする
+    const hovered = b.available && scene.hover?.strainId === b.strainId;
+    strokeOutline(ctx, outline, rect, b.available ? COLORS.bodyStroke : COLORS.placeholderStroke, hovered ? 3.5 : 2);
     for (const ring of b.rings) drawRing(ctx, ring, camera, rect);
 
     // 株名(L0 のラベル)。体の下に出す。体が小さすぎるときと、大きく写って画面外のときは出さない
@@ -115,7 +119,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
     if (!chr) continue;
     const alpha = l1Alpha(chr.r * camera.k);
     if (alpha <= 0) continue;
-    drawL1(ctx, b.rings, scene.genes, camera, viewport, rect, alpha, info.labels, info.notes);
+    drawL1(ctx, b.rings, scene.genes, camera, viewport, rect, alpha, info.labels, info.notes, scene.hover?.labelKey);
     // 縮尺バーの「見ている環」: 画面の中心に一番近い環(中心が環の中なら距離 0)
     for (const ring of b.rings) {
       if (!ring.present || ring.length === null) continue;
