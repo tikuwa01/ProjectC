@@ -86,3 +86,14 @@ export function queryToFocus(search: string, ctx: FocusContext): ResolvedQuery {
     return { focus: strainFocus, geneNotFound: true };
   return { focus: { kind: "gene", strainId: strain.id, geneId: gene.id }, geneNotFound: false };
 }
+
+/**
+ * 隣の菌(Q-14。SPEC.md 4章): 一覧の並び(displayOrder)で、strainId の前(-1)・次(+1)にある、寄れる株。
+ * 準備中の枠は飛ばす。端では null(一周しない)。
+ */
+export function adjacentStrain(strainId: string, strains: Strain[], dir: -1 | 1): Strain | null {
+  const ordered = strains.filter((s) => s.available).sort((a, b) => a.displayOrder - b.displayOrder);
+  const i = ordered.findIndex((s) => s.id === strainId);
+  if (i < 0) return null;
+  return ordered[i + dir] ?? null;
+}

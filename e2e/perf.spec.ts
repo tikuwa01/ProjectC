@@ -168,3 +168,52 @@ for (const [device, cpu, strict] of [
     });
   }
 }
+
+/** 菌から菌へ移るアニメーション(Q-14)の間の、コマの間隔と描画の時間 */
+for (const [device, cpu, strict] of [
+  ["パソコン", 1, true],
+  ["スマートフォン", 4, false],
+] as const) {
+  test(`なめらかさ: 次の菌へ移るアニメーション(MG1655 → PCC 6803)、${device}、CPU 1/${cpu}`, async ({ browser }) => {
+    const { page, close } = await newPage(browser, device, { cpu });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(`/?strain=${MG}`);
+    const map = page.getByTestId("map");
+    await expect(map).toHaveAttribute("data-camera", /,/);
+    await expect(map).not.toHaveAttribute("data-animating", /.*/, { timeout: 5000 });
+    await page.evaluate(() => performance.clearMeasures("projectc:draw"));
+    // コマの記録は、押す前からページの中で始め、アニメーションが終わるまで続ける
+    const recording = page.evaluate(
+      () =>
+        new Promise<number[]>((done) => {
+          const c = document.querySelector("canvas")!;
+          const ts: number[] = [];
+          let started = false;
+          const step = (t: number) => {
+            if (c.dataset.animating) started = true;
+            if (started) ts.push(t);
+            if (started && !c.dataset.animating) done(ts.slice(1).map((x, k) => x - ts[k]!));
+            else requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }),
+    );
+    await page.getByTestId("strain-next").click();
+    const intervals = await recording;
+    const draws = await page.evaluate(() => performance.getEntriesByName("projectc:draw").map((e) => e.duration));
+    await close();
+    const interval95 = pct(intervals, 0.95);
+    const draw95 = pct(draws, 0.95);
+    rows.push([
+      "なめらかさ: 次の菌へ移るアニメーション",
+      `${device}、CPU 1/${cpu}`,
+      `コマの間隔 p95 ${ms(interval95)} ms(最大 ${ms(Math.max(...intervals))})、描画 p50 ${ms(pct(draws, 0.5))} / p95 ${ms(draw95)} ms(${draws.length} 回)`,
+      strict ? "間隔 p95 ≤ 17.5 ms、描画 p95 ≤ 8 ms" : "参考(描画 16 ms 以下)",
+    ]);
+    expect(intervals.length).toBeGreaterThan(20);
+    if (strict) {
+      expect(interval95).toBeLessThanOrEqual(17.5);
+      expect(draw95).toBeLessThanOrEqual(8);
+    }
+  });
+}

@@ -4,6 +4,7 @@ import "d3-transition";
 import { zoom, type ZoomBehavior, zoomIdentity } from "d3-zoom";
 import { useEffect, useRef, useState } from "react";
 import {
+  adjacentStrain,
   type Focus,
   focusKey,
   focusToQuery,
@@ -26,6 +27,17 @@ import { drawScene, type SceneInfo } from "./drawScene";
 import { GenePanel, panelInsets } from "./GenePanel";
 import { bacteriumAt, labelAt } from "./hitTest";
 import { bpPerPx } from "./scaleBar";
+
+/** 文字を打つ場所(そこでは ← → を菌の移動に使わない) */
+function isTextInput(t: EventTarget | null): boolean {
+  if (!(t instanceof HTMLElement)) return false;
+  return (
+    t.isContentEditable ||
+    t instanceof HTMLInputElement ||
+    t instanceof HTMLTextAreaElement ||
+    t instanceof HTMLSelectElement
+  );
+}
 
 export const PLACEHOLDER_MESSAGE = "この細菌のデータは準備中です";
 const MESSAGE_MS = 2500;
@@ -68,6 +80,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
   const labelsRef = useRef<HTMLUListElement>(null);
   const scaleRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<() => void>(() => {});
+  /** 隣の菌へ(Q-14): -1 は前、+1 は次 */
+  const stepRef = useRef<(dir: -1 | 1) => void>(() => {});
   const closePanelRef = useRef<() => void>(() => {});
   const [message, setMessage] = useState<Message | null>(null);
   const [focusUi, setFocusUi] = useState<Focus>(LIST);
@@ -340,6 +354,13 @@ export function MapView({ bacteria, strains, genes }: Props) {
       else go(parentFocus(focus), "replace");
     };
     backRef.current = back;
+    /** 隣の菌へ(Q-14。SPEC.md 4章): 株の視点のときだけ。横の移動なので履歴は増やさず置き換える */
+    const step = (dir: -1 | 1) => {
+      if (focus.kind !== "strain") return;
+      const next = adjacentStrain(focus.strainId, strains, dir);
+      if (next) go({ kind: "strain", strainId: next.id }, "replace");
+    };
+    stepRef.current = step;
     const onPopState = (e: PopStateEvent) => {
       const st = e.state as HistoryState | null;
       depth = typeof st?.projectcDepth === "number" ? st.projectcDepth : 0;
@@ -347,6 +368,13 @@ export function MapView({ bacteria, strains, genes }: Props) {
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") back();
+      else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        // Alt+← はブラウザの「戻る」。押しっぱなしの連続入力と、文字の入力中は使わない
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat || isTextInput(e.target)) return;
+        if (focus.kind !== "strain") return;
+        e.preventDefault();
+        step(e.key === "ArrowLeft" ? -1 : 1);
+      }
     };
 
     // ---- 押したとき(DESIGN.md 4.3) ----
@@ -449,6 +477,10 @@ export function MapView({ bacteria, strains, genes }: Props) {
   const names = new Map(strains.map((s) => [s.id, s.displayName]));
   const parent = parentFocus(focusUi);
   const backLabel = parent.kind === "strain" ? (names.get(parent.strainId) ?? parent.strainId) : "一覧";
+  const strainNav =
+    focusUi.kind === "strain"
+      ? ([-1, 1] as const).map((dir) => ({ dir, to: adjacentStrain(focusUi.strainId, strains, dir) }))
+      : null;
   const panelStrain = panelGene
     ? strains.find((s) => s.replicons.some((r) => r.id === panelGene.repliconId))
     : undefined;
@@ -460,6 +492,24 @@ export function MapView({ bacteria, strains, genes }: Props) {
         <button type="button" className="back-button" data-testid="back" onClick={() => backRef.current()}>
           ‹ {backLabel}
         </button>
+      )}
+      {strainNav && (
+        <nav className="strain-nav" aria-label="隣の菌へ" data-testid="strain-nav">
+          {strainNav.map(({ dir, to }) => (
+            <button
+              key={dir}
+              type="button"
+              className="strain-nav-button"
+              data-testid={dir < 0 ? "strain-prev" : "strain-next"}
+              disabled={!to}
+              aria-label={to ? `${dir < 0 ? "前" : "次"}の菌: ${to.displayName}` : undefined}
+              title={to?.displayName}
+              onClick={() => stepRef.current(dir)}
+            >
+              {dir < 0 ? "‹ 前の菌" : "次の菌 ›"}
+            </button>
+          ))}
+        </nav>
       )}
       <canvas ref={canvasRef} className="map" data-testid="map" aria-label="ゲノムの地図" />
       <ul ref={listRef} className="sr-only" aria-label="細菌の一覧" data-testid="bacteria">
