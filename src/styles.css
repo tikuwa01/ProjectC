@@ -110,6 +110,47 @@ body,
   outline-offset: 2px;
 }
 
+/* 隣の菌へ(Q-14。株の視点だけ)。見た目は「戻る」ボタンにそろえ、右上に置く */
+.strain-nav {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  right: calc(10px + env(safe-area-inset-right));
+  display: flex;
+  gap: 6px;
+}
+
+.strain-nav-button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1f2937;
+  font:
+    600 14px system-ui,
+    sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.strain-nav-button:hover:not(:disabled) {
+  background: #fff;
+  border-color: #9ca3af;
+}
+
+.strain-nav-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.strain-nav-button:disabled {
+  color: #9ca3af;
+  background: rgba(249, 250, 251, 0.8);
+  box-shadow: none;
+  cursor: default;
+}
+
 /* 遺伝子の詳細パネル(F-03。DESIGN.md 4.6.3)。大きさは GenePanel.tsx の PANEL と同じ値 */
 .gene-panel {
   position: fixed;

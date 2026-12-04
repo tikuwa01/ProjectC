@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fictionalData, FICT, realData, SYN } from "../model/fixtures.test-util";
-import { focusKey, focusToQuery, LIST, parentFocus, queryToFocus } from "./focus";
+import type { Strain } from "../model/types";
+import { adjacentStrain, focusKey, focusToQuery, LIST, parentFocus, queryToFocus } from "./focus";
 
 const MG = "ecoli-k12-mg1655";
 const { strains, store } = realData();
@@ -111,5 +112,31 @@ describe("親(「戻る」の行き先)と印", () => {
     expect(focusKey(LIST)).toBe("list");
     expect(focusKey({ kind: "strain", strainId: MG })).toBe(`strain:${MG}`);
     expect(focusKey({ kind: "gene", strainId: MG, geneId: "x" })).toBe("gene:x");
+  });
+});
+
+describe("隣の菌(Q-14)", () => {
+  const ids = (list: Strain[], id: string) => [
+    adjacentStrain(id, list, -1)?.id ?? null,
+    adjacentStrain(id, list, 1)?.id ?? null,
+  ];
+
+  it("一覧の並びの隣。端では止まり、準備中の枠には移らない", () => {
+    expect(ids(strains, MG)).toEqual([null, SYN]);
+    expect(ids(strains, SYN)).toEqual([MG, null]);
+  });
+
+  it("並びは displayOrder で決め、途中の準備中の枠は飛ばす", () => {
+    const s = (id: string, displayOrder: number, available = true) =>
+      ({ ...strains[0]!, id, displayOrder, available }) satisfies Strain;
+    const list = [s("c", 4), s("a", 1), s("wait", 2, false), s("b", 3)];
+    expect(ids(list, "a")).toEqual([null, "b"]);
+    expect(ids(list, "b")).toEqual(["a", "c"]);
+    expect(ids(list, "c")).toEqual(["b", null]);
+  });
+
+  it("知らない株・準備中の株からは、どこへも移らない", () => {
+    expect(ids(strains, "nope")).toEqual([null, null]);
+    expect(ids(strains, "placeholder-2")).toEqual([null, null]);
   });
 });
