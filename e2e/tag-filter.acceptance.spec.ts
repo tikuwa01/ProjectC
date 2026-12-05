@@ -283,8 +283,8 @@ for (const size of SIZES) {
   });
 }
 
-test.describe("F-05: とても小さい縦長の窓(400×420)では、タグを選ぶと一覧を閉じる", () => {
-  test.use({ reducedMotion: "reduce", viewport: { width: 400, height: 420 } });
+test.describe("F-05: とても小さい縦長の窓(360×400)では、タグを選ぶと一覧を閉じる", () => {
+  test.use({ reducedMotion: "reduce", viewport: { width: 360, height: 400 } });
   test.beforeEach(desktopOnly);
 
   test("選ぶと一覧が閉じ、ヒットが画面の中に収まる", async ({ page }) => {
@@ -298,3 +298,24 @@ test.describe("F-05: とても小さい縦長の窓(400×420)では、タグを�
     expect(await hiddenHits(page, MG)).toEqual([]);
   });
 });
+
+/** 試作 案C(SPEC.md 10章 Q-19): 一覧の幅は、画面の大きさによらず画面の幅の 22% */
+for (const [width, height] of [
+  [1920, 1080],
+  [1366, 768],
+  [800, 445],
+  [812, 375],
+] as const) {
+  test.describe(`Q-19 試作: 一覧の比が一定(${width}×${height})`, () => {
+    test.use({ reducedMotion: "reduce", viewport: { width, height } });
+    test.beforeEach(desktopOnly);
+
+    test("一覧の幅は画面の幅の 22%", async ({ page }) => {
+      await open(page, `/?strain=${MG}`);
+      await settle(page);
+      await tagButton(page).click();
+      const box = (await panel(page).boundingBox())!;
+      expect(box.width / width).toBeCloseTo(0.22, 2);
+    });
+  });
+}
