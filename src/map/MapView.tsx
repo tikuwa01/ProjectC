@@ -21,6 +21,14 @@ import { type ZoomOutMeasure, zoomOutStep } from "../focus/zoomOut";
 import type { GeneStore } from "../model/geneStore";
 import type { BacteriumLayout } from "../model/layout";
 import { createNeighborLoader, NEIGHBORS_LOAD_BP_PER_PX } from "../model/neighbors";
+import { type EmphasisInput, emphasisProjections, sameEmphasis } from "../model/emphasis";
+import {
+  blendProjection,
+  type Projection,
+  projectionFor,
+  setProjections,
+  uniformProjection,
+} from "../model/projection";
 import type { Gene, Strain } from "../model/types";
 import { type Camera, type Point, screenToWorld, unionBoxes, worldToScreen, ZOOM_RANGE } from "./camera";
 import { ringOnScreen } from "./semantic";
@@ -30,12 +38,13 @@ import { GenePanel, panelInsets } from "./GenePanel";
 import { TAG_PANEL_ID, TagFilter } from "./TagFilter";
 import { type DisplayMode, labelText } from "./displayName";
 import { DisplayNameSwitch } from "./DisplayNameSwitch";
+import { EmphasisToggle } from "./EmphasisToggle";
 import { type CandidateText, SearchBox, SEARCH_SHOW_LIMIT, tooManyText } from "./SearchBox";
 import { matchIds, searchGenes } from "../search/search";
 import { mergeInsets, revealShift } from "./reveal";
 import { insetsAvoiding, tooSmallWithPanel } from "./tagPanelInsets";
 import { bacteriumAt, labelAt, MARK_HIT_PAD, markAt } from "./hitTest";
-import { bpPerPx } from "./scaleBar";
+import { ringBpPerPx } from "./scaleBar";
 
 /** 文字を打つ場所(そこでは ← → を菌の移動に使わない) */
 function isTextInput(t: EventTarget | null): boolean {
@@ -52,6 +61,8 @@ export const NO_HITS_MESSAGE = "該当なし: この株には、選んだ条件�
 
 export const PLACEHOLDER_MESSAGE = "この細菌のデータは準備中です";
 const MESSAGE_MS = 2500;
+/** 地図の上の知らせ(「該当なし」など)の高さ。左上の部品(0〜2段目)の下に出す */
+const MESSAGE_Y = 200;
 /** 性能の測定の印(e2e/perf.spec.ts が読む。docs/PERFORMANCE.md) */
 export const FIRST_DRAW_MARK = "projectc:first-draw";
 export const DRAW_MEASURE = "projectc:draw";
@@ -60,6 +71,9 @@ const DRAW_MEASURE_KEEP = 2000;
 export const SEARCH_MEASURE = "projectc:search";
 /** 注目点へのアニメーションの長さ(ms)。interpolateZoom のすすめる長さをこの範囲に収める(DESIGN.md 4.3) */
 export const ANIMATION_MS = { min: 500, max: 1600 } as const;
+/** 遺伝子強調モードの切り替え・対象の変化で、環が縮む・伸びるアニメーションの長さ(ms。SPEC.md 4章 F-10) */
+export const EMPHASIS_MS = 600;
+export const EMPHASIS_NOTE = "遺伝子のない区間を縮めて表示中";
 /** 菌の体を押して株へ寄るのは、いまの倍率が株の視点のこの倍以下のときだけ(遺伝子を見ている途中で急に引かないように) */
 const STRAIN_CLICK_MAX_RATIO = 1.05;
 
@@ -111,6 +125,9 @@ export function MapView({ bacteria, strains, genes }: Props) {
   const displayMenuRef = useRef({ open: false, close: () => {} });
   const [displayMode, setDisplayMode] = useState<DisplayMode>("symbol");
   const [displayMenuOpen, setDisplayMenuOpen] = useState(false);
+  /** 遺伝子強調モード(F-10)。表示の設定なので、注目点・URL とは別に持つ */
+  const emphasisRef = useRef<(on: boolean) => void>(() => {});
+  const [emphasized, setEmphasized] = useState(false);
   /** 名前で探す(F-08) */
   const searchRef = useRef({ open: false, close: () => {} });
   const openSearchRef = useRef<() => void>(() => {});
@@ -189,6 +206,23 @@ export function MapView({ bacteria, strains, genes }: Props) {
     let tooManyOnMap = false;
     /** 「探す」の窓で選んでいる候補 */
     let searchActive: string | null = null;
+    /**
+     * 遺伝子強調モード(F-10)。表の作り直しは、モード・対象(絞り込み・注目中の遺伝子)が変わったときだけ。
+     * 切り替えは、いまの変換から新しい変換へ角度を混ぜるアニメーションでつなぐ
+     */
+    let emphasis = false;
+    let emphasisKey: { on: boolean; input: EmphasisInput } | null = null;
+    /** 行き先の変換の表(null なら通常) */
+    let projTarget: ReadonlyMap<string, Projection> | null = null;
+    /** 混ぜている途中: 元の表・行き先の表・始めた時刻・遺伝子の視点で画面に残す遺伝子 */
+    let blend: {
+      from: ReadonlyMap<string, Projection>;
+      to: ReadonlyMap<string, Projection>;
+      t0: number;
+      anchor: { geneId: string; screen: Point; sizePx: number } | null;
+    } | null = null;
+    const allRings = bacteria.flatMap((b) => b.rings).filter((r) => r.present && r.length !== null);
+    canvas.dataset.emphasis = "off";
     // 周辺の遺伝子(Q-13): 寄ったときに1回だけ読む。読めたら描き直す
     const neighbors = createNeighborLoader(
       strains.flatMap((s) => s.replicons),
@@ -204,6 +238,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       // 下見中の遺伝子も、注目中と同じく目立たせる(太字・目盛りの色。絞り込み中も残す)
       const focusGeneId = focus.kind === "gene" ? focus.geneId : preview;
+      stepBlend();
       const t0 = performance.now();
       info = drawScene(
         ctx,
@@ -228,7 +263,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
           if (
             r.present &&
             r.length !== null &&
-            bpPerPx(r.length, r.r * camera.k) <= NEIGHBORS_LOAD_BP_PER_PX &&
+            ringBpPerPx({ length: r.length, repliconId: r.repliconId }, r.r * camera.k) <= NEIGHBORS_LOAD_BP_PER_PX &&
             ringOnScreen(worldToScreen(camera, { x: r.cx, y: r.cy }), r.r * camera.k, size)
           )
             neighbors.request(r.repliconId);
@@ -267,7 +302,14 @@ export function MapView({ bacteria, strains, genes }: Props) {
           // 縦のバー(縦横の縮尺は同じなので、横と同じ長さ。SPEC.md 7章)。角(横のバーの左下)から測る
           // ので、横のバーの高さ(6px。styles.css)の分だけ短くする
           (bar.querySelector(".scale-bar-vline") as HTMLElement).style.height = `${Math.max(0, s.px - 6)}px`;
-          (bar.querySelector(".scale-bar-text") as HTMLElement).textContent = `${s.text}（${s.ringName}）`;
+          (bar.querySelector(".scale-bar-text") as HTMLElement).textContent = s.emphasized
+            ? `${s.text}（遺伝子の中・${s.ringName}）`
+            : `${s.text}（${s.ringName}）`;
+          // 注記は強調中だけ(通常のときは文字も空にして、縮尺の文字だけにする)
+          const note = bar.querySelector(".scale-bar-note") as HTMLElement;
+          note.hidden = !s.emphasized;
+          note.textContent = s.emphasized ? EMPHASIS_NOTE : "";
+          bar.dataset.emphasized = String(s.emphasized);
         }
       }
       const ul = labelsRef.current;
@@ -308,6 +350,108 @@ export function MapView({ bacteria, strains, genes }: Props) {
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(draw);
+    };
+
+    // ---- 遺伝子強調モード(F-10。SPEC.md 4章) ----
+    const emphasisInput = (): EmphasisInput => ({
+      filter,
+      search,
+      tooMany: tooManyOnMap,
+      focusGeneId: focus.kind === "gene" ? focus.geneId : null,
+    });
+    /** いま描いている変換の表(全部の環) */
+    const currentTable = () => new Map(allRings.map((r) => [r.repliconId, projectionFor(r)] as const));
+    const fullTable = (t: ReadonlyMap<string, Projection> | null) =>
+      new Map(allRings.map((r) => [r.repliconId, t?.get(r.repliconId) ?? uniformProjection(r.length!)] as const));
+    /** 注目中の遺伝子の、画面上の中心と大きさ(遺伝子の視点で切り替えたとき、カメラを合わせるため) */
+    const geneOnScreen = (geneId: string) => {
+      const g = genes.findById(geneId);
+      const ring = g?.position ? ringOf(g.repliconId) : undefined;
+      if (!g?.position || !ring) return null;
+      const arc = projectionFor(ring).arcOf(g.position);
+      const rPx = ring.r * camera.k;
+      const c = worldToScreen(camera, { x: ring.cx, y: ring.cy });
+      return {
+        screen: { x: c.x + rPx * Math.sin(arc.mid), y: c.y - rPx * Math.cos(arc.mid) },
+        sizePx: rPx * (arc.end - arc.start),
+      };
+    };
+    /**
+     * モード・対象が変わったら、変換の表を作り直す。animate なら、いまの見え方から混ぜてつなぐ。
+     * 寄る先の計算(viewFor など)は、行き先の表で行う(withTarget)
+     */
+    const refreshEmphasis = () => {
+      const input = emphasisInput();
+      if (emphasisKey && emphasisKey.on === emphasis && (!emphasis || sameEmphasis(emphasisKey.input, input))) return;
+      const modeChanged = !emphasisKey || emphasisKey.on !== emphasis;
+      emphasisKey = { on: emphasis, input };
+      const next = emphasis ? emphasisProjections(allRings, genes, input) : null;
+      const from = currentTable();
+      projTarget = next;
+      canvas.dataset.emphasis = emphasis ? "on" : "off";
+      if (reducedMotion() || size.width === 0) {
+        blend = null;
+        setProjections(next);
+        schedule();
+        return;
+      }
+      // 遺伝子の視点で、モードを切り替えたとき: 注目中の遺伝子が画面の同じ場所・同じ大きさに残るようにする
+      const anchorId = modeChanged && focus.kind === "gene" ? focus.geneId : null;
+      const at = anchorId ? geneOnScreen(anchorId) : null;
+      blend = {
+        from,
+        to: fullTable(next),
+        t0: performance.now(),
+        anchor: anchorId && at ? { geneId: anchorId, ...at } : null,
+      };
+      canvas.dataset.emphasisAnimating = "true";
+      schedule();
+    };
+    /** 描く前に: 混ぜている途中なら、そのコマの変換を入れる(と、遺伝子の視点ならカメラを合わせる) */
+    const stepBlend = () => {
+      if (!blend) return;
+      const raw = Math.min(1, (performance.now() - blend.t0) / EMPHASIS_MS);
+      // 始めと終わりをゆっくり
+      const t = raw < 0.5 ? 2 * raw * raw : 1 - 2 * (1 - raw) * (1 - raw);
+      const { from, to, anchor } = blend;
+      if (raw >= 1) {
+        blend = null;
+        setProjections(projTarget);
+        delete canvas.dataset.emphasisAnimating;
+      } else {
+        setProjections(new Map([...to].map(([id, p]) => [id, blendProjection(from.get(id) ?? p, p, t)] as const)));
+        frame = requestAnimationFrame(draw);
+      }
+      if (anchor && !canvas.dataset.animating) keepGene(anchor);
+    };
+    /** 遺伝子 geneId を、画面の screen の位置・sizePx の大きさに保つカメラにする */
+    const keepGene = (anchor: { geneId: string; screen: Point; sizePx: number }) => {
+      const now = geneOnScreen(anchor.geneId);
+      if (!now || now.sizePx <= 0) return;
+      const g = genes.findById(anchor.geneId)!;
+      const ring = ringOf(g.repliconId)!;
+      const k = Math.min(
+        fitK * ZOOM_RANGE.max,
+        Math.max(fitK * ZOOM_RANGE.min, (camera.k * anchor.sizePx) / now.sizePx),
+      );
+      const arc = projectionFor(ring).arcOf(g.position!);
+      const world = { x: ring.cx + ring.r * Math.sin(arc.mid), y: ring.cy - ring.r * Math.cos(arc.mid) };
+      setCamera({ k, x: anchor.screen.x - world.x * k, y: anchor.screen.y - world.y * k });
+    };
+    /** 行き先の変換の表で計算する(寄る先のカメラ。混ぜている途中でも、終わったときの位置へ寄る) */
+    const withTarget = <T,>(fn: () => T): T => {
+      if (!blend) return fn();
+      const now = currentTable();
+      setProjections(projTarget);
+      try {
+        return fn();
+      } finally {
+        setProjections(now);
+      }
+    };
+    emphasisRef.current = (on) => {
+      emphasis = on;
+      refreshEmphasis();
     };
     /** 探して寄り終えたら、目盛りのまわりに輪を1回広げて消す(約 0.8秒。SPEC.md 4章) */
     const PULSE_MS = 800;
@@ -496,14 +640,16 @@ export function MapView({ bacteria, strains, genes }: Props) {
         !tooManyOnMap &&
         strainHits(next.strainId).length === 0
       )
-        show({ x: size.width / 2, y: 96 }, NO_HITS_MESSAGE);
+        show({ x: size.width / 2, y: MESSAGE_Y }, NO_HITS_MESSAGE);
       // 遺伝子にフォーカスしたら(同じ遺伝子をもう一度押したときも)詳細パネルを開く。株・一覧では閉じる。下見は閉じる
       panelOpen = next.kind === "gene";
       preview = null;
       pulseWaiting = null;
       pulse = null;
       publishFocus();
-      if (moveCamera) animateTo(viewFor(next));
+      // 遺伝子強調モード: 注目中の遺伝子が変わったら対象を変える。寄る先は新しい縮め方で計算する
+      refreshEmphasis();
+      if (moveCamera) animateTo(withTarget(() => viewFor(next)));
       schedule();
     };
 
@@ -514,7 +660,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
     const resolveMissingGene = () => {
       const start = focus;
       const strain = start.kind === "list" ? undefined : strains.find((s) => s.id === start.strainId);
-      const notFound = () => show({ x: size.width / 2, y: 96 }, GENE_NOT_FOUND_MESSAGE);
+      const notFound = () => show({ x: size.width / 2, y: MESSAGE_Y }, GENE_NOT_FOUND_MESSAGE);
       if (!strain) return notFound();
       void Promise.all(strain.replicons.map((r) => neighbors.ensure(r.id))).then(() => {
         // 待っている間に、ほかへ移っていたら何もしない
@@ -532,7 +678,9 @@ export function MapView({ bacteria, strains, genes }: Props) {
       geneBpPerPx: (id) => {
         const g = genes.findById(id);
         const ring = g && ringOf(g.repliconId);
-        return ring?.length ? bpPerPx(ring.length, ring.r * camera.k) : null;
+        return ring?.length
+          ? ringBpPerPx({ length: ring.length, repliconId: ring.repliconId }, ring.r * camera.k)
+          : null;
       },
       strainRatio: (id) => {
         const b = bacteriumOf(id);
@@ -559,10 +707,15 @@ export function MapView({ bacteria, strains, genes }: Props) {
       if (!panel) return {};
       const p = panel.getBoundingClientRect();
       const c = canvas.getBoundingClientRect();
-      return insetsAvoiding(
+      const insets = insetsAvoiding(
         { left: p.left - c.left, top: p.top - c.top, right: p.right - c.left, bottom: p.bottom - c.top },
         size,
       );
+      // 下から出るシート(スマートフォン縦)のときは、上の段(0〜2段目)の下から見える範囲にする。
+      // 上下とも狭くなるので、寄る先がボタンに隠れないように(P3 タスク4 で0段目を足したため)
+      const tools = document.querySelector(".map-tools")?.getBoundingClientRect();
+      if (insets.bottom !== undefined && tools) return { ...insets, top: Math.max(0, tools.bottom - c.top + 6) };
+      return insets;
     };
     /** その株の、絞り込みのヒット(位置のある遺伝子)。DNA 分子ごと */
     const strainHitsByRing = (strainId: string) =>
@@ -583,6 +736,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
     searchFilterRef.current = (ids, tooMany, fit) => {
       search = ids;
       tooManyOnMap = tooMany;
+      refreshEmphasis();
       schedule();
       if (fit) fitHits();
     };
@@ -593,6 +747,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
     };
     filterRef.current = (tags) => {
       filter = tags;
+      refreshEmphasis();
       schedule();
       fitHits();
     };
@@ -607,7 +762,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
         return;
       }
       const byRing = strainHitsByRing(focus.strainId);
-      if (byRing.length === 0) return show({ x: size.width / 2, y: 96 }, NO_HITS_MESSAGE);
+      if (byRing.length === 0) return show({ x: size.width / 2, y: MESSAGE_Y }, NO_HITS_MESSAGE);
       if (focus.kind !== "strain") return;
       // 開いているタグの一覧に隠れない範囲に収める(F-05 の修正)。狭すぎるときは一覧を閉じて画面全体を使う
       let insets = tagPanelInsets();
@@ -616,12 +771,15 @@ export function MapView({ bacteria, strains, genes }: Props) {
         insets = {};
       }
       const only = byRing.length === 1 ? byRing[0]! : null;
+      // 遺伝子強調モードでは、新しい縮め方で計算する
       const cam = only
-        ? viewForHits(
-            only.ring,
-            only.hits.map((g) => g.position),
-            size,
-            insets,
+        ? withTarget(() =>
+            viewForHits(
+              only.ring,
+              only.hits.map((g) => g.position),
+              size,
+              insets,
+            ),
           )
         : null;
       animateTo(cam ?? viewForStrain(b, size, insets));
@@ -851,6 +1009,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
       window.removeEventListener("keydown", onKeyDown);
       window.clearTimeout(hideTimer);
       document.body.classList.remove("panel-open");
+      setProjections(null);
       if (frame) cancelAnimationFrame(frame);
     };
   }, [bacteria, strains, genes]);
@@ -866,6 +1025,10 @@ export function MapView({ bacteria, strains, genes }: Props) {
   displayMenuRef.current = {
     open: displayMenuOpen && focusUi.kind !== "list",
     close: () => setDisplayMenuOpen(false),
+  };
+  const changeEmphasis = (on: boolean) => {
+    setEmphasized(on);
+    emphasisRef.current(on);
   };
   const changeDisplay = (mode: DisplayMode) => {
     setDisplayMode(mode);
@@ -954,6 +1117,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
 
   return (
     <>
+      <EmphasisToggle emphasized={emphasized} onChange={changeEmphasis} />
       <div className={`top-row${strainNav ? " top-row-with-nav" : ""}`}>
         {focusUi.kind !== "list" && (
           <button type="button" className="back-button" data-testid="back" onClick={() => backRef.current()}>
@@ -1029,6 +1193,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
         <div className="scale-bar-vline" data-testid="scale-bar-vertical" />
         <div className="scale-bar-line" data-testid="scale-bar-horizontal" />
         <div className="scale-bar-text" />
+        <div className="scale-bar-note" data-testid="emphasis-note" hidden />
       </div>
       {panelGene && (
         <GenePanel

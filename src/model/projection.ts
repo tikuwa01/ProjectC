@@ -60,16 +60,16 @@ export function uniformProjection(length: number): Projection {
 /** 縮め方の決まりの値(SPEC.md 4章 F-10。実装の最初に画面で見比べて決めた) */
 export const EMPHASIS = {
   /** これより短い区間は、遺伝子と同じ倍率でそのまま拡大する(bp) */
-  T: 1000,
-  /** 長い区間の対数の強さ */
-  k: 1,
+  T: 100,
+  /** 長い区間の縮め方の指数(1/3 なら3乗根。2026-12-05 ユーザーの決定) */
+  p: 1 / 3,
   /** 遺伝子側に割り当てる円周の割合の上限 */
   maxGeneShare: 0.6,
 } as const;
 
 /** 区間の長さ g(bp)→ 縮めたあとの長さ(倍率をかける前、bp の単位)。T でつながり、g が増えると必ず増える */
-export function compressedLength(g: number, T: number = EMPHASIS.T, k: number = EMPHASIS.k): number {
-  return g < T ? g : T * (1 + k * Math.log(g / T));
+export function compressedLength(g: number, T: number = EMPHASIS.T, p: number = EMPHASIS.p): number {
+  return g < T ? g : T * Math.pow(g / T, p);
 }
 
 /**
@@ -81,7 +81,7 @@ export function emphasizedProjection(
   length: number,
   targets: readonly Span[],
   T: number = EMPHASIS.T,
-  k: number = EMPHASIS.k,
+  p: number = EMPHASIS.p,
 ): Projection {
   // x = 塩基の始まりの位置(0 始まり)。遺伝子 [start-1, end) を、原点をまたぐなら end + length まで伸ばす
   const iv = targets
@@ -119,7 +119,7 @@ export function emphasizedProjection(
     geneBp += b - a;
     if (next > b) {
       xs.push(b);
-      units.push(compressedLength(next - b, T, k));
+      units.push(compressedLength(next - b, T, p));
       raw.push(next - b);
       isGap.push(true);
     }

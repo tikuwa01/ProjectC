@@ -149,6 +149,35 @@ function clipSegment(a: Point, b: Point, rect: Rect): [Point, Point] | null {
   return [t0 === 0 ? a : { x: a.x + dx * t0, y: a.y + dy * t0 }, t1 === 1 ? b : { x: a.x + dx * t1, y: a.y + dy * t1 }];
 }
 
+/**
+ * 環の一部の弧(角度は「0 が真上、時計回り」、a1 > a0)の、矩形の中にある部分を折れ線の集まりで返す。
+ * 遺伝子強調モードの、縮めた区間の点線に使う(F-10)
+ */
+export function arcRuns(cx: number, cy: number, r: number, a0: number, a1: number, rect: Rect): Point[][] {
+  if (cx + r < rect.minX || cx - r > rect.maxX || cy + r < rect.minY || cy - r > rect.maxY) return [];
+  const m0 = a0 - Math.PI / 2;
+  const m1 = a1 - Math.PI / 2;
+  const pts = sampleArc(cx, cy, r, m0, m1, rect);
+  pts.push({ x: cx + r * Math.cos(m1), y: cy + r * Math.sin(m1) });
+  const runs: Point[][] = [];
+  let run: Point[] | null = null;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const seg = clipSegment(pts[i]!, pts[i + 1]!, rect);
+    if (!seg) {
+      run = null;
+      continue;
+    }
+    const [p, q] = seg;
+    const last = run?.[run.length - 1];
+    if (run && last && last.x === p.x && last.y === p.y) run.push(q);
+    else {
+      run = [p, q];
+      runs.push(run);
+    }
+  }
+  return runs;
+}
+
 /** 閉じた輪郭のうち、矩形の中にある部分を折れ線の集まりで返す。輪郭の線に使う(切り口の線は描かない) */
 export function clipClosedPolyline(points: Point[], rect: Rect): Point[][] {
   const runs: Point[][] = [];

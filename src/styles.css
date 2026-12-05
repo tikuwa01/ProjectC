@@ -61,6 +61,17 @@ body,
   display: none;
 }
 
+/* 遺伝子強調モード(F-10)のときだけ出す注記 */
+.scale-bar-note {
+  margin-top: 2px;
+  color: #6b7280;
+  font-size: 11px;
+}
+
+.scale-bar-note[hidden] {
+  display: none;
+}
+
 /* 縦のバー: 横のバーの左端から上へ伸ばし、L字形にする。上の端に短い目盛り */
 .scale-bar-vline {
   box-sizing: border-box;
@@ -78,13 +89,60 @@ body,
   margin-bottom: 2px;
 }
 
+/* 左上の0段目: 遺伝子強調モードの切り替え「通常 | 遺伝子強調」(F-10。DESIGN.md 4.6.6)。どの視点でも出す */
+.mode-row {
+  position: fixed;
+  z-index: 20;
+  top: calc(10px + env(safe-area-inset-top));
+  left: calc(10px + env(safe-area-inset-left));
+  display: flex;
+  border: 1px solid #d1d5db;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+
+.mode-option {
+  min-height: 38px;
+  padding: 8px 14px;
+  border: none;
+  background: none;
+  color: #4b5563;
+  font:
+    600 14px system-ui,
+    sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mode-option + .mode-option {
+  border-left: 1px solid #d1d5db;
+}
+
+.mode-option:hover {
+  background: #fff;
+  color: #1f2937;
+}
+
+/* 選ばれている方は、「タグ 1・ヒット 3」と同じ青 */
+.mode-option[aria-pressed="true"] {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.mode-option:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+
 /* 画面の「戻る」ボタン(注目点の親へ。DESIGN.md 4.3) */
 /* 左上の1段目: 「戻る」と「探す」(F-08。DESIGN.md 4.6.6) */
 .top-row {
   position: fixed;
   /* 「探す」の候補が、2段目(タグ・名前)と詳細パネルの上に出るように */
   z-index: 25;
-  top: calc(10px + env(safe-area-inset-top));
+  top: calc(58px + env(safe-area-inset-top));
   left: calc(10px + env(safe-area-inset-left));
   display: flex;
   gap: 8px;
@@ -123,7 +181,7 @@ body,
 /* 隣の菌へ(Q-14。株の視点だけ)。見た目は「戻る」ボタンにそろえ、右上に置く */
 .strain-nav {
   position: fixed;
-  top: calc(10px + env(safe-area-inset-top));
+  top: calc(58px + env(safe-area-inset-top));
   right: calc(10px + env(safe-area-inset-right));
   display: flex;
   gap: 6px;
@@ -166,7 +224,7 @@ body,
   position: fixed;
   /* 固定の要素は重なりの層を作るので、タグのシート(中の z-index)が詳細パネルの上に出るよう、ここで上げる */
   z-index: 20;
-  top: calc(58px + env(safe-area-inset-top));
+  top: calc(106px + env(safe-area-inset-top));
   left: calc(10px + env(safe-area-inset-left));
   display: flex;
   gap: 8px;
@@ -271,11 +329,11 @@ body,
   --u: calc(min(22vw, 280px) / 300);
   position: fixed;
   z-index: 20;
-  top: calc(106px + env(safe-area-inset-top));
+  top: calc(154px + env(safe-area-inset-top));
   left: calc(10px + env(safe-area-inset-left));
   box-sizing: border-box;
   width: calc(300 * var(--u));
-  max-height: calc(100dvh - 116px - env(safe-area-inset-top));
+  max-height: calc(100dvh - 164px - env(safe-area-inset-top));
   overflow-y: auto;
   padding: calc(10 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u));
   border: 1px solid #d1d5db;
@@ -703,7 +761,7 @@ body,
 .search-notice {
   position: fixed;
   z-index: 20;
-  top: 112px;
+  top: 160px;
   left: 50%;
   display: flex;
   flex-wrap: wrap;
@@ -794,7 +852,7 @@ body,
 
 .search-list {
   /* スマホ横(高さ 375px)でも、下の状態の行と「それでも表示する」が画面に収まるように */
-  max-height: min(55dvh, 420px, calc(100dvh - 190px));
+  max-height: min(55dvh, 420px, calc(100dvh - 238px));
   margin: 6px 0 0;
   padding: 0;
   overflow-y: auto;

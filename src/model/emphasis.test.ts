@@ -38,7 +38,7 @@ describe("縮めた長さ(compressedLength)", () => {
   it("T でつながり、長さが増えると必ず増える(T の前後も)", () => {
     const { T } = EMPHASIS;
     expect(compressedLength(T - 1e-9)).toBeCloseTo(compressedLength(T), 6);
-    const xs = [1, 10, 500, 999, 1000, 1001, 2848, 9_900, 10_100, 35_000, 685_000, 1_000_000, 4_000_000];
+    const xs = [1, 10, 99, 100, 101, 500, 999, 1000, 1001, 2848, 9_900, 10_100, 35_000, 685_000, 1_000_000, 4_000_000];
     for (let i = 1; i < xs.length; i++) expect(compressedLength(xs[i]!)).toBeGreaterThan(compressedLength(xs[i - 1]!));
   });
 });
@@ -64,11 +64,11 @@ describe("遺伝子強調モードの変換(emphasizedProjection)", () => {
     for (const pos of [1, 2, 363_231, 366_305, 2_336_793, L]) expect(p.bpAt(p.angleOf(pos) + 1e-12)).toBe(pos);
   });
 
-  it("対象の遺伝子は通常より大きく(約30倍)、遺伝子側は円周の6割まで", () => {
+  it("対象の遺伝子は通常より大きく(約80倍)、遺伝子側は円周の6割まで", () => {
     const lacZ = MG.find((g) => g.symbol === "lacZ")!.position;
     const u = uniformProjection(L);
     const ratio = (p.arcOf(lacZ).end - p.arcOf(lacZ).start) / (u.arcOf(lacZ).end - u.arcOf(lacZ).start);
-    expect(ratio).toBeGreaterThan(20);
+    expect(ratio).toBeGreaterThan(60);
     expect(ratio).toBeCloseTo(p.magnification, 6);
     const geneAngle = spans.reduce((s, sp) => s + (p.arcOf(sp).end - p.arcOf(sp).start), 0);
     expect(geneAngle / TAU).toBeLessThanOrEqual(EMPHASIS.maxGeneShare + 1e-9);
@@ -93,7 +93,7 @@ describe("遺伝子強調モードの変換(emphasizedProjection)", () => {
     const len = 1_000_000;
     for (let trial = 0; trial < 30; trial++) {
       const n = 3 + Math.floor(rand() * 15);
-      const gapPool = [999, 1001, 9_900, 10_100, 50, 500, 3_000, 30_000, 200_000];
+      const gapPool = [99, 101, 999, 1001, 9_900, 10_100, 50, 500, 3_000, 30_000, 200_000];
       let pos = 1 + Math.floor(rand() * 1000);
       const ts: { start: number; end: number }[] = [];
       for (let i = 0; i < n && pos < len - 5000; i++) {
@@ -135,7 +135,7 @@ describe("遺伝子強調モードの変換(emphasizedProjection)", () => {
 
   it("対象がない、縮める区間がないときは等速(通常と同じ)", () => {
     expect(emphasizedProjection(L, [])).toBe(uniformProjection(L));
-    expect(emphasizedProjection(10_000, [{ start: 1, end: 9_500 }])).toBe(uniformProjection(10_000));
+    expect(emphasizedProjection(10_000, [{ start: 1, end: 9_950 }])).toBe(uniformProjection(10_000));
   });
 });
 

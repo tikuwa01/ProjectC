@@ -11,7 +11,7 @@ import type { Gene, PlacedGene } from "../model/types";
 import { type Camera, type Point, type Viewport, worldToScreen } from "./camera";
 import { type DisplayMode, labelText, truncateLabel } from "./displayName";
 import { groupName, groupTicks, layoutLabelAngles, type Tick } from "./labels";
-import { bpPerPx } from "./scaleBar";
+import { ringBpPerPx } from "./scaleBar";
 import { annularSectorOutline, arrowSectorOutline, CLIP_MARGIN_PX, clipPolygon, type Rect } from "./screenGeometry";
 import { visibleAngleRange } from "./semantic";
 
@@ -154,15 +154,16 @@ export function shouldDraw(
 const NO_TAGS: ReadonlySet<string> = new Set();
 
 /** 周辺の遺伝子を描くほど寄っているか(Q-13) */
-export function showsNeighbors(length: number, rPx: number): boolean {
-  return bpPerPx(length, rPx) <= NEIGHBORS_SHOW_BP_PER_PX;
+export function showsNeighbors(ring: { length: number; repliconId: string }, rPx: number): boolean {
+  return ringBpPerPx(ring, rPx) <= NEIGHBORS_SHOW_BP_PER_PX;
 }
 
 /** 弧の画面上の長さ → 帯の太さ(L1 の tickLength から、L2 で bandMax まで) */
-export function bandHeight(arcPx: number): number {
+export function bandHeight(arcPx: number, rPx = Infinity): number {
   const { tickLength, bandMax, arrowFromPx, fullBandPx } = L1_STYLE;
   const t = Math.min(1, Math.max(0, (arcPx - arrowFromPx) / (fullBandPx - arrowFromPx)));
-  return tickLength + (bandMax - tickLength) * t;
+  // 小さい環(遺伝子強調モードのプラスミドなど)では、帯が環の中を埋めないように、半径の15%まで
+  return Math.min(tickLength + (bandMax - tickLength) * t, Math.max(tickLength, rPx * 0.15));
 }
 
 function fillPoly(ctx: CanvasRenderingContext2D, outline: { x: number; y: number }[], rect: Rect) {
@@ -195,7 +196,7 @@ function drawTicks(
   for (const g of ordered) {
     const arc = proj.arcOf(g.position);
     const arcPx = (arc.end - arc.start) * rPx;
-    const h = bandHeight(arcPx);
+    const h = bandHeight(arcPx, rPx);
     const r0 = g.position.strand === "+" ? rPx : rPx - h;
     const r1 = r0 + h;
     const focused = g.id === focusGeneId;
@@ -368,7 +369,7 @@ function drawLabels(
       L1_STYLE.tickLength,
       ...g.members.map((m) =>
         m.item.position.strand === "+"
-          ? bandHeight((proj.arcOf(m.item.position).end - proj.arcOf(m.item.position).start) * rPx)
+          ? bandHeight((proj.arcOf(m.item.position).end - proj.arcOf(m.item.position).start) * rPx, rPx)
           : 0,
       ),
     );
@@ -585,9 +586,12 @@ export function drawGenes(
     drawPlasmidName(ctx, ring, c, rPx, notes);
     const proj = projectionFor(ring);
     // 絞り込み中は、周辺の遺伝子を出さず、ヒットと注目している遺伝子だけを描く(SPEC.md 4章)
-    const neighbors = !filter && !search && showsNeighbors(ring.length, rPx);
-    const list = visibleGenes(genes, ring, c, rPx, viewport).filter((g) =>
-      shouldDraw(g, { focusGeneId, filter, search, neighbors }),
+    const neighbors = !filter && !search && showsNeighbors({ length: ring.length, repliconId: ring.repliconId }, rPx);
+    // 遺伝子強調モード(F-10): 周辺の遺伝子は、遺伝子と同じ倍率に近い所だけ(強く縮めた区間の中は詰まりすぎる)
+    const list = visibleGenes(genes, ring, c, rPx, viewport).filter(
+      (g) =>
+        shouldDraw(g, { focusGeneId, filter, search, neighbors }) &&
+        (g.origin !== "neighbor" || g.id === focusGeneId || !g.position || proj.magnifiedAt(g.position.start)),
     );
     const hits =
       filter || search

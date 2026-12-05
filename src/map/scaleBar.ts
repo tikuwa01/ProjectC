@@ -1,5 +1,7 @@
 // 縮尺バー(DESIGN.md 4.6.1)。1・2・5 × 10ⁿ bp の切りのよい長さで、バーが 60〜150px になるものを選ぶ。
 
+import { projectionFor } from "../model/projection";
+
 export const SCALE_BAR_PX = { min: 60, max: 150 } as const;
 
 export interface ScaleBar {
@@ -34,4 +36,12 @@ export function niceScaleBar(bpPerPx: number): ScaleBar {
 /** 環(長さ length bp、画面上の半径 radiusPx)の 1px あたりの塩基数 */
 export function bpPerPx(length: number, radiusPx: number): number {
   return length / (Math.PI * 2 * radiusPx);
+}
+
+/**
+ * 環の、いま描いている縮尺での 1px あたりの塩基数。遺伝子強調モード(F-10)では、遺伝子の中(拡大した側)の縮尺。
+ * 縮尺バー・周辺の遺伝子を読む/描く境目・引いたときの注目点(Q-20)は、すべてこの値を使う
+ */
+export function ringBpPerPx(ring: { length: number; repliconId: string }, radiusPx: number): number {
+  return bpPerPx(ring.length, radiusPx) / projectionFor(ring).magnification;
 }
