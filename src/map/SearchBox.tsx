@@ -106,7 +106,9 @@ export function SearchBox({
   // 開いたときだけ、入力欄に移って文字を選ぶ。onOpenChange は描き直しのたびに新しくなるので、
   // 依存に入れると1文字ごとに選び直して、次の1文字で置き換わってしまう(2026-12-05 のバグ)
   const onOpenChangeRef = useRef(onOpenChange);
-  onOpenChangeRef.current = onOpenChange;
+  useEffect(() => {
+    onOpenChangeRef.current = onOpenChange;
+  }, [onOpenChange]);
   useEffect(() => {
     if (!open) return;
     inputRef.current?.focus();
