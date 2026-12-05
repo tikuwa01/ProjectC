@@ -35,7 +35,16 @@ function overlaps(list: Awaited<ReturnType<typeof parts>>): string[] {
   return bad;
 }
 
-const CONTROLS = ["back", "tag-button", "display-button", "strain-prev", "strain-next", "scale-bar", "build-info"];
+const CONTROLS = [
+  "back",
+  "search-button",
+  "tag-button",
+  "display-button",
+  "strain-prev",
+  "strain-next",
+  "scale-bar",
+  "build-info",
+];
 
 for (const size of SIZES) {
   test.describe(`部品が重ならない(${size.width}×${size.height})`, () => {
@@ -66,6 +75,45 @@ for (const size of SIZES) {
       // 縮尺(スマートフォンではパネルの上へ動く)とビルド情報(小さな文字)は、パネルが上に重なってよい
       const withPanel = CONTROLS.filter((c) => c !== "scale-bar" && c !== "build-info");
       expect(overlaps(await parts(page, [...withPanel, "gene-panel"]))).toEqual([]);
+    });
+
+    test("一覧と遺伝子の視点でも重ならない。「探す」の窓は、画面の中に収まる", async ({ page }) => {
+      await open(page);
+      await settle(page);
+      expect(overlaps(await parts(page, CONTROLS))).toEqual([]);
+      // 遺伝子の視点(「戻る」がいちばん長い「‹ E. coli K-12 MG1655」になる)
+      await open(page, `/?strain=${MG}&gene=b2231`);
+      await settle(page);
+      const withPanel = CONTROLS.filter((c) => c !== "scale-bar" && c !== "build-info");
+      expect(overlaps(await parts(page, [...withPanel, "gene-panel"]))).toEqual([]);
+      // 「探す」の窓(一時的な窓なので、ほかの部品の上に重なってよい。画面からはみ出さないこと)
+      await page.getByTestId("search-button").click();
+      await page.getByTestId("search-input").fill("rec");
+      const box = (await page.getByTestId("search-popup").boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(size.width);
+      expect(box.y + box.height).toBeLessThanOrEqual(size.height);
+    });
+
+    test("探す文字の札(長い文字)と、多すぎるときの知らせが、ほかの部品と重ならない", async ({ page }) => {
+      await open(page, `/?strain=${MG}`);
+      await settle(page);
+      await page.getByTestId("search-button").click();
+      await page.getByTestId("search-input").fill("DNAジャイレース");
+      await page.keyboard.press("Escape");
+      await settle(page);
+      await expect(page.getByTestId("search-chip")).toBeVisible();
+      expect(overlaps(await parts(page, [...CONTROLS, "search-clear"]))).toEqual([]);
+      // 遺伝子の視点(「戻る」が長い)でも
+      await open(page, `/?strain=${MG}&gene=b2231`);
+      await settle(page);
+      await page.getByTestId("search-button").click();
+      await page.getByTestId("search-input").fill("b");
+      await expect(page.getByTestId("search-too-many-status")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.getByTestId("search-too-many")).toBeVisible();
+      const withPanel = CONTROLS.filter((c) => c !== "scale-bar" && c !== "build-info");
+      expect(overlaps(await parts(page, [...withPanel, "search-clear", "search-too-many", "gene-panel"]))).toEqual([]);
     });
   });
 }

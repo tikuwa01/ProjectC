@@ -84,6 +84,11 @@ export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus }: P
           この遺伝子へ寄る
         </button>
       )}
+      {!detailed && (
+        <p className="gene-panel-note" data-testid="gene-panel-neighbor-note">
+          この遺伝子は、位置・向き・名前だけを載せています(説明・タンパク質名・UniProt はありません)。
+        </p>
+      )}
       <div className="gene-panel-chips">
         <span className="gene-panel-badge">{ORIGIN_TEXT[gene.origin]}</span>
         {detailed?.roleTags.map((t) => (

@@ -2,7 +2,7 @@ import { interpolateZoom } from "d3-interpolate";
 import { select } from "d3-selection";
 import "d3-transition";
 import { zoom, type ZoomBehavior, zoomIdentity } from "d3-zoom";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   adjacentStrain,
   type Focus,
@@ -15,23 +15,26 @@ import {
   sameFocus,
   strainOfGene,
 } from "../focus/focus";
-import { placedHits, tagCounts, type TagCount } from "../filter/tagFilter";
+import { isHit, placedHits, tagCounts, type TagCount } from "../filter/tagFilter";
 import { viewForGene, viewForGroup, viewForHits, viewForList, viewForStrain } from "../focus/viewFor";
+import { type ZoomOutMeasure, zoomOutStep } from "../focus/zoomOut";
 import type { GeneStore } from "../model/geneStore";
 import type { BacteriumLayout } from "../model/layout";
 import { createNeighborLoader, NEIGHBORS_LOAD_BP_PER_PX } from "../model/neighbors";
 import type { Gene, Strain } from "../model/types";
 import { type Camera, type Point, screenToWorld, unionBoxes, worldToScreen, ZOOM_RANGE } from "./camera";
 import { ringOnScreen } from "./semantic";
-import type { DrawnLabel } from "./drawGenes";
+import type { DrawnLabel, DrawnMark } from "./drawGenes";
 import { drawScene, type SceneInfo } from "./drawScene";
 import { GenePanel, panelInsets } from "./GenePanel";
 import { TAG_PANEL_ID, TagFilter } from "./TagFilter";
-import type { DisplayMode } from "./displayName";
+import { type DisplayMode, labelText } from "./displayName";
 import { DisplayNameSwitch } from "./DisplayNameSwitch";
+import { type CandidateText, SearchBox, SEARCH_SHOW_LIMIT, tooManyText } from "./SearchBox";
+import { matchIds, searchGenes } from "../search/search";
 import { mergeInsets, revealShift } from "./reveal";
 import { insetsAvoiding, tooSmallWithPanel } from "./tagPanelInsets";
-import { bacteriumAt, labelAt } from "./hitTest";
+import { bacteriumAt, labelAt, MARK_HIT_PAD, markAt } from "./hitTest";
 import { bpPerPx } from "./scaleBar";
 
 /** 文字を打つ場所(そこでは ← → を菌の移動に使わない) */
@@ -45,7 +48,7 @@ function isTextInput(t: EventTarget | null): boolean {
   );
 }
 
-export const NO_HITS_MESSAGE = "該当なし: この株には、選んだタグの遺伝子がありません";
+export const NO_HITS_MESSAGE = "該当なし: この株には、選んだ条件の遺伝子がありません";
 
 export const PLACEHOLDER_MESSAGE = "この細菌のデータは準備中です";
 const MESSAGE_MS = 2500;
@@ -53,6 +56,8 @@ const MESSAGE_MS = 2500;
 export const FIRST_DRAW_MARK = "projectc:first-draw";
 export const DRAW_MEASURE = "projectc:draw";
 const DRAW_MEASURE_KEEP = 2000;
+/** 名前で探す1回の時間の印(性能の測定用) */
+export const SEARCH_MEASURE = "projectc:search";
 /** 注目点へのアニメーションの長さ(ms)。interpolateZoom のすすめる長さをこの範囲に収める(DESIGN.md 4.3) */
 export const ANIMATION_MS = { min: 500, max: 1600 } as const;
 /** 菌の体を押して株へ寄るのは、いまの倍率が株の視点のこの倍以下のときだけ(遺伝子を見ている途中で急に引かないように) */
@@ -61,6 +66,8 @@ const STRAIN_CLICK_MAX_RATIO = 1.05;
 /** 履歴に持たせる状態: このアプリの中で積んだ深さ(0 なら、ここより前はこのアプリの履歴ではない) */
 interface HistoryState {
   projectcDepth: number;
+  /** 積んだときの1つ下の注目点(focusKey)。引いて戻すとき、ここと同じなら履歴を1つ戻す(Q-20) */
+  projectcPrev?: string;
 }
 
 const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
@@ -104,6 +111,31 @@ export function MapView({ bacteria, strains, genes }: Props) {
   const displayMenuRef = useRef({ open: false, close: () => {} });
   const [displayMode, setDisplayMode] = useState<DisplayMode>("symbol");
   const [displayMenuOpen, setDisplayMenuOpen] = useState(false);
+  /** 名前で探す(F-08) */
+  const searchRef = useRef({ open: false, close: () => {} });
+  const openSearchRef = useRef<() => void>(() => {});
+  const chooseRef = useRef<(g: Gene) => void>(() => {});
+  /**
+   * 探す文字の絞り込みを地図へ伝える(F-08): 当てはまる id(多すぎて出さないときは空、なければ null)。
+   * fit なら、タグを変えたときと同じくヒットに合わせて寄る
+   */
+  const searchFilterRef = useRef<(ids: ReadonlySet<string> | null, tooMany: boolean, fit: boolean) => void>(() => {});
+  /** 絞り込みに合わせて寄る(タグを変えたときと同じ。F-05・F-08) */
+  const fitHitsRef = useRef<() => void>(() => {});
+  /** 「探す」の窓で選んでいる候補を地図へ伝える */
+  const searchActiveRef = useRef<(id: string | null) => void>(() => {});
+  /** 探す文字(F-08)。窓を閉じても残る絞り込み。URL には入れない */
+  const [searchQuery, setSearchQuery] = useState("");
+  /** 「それでも表示する」を押した文字(200件を超えても全部出す) */
+  const [searchForced, setSearchForced] = useState<string | null>(null);
+  const searchQueryRef = useRef("");
+  /** 窓を開いたときの文字(閉じたときに変わっていれば、ヒットに合わせて寄る) */
+  const queryAtOpenRef = useRef("");
+  /** × で解除したあと、地図へ伝えるときに寄る */
+  const fitPendingRef = useRef(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchVersion, setSearchVersion] = useState(0);
   const [message, setMessage] = useState<Message | null>(null);
   const [focusUi, setFocusUi] = useState<Focus>(LIST);
   /** 詳細パネルに出している遺伝子(閉じていれば null) */
@@ -123,8 +155,22 @@ export function MapView({ bacteria, strains, genes }: Props) {
     let fitted = false;
     let firstDrawn = false;
     let drawCount = 0;
-    let info: SceneInfo = { labels: [], notes: [], scaleBar: null };
-    let hover: { strainId: string | null; labelKey: string | null } = { strainId: null, labelKey: null };
+    let info: SceneInfo = { labels: [], marks: [], notes: [], scaleBar: null };
+    /** 探して寄ったときの輪(F-08): 寄り終えるのを待っている遺伝子と、輪を描き始めた時刻 */
+    let pulseWaiting: string | null = null;
+    let pulse: { geneId: string; t0: number } | null = null;
+    /** 手の操作を始めたときの倍率(Q-20: 引いたかどうかを見る) */
+    let gestureStartK = Infinity;
+    let hover: { strainId: string | null; labelKey: string | null; geneId: string | null } = {
+      strainId: null,
+      labelKey: null,
+      geneId: null,
+    };
+    /** 最後に押した道具(マウスか指か。目盛りの当たり判定の広さを分ける) */
+    let lastPointerType = "mouse";
+    const onPointerDown = (e: PointerEvent) => {
+      lastPointerType = e.pointerType || "mouse";
+    };
     const focusCtx = { strains, genes };
     /** 詳細パネルが開いているか(遺伝子にフォーカスすると開き、× で閉じる) */
     let panelOpen = false;
@@ -137,6 +183,12 @@ export function MapView({ bacteria, strains, genes }: Props) {
     let filter: ReadonlySet<string> = new Set();
     /** 表示名(F-06)。表示の設定なので、注目点・URL とは別に持つ。変えてもカメラは動かさない */
     let display: DisplayMode = "symbol";
+    /** 探す文字の絞り込み(F-08): 当てはまる id(多すぎて出さないときは空)。表示の設定 */
+    let search: ReadonlySet<string> | null = null;
+    /** 当てはまるものが多すぎて、地図に出していないか(「該当なし」を出さない) */
+    let tooManyOnMap = false;
+    /** 「探す」の窓で選んでいる候補 */
+    let searchActive: string | null = null;
     // 周辺の遺伝子(Q-13): 寄ったときに1回だけ読む。読めたら描き直す
     const neighbors = createNeighborLoader(
       strains.flatMap((s) => s.replicons),
@@ -153,7 +205,12 @@ export function MapView({ bacteria, strains, genes }: Props) {
       // 下見中の遺伝子も、注目中と同じく目立たせる(太字・目盛りの色。絞り込み中も残す)
       const focusGeneId = focus.kind === "gene" ? focus.geneId : preview;
       const t0 = performance.now();
-      info = drawScene(ctx, { bacteria, strains, genes, hover, focusGeneId, filter, display }, camera, size);
+      info = drawScene(
+        ctx,
+        { bacteria, strains, genes, hover, focusGeneId, filter, display, search, searchActive },
+        camera,
+        size,
+      );
       // 性能の測定用(docs/PERFORMANCE.md): 1回の描画にかかった時間と、最初に描いた時刻
       performance.measure(DRAW_MEASURE, { start: t0 });
       // 記録がたまり続けないように、ときどき消す(測定は1回あたり数百コマなので足りる)
@@ -162,6 +219,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
         firstDrawn = true;
         performance.mark(FIRST_DRAW_MARK);
       }
+      drawPulse(ctx);
       publish(info);
       // 周辺の遺伝子: 画面に見えている環で 1px あたりの塩基数が閾値以下になったら読み始める
       // (見えていない隣の菌の分は読まない。Q-18 で株が2つになったため)
@@ -230,6 +288,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
               tick: [l.tick.x, l.tick.y].join(","),
               origin: l.neighborOnly ? "neighbor" : "detailed",
               ...(l.focused ? { focused: "true" } : {}),
+              ...(l.active ? { active: "true" } : {}),
             },
           })),
           ...info.notes.map((n) => ({
@@ -250,11 +309,50 @@ export function MapView({ bacteria, strains, genes }: Props) {
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(draw);
     };
-
-    const behavior: ZoomBehavior<HTMLCanvasElement, unknown> = zoom<HTMLCanvasElement, unknown>().on("zoom", (e) => {
-      camera = { x: e.transform.x, y: e.transform.y, k: e.transform.k };
+    /** 探して寄り終えたら、目盛りのまわりに輪を1回広げて消す(約 0.8秒。SPEC.md 4章) */
+    const PULSE_MS = 800;
+    const drawPulse = (ctx: CanvasRenderingContext2D) => {
+      if (pulseWaiting && !canvas.dataset.animating) {
+        pulse = { geneId: pulseWaiting, t0: performance.now() };
+        pulseWaiting = null;
+      }
+      if (!pulse) return;
+      const t = (performance.now() - pulse.t0) / PULSE_MS;
+      const m = info.marks.find((x) => x.geneId === pulse!.geneId);
+      if (t >= 1 || !m) {
+        pulse = null;
+        delete canvas.dataset.pulse;
+        return;
+      }
+      const mid = (m.a0 + m.a1) / 2;
+      const r = (m.r0 + m.r1) / 2;
+      const p = { x: m.center.x + r * Math.sin(mid), y: m.center.y - r * Math.cos(mid) };
+      ctx.save();
+      ctx.globalAlpha = 1 - t;
+      ctx.strokeStyle = "#2563eb";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 8 + 40 * t, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      canvas.dataset.pulse = pulse.geneId;
       schedule();
-    });
+    };
+
+    const behavior: ZoomBehavior<HTMLCanvasElement, unknown> = zoom<HTMLCanvasElement, unknown>()
+      .on("zoom", (e) => {
+        camera = { x: e.transform.x, y: e.transform.y, k: e.transform.k };
+        schedule();
+      })
+      // 手で引いたズームが終わったら、境目を越えたかを調べる(Q-20。アニメーションには sourceEvent がない)。
+      // 倍率が下がった操作だけ(パンや、寄るアニメーションを止めただけのドラッグでは変えない)
+      .on("start", (e: { sourceEvent: unknown }) => {
+        if (e.sourceEvent) gestureStartK = camera.k;
+      })
+      .on("end", (e: { sourceEvent: unknown }) => {
+        if (e.sourceEvent && camera.k < gestureStartK * 0.999) checkZoomOut();
+        gestureStartK = Infinity;
+      });
     const sel = select(canvas);
     sel.call(behavior);
     const setCamera = (c: Camera) => behavior.transform(sel, zoomIdentity.translate(c.x, c.y).scale(c.k));
@@ -285,7 +383,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
         setCamera(viewForList(world, size));
         // URL から開いたとき: 一覧から目的の視点へ短いアニメーションで寄る(SPEC.md 4章)
         if (focus.kind !== "list") animateTo(viewFor(focus));
-        if (initial.geneNotFound) show({ x: width / 2, y: 96 }, GENE_NOT_FOUND_MESSAGE);
+        if (initial.geneNotFound) resolveMissingGene();
       } else if (canvas.dataset.animating) {
         // 寄っている途中で大きさが変わったら、新しい大きさでの注目点の視点へ寄り直す
         animateTo(viewFor(focus));
@@ -346,12 +444,16 @@ export function MapView({ bacteria, strains, genes }: Props) {
         });
     };
 
-    const initial = queryToFocus(window.location.search, focusCtx);
+    /** 開いたときの URL のクエリ(見つからない遺伝子は、このあと株の URL に直すので、先に覚えておく) */
+    const initialSearch = window.location.search;
+    const initial = queryToFocus(initialSearch, focusCtx);
     let focus: Focus = initial.focus;
     const urlFor = (f: Focus) => `${window.location.pathname}${focusToQuery(f, focusCtx)}${window.location.hash}`;
     const prevState = window.history.state as HistoryState | null;
     let depth = typeof prevState?.projectcDepth === "number" ? prevState.projectcDepth : 0;
     window.history.replaceState({ ...prevState, projectcDepth: depth } satisfies HistoryState, "", urlFor(focus));
+    /** 今の履歴の項目の、1つ下の注目点 */
+    const prevKey = () => (window.history.state as HistoryState | null)?.projectcPrev;
     const publishFocus = () => {
       canvas.dataset.focus = focusKey(focus);
       setFocusUi(focus);
@@ -369,12 +471,20 @@ export function MapView({ bacteria, strains, genes }: Props) {
     publishFocus();
 
     /** 注目点を変える、ただ1つの入口(クリック・「戻る」・URL。Q-14 の「次の菌へ」もここを通す) */
-    const go = (next: Focus, history: "push" | "replace" | "none") => {
+    const go = (next: Focus, history: "push" | "replace" | "none", moveCamera = true) => {
       if (history === "push" && !sameFocus(next, focus)) {
         depth += 1;
-        window.history.pushState({ projectcDepth: depth } satisfies HistoryState, "", urlFor(next));
+        window.history.pushState(
+          { projectcDepth: depth, projectcPrev: focusKey(focus) } satisfies HistoryState,
+          "",
+          urlFor(next),
+        );
       } else if (history === "replace") {
-        window.history.replaceState({ projectcDepth: depth } satisfies HistoryState, "", urlFor(next));
+        window.history.replaceState(
+          { projectcDepth: depth, projectcPrev: prevKey() } satisfies HistoryState,
+          "",
+          urlFor(next),
+        );
       }
       const prevStrain = focus.kind === "list" ? null : focus.strainId;
       focus = next;
@@ -382,16 +492,66 @@ export function MapView({ bacteria, strains, genes }: Props) {
       if (
         next.kind !== "list" &&
         next.strainId !== prevStrain &&
-        filter.size > 0 &&
+        (filter.size > 0 || search !== null) &&
+        !tooManyOnMap &&
         strainHits(next.strainId).length === 0
       )
         show({ x: size.width / 2, y: 96 }, NO_HITS_MESSAGE);
       // 遺伝子にフォーカスしたら(同じ遺伝子をもう一度押したときも)詳細パネルを開く。株・一覧では閉じる。下見は閉じる
       panelOpen = next.kind === "gene";
       preview = null;
+      pulseWaiting = null;
+      pulse = null;
       publishFocus();
-      animateTo(viewFor(next));
+      if (moveCamera) animateTo(viewFor(next));
       schedule();
+    };
+
+    /**
+     * URL の遺伝子が初期データになかったとき: その株の周辺の遺伝子のファイルを読んでから探し直す(SPEC.md 7章)。
+     * 見つかれば寄り(URL はその株でよく使う番号に直す。履歴は増やさない)、なければ「見つかりませんでした」
+     */
+    const resolveMissingGene = () => {
+      const start = focus;
+      const strain = start.kind === "list" ? undefined : strains.find((s) => s.id === start.strainId);
+      const notFound = () => show({ x: size.width / 2, y: 96 }, GENE_NOT_FOUND_MESSAGE);
+      if (!strain) return notFound();
+      void Promise.all(strain.replicons.map((r) => neighbors.ensure(r.id))).then(() => {
+        // 待っている間に、ほかへ移っていたら何もしない
+        if (!sameFocus(focus, start)) return;
+        const again = queryToFocus(initialSearch, focusCtx);
+        if (again.geneNotFound) notFound();
+        else go(again.focus, "replace");
+      });
+    };
+
+    // ---- 引いたときの注目点(Q-20 案B。SPEC.md 4章、DESIGN.md 4.3) ----
+    /** 履歴を1つ戻したときの popstate では、注目点だけ合わせてカメラを動かさない */
+    let skipCameraOnPop = false;
+    const zoomMeasure: ZoomOutMeasure = {
+      geneBpPerPx: (id) => {
+        const g = genes.findById(id);
+        const ring = g && ringOf(g.repliconId);
+        return ring?.length ? bpPerPx(ring.length, ring.r * camera.k) : null;
+      },
+      strainRatio: (id) => {
+        const b = bacteriumOf(id);
+        return b ? camera.k / viewForStrain(b, size).k : null;
+      },
+    };
+    /** 境目を越えていたら、1段だけ親へ戻す(戻したあとにもう一度調べるので、一気に引けば2段戻る) */
+    const checkZoomOut = () => {
+      if (skipCameraOnPop || size.width === 0) return;
+      const up = zoomOutStep(focus, zoomMeasure);
+      if (!up) return;
+      if (depth > 0 && prevKey() === focusKey(up)) {
+        // 積んだ履歴の1つ下が戻す先なら、履歴を戻す(ブラウザの「戻る」がもう1つ上の段へ正しく行く)
+        skipCameraOnPop = true;
+        window.history.back();
+        return;
+      }
+      go(up, "replace", false);
+      checkZoomOut();
     };
     /** 開いているタグの一覧が、地図(キャンバス)を覆う分 */
     const tagPanelInsets = () => {
@@ -408,7 +568,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
     const strainHitsByRing = (strainId: string) =>
       (bacteriumOf(strainId)?.rings ?? [])
         .filter((r) => r.present && r.length !== null)
-        .map((ring) => ({ ring, hits: placedHits(genes.all(ring.repliconId), filter) }))
+        .map((ring) => ({ ring, hits: placedHits(genes.all(ring.repliconId), filter, search) }))
         .filter((x) => x.hits.length > 0);
     const strainHits = (strainId: string) => strainHitsByRing(strainId).flatMap((x) => x.hits);
     /**
@@ -419,13 +579,30 @@ export function MapView({ bacteria, strains, genes }: Props) {
       display = mode;
       schedule();
     };
+    /** 探す文字の絞り込み(F-08)。表示の設定なので、注目点・URL は変えない。入力中はカメラも動かさない */
+    searchFilterRef.current = (ids, tooMany, fit) => {
+      search = ids;
+      tooManyOnMap = tooMany;
+      schedule();
+      if (fit) fitHits();
+    };
+    searchActiveRef.current = (id) => {
+      if (searchActive === id) return;
+      searchActive = id;
+      schedule();
+    };
     filterRef.current = (tags) => {
       filter = tags;
       schedule();
+      fitHits();
+    };
+    fitHitsRef.current = () => fitHits();
+    function fitHits() {
       if (focus.kind === "list") return;
       const b = bacteriumOf(focus.strainId);
       if (!b) return;
-      if (filter.size === 0) {
+      if (tooManyOnMap) return;
+      if (filter.size === 0 && search === null) {
         if (focus.kind === "strain") animateTo(viewForStrain(b, size, tagPanelInsets()));
         return;
       }
@@ -448,7 +625,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
           )
         : null;
       animateTo(cam ?? viewForStrain(b, size, insets));
-    };
+    }
     /** 詳細パネルの ×: 閉じるだけ。カメラも URL も変えない(DESIGN.md 4.3) */
     closePanelRef.current = () => {
       if (preview) closePreview();
@@ -470,6 +647,25 @@ export function MapView({ bacteria, strains, genes }: Props) {
       if (g && s) go({ kind: "gene", strainId: s.id, geneId: g.id }, "push");
     };
     focusPreviewRef.current = focusPreview;
+    /** 探して選んだ遺伝子へフォーカスする(F-08)。株の視点でも下見は挟まない */
+    chooseRef.current = (g: Gene) => {
+      const s = strainOfGene(g, strains);
+      if (!s) return;
+      go({ kind: "gene", strainId: s.id, geneId: g.id }, "push");
+      if (!reducedMotion()) pulseWaiting = g.id;
+    };
+    /** 「探す」を初めて開いたら、周辺の遺伝子のファイルをまとめて読む */
+    let neighborsAll: Promise<void> | null = null;
+    openSearchRef.current = () => {
+      setSearchOpen(true);
+      queryAtOpenRef.current = searchQueryRef.current;
+      if (neighborsAll) return;
+      setSearchLoading(true);
+      neighborsAll = neighbors.ensureAll().then(() => {
+        setSearchLoading(false);
+        setSearchVersion((v) => v + 1);
+      });
+    };
     /** 画面の「戻る」ボタンと Esc: ブラウザの「戻る」と同じ。積んだ履歴がなければ、親へ置き換える */
     const back = () => {
       if (focus.kind === "list") return;
@@ -487,15 +683,23 @@ export function MapView({ bacteria, strains, genes }: Props) {
     const onPopState = (e: PopStateEvent) => {
       const st = e.state as HistoryState | null;
       depth = typeof st?.projectcDepth === "number" ? st.projectcDepth : 0;
-      go(queryToFocus(window.location.search, focusCtx).focus, "none");
+      const keep = skipCameraOnPop;
+      skipCameraOnPop = false;
+      go(queryToFocus(window.location.search, focusCtx).focus, "none", !keep);
+      if (keep) checkZoomOut();
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         // タグの一覧が開いていれば、まず閉じる
-        // 名前の選択肢 → タグの一覧 → 遺伝子の下見 → 「戻る」の順(DESIGN.md 4.6.6)
-        if (displayMenuRef.current.open) displayMenuRef.current.close();
+        // 「探す」の窓 → 名前の選択肢 → タグの一覧 → 遺伝子の下見 → 「戻る」の順(DESIGN.md 4.6.6)
+        if (searchRef.current.open) searchRef.current.close();
+        else if (displayMenuRef.current.open) displayMenuRef.current.close();
         else if (tagPanelRef.current.open) tagPanelRef.current.close();
         else if (!closePreview()) back();
+      } else if (e.key === "/" && !e.altKey && !e.ctrlKey && !e.metaKey && !isTextInput(e.target)) {
+        // 「/」で「探す」を開く(パソコン。文字の入力中は除く)
+        e.preventDefault();
+        openSearchRef.current();
       } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         // Alt+← はブラウザの「戻る」。押しっぱなしの連続入力と、文字の入力中は使わない
         if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat || isTextInput(e.target)) return;
@@ -531,22 +735,44 @@ export function MapView({ bacteria, strains, genes }: Props) {
       const { dx, dy } = revealShift(l.tick, box, size, mergeInsets(panelInsets(size), tagPanelInsets()));
       if (dx !== 0 || dy !== 0) animateTo({ k: camera.k, x: camera.x + dx, y: camera.y + dy });
     };
-    const pressLabel = (l: DrawnLabel) => {
-      if (l.geneIds.length === 1) {
-        const g = genes.findById(l.geneIds[0]!);
-        const s = g && strainOfGene(g, strains);
-        if (!g || !s) return;
-        // 株の視点: 1回目は下見(詳細だけ)、同じ名前の2回目でフォーカス(SPEC.md 3章)。遺伝子の視点は1回で移る
-        if (focus.kind === "strain" && preview !== g.id) {
-          preview = g.id;
-          publishFocus();
-          schedule();
-          revealPreview(l);
-          return;
-        }
-        go({ kind: "gene", strainId: s.id, geneId: g.id }, "push");
+    /** 1つの遺伝子を押した(ラベルか目盛り): 株の視点は1回目が下見、同じ遺伝子の2回目でフォーカス(SPEC.md 3章)。遺伝子の視点は1回で移る */
+    const pressGeneId = (geneId: string, l: DrawnLabel | undefined, m?: DrawnMark) => {
+      const g = genes.findById(geneId);
+      const s = g && strainOfGene(g, strains);
+      if (!g || !s) return;
+      if (focus.kind === "strain" && preview !== g.id) {
+        preview = g.id;
+        publishFocus();
+        schedule();
+        if (l) revealPreview(l);
+        else if (m) revealMark(m);
         return;
       }
+      go({ kind: "gene", strainId: s.id, geneId: g.id }, "push");
+    };
+    /** 目盛りを押したときの下見のずらし: その遺伝子だけのラベルがあればそれで、なければ目盛りだけで見る */
+    const revealMark = (m: DrawnMark) => {
+      const mid = (m.a0 + m.a1) / 2;
+      const tick = { x: m.center.x + m.r1 * Math.sin(mid), y: m.center.y - m.r1 * Math.cos(mid) };
+      const { dx, dy } = revealShift(
+        tick,
+        { x: tick.x, y: tick.y, width: 0, height: 0 },
+        size,
+        mergeInsets(panelInsets(size), tagPanelInsets()),
+      );
+      if (dx !== 0 || dy !== 0) animateTo({ k: camera.k, x: camera.x + dx, y: camera.y + dy });
+    };
+    const pressMark = (m: DrawnMark) =>
+      pressGeneId(
+        m.geneId,
+        info.labels.find((l) => l.geneIds.length === 1 && l.geneIds[0] === m.geneId),
+        m,
+      );
+    /** 押した点の目盛り・帯(指は広め。ラベルは先に調べる) */
+    const markHere = (p: Point) =>
+      markAt(info.marks, p, lastPointerType === "mouse" ? MARK_HIT_PAD.mouse : MARK_HIT_PAD.touch);
+    const pressLabel = (l: DrawnLabel) => {
+      if (l.geneIds.length === 1) return pressGeneId(l.geneIds[0]!, l);
       // まとまり(「lac ×3」): URL は変えず、分かれるところまで寄る(DESIGN.md 4.6.2)
       const ring = ringOf(l.repliconId);
       const positions = l.geneIds.flatMap((id) => genes.findById(id)?.position ?? []);
@@ -556,7 +782,9 @@ export function MapView({ bacteria, strains, genes }: Props) {
       const p = local(e);
       const label = labelAt(info.labels, p);
       if (label) return pressLabel(label);
-      // ラベルでない所(何もない所・菌の体)を押したら、下見を閉じる
+      const mark = markHere(p);
+      if (mark) return pressMark(mark);
+      // ラベル・目盛りでない所(何もない所・菌の体)を押したら、下見を閉じる
       closePreview();
       const b = bodyAt(p);
       if (!b) return;
@@ -569,7 +797,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
       const src = "changedTouches" in event ? event.changedTouches[0] : event;
       if (src) {
         const p = local(src);
-        if (labelAt(info.labels, p) || bodyAt(p)) return;
+        if (labelAt(info.labels, p) || markHere(p) || bodyAt(p)) return;
       }
       // ダブルタップのときも、d3-zoom は touchend をこの処理へ回す(d3-zoom の作り)
       dblZoom?.call(this, event as MouseEvent, d);
@@ -578,7 +806,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
       if (e.pointerType !== "mouse" || e.buttons !== 0) return;
       const p = local(e);
       const label = labelAt(info.labels, p);
-      const b = label ? undefined : bodyAt(p);
+      const mark = label ? undefined : markAt(info.marks, p, MARK_HIT_PAD.mouse);
+      const b = label || mark ? undefined : bodyAt(p);
       // 準備中の枠: 乗せたらメッセージ(T3)
       if (b && !b.available && hoveredPlaceholder !== b.strainId) show(p, PLACEHOLDER_MESSAGE);
       hoveredPlaceholder = b && !b.available ? b.strainId : null;
@@ -586,19 +815,21 @@ export function MapView({ bacteria, strains, genes }: Props) {
       const next = {
         strainId: b && strainClickable(b) ? b.strainId : null,
         labelKey: label?.key ?? null,
+        geneId: mark?.geneId ?? null,
       };
-      canvas.style.cursor = next.strainId || next.labelKey ? "pointer" : "";
-      if (next.strainId !== hover.strainId || next.labelKey !== hover.labelKey) {
+      canvas.style.cursor = next.strainId || next.labelKey || next.geneId ? "pointer" : "";
+      if (next.strainId !== hover.strainId || next.labelKey !== hover.labelKey || next.geneId !== hover.geneId) {
         hover = next;
         schedule();
       }
     };
     const onPointerLeave = () => {
-      if (hover.strainId || hover.labelKey) {
-        hover = { strainId: null, labelKey: null };
+      if (hover.strainId || hover.labelKey || hover.geneId) {
+        hover = { strainId: null, labelKey: null, geneId: null };
         schedule();
       }
     };
+    canvas.addEventListener("pointerdown", onPointerDown, true);
     canvas.addEventListener("click", onClick);
     canvas.addEventListener("pointermove", onPointerMove);
     canvas.addEventListener("pointerleave", onPointerLeave);
@@ -612,6 +843,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
       observer.disconnect();
       sel.interrupt();
       sel.on(".zoom", null);
+      canvas.removeEventListener("pointerdown", onPointerDown, true);
       canvas.removeEventListener("click", onClick);
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerleave", onPointerLeave);
@@ -623,6 +855,13 @@ export function MapView({ bacteria, strains, genes }: Props) {
     };
   }, [bacteria, strains, genes]);
 
+  searchQueryRef.current = searchQuery;
+  /** 窓を閉じる。候補を選ばずに閉じ、文字が開いたときから変わっていれば、タグを変えたときと同じく寄る */
+  const closeSearch = (chosen: boolean) => {
+    setSearchOpen(false);
+    if (!chosen && searchQuery !== queryAtOpenRef.current) fitHitsRef.current();
+  };
+  searchRef.current = { open: searchOpen, close: () => closeSearch(false) };
   tagPanelRef.current = { open: tagPanelOpen && focusUi.kind !== "list", close: () => setTagPanelOpen(false) };
   displayMenuRef.current = {
     open: displayMenuOpen && focusUi.kind !== "list",
@@ -640,9 +879,68 @@ export function MapView({ bacteria, strains, genes }: Props) {
   const strainGenes = viewStrain ? viewStrain.replicons.flatMap((r) => (r.present ? genes.all(r.id) : [])) : [];
   const tagList: TagCount[] = tagCounts(strainGenes);
   for (const t of selectedTags) if (!tagList.some((x) => x.tag === t)) tagList.push({ tag: t, count: 0 });
-  const hitCount = placedHits(strainGenes, selectedTags).length;
 
   const names = new Map(strains.map((s) => [s.id, s.displayName]));
+  /** 探す元: 株の一覧の順・DNA 分子の順・ゲノム上の順(F-08)。周辺の遺伝子は読み終えたら入る */
+  const runSearch = useCallback(
+    (q: string) => {
+      const t0 = performance.now();
+      const result = searchGenes(
+        [...strains]
+          .filter((s) => s.available)
+          .sort((a, b) => a.displayOrder - b.displayOrder)
+          .flatMap((s) => s.replicons.filter((r) => r.present).flatMap((r) => genes.all(r.id))),
+        q,
+      );
+      // 性能の測定用(npm run perf。docs/PERFORMANCE.md)
+      if (q.trim() !== "") performance.measure(SEARCH_MEASURE, { start: t0, end: performance.now() });
+      return result;
+    },
+    [strains, genes],
+  );
+  // 探す文字の絞り込み(F-08): 当てはまるもの(2株)。周辺の遺伝子を読み終えたら計算し直す
+  const searchPool = useMemo(
+    () =>
+      [...strains]
+        .filter((s) => s.available)
+        .flatMap((s) => s.replicons.filter((r) => r.present).flatMap((r) => genes.all(r.id))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [strains, genes, searchVersion],
+  );
+  const searchMatches = useMemo(() => matchIds(searchPool, searchQuery), [searchPool, searchQuery]);
+  /** タグと合わせたヒットの数(2株の合計) */
+  const searchTotal = searchMatches ? placedHits(searchPool, selectedTags, searchMatches).length : 0;
+  const searchTooMany = !!searchMatches && searchTotal > SEARCH_SHOW_LIMIT && searchForced !== searchQuery;
+  const searchShown = useMemo(
+    () => (searchMatches ? (searchTooMany ? new Set<string>() : searchMatches) : null),
+    [searchMatches, searchTooMany],
+  );
+  useEffect(() => {
+    const fit = fitPendingRef.current;
+    fitPendingRef.current = false;
+    searchFilterRef.current(searchShown, searchTooMany, fit);
+  }, [searchShown, searchTooMany]);
+  const hitCount = placedHits(strainGenes, selectedTags, searchShown).length;
+  /** 候補の行の「タグの外」: タグで絞り込み中に、タグのヒットでない遺伝子 */
+  const outsideTags = selectedTags.size > 0 ? (g: Gene) => !isHit(g, selectedTags) : null;
+  const clearSearch = () => {
+    fitPendingRef.current = true;
+    setSearchQuery("");
+  };
+  const describeCandidate = (g: Gene): CandidateText => {
+    const s = strainOfGene(g, strains);
+    const r = s?.replicons.find((x) => x.id === g.repliconId);
+    const secondary =
+      g.origin === "neighbor"
+        ? "周辺の遺伝子・詳細なし"
+        : displayMode === "symbol"
+          ? g.proteinName
+          : labelText(g, displayMode) !== g.symbol
+            ? labelText(g, displayMode)
+            : g.proteinName;
+    return { secondary, place: `${s?.strainName ?? s?.displayName ?? ""}・${r?.name ?? ""}` };
+  };
+  const changeSearchOpen = (open: boolean, chosen = false) => (open ? openSearchRef.current() : closeSearch(chosen));
   const parent = parentFocus(focusUi);
   const backLabel = parent.kind === "strain" ? (names.get(parent.strainId) ?? parent.strainId) : "一覧";
   const strainNav =
@@ -656,11 +954,31 @@ export function MapView({ bacteria, strains, genes }: Props) {
 
   return (
     <>
-      {focusUi.kind !== "list" && (
-        <button type="button" className="back-button" data-testid="back" onClick={() => backRef.current()}>
-          ‹ {backLabel}
-        </button>
-      )}
+      <div className={`top-row${strainNav ? " top-row-with-nav" : ""}`}>
+        {focusUi.kind !== "list" && (
+          <button type="button" className="back-button" data-testid="back" onClick={() => backRef.current()}>
+            ‹ {backLabel}
+          </button>
+        )}
+        <SearchBox
+          open={searchOpen}
+          onOpenChange={changeSearchOpen}
+          run={runSearch}
+          describe={describeCandidate}
+          loading={searchLoading}
+          version={searchVersion}
+          onChoose={(g) => chooseRef.current(g)}
+          query={searchQuery}
+          onQueryChange={setSearchQuery}
+          onActiveChange={(id) => searchActiveRef.current(id)}
+          onClear={clearSearch}
+          total={searchTotal}
+          tooMany={searchTooMany}
+          onForce={() => setSearchForced(searchQuery)}
+          outside={outsideTags}
+          here={focusUi.kind === "list" ? null : (g: Gene) => strainOfGene(g, strains)?.id === focusUi.strainId}
+        />
+      </div>
       {strainNav && (
         <nav className="strain-nav" aria-label="隣の菌へ" data-testid="strain-nav">
           {strainNav.map(({ dir, to }) => (
@@ -721,6 +1039,14 @@ export function MapView({ bacteria, strains, genes }: Props) {
           onClose={() => closePanelRef.current()}
           onFocus={panelPreview ? () => focusPreviewRef.current() : undefined}
         />
+      )}
+      {searchTooMany && !searchOpen && (
+        <div className="search-notice" data-testid="search-too-many" role="status">
+          <span>{tooManyText(searchTotal)}</span>
+          <button type="button" data-testid="search-force-map" onClick={() => setSearchForced(searchQuery)}>
+            それでも表示する
+          </button>
+        </div>
       )}
       <div className="map-message-area" role="status" aria-live="polite">
         {message && (

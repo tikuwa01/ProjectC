@@ -5,7 +5,7 @@ import type { GeneStore } from "../model/geneStore";
 import type { BacteriumLayout, RingLayout } from "../model/layout";
 import type { Strain } from "../model/types";
 import type { DisplayMode } from "./displayName";
-import { type DrawnLabel, type DrawnNote, drawGenes } from "./drawGenes";
+import { type DrawnLabel, type DrawnMark, type DrawnNote, drawGenes } from "./drawGenes";
 import { bpPerPx, niceScaleBar, type ScaleBar } from "./scaleBar";
 import { l1Alpha } from "./semantic";
 import { type Camera, type Point, type Viewport, worldToScreen } from "./camera";
@@ -28,18 +28,24 @@ export interface Scene {
   strains: Strain[];
   genes: GeneStore;
   /** マウスを乗せているもの(押せる手応え。Q-16): 菌の id と、ラベルの key(DrawnLabel.key) */
-  hover?: { strainId: string | null; labelKey: string | null };
+  hover?: { strainId: string | null; labelKey: string | null; geneId?: string | null };
   /** 注目している遺伝子の id(L2 で濃い青にする) */
   focusGeneId?: string | null;
   /** 役割タグの絞り込み(F-05)で選んだタグ */
   filter?: ReadonlySet<string> | null;
   /** 表示名(F-06) */
   display?: DisplayMode;
+  /** 探す文字の絞り込み(F-08): 当てはまる遺伝子の id(多すぎて出さないときは空)。null なら絞り込みなし */
+  search?: ReadonlySet<string> | null;
+  /** 「探す」の窓で選んでいる候補(地図でも目立たせる) */
+  searchActive?: string | null;
 }
 
 /** 描いた結果のうち、画面の外(読み上げ・縮尺バー・テスト)へ伝えるもの */
 export interface SceneInfo {
   labels: DrawnLabel[];
+  /** 描いた目盛り・帯(押せる場所) */
+  marks: DrawnMark[];
   notes: DrawnNote[];
   scaleBar: (ScaleBar & { ringName: string; alpha: number }) | null;
 }
@@ -117,7 +123,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
   }
 
   // 株のレベル(L1): 染色体の環が画面上で大きくなった細菌だけ
-  const info: SceneInfo = { labels: [], notes: [], scaleBar: null };
+  const info: SceneInfo = { labels: [], marks: [], notes: [], scaleBar: null };
   const repliconNames = new Map(scene.strains.flatMap((s) => s.replicons.map((r) => [r.id, r.name] as const)));
   let viewing: { ring: RingLayout; dist: number; rPx: number; alpha: number } | null = null;
   const center = { x: viewport.width / 2, y: viewport.height / 2 };
@@ -128,9 +134,13 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
     if (alpha <= 0) continue;
     drawGenes(ctx, b.rings, scene.genes, camera, viewport, rect, alpha, info.labels, info.notes, {
       hoverLabel: scene.hover?.labelKey,
+      hoverGene: scene.hover?.geneId ?? null,
+      marks: info.marks,
       focusGeneId: scene.focusGeneId,
       filter: scene.filter,
       display: scene.display,
+      search: scene.search ?? null,
+      searchActive: scene.searchActive ?? null,
     });
     // 縮尺バーの「見ている環」: 画面の中心に一番近い環(中心が環の中なら距離 0)
     for (const ring of b.rings) {
