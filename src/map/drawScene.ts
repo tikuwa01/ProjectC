@@ -30,6 +30,8 @@ export interface Scene {
   hover?: { strainId: string | null; labelKey: string | null };
   /** 注目している遺伝子の id(L2 で濃い青にする) */
   focusGeneId?: string | null;
+  /** 役割タグの絞り込み(F-05)で選んだタグ */
+  filter?: ReadonlySet<string> | null;
 }
 
 /** 描いた結果のうち、画面の外(読み上げ・縮尺バー・テスト)へ伝えるもの */
@@ -124,6 +126,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
     drawGenes(ctx, b.rings, scene.genes, camera, viewport, rect, alpha, info.labels, info.notes, {
       hoverLabel: scene.hover?.labelKey,
       focusGeneId: scene.focusGeneId,
+      filter: scene.filter,
     });
     // 縮尺バーの「見ている環」: 画面の中心に一番近い環(中心が環の中なら距離 0)
     for (const ring of b.rings) {
