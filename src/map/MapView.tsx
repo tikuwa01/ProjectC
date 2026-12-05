@@ -17,6 +17,7 @@ import {
 } from "../focus/focus";
 import { placedHits, tagCounts, type TagCount } from "../filter/tagFilter";
 import { viewForGene, viewForGroup, viewForHits, viewForList, viewForStrain } from "../focus/viewFor";
+import { type ZoomOutMeasure, zoomOutStep } from "../focus/zoomOut";
 import type { GeneStore } from "../model/geneStore";
 import type { BacteriumLayout } from "../model/layout";
 import { createNeighborLoader, NEIGHBORS_LOAD_BP_PER_PX } from "../model/neighbors";
@@ -61,6 +62,8 @@ const STRAIN_CLICK_MAX_RATIO = 1.05;
 /** 履歴に持たせる状態: このアプリの中で積んだ深さ(0 なら、ここより前はこのアプリの履歴ではない) */
 interface HistoryState {
   projectcDepth: number;
+  /** 積んだときの1つ下の注目点(focusKey)。引いて戻すとき、ここと同じなら履歴を1つ戻す(Q-20) */
+  projectcPrev?: string;
 }
 
 const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
@@ -124,6 +127,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
     let firstDrawn = false;
     let drawCount = 0;
     let info: SceneInfo = { labels: [], notes: [], scaleBar: null };
+    /** 手の操作を始めたときの倍率(Q-20: 引いたかどうかを見る) */
+    let gestureStartK = Infinity;
     let hover: { strainId: string | null; labelKey: string | null } = { strainId: null, labelKey: null };
     const focusCtx = { strains, genes };
     /** 詳細パネルが開いているか(遺伝子にフォーカスすると開き、× で閉じる) */
@@ -251,10 +256,20 @@ export function MapView({ bacteria, strains, genes }: Props) {
       if (!frame) frame = requestAnimationFrame(draw);
     };
 
-    const behavior: ZoomBehavior<HTMLCanvasElement, unknown> = zoom<HTMLCanvasElement, unknown>().on("zoom", (e) => {
-      camera = { x: e.transform.x, y: e.transform.y, k: e.transform.k };
-      schedule();
-    });
+    const behavior: ZoomBehavior<HTMLCanvasElement, unknown> = zoom<HTMLCanvasElement, unknown>()
+      .on("zoom", (e) => {
+        camera = { x: e.transform.x, y: e.transform.y, k: e.transform.k };
+        schedule();
+      })
+      // 手で引いたズームが終わったら、境目を越えたかを調べる(Q-20。アニメーションには sourceEvent がない)。
+      // 倍率が下がった操作だけ(パンや、寄るアニメーションを止めただけのドラッグでは変えない)
+      .on("start", (e: { sourceEvent: unknown }) => {
+        if (e.sourceEvent) gestureStartK = camera.k;
+      })
+      .on("end", (e: { sourceEvent: unknown }) => {
+        if (e.sourceEvent && camera.k < gestureStartK * 0.999) checkZoomOut();
+        gestureStartK = Infinity;
+      });
     const sel = select(canvas);
     sel.call(behavior);
     const setCamera = (c: Camera) => behavior.transform(sel, zoomIdentity.translate(c.x, c.y).scale(c.k));
@@ -352,6 +367,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
     const prevState = window.history.state as HistoryState | null;
     let depth = typeof prevState?.projectcDepth === "number" ? prevState.projectcDepth : 0;
     window.history.replaceState({ ...prevState, projectcDepth: depth } satisfies HistoryState, "", urlFor(focus));
+    /** 今の履歴の項目の、1つ下の注目点 */
+    const prevKey = () => (window.history.state as HistoryState | null)?.projectcPrev;
     const publishFocus = () => {
       canvas.dataset.focus = focusKey(focus);
       setFocusUi(focus);
@@ -369,12 +386,20 @@ export function MapView({ bacteria, strains, genes }: Props) {
     publishFocus();
 
     /** 注目点を変える、ただ1つの入口(クリック・「戻る」・URL。Q-14 の「次の菌へ」もここを通す) */
-    const go = (next: Focus, history: "push" | "replace" | "none") => {
+    const go = (next: Focus, history: "push" | "replace" | "none", moveCamera = true) => {
       if (history === "push" && !sameFocus(next, focus)) {
         depth += 1;
-        window.history.pushState({ projectcDepth: depth } satisfies HistoryState, "", urlFor(next));
+        window.history.pushState(
+          { projectcDepth: depth, projectcPrev: focusKey(focus) } satisfies HistoryState,
+          "",
+          urlFor(next),
+        );
       } else if (history === "replace") {
-        window.history.replaceState({ projectcDepth: depth } satisfies HistoryState, "", urlFor(next));
+        window.history.replaceState(
+          { projectcDepth: depth, projectcPrev: prevKey() } satisfies HistoryState,
+          "",
+          urlFor(next),
+        );
       }
       const prevStrain = focus.kind === "list" ? null : focus.strainId;
       focus = next;
@@ -390,8 +415,37 @@ export function MapView({ bacteria, strains, genes }: Props) {
       panelOpen = next.kind === "gene";
       preview = null;
       publishFocus();
-      animateTo(viewFor(next));
+      if (moveCamera) animateTo(viewFor(next));
       schedule();
+    };
+
+    // ---- 引いたときの注目点(Q-20 案B。SPEC.md 4章、DESIGN.md 4.3) ----
+    /** 履歴を1つ戻したときの popstate では、注目点だけ合わせてカメラを動かさない */
+    let skipCameraOnPop = false;
+    const zoomMeasure: ZoomOutMeasure = {
+      geneBpPerPx: (id) => {
+        const g = genes.findById(id);
+        const ring = g && ringOf(g.repliconId);
+        return ring?.length ? bpPerPx(ring.length, ring.r * camera.k) : null;
+      },
+      strainRatio: (id) => {
+        const b = bacteriumOf(id);
+        return b ? camera.k / viewForStrain(b, size).k : null;
+      },
+    };
+    /** 境目を越えていたら、1段だけ親へ戻す(戻したあとにもう一度調べるので、一気に引けば2段戻る) */
+    const checkZoomOut = () => {
+      if (skipCameraOnPop || size.width === 0) return;
+      const up = zoomOutStep(focus, zoomMeasure);
+      if (!up) return;
+      if (depth > 0 && prevKey() === focusKey(up)) {
+        // 積んだ履歴の1つ下が戻す先なら、履歴を戻す(ブラウザの「戻る」がもう1つ上の段へ正しく行く)
+        skipCameraOnPop = true;
+        window.history.back();
+        return;
+      }
+      go(up, "replace", false);
+      checkZoomOut();
     };
     /** 開いているタグの一覧が、地図(キャンバス)を覆う分 */
     const tagPanelInsets = () => {
@@ -487,7 +541,10 @@ export function MapView({ bacteria, strains, genes }: Props) {
     const onPopState = (e: PopStateEvent) => {
       const st = e.state as HistoryState | null;
       depth = typeof st?.projectcDepth === "number" ? st.projectcDepth : 0;
-      go(queryToFocus(window.location.search, focusCtx).focus, "none");
+      const keep = skipCameraOnPop;
+      skipCameraOnPop = false;
+      go(queryToFocus(window.location.search, focusCtx).focus, "none", !keep);
+      if (keep) checkZoomOut();
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
