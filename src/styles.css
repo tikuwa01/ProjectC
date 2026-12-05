@@ -363,7 +363,8 @@ body,
   position: fixed;
   box-sizing: border-box;
   overflow-y: auto;
-  padding: 16px 18px calc(16px + env(safe-area-inset-bottom));
+  /* 下は右下のビルド情報(.build-info)の分(約24px)を足し、下まで送るとリンクの行がビルド情報にかからない */
+  padding: 16px 18px calc(40px + env(safe-area-inset-bottom));
   background: #fff;
   color: #1f2937;
   box-shadow: 0 0 12px rgba(0, 0, 0, 0.15);
