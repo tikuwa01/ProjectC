@@ -4,6 +4,7 @@
 import type { GeneStore } from "../model/geneStore";
 import type { BacteriumLayout, RingLayout } from "../model/layout";
 import type { Strain } from "../model/types";
+import type { DisplayMode } from "./displayName";
 import { type DrawnLabel, type DrawnNote, drawGenes } from "./drawGenes";
 import { bpPerPx, niceScaleBar, type ScaleBar } from "./scaleBar";
 import { l1Alpha } from "./semantic";
@@ -32,6 +33,8 @@ export interface Scene {
   focusGeneId?: string | null;
   /** 役割タグの絞り込み(F-05)で選んだタグ */
   filter?: ReadonlySet<string> | null;
+  /** 表示名(F-06) */
+  display?: DisplayMode;
 }
 
 /** 描いた結果のうち、画面の外(読み上げ・縮尺バー・テスト)へ伝えるもの */
@@ -127,6 +130,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
       hoverLabel: scene.hover?.labelKey,
       focusGeneId: scene.focusGeneId,
       filter: scene.filter,
+      display: scene.display,
     });
     // 縮尺バーの「見ている環」: 画面の中心に一番近い環(中心が環の中なら距離 0)
     for (const ring of b.rings) {

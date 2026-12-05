@@ -134,8 +134,9 @@ const SCENES = [
     url: "/?strain=synechocystis-pcc6803",
     tags: ["光合成"],
   },
+  { name: "株の視点(L1、MG1655、表示名はタンパク質名)", url: `/?strain=${MG}`, display: "protein" },
   { name: "株の視点(L1、遺伝子 1,000件、テスト専用ページ)", url: MANY },
-] as { name: string; url: string; tags?: string[] }[];
+] as { name: string; url: string; tags?: string[]; display?: string }[];
 
 for (const [device, cpu, strict] of [
   ["パソコン", 1, true],
@@ -160,6 +161,11 @@ for (const [device, cpu, strict] of [
         for (const t of scene.tags) await page.locator(`.tag-chip[data-tag="${t}"]`).click();
         await page.getByTestId("tag-close").click();
         await expect(page.getByTestId("map")).not.toHaveAttribute("data-animating", /.*/);
+      }
+      if (scene.display) {
+        // 表示名の切り替え(F-06)
+        await page.getByTestId("display-button").click();
+        await page.locator(`.display-option[data-mode="${scene.display}"]`).click();
       }
       const labelCount = await page.locator('[data-testid="gene-labels"] li[data-kind="label"]').count();
       const { intervals, draws } = await moveEveryFrame(page);

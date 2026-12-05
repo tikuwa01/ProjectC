@@ -1,0 +1,71 @@
+// 画面の部品どうしが重ならないこと(DESIGN.md 4.6.6 の決まり6)。部品を足したら、ここにも足す。
+// 画面の大きさはテストで決めるので、パソコンの設定だけで流す。
+
+import { expect, type Page, test } from "@playwright/test";
+import { bodyCenter, focus, labels, MG, open, press, settle } from "./helpers.js";
+
+const SIZES = [
+  { width: 1920, height: 1080 },
+  { width: 800, height: 445 },
+  { width: 412, height: 839 },
+  { width: 812, height: 375 },
+  { width: 500, height: 900 },
+];
+
+/** 見えている固定の部品の矩形 */
+async function parts(page: Page, ids: string[]) {
+  const out: { id: string; x: number; y: number; w: number; h: number }[] = [];
+  for (const id of ids) {
+    const loc = page.getByTestId(id);
+    if ((await loc.count()) === 0 || !(await loc.isVisible())) continue;
+    const b = (await loc.boundingBox())!;
+    out.push({ id, x: b.x, y: b.y, w: b.width, h: b.height });
+  }
+  return out;
+}
+
+function overlaps(list: Awaited<ReturnType<typeof parts>>): string[] {
+  const bad: string[] = [];
+  for (let i = 0; i < list.length; i++)
+    for (let j = i + 1; j < list.length; j++) {
+      const a = list[i]!;
+      const b = list[j]!;
+      if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) bad.push(`${a.id} と ${b.id}`);
+    }
+  return bad;
+}
+
+const CONTROLS = ["back", "tag-button", "display-button", "strain-prev", "strain-next", "scale-bar", "build-info"];
+
+for (const size of SIZES) {
+  test.describe(`部品が重ならない(${size.width}×${size.height})`, () => {
+    test.use({ reducedMotion: "reduce", viewport: size });
+    test.beforeEach(() => {
+      test.skip(test.info().project.name !== "desktop", "大きさを指定するので、パソコンの設定だけで流す");
+    });
+
+    test("株の視点(タグで絞り込み中)と、詳細パネルを出したとき", async ({ page }) => {
+      await open(page);
+      await settle(page);
+      await press(page, await bodyCenter(page, MG));
+      await expect.poll(() => focus(page)).toBe(`strain:${MG}`);
+      // ボタンの文字がいちばん長くなる形にする(「タグ 1・ヒット 3」「名前: タンパク質名」)
+      await page.getByTestId("tag-button").click();
+      await page.locator('.tag-chip[data-tag="DNA複製"]').click();
+      await page.getByTestId("tag-close").click();
+      await page.getByTestId("display-button").click();
+      await page.locator('.display-option[data-mode="protein"]').click();
+      await settle(page);
+      expect(overlaps(await parts(page, CONTROLS))).toEqual([]);
+
+      // 遺伝子の下見で詳細パネルを出す
+      const l = (await labels(page)).find((x) => x.symbols.length === 1)!;
+      await press(page, l);
+      await expect(page.getByTestId("gene-panel")).toBeVisible();
+      await page.waitForTimeout(300);
+      // 縮尺(スマートフォンではパネルの上へ動く)とビルド情報(小さな文字)は、パネルが上に重なってよい
+      const withPanel = CONTROLS.filter((c) => c !== "scale-bar" && c !== "build-info");
+      expect(overlaps(await parts(page, [...withPanel, "gene-panel"]))).toEqual([]);
+    });
+  });
+}
