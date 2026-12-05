@@ -24,7 +24,7 @@ import { createNeighborLoader, NEIGHBORS_LOAD_BP_PER_PX } from "../model/neighbo
 import type { Gene, Strain } from "../model/types";
 import { type Camera, type Point, screenToWorld, unionBoxes, worldToScreen, ZOOM_RANGE } from "./camera";
 import { ringOnScreen } from "./semantic";
-import type { DrawnLabel } from "./drawGenes";
+import type { DrawnLabel, DrawnMark } from "./drawGenes";
 import { drawScene, type SceneInfo } from "./drawScene";
 import { GenePanel, panelInsets } from "./GenePanel";
 import { TAG_PANEL_ID, TagFilter } from "./TagFilter";
@@ -32,7 +32,7 @@ import type { DisplayMode } from "./displayName";
 import { DisplayNameSwitch } from "./DisplayNameSwitch";
 import { mergeInsets, revealShift } from "./reveal";
 import { insetsAvoiding, tooSmallWithPanel } from "./tagPanelInsets";
-import { bacteriumAt, labelAt } from "./hitTest";
+import { bacteriumAt, labelAt, MARK_HIT_PAD, markAt } from "./hitTest";
 import { bpPerPx } from "./scaleBar";
 
 /** 文字を打つ場所(そこでは ← → を菌の移動に使わない) */
@@ -126,10 +126,19 @@ export function MapView({ bacteria, strains, genes }: Props) {
     let fitted = false;
     let firstDrawn = false;
     let drawCount = 0;
-    let info: SceneInfo = { labels: [], notes: [], scaleBar: null };
+    let info: SceneInfo = { labels: [], marks: [], notes: [], scaleBar: null };
     /** 手の操作を始めたときの倍率(Q-20: 引いたかどうかを見る) */
     let gestureStartK = Infinity;
-    let hover: { strainId: string | null; labelKey: string | null } = { strainId: null, labelKey: null };
+    let hover: { strainId: string | null; labelKey: string | null; geneId: string | null } = {
+      strainId: null,
+      labelKey: null,
+      geneId: null,
+    };
+    /** 最後に押した道具(マウスか指か。目盛りの当たり判定の広さを分ける) */
+    let lastPointerType = "mouse";
+    const onPointerDown = (e: PointerEvent) => {
+      lastPointerType = e.pointerType || "mouse";
+    };
     const focusCtx = { strains, genes };
     /** 詳細パネルが開いているか(遺伝子にフォーカスすると開き、× で閉じる) */
     let panelOpen = false;
@@ -588,22 +597,44 @@ export function MapView({ bacteria, strains, genes }: Props) {
       const { dx, dy } = revealShift(l.tick, box, size, mergeInsets(panelInsets(size), tagPanelInsets()));
       if (dx !== 0 || dy !== 0) animateTo({ k: camera.k, x: camera.x + dx, y: camera.y + dy });
     };
-    const pressLabel = (l: DrawnLabel) => {
-      if (l.geneIds.length === 1) {
-        const g = genes.findById(l.geneIds[0]!);
-        const s = g && strainOfGene(g, strains);
-        if (!g || !s) return;
-        // 株の視点: 1回目は下見(詳細だけ)、同じ名前の2回目でフォーカス(SPEC.md 3章)。遺伝子の視点は1回で移る
-        if (focus.kind === "strain" && preview !== g.id) {
-          preview = g.id;
-          publishFocus();
-          schedule();
-          revealPreview(l);
-          return;
-        }
-        go({ kind: "gene", strainId: s.id, geneId: g.id }, "push");
+    /** 1つの遺伝子を押した(ラベルか目盛り): 株の視点は1回目が下見、同じ遺伝子の2回目でフォーカス(SPEC.md 3章)。遺伝子の視点は1回で移る */
+    const pressGeneId = (geneId: string, l: DrawnLabel | undefined, m?: DrawnMark) => {
+      const g = genes.findById(geneId);
+      const s = g && strainOfGene(g, strains);
+      if (!g || !s) return;
+      if (focus.kind === "strain" && preview !== g.id) {
+        preview = g.id;
+        publishFocus();
+        schedule();
+        if (l) revealPreview(l);
+        else if (m) revealMark(m);
         return;
       }
+      go({ kind: "gene", strainId: s.id, geneId: g.id }, "push");
+    };
+    /** 目盛りを押したときの下見のずらし: その遺伝子だけのラベルがあればそれで、なければ目盛りだけで見る */
+    const revealMark = (m: DrawnMark) => {
+      const mid = (m.a0 + m.a1) / 2;
+      const tick = { x: m.center.x + m.r1 * Math.sin(mid), y: m.center.y - m.r1 * Math.cos(mid) };
+      const { dx, dy } = revealShift(
+        tick,
+        { x: tick.x, y: tick.y, width: 0, height: 0 },
+        size,
+        mergeInsets(panelInsets(size), tagPanelInsets()),
+      );
+      if (dx !== 0 || dy !== 0) animateTo({ k: camera.k, x: camera.x + dx, y: camera.y + dy });
+    };
+    const pressMark = (m: DrawnMark) =>
+      pressGeneId(
+        m.geneId,
+        info.labels.find((l) => l.geneIds.length === 1 && l.geneIds[0] === m.geneId),
+        m,
+      );
+    /** 押した点の目盛り・帯(指は広め。ラベルは先に調べる) */
+    const markHere = (p: Point) =>
+      markAt(info.marks, p, lastPointerType === "mouse" ? MARK_HIT_PAD.mouse : MARK_HIT_PAD.touch);
+    const pressLabel = (l: DrawnLabel) => {
+      if (l.geneIds.length === 1) return pressGeneId(l.geneIds[0]!, l);
       // まとまり(「lac ×3」): URL は変えず、分かれるところまで寄る(DESIGN.md 4.6.2)
       const ring = ringOf(l.repliconId);
       const positions = l.geneIds.flatMap((id) => genes.findById(id)?.position ?? []);
@@ -613,7 +644,9 @@ export function MapView({ bacteria, strains, genes }: Props) {
       const p = local(e);
       const label = labelAt(info.labels, p);
       if (label) return pressLabel(label);
-      // ラベルでない所(何もない所・菌の体)を押したら、下見を閉じる
+      const mark = markHere(p);
+      if (mark) return pressMark(mark);
+      // ラベル・目盛りでない所(何もない所・菌の体)を押したら、下見を閉じる
       closePreview();
       const b = bodyAt(p);
       if (!b) return;
@@ -626,7 +659,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
       const src = "changedTouches" in event ? event.changedTouches[0] : event;
       if (src) {
         const p = local(src);
-        if (labelAt(info.labels, p) || bodyAt(p)) return;
+        if (labelAt(info.labels, p) || markHere(p) || bodyAt(p)) return;
       }
       // ダブルタップのときも、d3-zoom は touchend をこの処理へ回す(d3-zoom の作り)
       dblZoom?.call(this, event as MouseEvent, d);
@@ -635,7 +668,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
       if (e.pointerType !== "mouse" || e.buttons !== 0) return;
       const p = local(e);
       const label = labelAt(info.labels, p);
-      const b = label ? undefined : bodyAt(p);
+      const mark = label ? undefined : markAt(info.marks, p, MARK_HIT_PAD.mouse);
+      const b = label || mark ? undefined : bodyAt(p);
       // 準備中の枠: 乗せたらメッセージ(T3)
       if (b && !b.available && hoveredPlaceholder !== b.strainId) show(p, PLACEHOLDER_MESSAGE);
       hoveredPlaceholder = b && !b.available ? b.strainId : null;
@@ -643,19 +677,21 @@ export function MapView({ bacteria, strains, genes }: Props) {
       const next = {
         strainId: b && strainClickable(b) ? b.strainId : null,
         labelKey: label?.key ?? null,
+        geneId: mark?.geneId ?? null,
       };
-      canvas.style.cursor = next.strainId || next.labelKey ? "pointer" : "";
-      if (next.strainId !== hover.strainId || next.labelKey !== hover.labelKey) {
+      canvas.style.cursor = next.strainId || next.labelKey || next.geneId ? "pointer" : "";
+      if (next.strainId !== hover.strainId || next.labelKey !== hover.labelKey || next.geneId !== hover.geneId) {
         hover = next;
         schedule();
       }
     };
     const onPointerLeave = () => {
-      if (hover.strainId || hover.labelKey) {
-        hover = { strainId: null, labelKey: null };
+      if (hover.strainId || hover.labelKey || hover.geneId) {
+        hover = { strainId: null, labelKey: null, geneId: null };
         schedule();
       }
     };
+    canvas.addEventListener("pointerdown", onPointerDown, true);
     canvas.addEventListener("click", onClick);
     canvas.addEventListener("pointermove", onPointerMove);
     canvas.addEventListener("pointerleave", onPointerLeave);
@@ -669,6 +705,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
       observer.disconnect();
       sel.interrupt();
       sel.on(".zoom", null);
+      canvas.removeEventListener("pointerdown", onPointerDown, true);
       canvas.removeEventListener("click", onClick);
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerleave", onPointerLeave);

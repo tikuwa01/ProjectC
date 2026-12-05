@@ -96,6 +96,22 @@ export interface DrawnLabel {
   fullWidth: number;
 }
 
+/** 描いた目盛り・帯(押せる場所。P3 タスク3)。角度は環の中心から、12時を 0 に時計回り */
+export interface DrawnMark {
+  geneId: string;
+  repliconId: string;
+  /** 環の中心(画面座標) */
+  center: Point;
+  /** 半径の範囲(px) */
+  r0: number;
+  r1: number;
+  /** 角度の範囲(ラジアン。細い目盛りは描いた最小幅の分まで広げてある) */
+  a0: number;
+  a1: number;
+  /** 押せるか */
+  clickable: boolean;
+}
+
 export interface DrawnNote {
   /** note: 環の注記(「プラスミドなし」・プラスミドの名前)、distance: ヒットの間の距離(F-05)、origin: 原点の印 */
   kind: "note" | "distance" | "origin";
@@ -152,6 +168,9 @@ function drawTicks(
   rPx: number,
   rect: Rect,
   focusGeneId: string | null,
+  hoverGeneId: string | null,
+  ringId: string,
+  marks: DrawnMark[] | null,
 ) {
   const { tickMinWidth, arrowFromPx } = L1_STYLE;
   // 注目している遺伝子は最後に描く(上に重ねる)
@@ -182,6 +201,40 @@ function drawTicks(
     } else {
       // 本当の長さの帯
       fillPoly(ctx, annularSectorOutline(c.x, c.y, r0, r1, arc.start, arc.end, rect), rect);
+    }
+    // マウスを乗せた目盛り(押せる手応え): 同じ色の縁取りで少し太くする
+    if (g.id === hoverGeneId) {
+      const half = Math.max(arc.end - arc.start, tickMinWidth / rPx) / 2;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const outline = annularSectorOutline(
+        c.x,
+        c.y,
+        r0 - 1,
+        r1 + 1,
+        arc.mid - half - 1 / rPx,
+        arc.mid + half + 1 / rPx,
+        rect,
+      );
+      if (outline.length > 0) {
+        ctx.moveTo(outline[0]!.x, outline[0]!.y);
+        for (const p of outline.slice(1)) ctx.lineTo(p.x, p.y);
+        ctx.closePath();
+        ctx.stroke();
+      }
+    }
+    if (marks) {
+      const half = Math.max(arc.end - arc.start, tickMinWidth / rPx) / 2;
+      marks.push({
+        geneId: g.id,
+        repliconId: ringId,
+        center: c,
+        r0,
+        r1,
+        a0: arc.mid - half,
+        a1: arc.mid + half,
+        clickable: g.origin !== "neighbor",
+      });
     }
     if (focused && arcPx >= L1_STYLE.coordsFromPx) drawCoords(ctx, g, arc, c, rPx);
   }
@@ -487,6 +540,10 @@ export interface GeneDrawOptions {
   filter?: ReadonlySet<string> | null;
   /** 表示名(F-06)。省略時は遺伝子名 */
   display?: DisplayMode;
+  /** マウスを乗せた目盛りの遺伝子の id */
+  hoverGene?: string | null;
+  /** 描いた目盛り・帯を足す先(押せる場所) */
+  marks?: DrawnMark[];
 }
 
 /** 1つの細菌の環の上の遺伝子を描く。描いたラベルと注記を labels・notes に足す */
@@ -526,7 +583,18 @@ export function drawGenes(
     const hits = filter ? ringHits(ring.repliconId, ring.length, genes.all(ring.repliconId), filter) : null;
     const numbers = hits ? new Map(hits.hits.map((g, i) => [g.id, i + 1])) : null;
     drawOrigin(ctx, ring, proj, c, rPx, viewport, notes);
-    drawTicks(ctx, list, proj, c, rPx, rect, focusGeneId);
+    drawTicks(
+      ctx,
+      list,
+      proj,
+      c,
+      rPx,
+      rect,
+      focusGeneId,
+      options.hoverGene ?? null,
+      ring.repliconId,
+      options.marks ?? null,
+    );
     drawLabels(ctx, ring, list, proj, c, rPx, viewport, labels, hoverLabel, focusGeneId, numbers, display);
     if (hits) drawDistances(ctx, hits, proj, c, rPx, viewport, notes);
   }
