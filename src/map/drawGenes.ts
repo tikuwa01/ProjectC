@@ -78,7 +78,7 @@ export interface DrawnLabel {
   geneIds: string[];
   /** ラベルを見分ける値(マウスを乗せたラベルの印に使う) */
   key: string;
-  /** 押せるか(周辺の遺伝子だけのラベルは、P2 では押せない。Q-13) */
+  /** 押せるか(P2 では周辺の遺伝子だけのラベルは押せなかった。P3 タスク3から、すべて押せる) */
   clickable: boolean;
   /** 周辺の遺伝子だけのラベルか */
   neighborOnly: boolean;
@@ -233,7 +233,8 @@ function drawTicks(
         r1,
         a0: arc.mid - half,
         a1: arc.mid + half,
-        clickable: g.origin !== "neighbor",
+        // 周辺の遺伝子も押せる(P3 タスク3。SPEC.md 7章)
+        clickable: true,
       });
     }
     if (focused && arcPx >= L1_STYLE.coordsFromPx) drawCoords(ctx, g, arc, c, rPx);
@@ -367,7 +368,7 @@ function drawLabels(
     const key = labelKey(geneIds);
     const neighborOnly = g.members.every((m) => m.item.origin === "neighbor");
     const focused = focusGeneId !== null && geneIds.includes(focusGeneId);
-    const hovered = !neighborOnly && key === hoverKey;
+    const hovered = key === hoverKey;
     ctx.fillStyle = hovered
       ? COLORS.labelHover
       : focused
@@ -386,7 +387,7 @@ function drawLabels(
       starts: g.members.map((m) => m.item.position.start),
       geneIds,
       key,
-      clickable: !neighborOnly,
+      clickable: true,
       neighborOnly,
       focused,
       box,
@@ -578,7 +579,8 @@ export function drawGenes(
     // 絞り込み中は、周辺の遺伝子を出さず、ヒットと注目している遺伝子だけを描く(SPEC.md 4章)
     const neighbors = !filter && showsNeighbors(ring.length, rPx);
     const list = visibleGenes(genes, ring, c, rPx, viewport).filter(
-      (g) => (neighbors || g.origin !== "neighbor") && (!filter || g.id === focusGeneId || isHit(g, filter)),
+      // 注目している遺伝子(周辺の遺伝子のこともある)は、いつも出す
+      (g) => g.id === focusGeneId || ((neighbors || g.origin !== "neighbor") && (!filter || isHit(g, filter))),
     );
     const hits = filter ? ringHits(ring.repliconId, ring.length, genes.all(ring.repliconId), filter) : null;
     const numbers = hits ? new Map(hits.hits.map((g, i) => [g.id, i + 1])) : null;

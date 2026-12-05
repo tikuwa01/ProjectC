@@ -71,7 +71,9 @@ test("F-03: 遺伝子の名前を押すと、その遺伝子へ寄り、詳細�
   expect(errors).toEqual([]);
 });
 
-test("周辺の遺伝子: L1 では読まず出さない。L2 では灰色で出て、押してもフォーカスしない", async ({ page }) => {
+test("周辺の遺伝子: L1 では読まず出さない。L2 では灰色で出て、押すとその遺伝子へ移る(P3 タスク3から)", async ({
+  page,
+}) => {
   const { errors, neighborRequests } = await open(page);
   await toStrain(page);
   // 最初の表示と株の視点では、軽いファイルを取りに行かず、周辺の遺伝子のラベルもない
@@ -83,19 +85,20 @@ test("周辺の遺伝子: L1 では読まず出さない。L2 では灰色で出
   expect(neighborRequests).toHaveLength(1);
   // gyrA のまわりに、初期データにない遺伝子の名前(灰色)が並ぶ
   await expect.poll(async () => (await labels(page)).filter((l) => l.origin === "neighbor").length).toBeGreaterThan(1);
+  // 詳細パネル(パソコンは右、スマホは下)と左上の部品に隠れていない名前
+  const vp = page.viewportSize()!;
+  const free = vp.width >= 768 ? vp.width - 360 : vp.width;
+  const bottom = vp.width >= 768 ? vp.height - 20 : vp.height - Math.min(vp.height * 0.45, 360) - 20;
   const neighbor = (await labels(page)).find(
-    (l) => l.origin === "neighbor" && l.x > 10 && l.y > 60 && l.x < page.viewportSize()!.width - 10,
+    (l) => l.origin === "neighbor" && l.x > 20 && l.x < free - 20 && l.y > 120 && l.y < bottom,
   )!;
   expect(neighbor).toBeDefined();
 
-  // 周辺の遺伝子の名前を押しても、フォーカスも URL も変わらない
-  const url = page.url();
-  const before = await focus(page);
+  // 周辺の遺伝子の名前を押すと、その遺伝子へフォーカスし、URL もその遺伝子の番号になる(SPEC.md 7章)
   await press(page, neighbor);
-  await page.waitForTimeout(300);
-  expect(await focus(page)).toBe(before);
-  await expect(page).toHaveURL(url);
-  await expect(page.getByTestId("map")).not.toHaveAttribute("data-animating", /.*/);
+  await expect.poll(() => focus(page)).toMatch(/^gene:ncbi:b\d+$/);
+  await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}&gene=b\\d+$`));
+  await expect(page.locator(".gene-panel-symbol")).toHaveText(neighbor.symbols[0]!);
   expect(errors).toEqual([]);
 });
 

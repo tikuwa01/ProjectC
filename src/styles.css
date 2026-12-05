@@ -79,11 +79,21 @@ body,
 }
 
 /* 画面の「戻る」ボタン(注目点の親へ。DESIGN.md 4.3) */
-.back-button {
+/* 左上の1段目: 「戻る」と「探す」(F-08。DESIGN.md 4.6.6) */
+.top-row {
   position: fixed;
+  /* 「探す」の候補が、2段目(タグ・名前)と詳細パネルの上に出るように */
+  z-index: 25;
   top: calc(10px + env(safe-area-inset-top));
   left: calc(10px + env(safe-area-inset-left));
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
   max-width: calc(100vw - 20px);
+}
+
+.back-button {
+  min-width: 0;
   min-height: 40px;
   padding: 8px 14px;
   border: 1px solid #d1d5db;
@@ -480,6 +490,12 @@ body,
   outline-offset: 2px;
 }
 
+.gene-panel-note {
+  margin: 8px 0 0;
+  color: #6b7280;
+  font-size: 13px;
+}
+
 .gene-panel-chips {
   display: flex;
   flex-wrap: wrap;
@@ -550,4 +566,144 @@ body,
   .panel-open .scale-bar {
     bottom: calc(min(45dvh, 360px) + 10px);
   }
+}
+
+/* 名前で探す(F-08)。「探す」は「戻る」の右隣、入力欄と候補はその下に一時的に出す */
+.search {
+  /* 窓の置き場所は .top-row(左端)から決める。「戻る」が長くても、窓は画面の左端からそろう */
+  flex: none;
+}
+
+.search-button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1f2937;
+  font:
+    600 14px system-ui,
+    sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.search-button:hover {
+  background: #fff;
+  border-color: #9ca3af;
+}
+
+.search-button:focus-visible,
+.search-input:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* 狭い画面では虫眼鏡だけ(右上の「‹ 前の菌」「次の菌 ›」と並んでも重ならないように) */
+@media (max-width: 440px) {
+  .search-button {
+    padding: 8px 11px;
+  }
+  .search-button-text {
+    display: none;
+  }
+}
+
+.search-popup {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  width: min(360px, calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  padding: 8px;
+  box-sizing: border-box;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.search-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  color: #1f2937;
+  /* 16px 未満だと、iPhone で入力欄に寄ってしまう */
+  font:
+    16px system-ui,
+    sans-serif;
+}
+
+.search-list {
+  max-height: min(55dvh, 420px);
+  margin: 6px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.search-option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 10px;
+  align-items: baseline;
+  min-height: 40px;
+  padding: 6px 8px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  color: #1f2937;
+  font:
+    14px system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+.search-option[aria-selected="true"] {
+  background: #eff6ff;
+}
+
+.search-symbol {
+  font-weight: 600;
+  font-style: italic;
+}
+
+.search-secondary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-option[data-origin="neighbor"] .search-secondary {
+  color: #6b7280;
+}
+
+.search-other {
+  color: #6b7280;
+}
+
+.search-place {
+  grid-column: 1 / -1;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.search-mark {
+  background: #fef08a;
+  color: inherit;
+}
+
+.search-status {
+  margin: 6px 4px 0;
+  color: #6b7280;
+  font:
+    12px system-ui,
+    sans-serif;
 }

@@ -1,0 +1,203 @@
+// 名前で探す(F-08。SPEC.md 4章・5章): 2株の初期データと周辺の遺伝子を探して、選ぶとフォーカスする。
+// パソコン、スマートフォン縦・横の3通りで流す(playwright.config.ts)。
+
+import { expect, type Page, test } from "@playwright/test";
+import { bodyCenter, focus, isMobile, MG, open, press, settle } from "./helpers.js";
+
+const SYN = "synechocystis-pcc6803";
+const button = (page: Page) => page.getByTestId("search-button");
+const input = (page: Page) => page.getByTestId("search-input");
+const options = (page: Page) => page.locator('[data-testid="search-results"] .search-option');
+const symbol = (page: Page) => page.locator(".gene-panel-symbol");
+
+async function type(page: Page, text: string) {
+  if (!(await input(page).isVisible())) await button(page).click();
+  await input(page).fill(text);
+}
+/** 候補の行(遺伝子名と、場所の文字) */
+async function rows(page: Page) {
+  return options(page).evaluateAll((lis: HTMLElement[]) =>
+    lis.map((li) => ({
+      symbol: li.querySelector(".search-symbol")?.textContent ?? "",
+      secondary: li.querySelector(".search-secondary")?.textContent ?? "",
+      place: li.querySelector(".search-place")?.textContent ?? "",
+      origin: li.dataset.origin ?? "",
+    })),
+  );
+}
+async function pick(page: Page, sym: string, place?: RegExp) {
+  const list = await rows(page);
+  const i = list.findIndex((r) => r.symbol === sym && (!place || place.test(r.place)));
+  expect(i, `${sym} の候補がある`).toBeGreaterThanOrEqual(0);
+  await options(page).nth(i).click();
+}
+
+test.describe("F-08: 名前で探す", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("一覧から: 小文字の lacz で lacZ が先頭に出て、選ぶとフォーカス。「戻る」で一覧へ", async ({ page }) => {
+    await open(page);
+    await settle(page);
+    await type(page, "lacz");
+    await expect.poll(async () => (await rows(page))[0]?.symbol).toBe("lacZ");
+    const first = (await rows(page))[0]!;
+    expect(first.place).toMatch(/MG1655・染色体/);
+    expect(first.secondary).toContain("β-ガラクトシダーゼ");
+    await options(page).first().click();
+    await expect(page.getByTestId("search-popup")).toHaveCount(0);
+    await expect.poll(() => focus(page)).toMatch(/^gene:/);
+    await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}&gene=b0344$`));
+    await expect(symbol(page)).toHaveText("lacZ");
+    await page.goBack();
+    await expect.poll(() => focus(page)).toBe("list");
+  });
+
+  test("2株にある recA は2行。PCC 6803 の方を選ぶと、その株の遺伝子へ寄る", async ({ page }) => {
+    await open(page, `/?strain=${MG}`);
+    await settle(page);
+    await type(page, "recA");
+    await expect.poll(async () => (await rows(page)).filter((r) => r.symbol === "recA").length).toBe(2);
+    await pick(page, "recA", /PCC 6803/);
+    await expect.poll(() => focus(page)).toMatch(/^gene:/);
+    await expect(page).toHaveURL(new RegExp(`\\?strain=${SYN}&gene=`));
+    await expect(symbol(page)).toHaveText("recA");
+  });
+
+  test("別名・タンパク質名・UniProt ID・番号でも見つかる", async ({ page }) => {
+    await open(page);
+    await settle(page);
+    for (const [q, sym] of [
+      ["groEL", "groL"],
+      ["DNAジャイレース", "gyrA"],
+      ["P0AES4", "gyrA"],
+      ["b2231", "gyrA"],
+      ["ｇｙｒＡ", "gyrA"],
+    ] as const) {
+      await type(page, q);
+      await expect.poll(async () => (await rows(page)).map((r) => r.symbol), q).toContain(sym);
+    }
+    await type(page, "zzzzzz");
+    await expect(page.getByTestId("search-status")).toContainText("見つかりませんでした");
+  });
+
+  test("周辺の遺伝子(thrA)も見つかり、選ぶと小さいパネル。URL で開き直せる", async ({ page }) => {
+    await open(page);
+    await settle(page);
+    await type(page, "thrA");
+    await expect.poll(async () => (await rows(page)).find((r) => r.symbol === "thrA")?.origin).toBe("neighbor");
+    expect((await rows(page)).find((r) => r.symbol === "thrA")!.secondary).toContain("周辺の遺伝子・詳細なし");
+    await pick(page, "thrA");
+    await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}&gene=b0002$`));
+    await expect(symbol(page)).toHaveText("thrA");
+    await expect(page.getByTestId("gene-panel-neighbor-note")).toBeVisible();
+    await expect(page.getByTestId("uniprot-link")).toHaveCount(0);
+
+    // URL から開いても(初期データにないので、周辺の遺伝子のファイルを読んでから)寄る
+    await page.reload();
+    await expect.poll(() => focus(page)).toBe("gene:ncbi:b0002");
+    await expect(symbol(page)).toHaveText("thrA");
+    await expect(page.getByTestId("map-message")).toHaveCount(0);
+  });
+
+  test("遺伝子の視点で、灰色の名前を押すとその遺伝子へ移る", async ({ page }) => {
+    await open(page, `/?strain=${MG}&gene=b2231`);
+    await settle(page);
+    const vp = page.viewportSize()!;
+    const free = vp.width >= 768 ? vp.width - 360 : vp.width;
+    const bottom = vp.width >= 768 ? vp.height - 20 : vp.height - Math.min(vp.height * 0.45, 360) - 20;
+    const find = async () =>
+      (
+        await page.locator('[data-testid="gene-labels"] li[data-origin="neighbor"]').evaluateAll((lis: HTMLElement[]) =>
+          lis.map((li) => {
+            const [x, y, w, h] = (li.dataset.box ?? "").split(",").map(Number);
+            return { sym: li.dataset.symbols ?? "", x: x! + w! / 2, y: y! + h! / 2 };
+          }),
+        )
+      ).find((g) => g.x > 20 && g.x < free - 20 && g.y > 120 && g.y < bottom);
+    // 周辺の遺伝子のファイルを読み終えるまで待つ
+    await expect.poll(async () => !!(await find()), { message: "押せる灰色の名前がある" }).toBe(true);
+    const target = await find();
+    await press(page, target!);
+    await expect.poll(() => focus(page)).toMatch(/^gene:ncbi:/);
+    await expect(symbol(page)).toHaveText(target!.sym.split(",")[0]!);
+    await expect(page).toHaveURL(/&gene=b\d+$/);
+  });
+
+  test("キーボード: ↓ と Enter で選ぶ。Esc は窓を先に閉じる。パソコンは「/」で開く", async ({ page }) => {
+    await open(page, `/?strain=${MG}`);
+    await settle(page);
+    if (!isMobile(page)) {
+      await page.keyboard.press("/");
+      await expect(input(page)).toBeFocused();
+    } else {
+      await button(page).click();
+    }
+    await input(page).fill("lac");
+    await expect.poll(async () => (await rows(page)).length).toBeGreaterThan(1);
+    const second = (await rows(page))[1]!.symbol;
+    await input(page).press("ArrowDown");
+    await input(page).press("Enter");
+    await expect(symbol(page)).toHaveText(second);
+
+    await button(page).click();
+    await expect(input(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("search-popup")).toHaveCount(0);
+    // 窓だけ閉じて、注目点はそのまま
+    expect(await focus(page)).toMatch(/^gene:/);
+  });
+
+  test("外を押すと閉じる。株の視点でも、選ぶと下見を挟まずに寄る", async ({ page }) => {
+    await open(page);
+    await settle(page);
+    await press(page, await bodyCenter(page, MG));
+    await expect.poll(() => focus(page)).toBe(`strain:${MG}`);
+    await settle(page);
+    await type(page, "zzz");
+    const vp = page.viewportSize()!;
+    await press(page, { x: vp.width / 2, y: vp.height - 8 });
+    await expect(page.getByTestId("search-popup")).toHaveCount(0);
+    await type(page, "ftsZ");
+    await pick(page, "ftsZ");
+    await expect.poll(() => focus(page)).toMatch(/^gene:/);
+    await expect(page.getByTestId("gene-panel-focus")).toHaveCount(0);
+  });
+
+  test("表示名・タグの絞り込みのままでも動く(F-05・F-06)", async ({ page }) => {
+    await open(page, `/?strain=${MG}`);
+    await settle(page);
+    await page.getByTestId("display-button").click();
+    await page.locator('.display-option[data-mode="alias"]').click();
+    await page.getByTestId("tag-button").click();
+    await page.locator('.tag-chip[data-tag="DNA複製"]').click();
+    await page.getByTestId("tag-close").click();
+    await type(page, "lacZ");
+    // 通称にしているので、候補の2つ目の名前も通称
+    await expect.poll(async () => (await rows(page))[0]?.secondary).toContain("β-gal");
+    await options(page).first().click();
+    await expect.poll(() => focus(page)).toMatch(/^gene:/);
+    await settle(page);
+    // lacZ はタグのヒットでないが、注目しているので出る
+    await expect
+      .poll(() =>
+        page
+          .locator('[data-testid="gene-labels"] li[data-focused="true"]')
+          .evaluateAll((lis: HTMLElement[]) => lis.map((l) => l.dataset.symbols)),
+      )
+      .toContainEqual(expect.stringContaining("lacZ"));
+  });
+});
+
+test.describe("F-08: 寄り終えたら輪が1回広がる(アニメーションあり)", () => {
+  test.use({ reducedMotion: "no-preference" });
+
+  test("輪は寄り終えてから出て、約 0.8秒で消える", async ({ page }) => {
+    await open(page);
+    await settle(page);
+    await type(page, "gyrA");
+    await expect.poll(async () => (await rows(page)).length).toBeGreaterThan(0);
+    await pick(page, "gyrA", /MG1655/);
+    await expect(page.getByTestId("map")).toHaveAttribute("data-pulse", /.+/, { timeout: 5000 });
+    await expect(page.getByTestId("map")).not.toHaveAttribute("data-pulse", /.*/, { timeout: 3000 });
+  });
+});

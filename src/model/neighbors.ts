@@ -57,6 +57,10 @@ export interface NeighborLoader {
   request(repliconId: string): void;
   /** 読み終えて足した DNA 分子か */
   loaded(repliconId: string): boolean;
+  /** 読み終える(読めなかった)のを待つ。まだ読み始めていなければ読み始める */
+  ensure(repliconId: string): Promise<void>;
+  /** すべての DNA 分子を読み始め、全部が済むのを待つ(「探す」を初めて開いたとき。F-08) */
+  ensureAll(): Promise<void>;
 }
 
 export function createNeighborLoader(
@@ -68,28 +72,39 @@ export function createNeighborLoader(
     onLoaded: () => void;
   },
 ): NeighborLoader {
-  const started = new Set<string>();
+  const pending = new Map<string, Promise<void>>();
   const done = new Set<string>();
+  const load = (repliconId: string): Promise<void> => {
+    const known = pending.get(repliconId);
+    if (known) return known;
+    const replicon = replicons.find((r) => r.id === repliconId);
+    // アクセッション番号のない DNA 分子(テスト専用の架空の株など)は読みに行かない
+    if (!replicon || !isPresent(replicon) || !replicon.refSeqAccession) {
+      const none = Promise.resolve();
+      pending.set(repliconId, none);
+      return none;
+    }
+    const p = options
+      .fetch(neighborsUrl(options.base, replicon.refSeqAccession))
+      .then((res) => (res.ok ? res.json() : null))
+      .then((doc) => {
+        const genes = doc === null ? null : parseNeighbors(doc, replicon, store);
+        if (!genes) return;
+        store.add(genes);
+        done.add(repliconId);
+        options.onLoaded();
+      })
+      // 読めなかったときは、いまの表示(初期データだけ)のまま。エラーは出さない(Q-13)
+      .catch(() => {});
+    pending.set(repliconId, p);
+    return p;
+  };
   return {
     request(repliconId) {
-      if (started.has(repliconId)) return;
-      started.add(repliconId);
-      const replicon = replicons.find((r) => r.id === repliconId);
-      // アクセッション番号のない DNA 分子(テスト専用の架空の株など)は読みに行かない
-      if (!replicon || !isPresent(replicon) || !replicon.refSeqAccession) return;
-      options
-        .fetch(neighborsUrl(options.base, replicon.refSeqAccession))
-        .then((res) => (res.ok ? res.json() : null))
-        .then((doc) => {
-          const genes = doc === null ? null : parseNeighbors(doc, replicon, store);
-          if (!genes) return;
-          store.add(genes);
-          done.add(repliconId);
-          options.onLoaded();
-        })
-        // 読めなかったときは、いまの表示(初期データだけ)のまま。エラーは出さない(Q-13)
-        .catch(() => {});
+      void load(repliconId);
     },
     loaded: (id) => done.has(id),
+    ensure: load,
+    ensureAll: () => Promise.all(replicons.map((r) => load(r.id))).then(() => {}),
   };
 }
