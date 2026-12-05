@@ -24,9 +24,13 @@ export interface Group<T> {
   text: string;
 }
 
-/** グループの名前: 頭3文字がそろえば「lac ×3」、違えば「araB ほか2」。1つなら名前のまま */
-export function groupName(symbols: string[]): string {
+/**
+ * グループの名前: 頭3文字がそろえば「lac ×3」、違えば「araB ほか2」。1つなら名前のまま。
+ * prefixOk が false(タンパク質名の表示。F-06)なら、頭がそろっていても「<最初> ほか<n>」
+ */
+export function groupName(symbols: string[], prefixOk = true): string {
   if (symbols.length === 1) return symbols[0]!;
+  if (!prefixOk) return `${symbols[0]} ほか${symbols.length - 1}`;
   const prefix = symbols[0]!.slice(0, 3);
   if (prefix.length === 3 && symbols.every((s) => s.slice(0, 3) === prefix)) return `${prefix} ×${symbols.length}`;
   return `${symbols[0]} ほか${symbols.length - 1}`;

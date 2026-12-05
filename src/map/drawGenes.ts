@@ -9,6 +9,7 @@ import { type Projection, projectionFor } from "../model/projection";
 import type { RingLayout } from "../model/layout";
 import type { PlacedGene } from "../model/types";
 import { type Camera, type Point, type Viewport, worldToScreen } from "./camera";
+import { type DisplayMode, labelText, truncateLabel } from "./displayName";
 import { groupName, groupTicks, layoutLabelAngles, type Tick } from "./labels";
 import { bpPerPx } from "./scaleBar";
 import { annularSectorOutline, arrowSectorOutline, CLIP_MARGIN_PX, clipPolygon, type Rect } from "./screenGeometry";
@@ -85,6 +86,8 @@ export interface DrawnLabel {
   focused: boolean;
   /** ラベルの矩形(画面座標) */
   box: { x: number; y: number; width: number; height: number };
+  /** 表示名の全文(F-06。地図の上では切っていても、読み上げ用の一覧ではこれを出す) */
+  names: string[];
   /** 環の中心(画面座標) */
   ringCenter: Point;
 }
@@ -211,15 +214,24 @@ function drawLabels(
   hoverKey: string | null,
   focusGeneId: string | null,
   numbers: ReadonlyMap<string, number> | null,
+  display: DisplayMode,
 ) {
   const ticks: Tick<PlacedGene>[] = list.map((g) => ({ item: g, symbol: g.symbol, angle: proj.arcOf(g.position).mid }));
+  // 表示名(F-06): 地図の上では長い名前を切る。まとまりの名前も表示名で作る
+  const shortName = (g: PlacedGene) => truncateLabel(labelText(g, display));
   const groups = groupTicks(ticks, rPx)
     .map((g) => {
       // 周辺の遺伝子と混ざったまとまりは、詳細のある遺伝子の名前を先に出す
       const detailed = g.members.filter((m) => m.item.origin !== "neighbor");
-      if (detailed.length === 0 || detailed.length === g.members.length) return g;
       const rest = g.members.filter((m) => m.item.origin === "neighbor");
-      return { ...g, text: groupName([...detailed, ...rest].map((m) => m.symbol)) };
+      const ordered = detailed.length === 0 ? g.members : [...detailed, ...rest];
+      return {
+        ...g,
+        text: groupName(
+          ordered.map((m) => shortName(m.item)),
+          display !== "protein",
+        ),
+      };
     })
     .map((g) => {
       // 絞り込み中(F-05): ヒットの通し番号を名前の前に付ける(まとまりは「①〜③」)
@@ -231,8 +243,15 @@ function drawLabels(
     });
   if (groups.length === 0) return;
   ctx.font = L1_STYLE.labelFont;
-  const boxes = groups.map((g) => ({ width: ctx.measureText(g.text).width + 6, height: L1_STYLE.labelHeight }));
   const R = rPx + L1_STYLE.labelOffset;
+  // 画面の端に近いラベルは、はみ出さない長さまで名前を短くする(F-06。長いタンパク質名がスマートフォンで切れないように)
+  for (const g of groups) {
+    const ax = c.x + R * Math.sin(g.angle);
+    if (ax < 0 || ax > viewport.width) continue;
+    const room = Math.sin(g.angle) >= 0 ? viewport.width - ax - LABEL_EDGE_PX : ax - LABEL_EDGE_PX;
+    g.text = fitLabel(ctx, g.text, room);
+  }
+  const boxes = groups.map((g) => ({ width: ctx.measureText(g.text).width + 6, height: L1_STYLE.labelHeight }));
   const angles = layoutLabelAngles(
     groups.map((g) => g.angle),
     boxes,
@@ -244,6 +263,15 @@ function drawLabels(
     const a = angles[i]!;
     const anchor = polar(c, R, a);
     const right = Math.sin(a) >= 0;
+    // 並べたあとの位置でも、画面の端からはみ出すなら、名前をもう一度短くする(幅が減るだけなので、並べ直さない)
+    if (anchor.x >= 0 && anchor.x <= viewport.width) {
+      const room = right ? viewport.width - anchor.x - LABEL_EDGE_PX : anchor.x - LABEL_EDGE_PX;
+      const fitted = fitLabel(ctx, g.text, room);
+      if (fitted !== g.text) {
+        g.text = fitted;
+        boxes[i] = { width: ctx.measureText(fitted).width + 6, height: L1_STYLE.labelHeight };
+      }
+    }
     const b = boxes[i]!;
     const x = right ? anchor.x : anchor.x - b.width;
     const box = { x, y: anchor.y - b.height / 2, width: b.width, height: b.height };
@@ -294,6 +322,7 @@ function drawLabels(
       repliconId: ring.repliconId,
       text: g.text,
       symbols: g.members.map((m) => m.symbol),
+      names: g.members.map((m) => labelText(m.item, display)),
       starts: g.members.map((m) => m.item.position.start),
       geneIds,
       key,
@@ -413,6 +442,28 @@ function drawDistances(
   }
 }
 
+/** ラベルを画面の端から離す分(px) */
+const LABEL_EDGE_PX = 8;
+
+/**
+ * 幅 maxWidth に入るように、ラベルの名前の部分を「…」で短くする。
+ * 頭の番号(「①」「①〜③」)と、終わりの「ほか2」「×3」は残す。名前は最低2文字残す
+ */
+export function fitLabel(ctx: { measureText(t: string): { width: number } }, text: string, maxWidth: number): string {
+  const pad = 6;
+  if (ctx.measureText(text).width + pad <= maxWidth) return text;
+  // 頭の番号(①〜⑳・㉑〜㊿・(51) と「〜」)と、終わりのまとまりの印
+  const head = /^[\u2460-\u2473\u3251-\u325f\u32b1-\u32bf()0-9〜]+ /u.exec(text)?.[0] ?? "";
+  const tail = / (?:ほか\d+|×\d+)$/u.exec(text)?.[0] ?? "";
+  const body = text.slice(head.length, text.length - tail.length);
+  const chars = [...body.replace(/…$/u, "")];
+  for (let n = chars.length - 1; n >= 2; n--) {
+    const t = `${head}${chars.slice(0, n).join("").trimEnd()}…${tail}`;
+    if (ctx.measureText(t).width + pad <= maxWidth) return t;
+  }
+  return `${head}${chars.slice(0, 2).join("")}…${tail}`;
+}
+
 /** ラベルを見分ける値: まとめた遺伝子の id をつないだもの */
 export function labelKey(geneIds: string[]): string {
   return geneIds.join("|");
@@ -425,6 +476,8 @@ export interface GeneDrawOptions {
   focusGeneId?: string | null;
   /** 役割タグの絞り込み(F-05)。選んだタグ。空なら絞り込みなし */
   filter?: ReadonlySet<string> | null;
+  /** 表示名(F-06)。省略時は遺伝子名 */
+  display?: DisplayMode;
 }
 
 /** 1つの細菌の環の上の遺伝子を描く。描いたラベルと注記を labels・notes に足す */
@@ -443,6 +496,7 @@ export function drawGenes(
   const hoverLabel = options.hoverLabel ?? null;
   const focusGeneId = options.focusGeneId ?? null;
   const filter = options.filter && options.filter.size > 0 ? options.filter : null;
+  const display = options.display ?? "symbol";
   if (alpha <= 0) return;
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -464,7 +518,7 @@ export function drawGenes(
     const numbers = hits ? new Map(hits.hits.map((g, i) => [g.id, i + 1])) : null;
     drawOrigin(ctx, ring, proj, c, rPx, viewport, notes);
     drawTicks(ctx, list, proj, c, rPx, rect, focusGeneId);
-    drawLabels(ctx, ring, list, proj, c, rPx, viewport, labels, hoverLabel, focusGeneId, numbers);
+    drawLabels(ctx, ring, list, proj, c, rPx, viewport, labels, hoverLabel, focusGeneId, numbers, display);
     if (hits) drawDistances(ctx, hits, proj, c, rPx, viewport, notes);
   }
   ctx.restore();

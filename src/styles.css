@@ -151,11 +151,21 @@ body,
   cursor: default;
 }
 
-/* 役割タグの絞り込み(F-05。DESIGN.md 4.6.4 C)。ボタンは「戻る」の下、一覧はパソコンでは左の小窓 */
-.tag-button {
+/* 左上の操作のボタン列の2段目(DESIGN.md 4.6.6): 「タグ」と「名前:」を横に並べる */
+.map-tools {
   position: fixed;
+  /* 固定の要素は重なりの層を作るので、タグのシート(中の z-index)が詳細パネルの上に出るよう、ここで上げる */
+  z-index: 20;
   top: calc(58px + env(safe-area-inset-top));
   left: calc(10px + env(safe-area-inset-left));
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+/* 役割タグの絞り込み(F-05。DESIGN.md 4.6.4 C)。ボタンは「戻る」の下、一覧はパソコンでは左の小窓 */
+.tag-button,
+.display-button {
   min-height: 40px;
   padding: 8px 14px;
   border: 1px solid #d1d5db;
@@ -170,9 +180,64 @@ body,
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
-.tag-button:hover {
+.tag-button:hover,
+.display-button:hover {
   background: #fff;
   border-color: #9ca3af;
+}
+
+/* 表示名の切り替え(F-06)。選択肢はボタンのすぐ下に一時的に出す(DESIGN.md 4.6.6) */
+.display-switch {
+  position: relative;
+}
+
+.display-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 100%;
+  padding: 4px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.display-option {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: #1f2937;
+  font:
+    14px system-ui,
+    sans-serif;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.display-option:hover {
+  background: #f3f4f6;
+}
+
+.display-option[aria-checked="true"] {
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.display-option[aria-checked="true"]::before {
+  content: "✓ ";
+}
+
+.display-button:focus-visible,
+.display-option:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
 }
 
 .tag-button-active {
@@ -452,6 +517,19 @@ body,
 
 .gene-panel-row dt {
   color: #6b7280;
+}
+
+.gene-panel-link {
+  display: inline-block;
+  padding: 4px 0;
+  color: #1d4ed8;
+  font-weight: 600;
+  text-underline-offset: 2px;
+}
+
+.gene-panel-link:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
 }
 
 .gene-panel-row dd {

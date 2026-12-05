@@ -27,6 +27,8 @@ import type { DrawnLabel } from "./drawGenes";
 import { drawScene, type SceneInfo } from "./drawScene";
 import { GenePanel, panelInsets } from "./GenePanel";
 import { TAG_PANEL_ID, TagFilter } from "./TagFilter";
+import type { DisplayMode } from "./displayName";
+import { DisplayNameSwitch } from "./DisplayNameSwitch";
 import { insetsAvoiding, tooSmallWithPanel } from "./tagPanelInsets";
 import { bacteriumAt, labelAt } from "./hitTest";
 import { bpPerPx } from "./scaleBar";
@@ -96,6 +98,11 @@ export function MapView({ bacteria, strains, genes }: Props) {
   const tagPanelRef = useRef({ open: false, close: () => {} });
   const [selectedTags, setSelectedTags] = useState<ReadonlySet<string>>(() => new Set());
   const [tagPanelOpen, setTagPanelOpen] = useState(false);
+  /** 表示名(F-06)。表示の設定なので、注目点・URL とは別に持つ */
+  const displayRef = useRef<(mode: DisplayMode) => void>(() => {});
+  const displayMenuRef = useRef({ open: false, close: () => {} });
+  const [displayMode, setDisplayMode] = useState<DisplayMode>("symbol");
+  const [displayMenuOpen, setDisplayMenuOpen] = useState(false);
   const [message, setMessage] = useState<Message | null>(null);
   const [focusUi, setFocusUi] = useState<Focus>(LIST);
   /** 詳細パネルに出している遺伝子(閉じていれば null) */
@@ -127,6 +134,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
     let preview: string | null = null;
     /** 役割タグの絞り込み(F-05)で選んだタグ。表示の設定なので、注目点・URL とは別に持つ */
     let filter: ReadonlySet<string> = new Set();
+    /** 表示名(F-06)。表示の設定なので、注目点・URL とは別に持つ。変えてもカメラは動かさない */
+    let display: DisplayMode = "symbol";
     // 周辺の遺伝子(Q-13): 寄ったときに1回だけ読む。読めたら描き直す
     const neighbors = createNeighborLoader(
       strains.flatMap((s) => s.replicons),
@@ -143,7 +152,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
       // 下見中の遺伝子も、注目中と同じく目立たせる(太字・目盛りの色。絞り込み中も残す)
       const focusGeneId = focus.kind === "gene" ? focus.geneId : preview;
       const t0 = performance.now();
-      info = drawScene(ctx, { bacteria, strains, genes, hover, focusGeneId, filter }, camera, size);
+      info = drawScene(ctx, { bacteria, strains, genes, hover, focusGeneId, filter, display }, camera, size);
       // 性能の測定用(docs/PERFORMANCE.md): 1回の描画にかかった時間と、最初に描いた時刻
       performance.measure(DRAW_MEASURE, { start: t0 });
       // 記録がたまり続けないように、ときどき消す(測定は1回あたり数百コマなので足りる)
@@ -208,7 +217,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
         // 変わった中身だけを書き換える
         const items: { text: string; data: Record<string, string> }[] = [
           ...info.labels.map((l) => ({
-            text: l.symbols.join("、"),
+            text: l.names.join("、"),
             data: {
               kind: "label",
               text: l.text,
@@ -404,6 +413,10 @@ export function MapView({ bacteria, strains, genes }: Props) {
      * 絞り込みを変えたとき(F-05。SPEC.md 4章): 株の視点なら、ヒットに合わせて寄る
      * (1本の環なら最小の弧、2本以上なら株の視点)。注目点と URL は変えない。遺伝子の視点ではカメラを動かさない。
      */
+    displayRef.current = (mode) => {
+      display = mode;
+      schedule();
+    };
     filterRef.current = (tags) => {
       filter = tags;
       schedule();
@@ -477,8 +490,9 @@ export function MapView({ bacteria, strains, genes }: Props) {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         // タグの一覧が開いていれば、まず閉じる
-        // タグの一覧 → 遺伝子の下見 → 「戻る」の順
-        if (tagPanelRef.current.open) tagPanelRef.current.close();
+        // 名前の選択肢 → タグの一覧 → 遺伝子の下見 → 「戻る」の順(DESIGN.md 4.6.6)
+        if (displayMenuRef.current.open) displayMenuRef.current.close();
+        else if (tagPanelRef.current.open) tagPanelRef.current.close();
         else if (!closePreview()) back();
       } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         // Alt+← はブラウザの「戻る」。押しっぱなしの連続入力と、文字の入力中は使わない
@@ -597,6 +611,14 @@ export function MapView({ bacteria, strains, genes }: Props) {
   }, [bacteria, strains, genes]);
 
   tagPanelRef.current = { open: tagPanelOpen && focusUi.kind !== "list", close: () => setTagPanelOpen(false) };
+  displayMenuRef.current = {
+    open: displayMenuOpen && focusUi.kind !== "list",
+    close: () => setDisplayMenuOpen(false),
+  };
+  const changeDisplay = (mode: DisplayMode) => {
+    setDisplayMode(mode);
+    displayRef.current(mode);
+  };
   const changeTags = (next: ReadonlySet<string>) => {
     setSelectedTags(next);
     filterRef.current(next);
@@ -645,14 +667,22 @@ export function MapView({ bacteria, strains, genes }: Props) {
         </nav>
       )}
       {focusUi.kind !== "list" && (
-        <TagFilter
-          tags={tagList}
-          selected={selectedTags}
-          hitCount={hitCount}
-          open={tagPanelOpen}
-          onOpenChange={setTagPanelOpen}
-          onChange={changeTags}
-        />
+        <div className="map-tools">
+          <TagFilter
+            tags={tagList}
+            selected={selectedTags}
+            hitCount={hitCount}
+            open={tagPanelOpen}
+            onOpenChange={setTagPanelOpen}
+            onChange={changeTags}
+          />
+          <DisplayNameSwitch
+            mode={displayMode}
+            open={displayMenuOpen}
+            onOpenChange={setDisplayMenuOpen}
+            onChange={changeDisplay}
+          />
+        </div>
       )}
       <canvas ref={canvasRef} className="map" data-testid="map" aria-label="ゲノムの地図" />
       <ul ref={listRef} className="sr-only" aria-label="細菌の一覧" data-testid="bacteria">

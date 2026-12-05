@@ -20,6 +20,11 @@ export function panelInsets(viewport: { width: number; height: number }): { righ
   return { right: 0, bottom: Math.min(viewport.height * PANEL.bottomRatio, PANEL.bottomMaxHeight) };
 }
 
+/** UniProt のその項目の、立体構造の欄(F-07。SPEC.md 4章) */
+export function uniprotStructureUrl(id: string): string {
+  return `https://www.uniprot.org/uniprotkb/${encodeURIComponent(id)}/entry#structure`;
+}
+
 const ORIGIN_TEXT: Record<Gene["origin"], string> = {
   initial: "初期データ",
   visitor: "訪問者の追加",
@@ -54,8 +59,8 @@ export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus }: P
     ["RefSeq の番号", gene.refSeqLocusTag ?? null],
     ["位置", pos],
     ["DNA 分子", replicon?.name ?? null],
-    ["UniProt", detailed?.uniprotId ?? null],
   ];
+  const uniprotId = detailed?.uniprotId ?? null;
   return (
     <aside className="gene-panel" data-testid="gene-panel" aria-label={`遺伝子 ${gene.symbol} の詳細`}>
       <div className="gene-panel-head">
@@ -96,6 +101,23 @@ export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus }: P
               <dd>{v}</dd>
             </div>
           ))}
+        {uniprotId && (
+          <div className="gene-panel-row">
+            <dt>UniProt</dt>
+            <dd>
+              <a
+                className="gene-panel-link"
+                data-testid="uniprot-link"
+                href={uniprotStructureUrl(uniprotId)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`UniProt ${uniprotId} の立体構造(新しいタブ)`}
+              >
+                {uniprotId} 立体構造を見る ↗
+              </a>
+            </dd>
+          </div>
+        )}
       </dl>
     </aside>
   );
