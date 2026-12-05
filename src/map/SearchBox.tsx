@@ -23,6 +23,13 @@ interface Props {
   /** 読み終えるたびに増える(候補を出し直す) */
   version: number;
   onChoose: (gene: Gene) => void;
+  /**
+   * 地図に出す候補が変わったとき(F-08 の入力中の地図)。窓が開いていて文字が空でない間は候補の id と選んでいる候補、
+   * それ以外は null
+   */
+  onShowChange: (ids: readonly string[] | null, activeId: string | null) => void;
+  /** 今の菌の遺伝子か(状態の行に「この菌 n 件」を添える)。一覧の視点では null */
+  here: ((gene: Gene) => boolean) | null;
 }
 
 function Highlight({ text, query }: { text: string; query: string }) {
@@ -50,7 +57,17 @@ function SearchIcon() {
   );
 }
 
-export function SearchBox({ open, onOpenChange, run, describe, loading, version, onChoose }: Props) {
+export function SearchBox({
+  open,
+  onOpenChange,
+  run,
+  describe,
+  loading,
+  version,
+  onChoose,
+  onShowChange,
+  here,
+}: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -71,6 +88,18 @@ export function SearchBox({ open, onOpenChange, run, describe, loading, version,
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
   }, [open, onOpenChange]);
+
+  // 入力中は、候補だけを地図に出す。空・閉じたら元の表示に戻す(SPEC.md 4章 F-08)
+  const searching = open && query.trim() !== "";
+  const shownIds = searching ? result.hits.map((h) => h.gene.id) : null;
+  const activeId = searching ? (result.hits[Math.min(active, result.hits.length - 1)]?.gene.id ?? null) : null;
+  const shownKey = shownIds ? shownIds.join("|") : null;
+  useEffect(() => {
+    onShowChange(shownKey === null ? null : shownKey === "" ? [] : shownKey.split("|"), activeId);
+  }, [shownKey, activeId, onShowChange]);
+  // 消えるとき(画面から外れるとき)も元に戻す
+  useEffect(() => () => onShowChange(null, null), [onShowChange]);
+  const hereCount = here ? result.hits.filter((h) => here(h.gene)).length : null;
 
   const choose = (g: Gene) => {
     onOpenChange(false);
@@ -177,6 +206,7 @@ export function SearchBox({ open, onOpenChange, run, describe, loading, version,
                   : more > 0
                     ? `ほか ${more} 件。もう少し入力してください`
                     : `${result.total} 件`}
+              {query.trim() !== "" && hereCount !== null && result.total > 0 && `(この菌 ${hereCount} 件)`}
               {loading && "(周辺の遺伝子を読み込み中…)"}
             </p>
           )}

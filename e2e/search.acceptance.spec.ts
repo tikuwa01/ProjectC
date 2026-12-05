@@ -2,7 +2,7 @@
 // パソコン、スマートフォン縦・横の3通りで流す(playwright.config.ts)。
 
 import { expect, type Page, test } from "@playwright/test";
-import { bodyCenter, focus, isMobile, MG, open, press, settle } from "./helpers.js";
+import { bodyCenter, camera, focus, isMobile, labels, MG, open, press, settle } from "./helpers.js";
 
 const SYN = "synechocystis-pcc6803";
 const button = (page: Page) => page.getByTestId("search-button");
@@ -185,6 +185,88 @@ test.describe("F-08: 名前で探す", () => {
           .evaluateAll((lis: HTMLElement[]) => lis.map((l) => l.dataset.symbols)),
       )
       .toContainEqual(expect.stringContaining("lacZ"));
+  });
+});
+
+/** 地図の上のラベルに出ている遺伝子名(まとまりは中の全部) */
+const mapSymbols = async (page: Page) => (await labels(page)).flatMap((l) => l.symbols);
+const NUMBERED = /[①-⑳]/;
+
+test.describe("F-08: 入力中は、候補の遺伝子だけを地図に出す", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("lac と打つと、地図は候補(この菌の分)だけ。空にすると元に戻る。地図・URL・注目点は変わらない", async ({
+    page,
+  }) => {
+    await open(page, `/?strain=${MG}`);
+    await settle(page);
+    const before = (await mapSymbols(page)).sort();
+    const cam = await camera(page);
+    await type(page, "lac");
+    // 周辺の遺伝子を読み終えて、候補が出そろうまで待つ
+    await expect(page.getByTestId("search-status")).not.toContainText("読み込み中");
+    const here = (await rows(page)).filter((r) => /MG1655/.test(r.place)).map((r) => r.symbol);
+    expect(here).toEqual(expect.arrayContaining(["lacZ", "lacY", "lacI"]));
+    await expect.poll(async () => (await mapSymbols(page)).sort()).toEqual(here.sort());
+    expect(await camera(page)).toEqual(cam);
+    expect(await focus(page)).toBe(`strain:${MG}`);
+    await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}$`));
+    await input(page).fill("");
+    await expect.poll(async () => (await mapSymbols(page)).sort()).toEqual(before);
+  });
+
+  test("タグで絞り込み中でも候補だけ(番号なし)。Esc で閉じるとタグの表示に戻る", async ({ page }) => {
+    await open(page, `/?strain=${MG}`);
+    await settle(page);
+    await page.getByTestId("tag-button").click();
+    await page.locator('.tag-chip[data-tag="DNA複製"]').click();
+    await page.getByTestId("tag-close").click();
+    await settle(page);
+    await expect.poll(async () => (await labels(page)).some((l) => NUMBERED.test(l.text))).toBe(true);
+    const tagged = (await mapSymbols(page)).sort();
+    await type(page, "rec");
+    await expect.poll(async () => (await mapSymbols(page)).includes("recA")).toBe(true);
+    const shown = await labels(page);
+    expect(shown.some((l) => NUMBERED.test(l.text))).toBe(false);
+    expect(shown.flatMap((l) => l.symbols)).not.toContain("dnaA");
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("search-popup")).toHaveCount(0);
+    await expect.poll(async () => (await mapSymbols(page)).sort()).toEqual(tagged);
+    expect((await labels(page)).some((l) => NUMBERED.test(l.text))).toBe(true);
+  });
+
+  test("周辺の遺伝子の候補(recR)は、株の視点でも灰色の名前で出る", async ({ page }) => {
+    await open(page, `/?strain=${MG}`);
+    await settle(page);
+    await type(page, "recR");
+    await expect
+      .poll(async () => (await labels(page)).find((l) => l.symbols.includes("recR"))?.origin)
+      .toBe("neighbor");
+  });
+
+  test("ほかの菌の候補だけのとき(sll)、「この菌 0 件」と出て、地図に遺伝子は出ない", async ({ page }) => {
+    await open(page, `/?strain=${MG}`);
+    await settle(page);
+    const cam = await camera(page);
+    await type(page, "sll");
+    await expect(page.getByTestId("search-status")).toContainText("この菌 0 件");
+    await expect.poll(async () => (await labels(page)).length).toBe(0);
+    expect(await camera(page)).toEqual(cam);
+  });
+
+  test("↓ で選んでいる候補は、地図でも目立つ", async ({ page }) => {
+    await open(page, `/?strain=${MG}`);
+    await settle(page);
+    await type(page, "lac");
+    await expect(page.getByTestId("search-status")).not.toContainText("読み込み中");
+    await expect.poll(async () => (await rows(page)).length).toBeGreaterThan(1);
+    const active = () =>
+      page
+        .locator('[data-testid="gene-labels"] li[data-active="true"]')
+        .evaluateAll((lis: HTMLElement[]) => lis.map((l) => l.dataset.symbols ?? ""));
+    await expect.poll(active).toEqual([expect.stringContaining((await rows(page))[0]!.symbol)]);
+    await input(page).press("ArrowDown");
+    await expect.poll(active).toEqual([expect.stringContaining((await rows(page))[1]!.symbol)]);
   });
 });
 

@@ -7,7 +7,7 @@ import type { GeneStore } from "../model/geneStore";
 import { NEIGHBORS_SHOW_BP_PER_PX } from "../model/neighbors";
 import { type Projection, projectionFor } from "../model/projection";
 import type { RingLayout } from "../model/layout";
-import type { PlacedGene } from "../model/types";
+import type { Gene, PlacedGene } from "../model/types";
 import { type Camera, type Point, type Viewport, worldToScreen } from "./camera";
 import { type DisplayMode, labelText, truncateLabel } from "./displayName";
 import { groupName, groupTicks, layoutLabelAngles, type Tick } from "./labels";
@@ -84,6 +84,8 @@ export interface DrawnLabel {
   neighborOnly: boolean;
   /** 注目している遺伝子を含むか */
   focused: boolean;
+  /** 「探す」で選んでいる候補を含むか(F-08) */
+  active: boolean;
   /** ラベルの矩形(画面座標) */
   box: { x: number; y: number; width: number; height: number };
   /** 表示名の全文(F-06。地図の上では切っていても、読み上げ用の一覧ではこれを出す) */
@@ -134,6 +136,25 @@ function visibleGenes(
   if (!range) return genes.all(ring.repliconId);
   const proj = projectionFor(ring);
   return genes.inArc(ring.repliconId, proj.bpAt(range.from), proj.bpAt(range.to));
+}
+
+/**
+ * その遺伝子を描くか(DESIGN.md 4.3 F-08)。決める順番:
+ * 注目中(下見中を含む)はいつも → 検索中なら候補だけ → タグで絞り込み中ならヒットだけ → 周辺の遺伝子は寄ったときだけ
+ */
+export function shouldDraw(
+  g: Gene,
+  o: {
+    focusGeneId: string | null;
+    searchIds: ReadonlySet<string> | null;
+    filter: ReadonlySet<string> | null;
+    neighbors: boolean;
+  },
+): boolean {
+  if (g.id === o.focusGeneId) return true;
+  if (o.searchIds) return o.searchIds.has(g.id);
+  if (g.origin === "neighbor" && !o.neighbors) return false;
+  return !o.filter || isHit(g, o.filter);
 }
 
 /** 周辺の遺伝子を描くほど寄っているか(Q-13) */
@@ -273,6 +294,7 @@ function drawLabels(
   focusGeneId: string | null,
   numbers: ReadonlyMap<string, number> | null,
   display: DisplayMode,
+  activeGeneId: string | null,
 ) {
   const ticks: Tick<PlacedGene>[] = list.map((g) => ({ item: g, symbol: g.symbol, angle: proj.arcOf(g.position).mid }));
   // 表示名(F-06): 地図の上では長い名前を切る。まとまりの名前も表示名で作る
@@ -368,7 +390,9 @@ function drawLabels(
     const key = labelKey(geneIds);
     const neighborOnly = g.members.every((m) => m.item.origin === "neighbor");
     const focused = focusGeneId !== null && geneIds.includes(focusGeneId);
-    const hovered = key === hoverKey;
+    // 「探す」で選んでいる候補も、マウスを乗せたときと同じ見た目(F-08)
+    const active = activeGeneId !== null && geneIds.includes(activeGeneId);
+    const hovered = key === hoverKey || active;
     ctx.fillStyle = hovered
       ? COLORS.labelHover
       : focused
@@ -390,6 +414,7 @@ function drawLabels(
       clickable: true,
       neighborOnly,
       focused,
+      active,
       box,
       ringCenter: c,
       tick: polar(c, rPx, g.angle),
@@ -545,6 +570,10 @@ export interface GeneDrawOptions {
   hoverGene?: string | null;
   /** 描いた目盛り・帯を足す先(押せる場所) */
   marks?: DrawnMark[];
+  /** 「探す」の入力中の候補(F-08)。あれば候補だけを描き、タグの番号・距離は描かない */
+  searchIds?: ReadonlySet<string> | null;
+  /** 「探す」で選んでいる候補(マウスを乗せていなければ、乗せたときと同じ見た目にする) */
+  searchActive?: string | null;
 }
 
 /** 1つの細菌の環の上の遺伝子を描く。描いたラベルと注記を labels・notes に足す */
@@ -562,8 +591,12 @@ export function drawGenes(
 ): void {
   const hoverLabel = options.hoverLabel ?? null;
   const focusGeneId = options.focusGeneId ?? null;
-  const filter = options.filter && options.filter.size > 0 ? options.filter : null;
+  const searchIds = options.searchIds ?? null;
+  // 検索中は、タグの絞り込みを一時的に使わない(SPEC.md 4章 F-08)
+  const filter = !searchIds && options.filter && options.filter.size > 0 ? options.filter : null;
   const display = options.display ?? "symbol";
+  const hovering = !!hoverLabel || !!options.hoverGene;
+  const activeGeneId = searchIds && !hovering ? (options.searchActive ?? null) : null;
   if (alpha <= 0) return;
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -578,9 +611,8 @@ export function drawGenes(
     const proj = projectionFor(ring);
     // 絞り込み中は、周辺の遺伝子を出さず、ヒットと注目している遺伝子だけを描く(SPEC.md 4章)
     const neighbors = !filter && showsNeighbors(ring.length, rPx);
-    const list = visibleGenes(genes, ring, c, rPx, viewport).filter(
-      // 注目している遺伝子(周辺の遺伝子のこともある)は、いつも出す
-      (g) => g.id === focusGeneId || ((neighbors || g.origin !== "neighbor") && (!filter || isHit(g, filter))),
+    const list = visibleGenes(genes, ring, c, rPx, viewport).filter((g) =>
+      shouldDraw(g, { focusGeneId, searchIds, filter, neighbors }),
     );
     const hits = filter ? ringHits(ring.repliconId, ring.length, genes.all(ring.repliconId), filter) : null;
     const numbers = hits ? new Map(hits.hits.map((g, i) => [g.id, i + 1])) : null;
@@ -593,11 +625,25 @@ export function drawGenes(
       rPx,
       rect,
       focusGeneId,
-      options.hoverGene ?? null,
+      options.hoverGene ?? activeGeneId,
       ring.repliconId,
       options.marks ?? null,
     );
-    drawLabels(ctx, ring, list, proj, c, rPx, viewport, labels, hoverLabel, focusGeneId, numbers, display);
+    drawLabels(
+      ctx,
+      ring,
+      list,
+      proj,
+      c,
+      rPx,
+      viewport,
+      labels,
+      hoverLabel,
+      focusGeneId,
+      numbers,
+      display,
+      activeGeneId,
+    );
     if (hits) drawDistances(ctx, hits, proj, c, rPx, viewport, notes);
   }
   ctx.restore();

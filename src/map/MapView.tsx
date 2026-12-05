@@ -115,6 +115,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
   const searchRef = useRef({ open: false, close: () => {} });
   const openSearchRef = useRef<() => void>(() => {});
   const chooseRef = useRef<(g: Gene) => void>(() => {});
+  /** 「探す」の入力中の候補を地図へ伝える(F-08。null なら検索していない) */
+  const searchShowRef = useRef<(s: { ids: ReadonlySet<string>; activeId: string | null } | null) => void>(() => {});
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchVersion, setSearchVersion] = useState(0);
@@ -165,6 +167,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
     let filter: ReadonlySet<string> = new Set();
     /** 表示名(F-06)。表示の設定なので、注目点・URL とは別に持つ。変えてもカメラは動かさない */
     let display: DisplayMode = "symbol";
+    /** 「探す」の入力中の候補(F-08)。表示の設定 */
+    let search: { ids: ReadonlySet<string>; activeId: string | null } | null = null;
     // 周辺の遺伝子(Q-13): 寄ったときに1回だけ読む。読めたら描き直す
     const neighbors = createNeighborLoader(
       strains.flatMap((s) => s.replicons),
@@ -181,7 +185,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
       // 下見中の遺伝子も、注目中と同じく目立たせる(太字・目盛りの色。絞り込み中も残す)
       const focusGeneId = focus.kind === "gene" ? focus.geneId : preview;
       const t0 = performance.now();
-      info = drawScene(ctx, { bacteria, strains, genes, hover, focusGeneId, filter, display }, camera, size);
+      info = drawScene(ctx, { bacteria, strains, genes, hover, focusGeneId, filter, display, search }, camera, size);
       // 性能の測定用(docs/PERFORMANCE.md): 1回の描画にかかった時間と、最初に描いた時刻
       performance.measure(DRAW_MEASURE, { start: t0 });
       // 記録がたまり続けないように、ときどき消す(測定は1回あたり数百コマなので足りる)
@@ -259,6 +263,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
               tick: [l.tick.x, l.tick.y].join(","),
               origin: l.neighborOnly ? "neighbor" : "detailed",
               ...(l.focused ? { focused: "true" } : {}),
+              ...(l.active ? { active: "true" } : {}),
             },
           })),
           ...info.notes.map((n) => ({
@@ -546,6 +551,11 @@ export function MapView({ bacteria, strains, genes }: Props) {
      */
     displayRef.current = (mode) => {
       display = mode;
+      schedule();
+    };
+    /** 「探す」の入力中は、候補だけを描く(F-08)。表示の設定なので、注目点・URL・カメラは変えない */
+    searchShowRef.current = (next) => {
+      search = next;
       schedule();
     };
     filterRef.current = (tags) => {
@@ -844,6 +854,11 @@ export function MapView({ bacteria, strains, genes }: Props) {
     },
     [strains, genes],
   );
+  const showSearch = useCallback(
+    (ids: readonly string[] | null, activeId: string | null) =>
+      searchShowRef.current(ids ? { ids: new Set(ids), activeId } : null),
+    [],
+  );
   const describeCandidate = (g: Gene): CandidateText => {
     const s = strainOfGene(g, strains);
     const r = s?.replicons.find((x) => x.id === g.repliconId);
@@ -885,6 +900,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
           loading={searchLoading}
           version={searchVersion}
           onChoose={(g) => chooseRef.current(g)}
+          onShowChange={showSearch}
+          here={focusUi.kind === "list" ? null : (g: Gene) => strainOfGene(g, strains)?.id === focusUi.strainId}
         />
       </div>
       {strainNav && (

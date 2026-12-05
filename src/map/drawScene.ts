@@ -35,6 +35,8 @@ export interface Scene {
   filter?: ReadonlySet<string> | null;
   /** 表示名(F-06) */
   display?: DisplayMode;
+  /** 「探す」の入力中の候補と、選んでいる候補(F-08)。null なら検索していない */
+  search?: { ids: ReadonlySet<string>; activeId: string | null } | null;
 }
 
 /** 描いた結果のうち、画面の外(読み上げ・縮尺バー・テスト)へ伝えるもの */
@@ -135,6 +137,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
       focusGeneId: scene.focusGeneId,
       filter: scene.filter,
       display: scene.display,
+      searchIds: scene.search?.ids ?? null,
+      searchActive: scene.search?.activeId ?? null,
     });
     // 縮尺バーの「見ている環」: 画面の中心に一番近い環(中心が環の中なら距離 0)
     for (const ring of b.rings) {

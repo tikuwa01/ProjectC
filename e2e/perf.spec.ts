@@ -135,8 +135,9 @@ const SCENES = [
     tags: ["光合成"],
   },
   { name: "株の視点(L1、MG1655、表示名はタンパク質名)", url: `/?strain=${MG}`, display: "protein" },
+  { name: "株の視点(L1、MG1655、「探す」で rec を入力中)", url: `/?strain=${MG}`, search: "rec" },
   { name: "株の視点(L1、遺伝子 1,000件、テスト専用ページ)", url: MANY },
-] as { name: string; url: string; tags?: string[]; display?: string }[];
+] as { name: string; url: string; tags?: string[]; display?: string; search?: string }[];
 
 for (const [device, cpu, strict] of [
   ["パソコン", 1, true],
@@ -166,6 +167,12 @@ for (const [device, cpu, strict] of [
         // 表示名の切り替え(F-06)
         await page.getByTestId("display-button").click();
         await page.locator(`.display-option[data-mode="${scene.display}"]`).click();
+      }
+      if (scene.search) {
+        // 名前で探す(F-08)の入力中: 候補だけを描く。周辺の遺伝子を読み終えるまで待つ
+        await page.getByTestId("search-button").click();
+        await page.getByTestId("search-input").fill(scene.search);
+        await expect(page.getByTestId("search-status")).not.toContainText("読み込み中", { timeout: 15000 });
       }
       const labelCount = await page.locator('[data-testid="gene-labels"] li[data-kind="label"]').count();
       const { intervals, draws } = await moveEveryFrame(page);
