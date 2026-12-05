@@ -144,7 +144,18 @@ const SCENES = [
     force: true,
   },
   { name: "株の視点(L1、遺伝子 1,000件、テスト専用ページ)", url: MANY },
-] as { name: string; url: string; tags?: string[]; display?: string; search?: string; force?: boolean }[];
+  { name: "株の視点(L1、MG1655、遺伝子強調モード)", url: `/?strain=${MG}`, emphasis: true },
+  { name: "株の視点(L1、PCC 6803、遺伝子強調モード)", url: "/?strain=synechocystis-pcc6803", emphasis: true },
+  { name: "遺伝子の視点(L2、遺伝子強調モード、周辺の遺伝子あり)", url: `/?strain=${MG}&gene=b0344`, emphasis: true },
+] as {
+  name: string;
+  url: string;
+  tags?: string[];
+  display?: string;
+  search?: string;
+  force?: boolean;
+  emphasis?: boolean;
+}[];
 // 「それでも表示する」(数千件)は押した人だけの動きなので、目安で失敗にせず記録だけにする(SPEC.md 4章 F-08)
 
 for (const [device, cpu, strict] of [
@@ -163,6 +174,11 @@ for (const [device, cpu, strict] of [
         await expect
           .poll(() => page.locator('[data-testid="gene-labels"] li[data-origin="neighbor"]').count())
           .toBeGreaterThan(0);
+      }
+      if (scene.emphasis) {
+        // 遺伝子強調モード(F-10)
+        await page.getByTestId("mode-emphasis").click();
+        await expect(page.getByTestId("map")).toHaveAttribute("data-emphasis", "on");
       }
       if (scene.tags) {
         // 役割タグの絞り込み(F-05)
@@ -250,6 +266,56 @@ for (const [device, cpu, strict] of [
       strict ? "間隔 p95 ≤ 17.5 ms、描画 p95 ≤ 8 ms" : "参考(描画 16 ms 以下)",
     ]);
     expect(intervals.length).toBeGreaterThan(20);
+    if (strict) {
+      expect(interval95).toBeLessThanOrEqual(17.5);
+      expect(draw95).toBeLessThanOrEqual(8);
+    }
+  });
+}
+
+/** 遺伝子強調モード(F-10)の切り替えのアニメーション(約 0.6秒)の間の、コマの間隔と描画の時間 */
+for (const [device, cpu, strict] of [
+  ["パソコン", 1, true],
+  ["スマートフォン", 4, false],
+] as const) {
+  test(`なめらかさ: 遺伝子強調モードへ切り替えるアニメーション(MG1655)、${device}、CPU 1/${cpu}`, async ({
+    browser,
+  }) => {
+    const { page, close } = await newPage(browser, device, { cpu });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(`/?strain=${MG}`);
+    const map = page.getByTestId("map");
+    await expect(map).toHaveAttribute("data-camera", /,/);
+    await expect(map).not.toHaveAttribute("data-animating", /.*/, { timeout: 5000 });
+    await page.evaluate(() => performance.clearMeasures("projectc:draw"));
+    const recording = page.evaluate(
+      () =>
+        new Promise<number[]>((done) => {
+          const c = document.querySelector("canvas")!;
+          const ts: number[] = [];
+          let started = false;
+          const step = (t: number) => {
+            if (c.dataset.emphasisAnimating) started = true;
+            if (started) ts.push(t);
+            if (started && !c.dataset.emphasisAnimating) done(ts.slice(1).map((x, k) => x - ts[k]!));
+            else requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }),
+    );
+    await page.getByTestId("mode-emphasis").click();
+    const intervals = await recording;
+    const draws = await page.evaluate(() => performance.getEntriesByName("projectc:draw").map((e) => e.duration));
+    await close();
+    const interval95 = pct(intervals, 0.95);
+    const draw95 = pct(draws, 0.95);
+    rows.push([
+      "なめらかさ: 遺伝子強調モードへ切り替えるアニメーション",
+      `${device}、CPU 1/${cpu}`,
+      `コマの間隔 p95 ${ms(interval95)} ms(最大 ${ms(Math.max(...intervals))})、描画 p50 ${ms(pct(draws, 0.5))} / p95 ${ms(draw95)} ms(${draws.length} 回)`,
+      strict ? "間隔 p95 ≤ 17.5 ms、描画 p95 ≤ 8 ms" : "参考(描画 16 ms 以下)",
+    ]);
+    expect(intervals.length).toBeGreaterThan(10);
     if (strict) {
       expect(interval95).toBeLessThanOrEqual(17.5);
       expect(draw95).toBeLessThanOrEqual(8);

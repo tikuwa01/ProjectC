@@ -154,6 +154,8 @@ for (const strain of [MG, SYN]) {
     });
 
     test("切り替えたまま、タグで絞り込むと「① 表示名」になる(F-05)", async ({ page }) => {
+      // 染色体以外の環は、番号の前に環の名前が付く(「pSYSA ① …」。P3 タスク4)
+      const NUMBERED = /^(?:pSYS[A-Z] )?[①-⑳] /u;
       await toStrain(page, strain);
       await chooseDisplay(page, "protein");
       const tag = strain === MG ? "DNA複製" : "DNA修復";
@@ -164,12 +166,12 @@ for (const strain of [MG, SYN]) {
       await expect
         .poll(async () => {
           const ls = await strainLabels(page, strain);
-          return ls.length > 0 && ls.every((l) => /^[①-⑳]/.test(l.text) && !l.text.includes(l.symbols[0]!));
+          return ls.length > 0 && ls.every((l) => NUMBERED.test(l.text) && !l.text.includes(l.symbols[0]!));
         })
         .toBe(true);
       for (const l of await strainLabels(page, strain)) {
         const g = data.get(l.symbols[0]!)!;
-        const name = l.text.replace(/^[①-⑳] /u, "");
+        const name = l.text.replace(NUMBERED, "");
         expect(shortOf(name, g.proteinName), `${l.text} / ${g.proteinName}`).toBe(true);
       }
     });

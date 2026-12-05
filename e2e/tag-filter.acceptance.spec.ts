@@ -116,7 +116,8 @@ test.describe("F-05: 役割タグで絞り込む(動きを減らす設定)", () 
     await chip(page, "光合成").click();
     await choose(page, "DNA修復");
     expect(await labelTexts(page, `${SYN}:chr`)).toEqual(["① recA"]);
-    expect(await labelTexts(page, `${SYN}:pSYSA`)).toEqual(["① recD2"]);
+    // 染色体以外の環は、番号の前に環の名前(P3 タスク4。どの環の①かが分かるように)
+    expect(await labelTexts(page, `${SYN}:pSYSA`)).toEqual(["pSYSA ① recD2"]);
     expect(Math.abs((await camera(page)).k / strainView.k - 1)).toBeLessThan(0.01);
     expect(errors).toEqual([]);
   });
