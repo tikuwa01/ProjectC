@@ -235,3 +235,105 @@ for (const [device, cpu, strict] of [
     }
   });
 }
+
+/** 名前で探す(F-08): 周辺の遺伝子(約 8,400件)を読み終えたあと、1文字ずつ打ったときの1回の時間 */
+for (const [device, cpu, strict] of [
+  ["パソコン", 1, true],
+  ["スマートフォン", 4, false],
+] as const) {
+  test(`探す: 候補を出す時間、${device}、CPU 1/${cpu}`, async ({ browser }) => {
+    const { page, close } = await newPage(browser, device, { cpu });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.getByTestId("map")).toHaveAttribute("data-camera", /,/);
+    await page.getByTestId("search-button").click();
+    // 周辺の遺伝子を読み終えるまで待つ(読み込み中の文字が消える)
+    await page.getByTestId("search-input").fill("x");
+    await expect(page.getByTestId("search-status")).not.toContainText("読み込み中", { timeout: 15000 });
+    await page.evaluate(() => performance.clearMeasures("projectc:search"));
+    const queries = [
+      "d",
+      "dn",
+      "dna",
+      "dnaa",
+      "r",
+      "re",
+      "rec",
+      "reca",
+      "s",
+      "sl",
+      "sll",
+      "sll0",
+      "ガ",
+      "ガラ",
+      "b0",
+      "b00",
+    ];
+    for (const q of queries) {
+      await page.getByTestId("search-input").fill(q);
+      await expect(page.getByTestId("search-status")).toBeVisible();
+    }
+    const times = await page.evaluate(() => performance.getEntriesByName("projectc:search").map((e) => e.duration));
+    await close();
+    const p95 = pct(times, 0.95);
+    rows.push([
+      "探す: 候補を出す時間",
+      `${device}、CPU 1/${cpu}(${queries.length} 通りの入力)`,
+      `p50 ${ms(pct(times, 0.5))} / p95 ${ms(p95)} ms(最大 ${ms(Math.max(...times))})`,
+      strict ? "p95 ≤ 16 ms" : "参考",
+    ]);
+    expect(times.length).toBeGreaterThanOrEqual(queries.length);
+    if (strict) expect(p95).toBeLessThanOrEqual(16);
+  });
+}
+
+/** 一覧から探して遺伝子へ寄るアニメーション(F-08)の間の、コマの間隔と描画の時間 */
+for (const [device, cpu, strict] of [
+  ["パソコン", 1, true],
+  ["スマートフォン", 4, false],
+] as const) {
+  test(`なめらかさ: 探して寄るアニメーション(一覧 → lacZ)、${device}、CPU 1/${cpu}`, async ({ browser }) => {
+    const { page, close } = await newPage(browser, device, { cpu });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    const map = page.getByTestId("map");
+    await expect(map).toHaveAttribute("data-camera", /,/);
+    await expect(map).not.toHaveAttribute("data-animating", /.*/, { timeout: 5000 });
+    await page.getByTestId("search-button").click();
+    await page.getByTestId("search-input").fill("lacZ");
+    await expect(page.locator(".search-option").first()).toHaveAttribute("data-gene", /.+/);
+    await page.evaluate(() => performance.clearMeasures("projectc:draw"));
+    const recording = page.evaluate(
+      () =>
+        new Promise<number[]>((done) => {
+          const c = document.querySelector("canvas")!;
+          const ts: number[] = [];
+          let started = false;
+          const step = (t: number) => {
+            if (c.dataset.animating) started = true;
+            if (started) ts.push(t);
+            if (started && !c.dataset.animating) done(ts.slice(1).map((x, k) => x - ts[k]!));
+            else requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }),
+    );
+    await page.getByTestId("search-input").press("Enter");
+    const intervals = await recording;
+    const draws = await page.evaluate(() => performance.getEntriesByName("projectc:draw").map((e) => e.duration));
+    await close();
+    const interval95 = pct(intervals, 0.95);
+    const draw95 = pct(draws, 0.95);
+    rows.push([
+      "なめらかさ: 探して寄るアニメーション",
+      `${device}、CPU 1/${cpu}`,
+      `コマの間隔 p95 ${ms(interval95)} ms(最大 ${ms(Math.max(...intervals))})、描画 p50 ${ms(pct(draws, 0.5))} / p95 ${ms(draw95)} ms(${draws.length} 回)`,
+      strict ? "間隔 p95 ≤ 17.5 ms、描画 p95 ≤ 8 ms" : "参考(描画 16 ms 以下)",
+    ]);
+    expect(intervals.length).toBeGreaterThan(20);
+    if (strict) {
+      expect(interval95).toBeLessThanOrEqual(17.5);
+      expect(draw95).toBeLessThanOrEqual(8);
+    }
+  });
+}

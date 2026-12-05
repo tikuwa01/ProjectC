@@ -56,6 +56,8 @@ const MESSAGE_MS = 2500;
 export const FIRST_DRAW_MARK = "projectc:first-draw";
 export const DRAW_MEASURE = "projectc:draw";
 const DRAW_MEASURE_KEEP = 2000;
+/** 名前で探す1回の時間の印(性能の測定用) */
+export const SEARCH_MEASURE = "projectc:search";
 /** 注目点へのアニメーションの長さ(ms)。interpolateZoom のすすめる長さをこの範囲に収める(DESIGN.md 4.3) */
 export const ANIMATION_MS = { min: 500, max: 1600 } as const;
 /** 菌の体を押して株へ寄るのは、いまの倍率が株の視点のこの倍以下のときだけ(遺伝子を見ている途中で急に引かないように) */
@@ -827,14 +829,19 @@ export function MapView({ bacteria, strains, genes }: Props) {
   const names = new Map(strains.map((s) => [s.id, s.displayName]));
   /** 探す元: 株の一覧の順・DNA 分子の順・ゲノム上の順(F-08)。周辺の遺伝子は読み終えたら入る */
   const runSearch = useCallback(
-    (q: string) =>
-      searchGenes(
+    (q: string) => {
+      const t0 = performance.now();
+      const result = searchGenes(
         [...strains]
           .filter((s) => s.available)
           .sort((a, b) => a.displayOrder - b.displayOrder)
           .flatMap((s) => s.replicons.filter((r) => r.present).flatMap((r) => genes.all(r.id))),
         q,
-      ),
+      );
+      // 性能の測定用(npm run perf。docs/PERFORMANCE.md)
+      if (q.trim() !== "") performance.measure(SEARCH_MEASURE, { start: t0, end: performance.now() });
+      return result;
+    },
     [strains, genes],
   );
   const describeCandidate = (g: Gene): CandidateText => {
