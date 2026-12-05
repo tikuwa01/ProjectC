@@ -270,6 +270,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
       // テストと読み上げ用: カメラと、各細菌の画面上の位置
       canvas.dataset.camera = `${camera.x},${camera.y},${camera.k}`;
       canvas.dataset.fitK = String(fitK);
+      publishArcs();
       listRef.current?.querySelectorAll<HTMLLIElement>("li").forEach((li, i) => {
         const b = bacteria[i];
         if (!b) return;
@@ -378,26 +379,28 @@ export function MapView({ bacteria, strains, genes }: Props) {
     };
     /**
      * モード・対象が変わったら、変換の表を作り直す。animate なら、いまの見え方から混ぜてつなぐ。
-     * 寄る先の計算(viewFor など)は、行き先の表で行う(withTarget)
+     * 寄る先の計算(viewFor など)は、行き先の表で行う(withTarget)。
+     * keep: 遺伝子の視点なら、注目中の遺伝子を画面の同じ場所・同じ大きさに保つ(カメラを動かさない変化のとき。
+     * 別の遺伝子へ寄るときは、寄るカメラに任せるので false)
      */
-    const refreshEmphasis = () => {
+    const refreshEmphasis = (keep = true) => {
       const input = emphasisInput();
       if (emphasisKey && emphasisKey.on === emphasis && (!emphasis || sameEmphasis(emphasisKey.input, input))) return;
-      const modeChanged = !emphasisKey || emphasisKey.on !== emphasis;
       emphasisKey = { on: emphasis, input };
       const next = emphasis ? emphasisProjections(allRings, genes, input) : null;
       const from = currentTable();
       projTarget = next;
       canvas.dataset.emphasis = emphasis ? "on" : "off";
+      // 遺伝子の視点で、モード・対象が変わったとき: 注目中の遺伝子が画面の同じ場所・同じ大きさに残るようにする
+      const anchorId = keep && focus.kind === "gene" && size.width > 0 ? focus.geneId : null;
+      const at = anchorId ? geneOnScreen(anchorId) : null;
       if (reducedMotion() || size.width === 0) {
         blend = null;
         setProjections(next);
+        if (anchorId && at && !canvas.dataset.animating) keepGene({ geneId: anchorId, ...at });
         schedule();
         return;
       }
-      // 遺伝子の視点で、モードを切り替えたとき: 注目中の遺伝子が画面の同じ場所・同じ大きさに残るようにする
-      const anchorId = modeChanged && focus.kind === "gene" ? focus.geneId : null;
-      const at = anchorId ? geneOnScreen(anchorId) : null;
       blend = {
         from,
         to: fullTable(next),
@@ -406,6 +409,33 @@ export function MapView({ bacteria, strains, genes }: Props) {
       };
       canvas.dataset.emphasisAnimating = "true";
       schedule();
+    };
+    /**
+     * テスト用(遺伝子強調モード。e2e/emphasis.acceptance.spec.ts): いまの変換での、詳細のある遺伝子の弧(ラジアン)と、
+     * 縮めた区間(点線)の元の長さ(bp)と弧。「id:弧」と「環,bp,弧」を「;」でつなぐ。変換が変わったときだけ作り直す
+     */
+    let arcsFor: unknown = null;
+    const publishArcs = () => {
+      const key = allRings.map((r) => projectionFor(r));
+      if (Array.isArray(arcsFor) && arcsFor.every((p, i) => p === key[i])) return;
+      arcsFor = key;
+      const geneArcs: string[] = [];
+      const gaps: string[] = [];
+      for (const r of allRings) {
+        const proj = projectionFor(r);
+        for (const g of genes.all(r.repliconId))
+          if (g.origin !== "neighbor" && g.position) {
+            const a = proj.arcOf(g.position);
+            geneArcs.push(`${g.id}:${a.end - a.start}`);
+          }
+        for (const c of proj.compressed) {
+          const a = proj.arcOf(c);
+          const bp = ((((c.end - c.start) % r.length!) + r.length!) % r.length!) + 1;
+          gaps.push(`${r.repliconId},${bp},${a.end - a.start}`);
+        }
+      }
+      canvas.dataset.geneArcs = geneArcs.join(";");
+      canvas.dataset.gaps = gaps.join(";");
     };
     /** 描く前に: 混ぜている途中なら、そのコマの変換を入れる(と、遺伝子の視点ならカメラを合わせる) */
     const stepBlend = () => {
@@ -648,7 +678,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
       pulse = null;
       publishFocus();
       // 遺伝子強調モード: 注目中の遺伝子が変わったら対象を変える。寄る先は新しい縮め方で計算する
-      refreshEmphasis();
+      refreshEmphasis(false);
       if (moveCamera) animateTo(withTarget(() => viewFor(next)));
       schedule();
     };
@@ -707,15 +737,10 @@ export function MapView({ bacteria, strains, genes }: Props) {
       if (!panel) return {};
       const p = panel.getBoundingClientRect();
       const c = canvas.getBoundingClientRect();
-      const insets = insetsAvoiding(
+      return insetsAvoiding(
         { left: p.left - c.left, top: p.top - c.top, right: p.right - c.left, bottom: p.bottom - c.top },
         size,
       );
-      // 下から出るシート(スマートフォン縦)のときは、上の段(0〜2段目)の下から見える範囲にする。
-      // 上下とも狭くなるので、寄る先がボタンに隠れないように(P3 タスク4 で0段目を足したため)
-      const tools = document.querySelector(".map-tools")?.getBoundingClientRect();
-      if (insets.bottom !== undefined && tools) return { ...insets, top: Math.max(0, tools.bottom - c.top + 6) };
-      return insets;
     };
     /** その株の、絞り込みのヒット(位置のある遺伝子)。DNA 分子ごと */
     const strainHitsByRing = (strainId: string) =>

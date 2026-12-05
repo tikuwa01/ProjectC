@@ -36,6 +36,7 @@ function overlaps(list: Awaited<ReturnType<typeof parts>>): string[] {
 }
 
 const CONTROLS = [
+  "emphasis-toggle",
   "back",
   "search-button",
   "tag-button",
@@ -67,12 +68,40 @@ for (const size of SIZES) {
       await settle(page);
       expect(overlaps(await parts(page, CONTROLS))).toEqual([]);
 
-      // 遺伝子の下見で詳細パネルを出す
-      const l = (await labels(page)).find((x) => x.symbols.length === 1)!;
+      // 遺伝子の下見で詳細パネルを出す。左上のボタンの下にかかるラベルは押せないので除く
+      // (ラベルがボタンにかかるのは P4 のラベルの調整で扱う。PROGRESS.md 保留事項)
+      const buttons = await parts(page, CONTROLS);
+      const l = (await labels(page)).find(
+        (x) =>
+          x.symbols.length === 1 &&
+          !buttons.some((b) => x.x >= b.x && x.x <= b.x + b.w && x.y >= b.y && x.y <= b.y + b.h),
+      )!;
       await press(page, l);
       await expect(page.getByTestId("gene-panel")).toBeVisible();
       await page.waitForTimeout(300);
       // 縮尺(スマートフォンではパネルの上へ動く)とビルド情報(小さな文字)は、パネルが上に重なってよい
+      const withPanel = CONTROLS.filter((c) => c !== "scale-bar" && c !== "build-info");
+      expect(overlaps(await parts(page, [...withPanel, "gene-panel"]))).toEqual([]);
+    });
+
+    test("遺伝子強調モード(F-10): 0段目と、縮尺の横の注記が、ほかの部品と重ならない", async ({ page }) => {
+      await open(page);
+      await settle(page);
+      await page.getByTestId("mode-emphasis").click();
+      await press(page, await bodyCenter(page, MG));
+      await expect.poll(() => focus(page)).toBe(`strain:${MG}`);
+      await page.getByTestId("tag-button").click();
+      await page.locator('.tag-chip[data-tag="DNA複製"]').click();
+      await page.getByTestId("tag-close").click();
+      await settle(page);
+      await expect(page.getByTestId("emphasis-note")).toBeVisible();
+      expect(overlaps(await parts(page, CONTROLS))).toEqual([]);
+      // 遺伝子の視点(パネルつき)
+      const l = (await labels(page)).find((x) => x.symbols.length === 1 && /^[①-⑳]/u.test(x.text))!;
+      await press(page, l);
+      await page.getByTestId("gene-panel-focus").click();
+      await expect.poll(() => focus(page)).toMatch(/^gene:/);
+      await settle(page);
       const withPanel = CONTROLS.filter((c) => c !== "scale-bar" && c !== "build-info");
       expect(overlaps(await parts(page, [...withPanel, "gene-panel"]))).toEqual([]);
     });
