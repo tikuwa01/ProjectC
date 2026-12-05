@@ -17,6 +17,7 @@ import {
   noReloadHappened,
   open,
   press,
+  pressGene,
   settle,
   waitLabel,
   zoomAt,
@@ -88,7 +89,7 @@ test.describe("F-01(PCC 6803): 一覧から選び、ズームインを続ける 
     expect((await rings(page)).size).toBe(5);
 
     const chrA = gene("chrA");
-    await press(page, await waitLabel(page, "chrA"));
+    await pressGene(page, await waitLabel(page, "chrA"));
     await expect(page).toHaveURL(new RegExp(`\\?strain=${SYN}&gene=${chrA.locusTag}$`));
     await settle(page);
     const panel = page.getByTestId("gene-panel");
@@ -244,7 +245,7 @@ test.describe("URL と「戻る」(PCC 6803)", () => {
   }) => {
     const { errors } = await open(page);
     await toStrain(page);
-    await press(page, await waitLabel(page, "darT"));
+    await pressGene(page, await waitLabel(page, "darT"));
     await expect(page).toHaveURL(new RegExp(`gene=${gene("darT").locusTag}$`));
     await settle(page);
 

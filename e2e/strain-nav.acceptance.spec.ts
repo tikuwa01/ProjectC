@@ -17,6 +17,7 @@ import {
   noReloadHappened,
   open,
   press,
+  pressGene,
   settle,
   waitLabel,
   zoomAt,
@@ -87,7 +88,7 @@ test.describe("ボタンで隣の菌へ(動きを減らす設定)", () => {
 
     // F-01・F-03: プラスミドの遺伝子の名前を押すと遺伝子へ寄り、詳細が出る。ボタンは消える
     await zoomAt(page, mid, 1 / 1.5);
-    await press(page, await waitLabel(page, "chrA"));
+    await pressGene(page, await waitLabel(page, "chrA"));
     await expect(page).toHaveURL(new RegExp(`\\?strain=${SYN}&gene=slr5038$`));
     await settle(page);
     const panel = page.getByTestId("gene-panel");
@@ -113,7 +114,7 @@ test.describe("ボタンで隣の菌へ(動きを減らす設定)", () => {
     await expectAt(page, MG);
     await settle(page);
     await expect(notesOf(page, MG).filter({ hasText: "この株にはプラスミドなし" })).toHaveCount(1);
-    await press(page, await waitLabel(page, "gyrA"));
+    await pressGene(page, await waitLabel(page, "gyrA"));
     await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}&gene=b2231$`));
     await settle(page);
     await expect(page.getByTestId("gene-panel")).toContainText("gyrA");
@@ -223,7 +224,7 @@ test.describe("キーボードの ← →(パソコン)", () => {
     await page.keyboard.up("ArrowLeft");
 
     // 遺伝子の視点では効かない
-    await press(page, await waitLabel(page, "chrA"));
+    await pressGene(page, await waitLabel(page, "chrA"));
     await expect.poll(() => focus(page)).toMatch(/^gene:/);
     await page.keyboard.press("ArrowLeft");
     expect(await focus(page)).toMatch(/^gene:/);

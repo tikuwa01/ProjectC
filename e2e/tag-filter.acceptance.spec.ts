@@ -5,7 +5,7 @@
 
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
-import { bodyCenter, camera, focus, labels, MG, open, press, settle, waitLabel } from "./helpers.js";
+import { bodyCenter, camera, focus, labels, MG, open, press, pressGene, settle, waitLabel } from "./helpers.js";
 
 const SYN = "synechocystis-pcc6803";
 const MG_CHR = `${MG}:chr`;
@@ -129,7 +129,7 @@ test.describe("F-05: 役割タグで絞り込む(動きを減らす設定)", () 
     await toStrain(page, MG);
     await choose(page, "DNA複製");
     await expect(notes(page, "note", `${MG}:plasmid`)).toHaveText(["この株にはプラスミドなし"]);
-    await press(page, await waitLabel(page, (s) => s.length === 1 && s[0] === "gyrA"));
+    await pressGene(page, await waitLabel(page, (s) => s.length === 1 && s[0] === "gyrA"));
     await expect(page).toHaveURL(/gene=b2231$/);
     await settle(page);
     await expect(page.getByTestId("gene-panel")).toContainText("gyrA");
@@ -283,8 +283,8 @@ for (const size of SIZES) {
   });
 }
 
-test.describe("F-05: とても小さい縦長の窓(400×420)では、タグを選ぶと一覧を閉じる", () => {
-  test.use({ reducedMotion: "reduce", viewport: { width: 400, height: 420 } });
+test.describe("F-05: とても小さい縦長の窓(360×400)では、タグを選ぶと一覧を閉じる", () => {
+  test.use({ reducedMotion: "reduce", viewport: { width: 360, height: 400 } });
   test.beforeEach(desktopOnly);
 
   test("選ぶと一覧が閉じ、ヒットが画面の中に収まる", async ({ page }) => {
@@ -298,3 +298,25 @@ test.describe("F-05: とても小さい縦長の窓(400×420)では、タグを�
     expect(await hiddenHits(page, MG)).toEqual([]);
   });
 });
+
+/** 案C(SPEC.md 4章、Q-19): 一覧の幅は画面の幅の 22%、ただし最大 280px */
+for (const [width, height] of [
+  [1920, 1080],
+  [1366, 768],
+  [1200, 800],
+  [800, 445],
+  [812, 375],
+] as const) {
+  test.describe(`Q-19: 一覧の比が一定で、最大 280px(${width}×${height})`, () => {
+    test.use({ reducedMotion: "reduce", viewport: { width, height } });
+    test.beforeEach(desktopOnly);
+
+    test("一覧の幅は min(画面の幅の 22%, 280px)", async ({ page }) => {
+      await open(page, `/?strain=${MG}`);
+      await settle(page);
+      await tagButton(page).click();
+      const box = (await panel(page).boundingBox())!;
+      expect(box.width).toBeCloseTo(Math.min(width * 0.22, 280), 0);
+    });
+  });
+}
