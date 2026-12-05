@@ -313,11 +313,11 @@ function drawLabels(
       // 絞り込み中(F-05): ヒットの通し番号を名前の前に付ける(まとまりは「①〜③」)
       const nums = numbers ? g.members.flatMap((m) => numbers.get(m.item.id) ?? []) : [];
       if (nums.length === 0) return g;
-      const prefix =
-        nums.length === 1 ? hitNumber(nums[0]!) : `${hitNumber(nums[0]!)}〜${hitNumber(nums[nums.length - 1]!)}`;
-      return { ...g, text: `${prefix} ${g.text}` };
+      return { ...g, text: `${hitPrefix(ring, nums)} ${g.text}` };
     });
   if (groups.length === 0) return;
+  // 番号の前の環の名前(染色体以外)。短くするときも残す
+  const headName = ring.kind === "chromosome" ? undefined : ring.name;
   // 画面の端で短くする前の幅(太字のとき。下見のずらしで、ずらしたあとに名前が元の長さへ戻る分を見込む)
   ctx.font = `600 ${L1_STYLE.labelFont}`;
   const fullWidths = groups.map((g) => ctx.measureText(g.text).width + 6);
@@ -328,7 +328,7 @@ function drawLabels(
     const ax = c.x + R * Math.sin(g.angle);
     if (ax < 0 || ax > viewport.width) continue;
     const room = Math.sin(g.angle) >= 0 ? viewport.width - ax - LABEL_EDGE_PX : ax - LABEL_EDGE_PX;
-    g.text = fitLabel(ctx, g.text, room);
+    g.text = fitLabel(ctx, g.text, room, headName);
   }
   const boxes = groups.map((g) => ({ width: ctx.measureText(g.text).width + 6, height: L1_STYLE.labelHeight }));
   const angles = layoutLabelAngles(
@@ -345,7 +345,7 @@ function drawLabels(
     // 並べたあとの位置でも、画面の端からはみ出すなら、名前をもう一度短くする(幅が減るだけなので、並べ直さない)
     if (anchor.x >= 0 && anchor.x <= viewport.width) {
       const room = right ? viewport.width - anchor.x - LABEL_EDGE_PX : anchor.x - LABEL_EDGE_PX;
-      const fitted = fitLabel(ctx, g.text, room);
+      const fitted = fitLabel(ctx, g.text, room, headName);
       if (fitted !== g.text) {
         g.text = fitted;
         boxes[i] = { width: ctx.measureText(fitted).width + 6, height: L1_STYLE.labelHeight };
@@ -494,14 +494,30 @@ function drawOrigin(
 const LABEL_EDGE_PX = 8;
 
 /**
- * 幅 maxWidth に入るように、ラベルの名前の部分を「…」で短くする。
- * 頭の番号(「①」「①〜③」)と、終わりの「ほか2」「×3」は残す。名前は最低2文字残す
+ * 絞り込み中のヒットの番号の頭(F-05・F-08)。染色体以外の環は、番号の前に環の名前を付ける(例「pSYSA ①」。
+ * 環ごとに番号を振り直すので、どの環の①かが分かるように。SPEC.md 4章)。nums は並び順
  */
-export function fitLabel(ctx: { measureText(t: string): { width: number } }, text: string, maxWidth: number): string {
+export function hitPrefix(ring: { kind: string; name: string }, nums: readonly number[]): string {
+  const n = nums.length === 1 ? hitNumber(nums[0]!) : `${hitNumber(nums[0]!)}〜${hitNumber(nums[nums.length - 1]!)}`;
+  return ring.kind === "chromosome" ? n : `${ring.name} ${n}`;
+}
+
+/**
+ * 幅 maxWidth に入るように、ラベルの名前の部分を「…」で短くする。
+ * 頭の番号(「①」「①〜③」、環の名前つきなら「pSYSA ①」)と、終わりの「ほか2」「×3」は残す。名前は最低2文字残す
+ */
+export function fitLabel(
+  ctx: { measureText(t: string): { width: number } },
+  text: string,
+  maxWidth: number,
+  ringName?: string,
+): string {
   const pad = 6;
   if (ctx.measureText(text).width + pad <= maxWidth) return text;
-  // 頭の番号(①〜⑳・㉑〜㊿・(51) と「〜」)と、終わりのまとまりの印
-  const head = /^[\u2460-\u2473\u3251-\u325f\u32b1-\u32bf()0-9〜]+ /u.exec(text)?.[0] ?? "";
+  // 頭の番号(①〜⑳・㉑〜㊿・(51) と「〜」。環の名前つきならその名前も)と、終わりのまとまりの印
+  const nameHead = ringName && text.startsWith(`${ringName} `) ? `${ringName} ` : "";
+  const numHead = /^[\u2460-\u2473\u3251-\u325f\u32b1-\u32bf()0-9〜]+ /u.exec(text.slice(nameHead.length))?.[0] ?? "";
+  const head = numHead ? nameHead + numHead : "";
   const tail = / (?:ほか\d+|×\d+)$/u.exec(text)?.[0] ?? "";
   const body = text.slice(head.length, text.length - tail.length);
   const chars = [...body.replace(/…$/u, "")];

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Gene } from "../model/types";
 import { LABEL_MAX_CHARS, labelText, truncateLabel } from "./displayName";
 import { groupName } from "./labels";
-import { fitLabel } from "./drawGenes";
+import { fitLabel, hitPrefix } from "./drawGenes";
 import { uniprotStructureUrl } from "./GenePanel";
 
 const detailed = (proteinName: string | null, alias: string | null) =>
@@ -59,5 +59,27 @@ describe("画面の端で名前を短くする(F-06)", () => {
   });
   it("名前は最低2文字残す", () => {
     expect(fitLabel(ctx, "グルタミン合成酵素", 10)).toBe("グル…");
+  });
+});
+
+describe("ヒットの番号の頭(環の名前つき。P3 タスク4)", () => {
+  const ctx = { measureText: (t: string) => ({ width: [...t].length * 10 }) };
+  const chr = { kind: "chromosome", name: "染色体" };
+  const pSYSA = { kind: "plasmid", name: "pSYSA" };
+  it("染色体は番号だけ、ほかの環は名前を前に付ける", () => {
+    expect(hitPrefix(chr, [1])).toBe("①");
+    expect(hitPrefix(chr, [1, 2, 3])).toBe("①〜③");
+    expect(hitPrefix(pSYSA, [1])).toBe("pSYSA ①");
+    expect(hitPrefix(pSYSA, [2, 3])).toBe("pSYSA ②〜③");
+  });
+  it("短くするときも、環の名前と番号は残す", () => {
+    // 1文字 10px。名前の側だけ短くなる
+    expect(fitLabel(ctx, "pSYSA ① ATP依存DNAヘリカーゼ", 166, "pSYSA")).toBe("pSYSA ① ATP依存DN…");
+    expect(fitLabel(ctx, "pSYSA ①〜③ recD2 ほか2", 176, "pSYSA")).toBe("pSYSA ①〜③ re… ほか2");
+    // とても狭くても、環の名前と番号は切らない(名前は最低2文字)
+    expect(fitLabel(ctx, "pSYSA ① ATP依存DNAヘリカーゼ", 56, "pSYSA")).toBe("pSYSA ① AT…");
+  });
+  it("環の名前を渡さなければ、今までどおり(名前は頭として扱わない)", () => {
+    expect(fitLabel(ctx, "pSYSA ① ATP依存DNAヘリカーゼ", 56)).toBe("pSYS…");
   });
 });
