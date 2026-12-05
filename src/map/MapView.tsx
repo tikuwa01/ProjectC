@@ -29,6 +29,7 @@ import { GenePanel, panelInsets } from "./GenePanel";
 import { TAG_PANEL_ID, TagFilter } from "./TagFilter";
 import type { DisplayMode } from "./displayName";
 import { DisplayNameSwitch } from "./DisplayNameSwitch";
+import { mergeInsets, revealShift } from "./reveal";
 import { insetsAvoiding, tooSmallWithPanel } from "./tagPanelInsets";
 import { bacteriumAt, labelAt } from "./hitTest";
 import { bpPerPx } from "./scaleBar";
@@ -226,6 +227,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
               starts: l.starts.join(","),
               box: [l.box.x, l.box.y, l.box.width, l.box.height].join(","),
               ringCenter: [l.ringCenter.x, l.ringCenter.y].join(","),
+              tick: [l.tick.x, l.tick.y].join(","),
               origin: l.neighborOnly ? "neighbor" : "detailed",
               ...(l.focused ? { focused: "true" } : {}),
             },
@@ -519,6 +521,16 @@ export function MapView({ bacteria, strains, genes }: Props) {
     /** 体を押したら株へ寄るか(すでに株の視点より大きく寄っているときは寄らない) */
     const strainClickable = (b: BacteriumLayout) =>
       b.available && camera.k <= viewForStrain(b, size).k * STRAIN_CLICK_MAX_RATIO;
+    /**
+     * 下見で選んだ遺伝子(目盛りとラベル)が、詳細パネルやタグの一覧に隠れるときだけ、倍率を変えずに
+     * 最小限ずらす(SPEC.md 3章)。ラベルは、画面の端で短くする前の幅で見積もる。注目点・URL は変えない
+     */
+    const revealPreview = (l: DrawnLabel) => {
+      const right = l.box.x >= l.ringCenter.x - 0.5;
+      const box = { ...l.box, width: l.fullWidth, x: right ? l.box.x : l.box.x + l.box.width - l.fullWidth };
+      const { dx, dy } = revealShift(l.tick, box, size, mergeInsets(panelInsets(size), tagPanelInsets()));
+      if (dx !== 0 || dy !== 0) animateTo({ k: camera.k, x: camera.x + dx, y: camera.y + dy });
+    };
     const pressLabel = (l: DrawnLabel) => {
       if (l.geneIds.length === 1) {
         const g = genes.findById(l.geneIds[0]!);
@@ -529,6 +541,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
           preview = g.id;
           publishFocus();
           schedule();
+          revealPreview(l);
           return;
         }
         go({ kind: "gene", strainId: s.id, geneId: g.id }, "push");

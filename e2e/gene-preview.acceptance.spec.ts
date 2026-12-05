@@ -2,7 +2,7 @@
 // パソコン、スマートフォン縦、スマートフォン横の3通りで流す(playwright.config.ts)。
 
 import { expect, type Page, test } from "@playwright/test";
-import { bodyCenter, camera, focus, type LabelInfo, labels, MG, open, press, settle } from "./helpers.js";
+import { bodyCenter, camera, drag, focus, type LabelInfo, labels, MG, open, press, settle } from "./helpers.js";
 
 const SYN = "synechocystis-pcc6803";
 const panel = (page: Page) => page.getByTestId("gene-panel");
@@ -156,6 +156,134 @@ test.describe("遺伝子の下見(株の視点で1回目は詳細だけ、2回�
     await page.locator('.tag-chip[data-tag="ラクトース分解"]').click();
     await page.getByTestId("tag-close").click();
     await expect(symbol(page)).toHaveText(l!.symbols[0]!);
+    expect(await focus(page)).toBe(`strain:${MG}`);
+  });
+});
+
+// 下見で選んだ遺伝子が詳細パネル・タグの一覧に隠れるときだけ、倍率を変えずに最小限ずらす(SPEC.md 3章)
+const MARGIN = 12;
+/** 詳細パネルが覆う分(src/map/GenePanel.tsx の panelInsets と同じ値) */
+const panelCover = (vp: { width: number; height: number }) =>
+  vp.width >= 768 ? { right: 360, bottom: 0 } : { right: 0, bottom: Math.min(vp.height * 0.45, 360) };
+/** 太字(下見中)のラベル */
+const previewLabel = async (page: Page) => (await labels(page)).find((l) => l.focused)!;
+/** 目盛りとラベルが、見える範囲(余白つき)に入っているか */
+function inside(l: LabelInfo, area: { left: number; top: number; right: number; bottom: number }) {
+  const xs = [l.tick.x, l.box.x, l.box.x + l.box.w];
+  const ys = [l.tick.y, l.box.y, l.box.y + l.box.h];
+  return (
+    Math.min(...xs) >= area.left + MARGIN - 1 &&
+    Math.max(...xs) <= area.right - MARGIN + 1 &&
+    Math.min(...ys) >= area.top + MARGIN - 1 &&
+    Math.max(...ys) <= area.bottom - MARGIN + 1
+  );
+}
+/** 1つだけの遺伝子のラベルで、条件に合うもの。なければ、地図を動かして探し直す */
+async function findLabel(page: Page, ok: (l: LabelInfo) => boolean, pan: { dx: number; dy: number }) {
+  const vp = page.viewportSize()!;
+  for (let i = 0; i < 4; i++) {
+    const l = (await labels(page)).find(
+      (x) =>
+        x.symbols.length === 1 &&
+        x.origin === "detailed" &&
+        x.x > 10 &&
+        x.x < vp.width - 10 &&
+        x.y > 120 &&
+        x.y < vp.height - 10 &&
+        ok(x),
+    );
+    if (l) return l;
+    await drag(page, { x: vp.width / 2, y: vp.height / 2 }, pan.dx, pan.dy);
+    await settle(page);
+  }
+  throw new Error("条件に合うラベルが見つからない");
+}
+
+for (const size of [
+  { width: 1920, height: 1080 },
+  { width: 800, height: 445 },
+]) {
+  test.describe(`下見で隠れるときだけ最小限ずらす(パソコン ${size.width}×${size.height})`, () => {
+    test.use({ reducedMotion: "reduce", viewport: size });
+    test.beforeEach(() => {
+      test.skip(test.info().project.name !== "desktop", "大きさを指定するので、パソコンの設定だけで流す");
+    });
+
+    test("右のパネルに隠れる名前を押すと、倍率を変えずに左へずれて見える。注目点・URL は株のまま", async ({ page }) => {
+      await toStrain(page);
+      const edge = size.width - 360 - MARGIN;
+      const l = await findLabel(page, (x) => Math.max(x.tick.x, x.box.x + x.box.w) > edge, {
+        dx: 150,
+        dy: 0,
+      });
+      const cam = await camera(page);
+      const url = page.url();
+      await press(page, l);
+      await expect(panel(page)).toBeVisible();
+      await settle(page);
+      const after = await camera(page);
+      expect(after.k).toBe(cam.k);
+      expect(after.x).toBeLessThan(cam.x);
+      // 最小限: 縦は動かない
+      expect(after.y).toBeCloseTo(cam.y, 5);
+      const now = await previewLabel(page);
+      expect(now.symbols).toEqual(l.symbols);
+      expect(inside(now, { left: 0, top: 0, right: size.width - 360, bottom: size.height })).toBe(true);
+      // ちょうど縁に寄せた形(余分には動かさない)
+      expect(Math.max(now.tick.x, now.box.x + now.box.w)).toBeGreaterThan(edge - 3);
+      expect(await focus(page)).toBe(`strain:${MG}`);
+      expect(page.url()).toBe(url);
+
+      // パネルを閉じても、地図は元に戻さない
+      await page.getByTestId("gene-panel-close").click();
+      await settle(page);
+      expect(await camera(page)).toEqual(after);
+    });
+
+    test("タグの一覧を開いたまま、一覧に隠れる名前を押すと、一覧にもパネルにも隠れない所へずれる", async ({ page }) => {
+      await toStrain(page);
+      await page.getByTestId("tag-button").click();
+      const tag = (await page.getByTestId("tag-panel").boundingBox())!;
+      const left = tag.x + tag.width;
+      const l = await findLabel(page, (x) => Math.min(x.tick.x, x.box.x) < left + MARGIN && x.x > left + 4, {
+        dx: -150,
+        dy: 0,
+      });
+      const cam = await camera(page);
+      await press(page, l);
+      await expect(panel(page)).toBeVisible();
+      await expect(page.getByTestId("tag-panel")).toBeVisible();
+      await settle(page);
+      const after = await camera(page);
+      expect(after.k).toBe(cam.k);
+      expect(after.x).toBeGreaterThan(cam.x);
+      expect(inside(await previewLabel(page), { left, top: 0, right: size.width - 360, bottom: size.height })).toBe(
+        true,
+      );
+    });
+  });
+}
+
+test.describe("下見で隠れるときだけ最小限ずらす(スマートフォン縦)", () => {
+  test.use({ reducedMotion: "reduce" });
+  test.beforeEach(() => {
+    test.skip(test.info().project.name !== "mobile", "縦長のスマートフォンだけ(下にパネルが出る)");
+  });
+
+  test("下のパネルに隠れる名前を押すと、倍率を変えずに上へずれて見える", async ({ page }) => {
+    await toStrain(page);
+    const vp = page.viewportSize()!;
+    const edge = vp.height - panelCover(vp).bottom - MARGIN;
+    const l = await findLabel(page, (x) => Math.max(x.tick.y, x.box.y + x.box.h) > edge, { dx: 0, dy: 120 });
+    const cam = await camera(page);
+    await press(page, l);
+    await expect(panel(page)).toBeVisible();
+    await settle(page);
+    const after = await camera(page);
+    expect(after.k).toBe(cam.k);
+    expect(after.y).toBeLessThan(cam.y);
+    expect(after.x).toBeCloseTo(cam.x, 5);
+    expect(inside(await previewLabel(page), { left: 0, top: 0, right: vp.width, bottom: edge + MARGIN })).toBe(true);
     expect(await focus(page)).toBe(`strain:${MG}`);
   });
 });

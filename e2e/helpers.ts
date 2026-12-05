@@ -95,6 +95,10 @@ export interface LabelInfo {
   y: number;
   box: { x: number; y: number; w: number; h: number };
   ringCenter: { x: number; y: number };
+  /** 遺伝子の目盛りの位置(環の上) */
+  tick: { x: number; y: number };
+  /** 注目中・下見中(太字) */
+  focused: boolean;
 }
 
 /** 地図の上のラベル(読み上げ用の見えない一覧から) */
@@ -104,6 +108,7 @@ export async function labels(page: Page): Promise<LabelInfo[]> {
       const d = li.dataset;
       const [x, y, w, h] = (d.box ?? "").split(",").map(Number);
       const [cx, cy] = (d.ringCenter ?? "").split(",").map(Number);
+      const [tx, ty] = (d.tick ?? "").split(",").map(Number);
       return {
         text: d.text ?? "",
         replicon: d.replicon ?? "",
@@ -114,6 +119,8 @@ export async function labels(page: Page): Promise<LabelInfo[]> {
         y: y! + h! / 2,
         box: { x: x!, y: y!, w: w!, h: h! },
         ringCenter: { x: cx!, y: cy! },
+        tick: { x: tx!, y: ty! },
+        focused: d.focused === "true",
       };
     }),
   );
@@ -144,6 +151,10 @@ export async function pressGene(page: Page, p: { x: number; y: number }) {
   // 下見になったか(ボタンが出た)、注目点が変わったか
   await expect.poll(async () => (await button.count()) > 0 || (await focus(page)) !== before).toBe(true);
   if ((await button.count()) === 0) return;
+  // 下見で地図が少しずれることがある(パネルに隠れるとき。SPEC.md 3章)ので、太字のラベルを探し直す
+  await settle(page);
+  const now = (await labels(page)).find((l) => l.focused);
+  if (now) p = now;
   const panel = await page.getByTestId("gene-panel").boundingBox();
   const hidden =
     panel && p.x >= panel.x && p.x <= panel.x + panel.width && p.y >= panel.y && p.y <= panel.y + panel.height;

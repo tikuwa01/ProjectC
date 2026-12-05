@@ -90,6 +90,10 @@ export interface DrawnLabel {
   names: string[];
   /** 環の中心(画面座標) */
   ringCenter: Point;
+  /** 遺伝子の目盛りの位置(環の上。画面座標) */
+  tick: Point;
+  /** 画面の端で短くする前の幅(太字で測る)。下見で地図をずらす量を見積もるのに使う(SPEC.md 3章) */
+  fullWidth: number;
 }
 
 export interface DrawnNote {
@@ -242,6 +246,9 @@ function drawLabels(
       return { ...g, text: `${prefix} ${g.text}` };
     });
   if (groups.length === 0) return;
+  // 画面の端で短くする前の幅(太字のとき。下見のずらしで、ずらしたあとに名前が元の長さへ戻る分を見込む)
+  ctx.font = `600 ${L1_STYLE.labelFont}`;
+  const fullWidths = groups.map((g) => ctx.measureText(g.text).width + 6);
   ctx.font = L1_STYLE.labelFont;
   const R = rPx + L1_STYLE.labelOffset;
   // 画面の端に近いラベルは、はみ出さない長さまで名前を短くする(F-06。長いタンパク質名がスマートフォンで切れないように)
@@ -331,6 +338,8 @@ function drawLabels(
       focused,
       box,
       ringCenter: c,
+      tick: polar(c, rPx, g.angle),
+      fullWidth: Math.max(b.width, fullWidths[i]!),
     });
   });
 }
