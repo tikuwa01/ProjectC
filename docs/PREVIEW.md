@@ -47,13 +47,14 @@
    | Preview command(ほかのブランチのとき) | `npx wrangler preview` |
    | Root directory | 空のまま(リポジトリの一番上) |
    | 本番のブランチ | `main` |
-   | Environment variables | なし |
+   | Environment variables | なし(P3 タスク5から、ビルドの変数に `VITE_SUPABASE_URL` と `VITE_SUPABASE_PUBLISHABLE_KEY`。6章) |
 
 3. 保存して、デプロイする。
    - `main` には、まだ `wrangler.jsonc` もアプリも入っていない。そのため、`main` の最初のビルドは失敗することがある。気にしなくてよい。
 4. 作業ブランチ(例 `claude/pensive-ritchie-1a59go`)に push があると、プレビューが自動でビルドされる。
-   - 連携の直後に一度ビルドしたいときは、ダッシュボードのビルドの一覧から、そのブランチのビルドをやり直す。
-   - または、Claude に小さな変更を push するよう頼む。
+   - ブランチのビルドは、Deployments の一覧ではなく、Worker の画面の「Production ▾」の切り替えから選ぶブランチのプレビュー(Previews)の画面に記録される。GitHub のコミットのチェック欄(「Workers Builds: projectc」)の Details からも開ける。
+   - **ビルドの変数を変えたときは、変えたあとの push で作り直す**(Claude に、次の変更の push を頼む)。
+   - **注意(2026-12-05)**: Deployments の一覧にある古いビルドを「やり直す」と、そのときのコミット(例 P2 T1 の「準備中」の画面 db3c33d)を作り直して、本番(main の URL)に出してしまうことがある。本番を元に戻すには、Deployments の「View rollout history」から、main の最新の版へ戻す(Rollback)。
 
 ## 2. URL
 
