@@ -626,6 +626,12 @@ body,
   white-space: nowrap;
 }
 
+/* 「検索:」と文字、文字と「・ヒット」の間は、ボタンの gap を空けない */
+.search-chip-label {
+  margin-right: -6px;
+  white-space: nowrap;
+}
+
 .search-chip-count {
   margin-left: -6px; /* 文字と「・ヒット」の間は、ボタンの gap を空けない */
   white-space: nowrap;
@@ -660,7 +666,8 @@ body,
     padding: 8px 11px;
   }
   .search-button-text,
-  .search-chip-count {
+  .search-chip-count,
+  .search-chip-label {
     display: none;
   }
   .search-chip-query {
@@ -686,7 +693,8 @@ body,
   .top-row-with-nav .search-chip-query {
     min-width: 0;
   }
-  .top-row-with-nav .search-chip-count {
+  .top-row-with-nav .search-chip-count,
+  .top-row-with-nav .search-chip-label {
     display: none;
   }
 }

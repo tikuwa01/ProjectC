@@ -165,6 +165,7 @@ export function SearchBox({
             onClick={() => onOpenChange(!open)}
           >
             <SearchIcon />
+            <span className="search-chip-label">検索:</span>
             <span className="search-chip-query" data-testid="search-chip-query">
               {query.trim()}
             </span>
