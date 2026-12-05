@@ -22,6 +22,7 @@ import {
   pixel,
   pointOnChromosome,
   press,
+  pressGene,
   settle,
   waitLabel,
   zoomAt,
@@ -74,7 +75,7 @@ test.describe("F-01: 細菌一覧から MG1655 を選び、ズームインを続
     expect((await chromosome(page)).r).toBeGreaterThanOrEqual(80);
     await waitLabel(page, (s) => s.length > 0);
 
-    await press(page, await waitLabel(page, "gyrA"));
+    await pressGene(page, await waitLabel(page, "gyrA"));
     await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}&gene=b2231$`));
     await settle(page);
     expect(await focus(page)).toMatch(/^gene:/);
@@ -156,7 +157,7 @@ test.describe("F-02: キャンバスをドラッグ/ズームする → 手順�
 
     await open(page);
     await toStrain(page);
-    await press(page, await waitLabel(page, "gyrA"));
+    await pressGene(page, await waitLabel(page, "gyrA"));
     await settle(page);
     await expect(page.getByTestId("gene-panel")).toBeVisible();
     // パネルの外(地図の見えている部分)で動かす
@@ -229,7 +230,7 @@ test.describe("F-03: 遺伝子名をクリックする → その遺伝子領域
           await settle(page);
         }
       }
-      await press(page, await waitLabel(page, symbol));
+      await pressGene(page, await waitLabel(page, symbol));
       await expect(page).toHaveURL(new RegExp(`gene=${g.locusTag}$`));
       await settle(page);
       const panel = page.getByTestId("gene-panel");

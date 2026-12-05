@@ -5,7 +5,7 @@
 
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
-import { bodyCenter, camera, focus, labels, MG, open, press, settle, waitLabel } from "./helpers.js";
+import { bodyCenter, camera, focus, labels, MG, open, press, pressGene, settle, waitLabel } from "./helpers.js";
 
 const SYN = "synechocystis-pcc6803";
 const MG_CHR = `${MG}:chr`;
@@ -129,7 +129,7 @@ test.describe("F-05: 役割タグで絞り込む(動きを減らす設定)", () 
     await toStrain(page, MG);
     await choose(page, "DNA複製");
     await expect(notes(page, "note", `${MG}:plasmid`)).toHaveText(["この株にはプラスミドなし"]);
-    await press(page, await waitLabel(page, (s) => s.length === 1 && s[0] === "gyrA"));
+    await pressGene(page, await waitLabel(page, (s) => s.length === 1 && s[0] === "gyrA"));
     await expect(page).toHaveURL(/gene=b2231$/);
     await settle(page);
     await expect(page.getByTestId("gene-panel")).toContainText("gyrA");

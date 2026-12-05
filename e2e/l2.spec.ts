@@ -14,6 +14,7 @@ import {
   pixel as pixelAt,
   pointOnChromosome as pointAt,
   press,
+  pressGene,
   settle,
   waitLabel,
 } from "./helpers.js";
@@ -34,7 +35,7 @@ test("F-03: 遺伝子の名前を押すと、その遺伝子へ寄り、詳細�
   const { errors } = await open(page);
   await toStrain(page);
   await expect(page.getByTestId("gene-panel")).toHaveCount(0);
-  await press(page, await waitLabel(page, "gyrA"));
+  await pressGene(page, await waitLabel(page, "gyrA"));
   await expect(page).toHaveURL(/gene=b2231/);
   await settle(page);
 
@@ -77,7 +78,7 @@ test("周辺の遺伝子: L1 では読まず出さない。L2 では灰色で出
   expect(neighborRequests).toEqual([]);
   await expect(page.locator('[data-testid="gene-labels"] li[data-origin="neighbor"]')).toHaveCount(0);
 
-  await press(page, await waitLabel(page, "gyrA"));
+  await pressGene(page, await waitLabel(page, "gyrA"));
   await settle(page);
   expect(neighborRequests).toHaveLength(1);
   // gyrA のまわりに、初期データにない遺伝子の名前(灰色)が並ぶ
@@ -104,7 +105,7 @@ test.describe("パネルの開け閉め", () => {
   test("× で閉じてもカメラと URL は変わらない。同じ名前を押すとまた開く。「戻る」で閉じる", async ({ page }) => {
     await open(page);
     await toStrain(page);
-    await press(page, await waitLabel(page, "gyrA"));
+    await pressGene(page, await waitLabel(page, "gyrA"));
     await settle(page);
     const panel = page.getByTestId("gene-panel");
     await expect(panel).toBeVisible();
@@ -118,6 +119,7 @@ test.describe("パネルの開け閉め", () => {
     expect(page.url()).toBe(url);
     expect(await focus(page)).toMatch(/^gene:/);
 
+    // 遺伝子の視点なので、1回で開く
     await press(page, await waitLabel(page, "gyrA"));
     await expect(panel).toBeVisible();
     expect(page.url()).toBe(url);

@@ -12,6 +12,7 @@ import {
   MG,
   open as openPage,
   press,
+  pressGene,
   pressTwice,
   settle,
   waitLabel as waitLabelBy,
@@ -47,7 +48,7 @@ test("F-01: 一覧で菌を押す → 環へ寄る → 遺伝子の名前を押�
   await expect(page.locator('[data-testid="gene-labels"] li[data-kind="label"]').first()).toBeAttached();
   await expect(page.getByTestId("back")).toHaveText(/一覧/);
 
-  await press(page, await waitLabel(page, (s) => s.length === 1 && s[0] === "gyrA"));
+  await pressGene(page, await waitLabel(page, (s) => s.length === 1 && s[0] === "gyrA"));
   await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}&gene=b2231$`));
   expect(await focus(page)).toMatch(/^gene:/);
   await settle(page);
@@ -68,7 +69,7 @@ test.describe("履歴と「戻る」", () => {
     await open(page);
     await press(page, await body(page, MG));
     await settle(page);
-    await press(page, await waitLabel(page, (s) => s.length === 1 && s[0] === "gyrA"));
+    await pressGene(page, await waitLabel(page, (s) => s.length === 1 && s[0] === "gyrA"));
     await expect(page).toHaveURL(/gene=b2231/);
     await settle(page);
   }

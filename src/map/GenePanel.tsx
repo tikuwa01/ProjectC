@@ -41,9 +41,11 @@ interface Props {
   /** 遺伝子の番号の呼び名(株ごと。例「b番号」「遺伝子番号(Kazusa)」。Q-18) */
   locusTagLabel?: string | null;
   onClose: () => void;
+  /** 下見(株の視点で1回押した遺伝子)のときだけ: 「この遺伝子へ寄る」を出し、押すとフォーカスする */
+  onFocus?: () => void;
 }
 
-export function GenePanel({ gene, replicon, locusTagLabel, onClose }: Props) {
+export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus }: Props) {
   const detailed = gene.origin !== "neighbor" ? gene : null;
   const pos = positionText(gene, replicon);
   const rows: [string, string | null][] = [
@@ -72,6 +74,11 @@ export function GenePanel({ gene, replicon, locusTagLabel, onClose }: Props) {
           ×
         </button>
       </div>
+      {onFocus && (
+        <button type="button" className="gene-panel-focus" data-testid="gene-panel-focus" onClick={onFocus}>
+          この遺伝子へ寄る
+        </button>
+      )}
       <div className="gene-panel-chips">
         <span className="gene-panel-badge">{ORIGIN_TEXT[gene.origin]}</span>
         {detailed?.roleTags.map((t) => (

@@ -88,6 +88,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
   /** 隣の菌へ(Q-14): -1 は前、+1 は次 */
   const stepRef = useRef<(dir: -1 | 1) => void>(() => {});
   const closePanelRef = useRef<() => void>(() => {});
+  /** 下見中の遺伝子へ寄る(パネルの「この遺伝子へ寄る」) */
+  const focusPreviewRef = useRef<() => void>(() => {});
   /** 役割タグの絞り込み(F-05)を地図へ伝える */
   const filterRef = useRef<(tags: ReadonlySet<string>) => void>(() => {});
   /** タグの一覧が開いているか(Esc はまず一覧を閉じる) */
@@ -98,6 +100,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
   const [focusUi, setFocusUi] = useState<Focus>(LIST);
   /** 詳細パネルに出している遺伝子(閉じていれば null) */
   const [panelGene, setPanelGene] = useState<Gene | null>(null);
+  /** 詳細パネルが下見(株の視点で1回押した遺伝子。注目点ではない)か */
+  const [panelPreview, setPanelPreview] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -116,6 +120,11 @@ export function MapView({ bacteria, strains, genes }: Props) {
     const focusCtx = { strains, genes };
     /** 詳細パネルが開いているか(遺伝子にフォーカスすると開き、× で閉じる) */
     let panelOpen = false;
+    /**
+     * 下見中の遺伝子(SPEC.md 3章): 株の視点で遺伝子名を1回押すと、注目点・URL・カメラを変えずに詳細だけを出す。
+     * 同じ名前をもう一度押すか「この遺伝子へ寄る」で、その遺伝子へフォーカスする
+     */
+    let preview: string | null = null;
     /** 役割タグの絞り込み(F-05)で選んだタグ。表示の設定なので、注目点・URL とは別に持つ */
     let filter: ReadonlySet<string> = new Set();
     // 周辺の遺伝子(Q-13): 寄ったときに1回だけ読む。読めたら描き直す
@@ -131,7 +140,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
       if (!ctx || size.width === 0) return;
       const dpr = window.devicePixelRatio || 1;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const focusGeneId = focus.kind === "gene" ? focus.geneId : null;
+      // 下見中の遺伝子も、注目中と同じく目立たせる(太字・目盛りの色。絞り込み中も残す)
+      const focusGeneId = focus.kind === "gene" ? focus.geneId : preview;
       const t0 = performance.now();
       info = drawScene(ctx, { bacteria, strains, genes, hover, focusGeneId, filter }, camera, size);
       // 性能の測定用(docs/PERFORMANCE.md): 1回の描画にかかった時間と、最初に描いた時刻
@@ -334,8 +344,15 @@ export function MapView({ bacteria, strains, genes }: Props) {
     const publishFocus = () => {
       canvas.dataset.focus = focusKey(focus);
       setFocusUi(focus);
-      setPanelGene(panelOpen && focus.kind === "gene" ? (genes.findById(focus.geneId) ?? null) : null);
-      document.body.classList.toggle("panel-open", panelOpen && focus.kind === "gene");
+      const shown =
+        panelOpen && focus.kind === "gene"
+          ? (genes.findById(focus.geneId) ?? null)
+          : preview
+            ? (genes.findById(preview) ?? null)
+            : null;
+      setPanelGene(shown);
+      setPanelPreview(shown !== null && focus.kind !== "gene");
+      document.body.classList.toggle("panel-open", shown !== null);
     };
     panelOpen = focus.kind === "gene";
     publishFocus();
@@ -358,8 +375,9 @@ export function MapView({ bacteria, strains, genes }: Props) {
         strainHits(next.strainId).length === 0
       )
         show({ x: size.width / 2, y: 96 }, NO_HITS_MESSAGE);
-      // 遺伝子にフォーカスしたら(同じ遺伝子をもう一度押したときも)詳細パネルを開く。株・一覧では閉じる
+      // 遺伝子にフォーカスしたら(同じ遺伝子をもう一度押したときも)詳細パネルを開く。株・一覧では閉じる。下見は閉じる
       panelOpen = next.kind === "gene";
+      preview = null;
       publishFocus();
       animateTo(viewFor(next));
       schedule();
@@ -418,9 +436,25 @@ export function MapView({ bacteria, strains, genes }: Props) {
     };
     /** 詳細パネルの ×: 閉じるだけ。カメラも URL も変えない(DESIGN.md 4.3) */
     closePanelRef.current = () => {
+      if (preview) closePreview();
       panelOpen = false;
       publishFocus();
     };
+    /** 下見を閉じる(パネルの ×・Esc・何もない所を押したとき) */
+    const closePreview = () => {
+      if (!preview) return false;
+      preview = null;
+      publishFocus();
+      schedule();
+      return true;
+    };
+    /** 下見中の遺伝子へフォーカスする(2回目の押し、または「この遺伝子へ寄る」) */
+    const focusPreview = () => {
+      const g = preview ? genes.findById(preview) : undefined;
+      const s = g && strainOfGene(g, strains);
+      if (g && s) go({ kind: "gene", strainId: s.id, geneId: g.id }, "push");
+    };
+    focusPreviewRef.current = focusPreview;
     /** 画面の「戻る」ボタンと Esc: ブラウザの「戻る」と同じ。積んだ履歴がなければ、親へ置き換える */
     const back = () => {
       if (focus.kind === "list") return;
@@ -443,8 +477,9 @@ export function MapView({ bacteria, strains, genes }: Props) {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         // タグの一覧が開いていれば、まず閉じる
+        // タグの一覧 → 遺伝子の下見 → 「戻る」の順
         if (tagPanelRef.current.open) tagPanelRef.current.close();
-        else back();
+        else if (!closePreview()) back();
       } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         // Alt+← はブラウザの「戻る」。押しっぱなしの連続入力と、文字の入力中は使わない
         if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.repeat || isTextInput(e.target)) return;
@@ -474,7 +509,15 @@ export function MapView({ bacteria, strains, genes }: Props) {
       if (l.geneIds.length === 1) {
         const g = genes.findById(l.geneIds[0]!);
         const s = g && strainOfGene(g, strains);
-        if (g && s) go({ kind: "gene", strainId: s.id, geneId: g.id }, "push");
+        if (!g || !s) return;
+        // 株の視点: 1回目は下見(詳細だけ)、同じ名前の2回目でフォーカス(SPEC.md 3章)。遺伝子の視点は1回で移る
+        if (focus.kind === "strain" && preview !== g.id) {
+          preview = g.id;
+          publishFocus();
+          schedule();
+          return;
+        }
+        go({ kind: "gene", strainId: s.id, geneId: g.id }, "push");
         return;
       }
       // まとまり(「lac ×3」): URL は変えず、分かれるところまで寄る(DESIGN.md 4.6.2)
@@ -486,6 +529,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
       const p = local(e);
       const label = labelAt(info.labels, p);
       if (label) return pressLabel(label);
+      // ラベルでない所(何もない所・菌の体)を押したら、下見を閉じる
+      closePreview();
       const b = bodyAt(p);
       if (!b) return;
       if (!b.available) return show(p, PLACEHOLDER_MESSAGE);
@@ -631,6 +676,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
           replicon={panelReplicon}
           locusTagLabel={panelStrain?.locusTagLabel ?? null}
           onClose={() => closePanelRef.current()}
+          onFocus={panelPreview ? () => focusPreviewRef.current() : undefined}
         />
       )}
       <div className="map-message-area" role="status" aria-live="polite">

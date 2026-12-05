@@ -388,6 +388,32 @@ body,
   outline-offset: 2px;
 }
 
+/* 下見(株の視点で1回押した遺伝子)のときだけ出す「この遺伝子へ寄る」(SPEC.md 3章) */
+.gene-panel-focus {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 8px 14px;
+  border: 1px solid #2563eb;
+  border-radius: 20px;
+  background: #2563eb;
+  color: #fff;
+  font:
+    600 14px system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+.gene-panel-focus:hover {
+  background: #1d4ed8;
+}
+
+.gene-panel-focus:focus-visible {
+  outline: 2px solid #1e3a8a;
+  outline-offset: 2px;
+}
+
 .gene-panel-chips {
   display: flex;
   flex-wrap: wrap;
@@ -431,6 +457,13 @@ body,
 .gene-panel-row dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+/* 右に詳細パネルが出ているとき(遺伝子の下見)は、「‹ 前の菌」「次の菌 ›」をパネルの左へ(パネルに隠れないように) */
+@media (min-width: 768px) {
+  .panel-open .strain-nav {
+    right: calc(370px + env(safe-area-inset-right));
+  }
 }
 
 /* スマートフォンでパネルが出ているときは、縮尺バーをパネルの上へ */

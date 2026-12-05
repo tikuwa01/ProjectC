@@ -132,6 +132,26 @@ export async function press(page: Page, p: { x: number; y: number }) {
   else await page.mouse.click(p.x, p.y);
 }
 
+/**
+ * 遺伝子名を押して、その遺伝子へフォーカスする(SPEC.md 3章)。
+ * 株の視点では1回目が下見(詳細だけ)なので、もう一度押す。名前が詳細パネルに隠れていれば「この遺伝子へ寄る」を押す。
+ * 遺伝子の視点では1回で移るので、そのまま。
+ */
+export async function pressGene(page: Page, p: { x: number; y: number }) {
+  const before = await focus(page);
+  await press(page, p);
+  const button = page.getByTestId("gene-panel-focus");
+  // 下見になったか(ボタンが出た)、注目点が変わったか
+  await expect.poll(async () => (await button.count()) > 0 || (await focus(page)) !== before).toBe(true);
+  if ((await button.count()) === 0) return;
+  const panel = await page.getByTestId("gene-panel").boundingBox();
+  const hidden =
+    panel && p.x >= panel.x && p.x <= panel.x + panel.width && p.y >= panel.y && p.y <= panel.y + panel.height;
+  if (hidden) await button.click();
+  else await press(page, p);
+  await expect.poll(() => focus(page)).toMatch(/^gene:/);
+}
+
 /** 2回続けて押す(ダブルクリック・ダブルタップ) */
 export async function pressTwice(page: Page, p: { x: number; y: number }) {
   if (isMobile(page)) {
