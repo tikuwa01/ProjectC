@@ -299,23 +299,24 @@ test.describe("F-05: とても小さい縦長の窓(360×400)では、タグを�
   });
 });
 
-/** 試作 案C(SPEC.md 10章 Q-19): 一覧の幅は、画面の大きさによらず画面の幅の 22% */
+/** 案C(SPEC.md 4章、Q-19): 一覧の幅は画面の幅の 22%、ただし最大 280px */
 for (const [width, height] of [
   [1920, 1080],
   [1366, 768],
+  [1200, 800],
   [800, 445],
   [812, 375],
 ] as const) {
-  test.describe(`Q-19 試作: 一覧の比が一定(${width}×${height})`, () => {
+  test.describe(`Q-19: 一覧の比が一定で、最大 280px(${width}×${height})`, () => {
     test.use({ reducedMotion: "reduce", viewport: { width, height } });
     test.beforeEach(desktopOnly);
 
-    test("一覧の幅は画面の幅の 22%", async ({ page }) => {
+    test("一覧の幅は min(画面の幅の 22%, 280px)", async ({ page }) => {
       await open(page, `/?strain=${MG}`);
       await settle(page);
       await tagButton(page).click();
       const box = (await panel(page).boundingBox())!;
-      expect(box.width / width).toBeCloseTo(0.22, 2);
+      expect(box.width).toBeCloseTo(Math.min(width * 0.22, 280), 0);
     });
   });
 }
