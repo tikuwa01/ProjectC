@@ -84,7 +84,7 @@ test.describe("F-05: 役割タグで絞り込む(動きを減らす設定)", () 
     expect(errors).toEqual([]);
   });
 
-  test("距離: 「DNA複製」の3個の間に、原点をまたぐ区間も含めて3つの距離が出る。2つ選ぶと「または」", async ({
+  test("「DNA複製」の3個に番号が付き、ヒットの間の距離は出さない(2026-12-05 ユーザーの依頼)。2つ選ぶと「または」", async ({
     page,
   }) => {
     await open(page);
@@ -92,8 +92,7 @@ test.describe("F-05: 役割タグで絞り込む(動きを減らす設定)", () 
     await choose(page, "DNA複製");
     expect(await labelTexts(page, MG_CHR)).toEqual(["① dnaE", "② gyrA", "③ dnaA"]);
     const d = notes(page, "distance", MG_CHR);
-    await expect(d).toHaveCount(3);
-    for (const t of await d.allTextContents()) expect(t).toMatch(/^(≈ )?[\d.]+ (bp|kbp|Mbp)$/);
+    await expect(d).toHaveCount(0);
 
     await choose(page, "ラクトース分解");
     await expect(tagButton(page)).toHaveText("タグ 2・ヒット 6");

@@ -2,7 +2,7 @@
 // プラスミドの枠の「この株にはプラスミドなし」。寄ると(L2)、目盛りが鎖の向きの矢印になり、
 // 周辺の遺伝子(Q-13)が灰色で並ぶ。注目している遺伝子は濃い青で、両端の座標を出す。L1 の濃さ(alpha)で重ねる。
 
-import { formatDistance, hitNumber, isHit, type RingHits, ringHits } from "../filter/tagFilter";
+import { hitNumber, isHit, ringHits } from "../filter/tagFilter";
 import type { GeneStore } from "../model/geneStore";
 import { NEIGHBORS_SHOW_BP_PER_PX } from "../model/neighbors";
 import { type Projection, projectionFor } from "../model/projection";
@@ -44,11 +44,6 @@ export const L1_STYLE = {
   originMark: 6,
   originTextMinRadius: 40,
   originFont: "10px system-ui, sans-serif",
-  /** 絞り込み(F-05): 隣り合うヒットの間の距離を書く、環の内側の位置(環の半径 − これ) */
-  distanceInset: 26,
-  distanceFont: "11px system-ui, sans-serif",
-  /** 距離を書く環の半径の下限(px) */
-  distanceMinRadius: 60,
 } as const;
 
 const COLORS = {
@@ -65,7 +60,6 @@ const COLORS = {
   labelHover: "#1d4ed8",
   note: "#6b7280",
   origin: "#6b7280",
-  distance: "#475569",
 } as const;
 
 /** 描いたラベル(読み上げとテストのために画面の外へ伝える) */
@@ -115,8 +109,8 @@ export interface DrawnMark {
 }
 
 export interface DrawnNote {
-  /** note: 環の注記(「プラスミドなし」・プラスミドの名前)、distance: ヒットの間の距離(F-05)、origin: 原点の印 */
-  kind: "note" | "distance" | "origin";
+  /** note: 環の注記(「プラスミドなし」・プラスミドの名前)、origin: 原点の印 */
+  kind: "note" | "origin";
   repliconId: string;
   text: string;
   x: number;
@@ -496,42 +490,6 @@ function drawOrigin(
   notes.push({ kind: "origin", repliconId: ring.repliconId, text: "1", x: t.x, y: t.y });
 }
 
-/**
- * 絞り込み中(F-05): 隣り合うヒットの間の弧の真ん中に、間の長さを書く(DESIGN.md 4.6.3・4.6.4 A-4)。
- * 弧が文字より短いところと、画面の外は書かない。
- */
-function drawDistances(
-  ctx: CanvasRenderingContext2D,
-  hits: RingHits,
-  proj: Projection,
-  c: Point,
-  rPx: number,
-  viewport: Viewport,
-  notes: DrawnNote[],
-) {
-  if (rPx < L1_STYLE.distanceMinRadius) return;
-  ctx.font = L1_STYLE.distanceFont;
-  ctx.fillStyle = COLORS.distance;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  const r = rPx - L1_STYLE.distanceInset;
-  for (const gap of hits.gaps) {
-    const from = proj.arcOf(gap.from.position);
-    const to = proj.arcOf(gap.to.position);
-    // 重なりは2つの遺伝子の真ん中どうしの間、そうでなければ前の終わりから次の始まりまで
-    const a0 = gap.overlap ? from.mid : from.end;
-    let a1 = gap.overlap ? to.mid : to.start;
-    while (a1 < a0) a1 += Math.PI * 2;
-    const text = gap.overlap ? "重なり" : formatDistance(gap.bp);
-    const arcPx = (a1 - a0) * r;
-    if (arcPx < ctx.measureText(text).width + 8) continue;
-    const p = polar(c, r, (a0 + a1) / 2);
-    if (!onScreen(p, viewport)) continue;
-    ctx.fillText(text, p.x, p.y);
-    notes.push({ kind: "distance", repliconId: hits.repliconId, text, x: p.x, y: p.y });
-  }
-}
-
 /** ラベルを画面の端から離す分(px) */
 const LABEL_EDGE_PX = 8;
 
@@ -648,7 +606,6 @@ export function drawGenes(
       display,
       activeGeneId,
     );
-    if (hits) drawDistances(ctx, hits, proj, c, rPx, viewport, notes);
   }
   ctx.restore();
 }
