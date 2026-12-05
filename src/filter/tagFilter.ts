@@ -27,10 +27,20 @@ export function tagCounts(genes: readonly Gene[]): TagCount[] {
     .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, "ja"));
 }
 
-/** 選んだタグのどれかを持つか(「または」)。何も選んでいなければ絞り込みなし = すべて true */
-export function isHit(g: Gene, selected: ReadonlySet<string>): boolean {
+/**
+ * ヒットか。タグは「選んだタグのどれかを持つ」(または)、探す文字(F-08)は「当てはまる遺伝子の id に入っている」。
+ * 両方あれば両方に当てはまるもの(かつ)。どちらもなければ絞り込みなし = すべて true。
+ * 探す文字だけのときは、周辺の遺伝子もヒットになれる(タグは詳細のある遺伝子だけが持つ)
+ */
+export function isHit(g: Gene, selected: ReadonlySet<string>, search: ReadonlySet<string> | null = null): boolean {
+  if (search && !search.has(g.id)) return false;
   if (selected.size === 0) return true;
   return isDetailed(g) && g.roleTags.some((t) => selected.has(t));
+}
+
+/** ヒットに数えるか(番号・距離・件数)。絞り込みがなければ詳細のある遺伝子だけ、探す文字があれば周辺の遺伝子も */
+function counts(g: Gene, selected: ReadonlySet<string>, search: ReadonlySet<string> | null): boolean {
+  return isHit(g, selected, search) && (search !== null || isDetailed(g));
 }
 
 /** 隣り合う2つのヒットの間(DESIGN.md 4.6.3) */
@@ -69,8 +79,9 @@ export function ringHits(
   length: number,
   genes: readonly PlacedGene[],
   selected: ReadonlySet<string>,
+  search: ReadonlySet<string> | null = null,
 ): RingHits {
-  const hits = genes.filter((g) => isHit(g, selected) && isDetailed(g));
+  const hits = genes.filter((g) => counts(g, selected, search));
   const gaps: HitGap[] =
     hits.length < 2
       ? []
@@ -99,7 +110,11 @@ export function formatDistance(bp: number): string {
   return `${exact ? "" : "≈ "}${rounded} ${unit}`;
 }
 
-/** ヒットの位置のある遺伝子(タグで絞り込み中のヒットの数を数えるため) */
-export function placedHits(genes: readonly Gene[], selected: ReadonlySet<string>): PlacedGene[] {
-  return genes.filter((g): g is PlacedGene => isPlaced(g) && isDetailed(g) && isHit(g, selected));
+/** ヒットの位置のある遺伝子(絞り込み中のヒットの数を数えるため) */
+export function placedHits(
+  genes: readonly Gene[],
+  selected: ReadonlySet<string>,
+  search: ReadonlySet<string> | null = null,
+): PlacedGene[] {
+  return genes.filter((g): g is PlacedGene => isPlaced(g) && counts(g, selected, search));
 }

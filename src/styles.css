@@ -604,14 +604,154 @@ body,
   outline-offset: 2px;
 }
 
-/* 狭い画面では虫眼鏡だけ(右上の「‹ 前の菌」「次の菌 ›」と並んでも重ならないように) */
+/* 探す文字の絞り込みの札(F-08): 「🔍 <文字>・ヒット n」と「×」。タグのボタンと同じ青 */
+.search-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: min(320px, calc(100vw - 120px));
+}
+
+.search-button-active {
+  min-width: 0;
+  border-color: #2563eb;
+  color: #1d4ed8;
+}
+
+.search-chip-query {
+  overflow: hidden;
+  max-width: 10em;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-chip-count {
+  margin-left: -6px; /* 文字と「・ヒット」の間は、ボタンの gap を空けない */
+  white-space: nowrap;
+}
+
+.search-clear {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 1px solid #2563eb;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1d4ed8;
+  font:
+    18px system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+.search-clear:hover {
+  background: #fff;
+}
+
+.search-clear:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* 狭い画面では虫眼鏡だけ(右上の「‹ 前の菌」「次の菌 ›」と並んでも重ならないように)。札は件数を省き、文字は6文字まで */
 @media (max-width: 440px) {
   .search-button {
     padding: 8px 11px;
   }
-  .search-button-text {
+  .search-button-text,
+  .search-chip-count {
     display: none;
   }
+  .search-chip-query {
+    max-width: 6em;
+  }
+}
+
+/* 株の視点の狭い画面: 右上の「‹ 前の菌」「次の菌 ›」(約 200px)と重ならないように、札の幅を残りに収める(文字は「…」で切る) */
+@media (max-width: 560px) {
+  .top-row-with-nav .search-chip {
+    max-width: calc(100vw - 276px);
+  }
+  .top-row-with-nav .search-button-active {
+    min-width: 0;
+    flex: 0 1 auto;
+    gap: 4px;
+    padding: 8px 10px;
+    overflow: hidden;
+  }
+  .top-row-with-nav .search-icon {
+    flex-shrink: 0;
+  }
+  .top-row-with-nav .search-chip-query {
+    min-width: 0;
+  }
+  .top-row-with-nav .search-chip-count {
+    display: none;
+  }
+}
+
+/* 多すぎて地図に出していないときの知らせ(閉じたあと。解除するまで出す) */
+.search-notice {
+  position: fixed;
+  z-index: 20;
+  top: 112px;
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  max-width: calc(100vw - 20px);
+  padding: 8px 12px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: rgba(31, 41, 55, 0.92);
+  color: #fff;
+  font:
+    13px system-ui,
+    sans-serif;
+  transform: translateX(-50%);
+}
+
+/* 右に詳細パネルがあるときは、パネルの左の範囲の真ん中に出す(パネルと重ならないように) */
+@media (min-width: 768px) {
+  .panel-open .search-notice {
+    left: calc((100vw - 360px) / 2);
+    max-width: calc(100vw - 380px);
+  }
+}
+
+.search-notice button,
+.search-force {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid #93c5fd;
+  border-radius: 16px;
+  background: #fff;
+  color: #1d4ed8;
+  font:
+    600 13px system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+
+/* 「.search-status」より後に効かせる(文字の色) */
+.search-status.search-too-many {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  color: #b91c1c;
+}
+
+.search-outside {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: #f3f4f6;
+  color: #6b7280;
+  font-size: 11px;
 }
 
 .search-popup {
@@ -645,7 +785,8 @@ body,
 }
 
 .search-list {
-  max-height: min(55dvh, 420px);
+  /* スマホ横(高さ 375px)でも、下の状態の行と「それでも表示する」が画面に収まるように */
+  max-height: min(55dvh, 420px, calc(100dvh - 190px));
   margin: 6px 0 0;
   padding: 0;
   overflow-y: auto;

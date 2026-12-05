@@ -5,6 +5,14 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Gene } from "../model/types";
 import { type SearchResult, splitMatch } from "../search/search";
 
+/** 探す文字の絞り込みで、地図に全部出す件数の上限(超えたら「それでも表示する」まで出さない。SPEC.md 4章 F-08) */
+export const SEARCH_SHOW_LIMIT = 200;
+
+/** 多すぎるときの知らせ */
+export function tooManyText(total: number): string {
+  return `多すぎて表示できません!(${total.toLocaleString("ja-JP")} 件)`;
+}
+
 export interface CandidateText {
   /** 2つ目の名前(表示名の設定に合わせる。周辺の遺伝子は「周辺の遺伝子・詳細なし」) */
   secondary: string | null;
@@ -14,7 +22,8 @@ export interface CandidateText {
 
 interface Props {
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  /** 開く・閉じる。chosen は候補を選んで閉じたとき */
+  onOpenChange: (open: boolean, chosen?: boolean) => void;
   /** 探す(打つたびに呼ぶ) */
   run: (query: string) => SearchResult;
   describe: (gene: Gene) => CandidateText;
@@ -23,13 +32,23 @@ interface Props {
   /** 読み終えるたびに増える(候補を出し直す) */
   version: number;
   onChoose: (gene: Gene) => void;
-  /**
-   * 地図に出す候補が変わったとき(F-08 の入力中の地図)。窓が開いていて文字が空でない間は候補の id と選んでいる候補、
-   * それ以外は null
-   */
-  onShowChange: (ids: readonly string[] | null, activeId: string | null) => void;
   /** 今の菌の遺伝子か(状態の行に「この菌 n 件」を添える)。一覧の視点では null */
   here: ((gene: Gene) => boolean) | null;
+  /** 探す文字。窓を閉じても残る絞り込み(F-08) */
+  query: string;
+  onQueryChange: (query: string) => void;
+  /** 選んでいる候補が変わったとき(地図でも目立たせる。閉じていれば null) */
+  onActiveChange: (geneId: string | null) => void;
+  /** 札の × で絞り込みを解除する */
+  onClear: () => void;
+  /** タグと合わせたヒットの数(2株の合計) */
+  total: number;
+  /** 多すぎて地図に出していないか */
+  tooMany: boolean;
+  /** 「それでも表示する」 */
+  onForce: () => void;
+  /** タグのせいで地図に出ない遺伝子か(候補の行に「タグの外」)。タグで絞り込んでいなければ null */
+  outside: ((gene: Gene) => boolean) | null;
 }
 
 function Highlight({ text, query }: { text: string; query: string }) {
@@ -65,12 +84,18 @@ export function SearchBox({
   loading,
   version,
   onChoose,
-  onShowChange,
   here,
+  query,
+  onQueryChange,
+  onActiveChange,
+  onClear,
+  total,
+  tooMany,
+  onForce,
+  outside,
 }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const listId = useId();
   // 打つたび・周辺の遺伝子を読み終えたときに出し直す
@@ -89,20 +114,16 @@ export function SearchBox({
     return () => document.removeEventListener("pointerdown", onDown);
   }, [open, onOpenChange]);
 
-  // 入力中は、候補だけを地図に出す。空・閉じたら元の表示に戻す(SPEC.md 4章 F-08)
-  const searching = open && query.trim() !== "";
-  const shownIds = searching ? result.hits.map((h) => h.gene.id) : null;
-  const activeId = searching ? (result.hits[Math.min(active, result.hits.length - 1)]?.gene.id ?? null) : null;
-  const shownKey = shownIds ? shownIds.join("|") : null;
+  // 選んでいる候補を地図でも目立たせる(窓が開いている間だけ)
+  const activeId =
+    open && query.trim() !== "" ? (result.hits[Math.min(active, result.hits.length - 1)]?.gene.id ?? null) : null;
   useEffect(() => {
-    onShowChange(shownKey === null ? null : shownKey === "" ? [] : shownKey.split("|"), activeId);
-  }, [shownKey, activeId, onShowChange]);
-  // 消えるとき(画面から外れるとき)も元に戻す
-  useEffect(() => () => onShowChange(null, null), [onShowChange]);
+    onActiveChange(activeId);
+  }, [activeId, onActiveChange]);
   const hereCount = here ? result.hits.filter((h) => here(h.gene)).length : null;
 
   const choose = (g: Gene) => {
-    onOpenChange(false);
+    onOpenChange(false, true);
     onChoose(g);
   };
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -119,22 +140,56 @@ export function SearchBox({
     }
   };
   const optionId = (i: number) => `${listId}-o${i}`;
+  /** 札を出すか(窓を閉じていて、文字が残っている) */
+  const kept = !open && query.trim() !== "";
   const more = result.total - result.hits.length;
 
   return (
     <div className="search" ref={wrapRef}>
-      <button
-        type="button"
-        className="search-button"
-        data-testid="search-button"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-label="遺伝子を名前で探す"
-        onClick={() => onOpenChange(!open)}
-      >
-        <SearchIcon />
-        <span className="search-button-text">探す</span>
-      </button>
+      {kept ? (
+        // 絞り込みの札(F-08): 文字を押すとその文字のまま窓が開き、× で解除する
+        <span className="search-chip" data-testid="search-chip">
+          <button
+            type="button"
+            className="search-button search-button-active"
+            data-testid="search-button"
+            aria-haspopup="listbox"
+            aria-expanded={open}
+            aria-label={`探す文字の絞り込み「${query}」。押すと直せる`}
+            onClick={() => onOpenChange(!open)}
+          >
+            <SearchIcon />
+            <span className="search-chip-query" data-testid="search-chip-query">
+              {query.trim()}
+            </span>
+            <span className="search-chip-count">
+              {tooMany ? "・多すぎ" : `・ヒット ${total.toLocaleString("ja-JP")}`}
+            </span>
+          </button>
+          <button
+            type="button"
+            className="search-clear"
+            data-testid="search-clear"
+            aria-label="探す文字の絞り込みを解除"
+            onClick={onClear}
+          >
+            ×
+          </button>
+        </span>
+      ) : (
+        <button
+          type="button"
+          className="search-button"
+          data-testid="search-button"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-label="遺伝子を名前で探す"
+          onClick={() => onOpenChange(!open)}
+        >
+          <SearchIcon />
+          <span className="search-button-text">探す</span>
+        </button>
+      )}
       {open && (
         <div className="search-popup" data-testid="search-popup">
           <input
@@ -157,7 +212,7 @@ export function SearchBox({
             enterKeyHint="search"
             value={query}
             onChange={(e) => {
-              setQuery(e.target.value);
+              onQueryChange(e.target.value);
               setActive(0);
             }}
             onKeyDown={onKeyDown}
@@ -192,22 +247,39 @@ export function SearchBox({
                       </span>
                     )}
                   </span>
-                  <span className="search-place">{d.place}</span>
+                  <span className="search-place">
+                    {d.place}
+                    {outside?.(h.gene) && (
+                      <span className="search-outside" data-testid="search-outside">
+                        タグの外
+                      </span>
+                    )}
+                  </span>
                 </li>
               );
             })}
           </ul>
-          {(query.trim() !== "" || loading) && (
+          {((query.trim() !== "" && !tooMany) || loading) && (
             <p className="search-status" data-testid="search-status" role="status">
               {query.trim() === ""
                 ? ""
-                : result.total === 0
-                  ? "見つかりませんでした"
-                  : more > 0
-                    ? `ほか ${more} 件。もう少し入力してください`
-                    : `${result.total} 件`}
+                : tooMany
+                  ? ""
+                  : result.total === 0
+                    ? "見つかりませんでした"
+                    : more > 0
+                      ? `ほか ${more} 件。もう少し入力してください`
+                      : `${result.total} 件`}
               {query.trim() !== "" && hereCount !== null && result.total > 0 && `(この菌 ${hereCount} 件)`}
               {loading && "(周辺の遺伝子を読み込み中…)"}
+            </p>
+          )}
+          {query.trim() !== "" && tooMany && (
+            <p className="search-status search-too-many" data-testid="search-too-many-status">
+              {tooManyText(total)}
+              <button type="button" className="search-force" data-testid="search-force" onClick={onForce}>
+                それでも表示する
+              </button>
             </p>
           )}
         </div>

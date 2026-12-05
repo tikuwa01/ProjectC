@@ -94,5 +94,26 @@ for (const size of SIZES) {
       expect(box.x + box.width).toBeLessThanOrEqual(size.width);
       expect(box.y + box.height).toBeLessThanOrEqual(size.height);
     });
+
+    test("探す文字の札(長い文字)と、多すぎるときの知らせが、ほかの部品と重ならない", async ({ page }) => {
+      await open(page, `/?strain=${MG}`);
+      await settle(page);
+      await page.getByTestId("search-button").click();
+      await page.getByTestId("search-input").fill("DNAジャイレース");
+      await page.keyboard.press("Escape");
+      await settle(page);
+      await expect(page.getByTestId("search-chip")).toBeVisible();
+      expect(overlaps(await parts(page, [...CONTROLS, "search-clear"]))).toEqual([]);
+      // 遺伝子の視点(「戻る」が長い)でも
+      await open(page, `/?strain=${MG}&gene=b2231`);
+      await settle(page);
+      await page.getByTestId("search-button").click();
+      await page.getByTestId("search-input").fill("b");
+      await expect(page.getByTestId("search-too-many-status")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.getByTestId("search-too-many")).toBeVisible();
+      const withPanel = CONTROLS.filter((c) => c !== "scale-bar" && c !== "build-info");
+      expect(overlaps(await parts(page, [...withPanel, "search-clear", "search-too-many", "gene-panel"]))).toEqual([]);
+    });
   });
 }

@@ -110,3 +110,26 @@ describe("書き方", () => {
     expect(formatDistance(2_000_000)).toBe("2 Mbp");
   });
 });
+
+describe("探す文字の絞り込み(F-08)と、タグとの組み合わせ", () => {
+  const nb = (id: string, start: number): PlacedGene =>
+    ({ ...gene(id, start, start + 5), origin: "neighbor" }) as unknown as PlacedGene;
+  const a = gene("a", 10, 20, ["DNA複製"]);
+  const b = gene("b", 30, 40, ["光合成"]);
+  const c = nb("c", 50);
+  it("探す文字だけ: 当てはまる遺伝子がヒット。周辺の遺伝子もヒットになり、番号にも入る", () => {
+    const search = new Set(["a", "c"]);
+    expect(isHit(b, new Set(), search)).toBe(false);
+    expect(isHit(c, new Set(), search)).toBe(true);
+    expect(ringHits("r", 100, [a, b, c], new Set(), search).hits.map((g) => g.id)).toEqual(["a", "c"]);
+  });
+  it("両方: 両方に当てはまるものだけ(かつ)。番号はその中で振り直す", () => {
+    const search = new Set(["a", "b", "c"]);
+    expect(placedHits([a, b, c], new Set(["DNA複製"]), search).map((g) => g.id)).toEqual(["a"]);
+    expect(ringHits("r", 100, [a, b, c], new Set(["光合成"]), search).hits.map((g) => g.id)).toEqual(["b"]);
+  });
+  it("探す文字がなければ、今までどおり(タグだけ・周辺の遺伝子は数えない)", () => {
+    expect(placedHits([a, b, c], new Set()).map((g) => g.id)).toEqual(["a", "b"]);
+    expect(placedHits([a, b, c], new Set(["DNA複製"]), null).map((g) => g.id)).toEqual(["a"]);
+  });
+});

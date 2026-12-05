@@ -79,6 +79,15 @@ export function searchGenes(genes: Iterable<Gene>, query: string, limit = SEARCH
   return { hits: found.slice(0, limit).map((f) => f.hit), total: found.length };
 }
 
+/** 探す文字に当てはまる遺伝子の id を全部(F-08 の絞り込み。比べ方は searchGenes と同じ)。空の入力は null */
+export function matchIds(genes: Iterable<Gene>, query: string): Set<string> | null {
+  const q = normalize(query);
+  if (q === "") return null;
+  const ids = new Set<string>();
+  for (const g of genes) if (!ids.has(g.id) && rankGene(g, q)) ids.add(g.id);
+  return ids;
+}
+
 /** 候補の行の文字を、合った所とそれ以外に分ける(強調用)。大文字・小文字は区別しない */
 export function splitMatch(text: string, query: string): { text: string; match: boolean }[] {
   const q = normalize(query);

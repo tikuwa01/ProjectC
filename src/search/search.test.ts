@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { realData } from "../model/fixtures.test-util";
 import type { Gene, NeighborGene } from "../model/types";
-import { normalize, RANK, searchGenes, splitMatch } from "./search";
+import { matchIds, normalize, RANK, searchGenes, splitMatch } from "./search";
 
 const { strains, store: genes } = realData();
 /** 株の一覧の順・DNA 分子の順・ゲノム上の順 */
@@ -93,5 +93,14 @@ describe("splitMatch", () => {
       { text: "Z", match: false },
     ]);
     expect(splitMatch("lacZ", "xyz")).toEqual([{ text: "lacZ", match: false }]);
+  });
+});
+
+describe("matchIds(F-08 の絞り込み)", () => {
+  it("20件で打ち切らず、当てはまる id を全部返す。空の入力は null", () => {
+    const many = Array.from({ length: 30 }, (_, i) => neighbor(`yzz${i}`, `bx${i}`));
+    expect(matchIds(all(many), "yzz")!.size).toBe(30);
+    expect(matchIds(all(), "  ")).toBeNull();
+    expect([...matchIds(all(), "lacz")!]).toHaveLength(1);
   });
 });

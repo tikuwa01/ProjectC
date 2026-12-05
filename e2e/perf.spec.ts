@@ -135,9 +135,17 @@ const SCENES = [
     tags: ["光合成"],
   },
   { name: "株の視点(L1、MG1655、表示名はタンパク質名)", url: `/?strain=${MG}`, display: "protein" },
-  { name: "株の視点(L1、MG1655、「探す」で rec を入力中)", url: `/?strain=${MG}`, search: "rec" },
+  { name: "株の視点(L1、MG1655、探す文字 dna で絞り込み中)", url: `/?strain=${MG}`, search: "dna" },
+  { name: "株の視点(L1、MG1655、探す文字 yd で絞り込み中・約140件)", url: `/?strain=${MG}`, search: "yd" },
+  {
+    name: "株の視点(L1、MG1655、探す文字 b を「それでも表示」・約2,400件)",
+    url: `/?strain=${MG}`,
+    search: "b",
+    force: true,
+  },
   { name: "株の視点(L1、遺伝子 1,000件、テスト専用ページ)", url: MANY },
-] as { name: string; url: string; tags?: string[]; display?: string; search?: string }[];
+] as { name: string; url: string; tags?: string[]; display?: string; search?: string; force?: boolean }[];
+// 「それでも表示する」(数千件)は押した人だけの動きなので、目安で失敗にせず記録だけにする(SPEC.md 4章 F-08)
 
 for (const [device, cpu, strict] of [
   ["パソコン", 1, true],
@@ -169,10 +177,16 @@ for (const [device, cpu, strict] of [
         await page.locator(`.display-option[data-mode="${scene.display}"]`).click();
       }
       if (scene.search) {
-        // 名前で探す(F-08)の入力中: 候補だけを描く。周辺の遺伝子を読み終えるまで待つ
+        // 探す文字の絞り込み(F-08): 窓を閉じても残る。周辺の遺伝子を読み終えるまで待つ
         await page.getByTestId("search-button").click();
         await page.getByTestId("search-input").fill(scene.search);
-        await expect(page.getByTestId("search-status")).not.toContainText("読み込み中", { timeout: 15000 });
+        // 多すぎるときは、周辺の遺伝子を読み終えて知らせが出るまで待つ
+        if (scene.force) await expect(page.getByTestId("search-too-many-status")).toBeVisible({ timeout: 15000 });
+        else await expect(page.getByTestId("search-status")).not.toContainText("読み込み中", { timeout: 15000 });
+        // 窓を閉じても、絞り込みは残る
+        await page.keyboard.press("Escape");
+        if (scene.force) await page.getByTestId("search-force-map").click();
+        await expect(page.getByTestId("map")).not.toHaveAttribute("data-animating", /.*/, { timeout: 5000 });
       }
       const labelCount = await page.locator('[data-testid="gene-labels"] li[data-kind="label"]').count();
       const { intervals, draws } = await moveEveryFrame(page);
@@ -183,10 +197,10 @@ for (const [device, cpu, strict] of [
         `なめらかさ: ${scene.name}`,
         `${device}、CPU 1/${cpu}(ラベル ${labelCount})`,
         `コマの間隔 p95 ${ms(interval95)} ms(最大 ${ms(Math.max(...intervals))})、描画 p50 ${ms(pct(draws, 0.5))} / p95 ${ms(draw95)} ms(${draws.length} 回)`,
-        strict ? "間隔 p95 ≤ 17.5 ms、描画 p95 ≤ 8 ms" : "参考(描画 16 ms 以下)",
+        strict && !scene.force ? "間隔 p95 ≤ 17.5 ms、描画 p95 ≤ 8 ms" : "参考(描画 16 ms 以下)",
       ]);
       expect(draws.length).toBeGreaterThan(100);
-      if (strict) {
+      if (strict && !scene.force) {
         expect(interval95).toBeLessThanOrEqual(17.5);
         expect(draw95).toBeLessThanOrEqual(8);
       }
@@ -255,7 +269,7 @@ for (const [device, cpu, strict] of [
     await expect(page.getByTestId("map")).toHaveAttribute("data-camera", /,/);
     await page.getByTestId("search-button").click();
     // 周辺の遺伝子を読み終えるまで待つ(読み込み中の文字が消える)
-    await page.getByTestId("search-input").fill("x");
+    await page.getByTestId("search-input").fill("dnaA");
     await expect(page.getByTestId("search-status")).not.toContainText("読み込み中", { timeout: 15000 });
     await page.evaluate(() => performance.clearMeasures("projectc:search"));
     const queries = [
@@ -278,7 +292,8 @@ for (const [device, cpu, strict] of [
     ];
     for (const q of queries) {
       await page.getByTestId("search-input").fill(q);
-      await expect(page.getByTestId("search-status")).toBeVisible();
+      // 候補の件数か、多すぎるときの知らせ(SPEC.md 4章 F-08)が出るまで
+      await expect(page.locator('[data-testid="search-status"], [data-testid="search-too-many-status"]')).toBeVisible();
     }
     const times = await page.evaluate(() => performance.getEntriesByName("projectc:search").map((e) => e.duration));
     await close();

@@ -192,10 +192,17 @@ test.describe("F-08: 名前で探す", () => {
 const mapSymbols = async (page: Page) => (await labels(page)).flatMap((l) => l.symbols);
 const NUMBERED = /[①-⑳]/;
 
-test.describe("F-08: 入力中は、候補の遺伝子だけを地図に出す", () => {
+test.describe("F-08: 探す文字は、タグと並ぶ残る絞り込み", () => {
   test.use({ reducedMotion: "reduce" });
+  const chip = (page: Page) => page.getByTestId("search-chip");
+  const lacTags = async (page: Page) => {
+    await page.getByTestId("tag-button").click();
+    await page.locator('.tag-chip[data-tag="DNA複製"]').click();
+    await page.getByTestId("tag-close").click();
+    await settle(page);
+  };
 
-  test("lac と打つと、地図は候補(この菌の分)だけ。空にすると元に戻る。地図・URL・注目点は変わらない", async ({
+  test("lac と打つと、地図は当てはまるもの(この菌の分)だけ。空にすると元に戻る。入力中は地図・URL・注目点が変わらない", async ({
     page,
   }) => {
     await open(page, `/?strain=${MG}`);
@@ -203,11 +210,12 @@ test.describe("F-08: 入力中は、候補の遺伝子だけを地図に出す",
     const before = (await mapSymbols(page)).sort();
     const cam = await camera(page);
     await type(page, "lac");
-    // 周辺の遺伝子を読み終えて、候補が出そろうまで待つ
     await expect(page.getByTestId("search-status")).not.toContainText("読み込み中");
     const here = (await rows(page)).filter((r) => /MG1655/.test(r.place)).map((r) => r.symbol);
     expect(here).toEqual(expect.arrayContaining(["lacZ", "lacY", "lacI"]));
     await expect.poll(async () => (await mapSymbols(page)).sort()).toEqual(here.sort());
+    // タグと同じく番号が付く
+    expect((await labels(page)).some((l) => NUMBERED.test(l.text))).toBe(true);
     expect(await camera(page)).toEqual(cam);
     expect(await focus(page)).toBe(`strain:${MG}`);
     await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}$`));
@@ -215,42 +223,107 @@ test.describe("F-08: 入力中は、候補の遺伝子だけを地図に出す",
     await expect.poll(async () => (await mapSymbols(page)).sort()).toEqual(before);
   });
 
-  test("タグで絞り込み中でも候補だけ(番号なし)。Esc で閉じるとタグの表示に戻る", async ({ page }) => {
+  test("dna: Esc で閉じても残り、札が出る。札の文字で開き直せ、× で元に戻る。再読み込みで消える", async ({ page }) => {
     await open(page, `/?strain=${MG}`);
     await settle(page);
-    await page.getByTestId("tag-button").click();
-    await page.locator('.tag-chip[data-tag="DNA複製"]').click();
-    await page.getByTestId("tag-close").click();
-    await settle(page);
-    await expect.poll(async () => (await labels(page)).some((l) => NUMBERED.test(l.text))).toBe(true);
-    const tagged = (await mapSymbols(page)).sort();
-    await type(page, "rec");
-    await expect.poll(async () => (await mapSymbols(page)).includes("recA")).toBe(true);
-    const shown = await labels(page);
-    expect(shown.some((l) => NUMBERED.test(l.text))).toBe(false);
-    expect(shown.flatMap((l) => l.symbols)).not.toContain("dnaA");
+    const before = (await mapSymbols(page)).sort();
+    await type(page, "dna");
+    await expect(page.getByTestId("search-status")).not.toContainText("読み込み中");
+    await expect.poll(async () => (await mapSymbols(page)).includes("dnaA")).toBe(true);
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("search-popup")).toHaveCount(0);
-    await expect.poll(async () => (await mapSymbols(page)).sort()).toEqual(tagged);
-    expect((await labels(page)).some((l) => NUMBERED.test(l.text))).toBe(true);
+    await expect(chip(page)).toBeVisible();
+    await expect(page.getByTestId("search-chip-query")).toHaveText("dna");
+    await settle(page);
+    const kept = await mapSymbols(page);
+    expect(kept).toContain("dnaA");
+    expect(kept).not.toContain("lacZ");
+    // 札の文字を押すと、その文字のまま開く
+    await page.getByTestId("search-button").click();
+    await expect(input(page)).toHaveValue("dna");
+    await page.keyboard.press("Escape");
+    // × で解除
+    await page.getByTestId("search-clear").click();
+    await expect(chip(page)).toHaveCount(0);
+    await settle(page);
+    await expect.poll(async () => (await mapSymbols(page)).sort()).toEqual(before);
+    // 再読み込みで消える(URL に入れない)
+    await type(page, "dna");
+    await page.keyboard.press("Escape");
+    await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}$`));
+    await page.reload();
+    await settle(page);
+    await expect(chip(page)).toHaveCount(0);
   });
 
-  test("周辺の遺伝子の候補(recR)は、株の視点でも灰色の名前で出る", async ({ page }) => {
+  test("タグ「DNA複製」と gyr: 両方に当てはまるもの(gyrA)だけ。タグの外の候補(gyrB)には印", async ({ page }) => {
+    await open(page, `/?strain=${MG}`);
+    await settle(page);
+    await lacTags(page);
+    expect(await mapSymbols(page)).toEqual(expect.arrayContaining(["dnaA", "gyrA"]));
+    await type(page, "gyr");
+    await expect(page.getByTestId("search-status")).not.toContainText("読み込み中");
+    await expect.poll(() => mapSymbols(page)).toEqual(["gyrA"]);
+    // 番号は残ったヒットの中で振り直す(①だけ)
+    expect((await labels(page)).map((l) => l.text)).toEqual([expect.stringMatching(/^① /)]);
+    // 周辺の遺伝子の gyrB はタグを持たないので、候補の行に「タグの外」
+    const gyrB = options(page).filter({ has: page.locator(".search-symbol", { hasText: /^gyrB$/ }) });
+    await expect(gyrB.first().getByTestId("search-outside")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(chip(page)).toBeVisible();
+    await expect(page.getByTestId("tag-button")).toContainText("ヒット");
+  });
+
+  test("候補を選んで寄っても残る。「戻る」・次の菌でも残り、当てはまらない株では「該当なし」", async ({ page }) => {
+    await open(page, `/?strain=${MG}`);
+    await settle(page);
+    await type(page, "lac");
+    await expect(page.getByTestId("search-status")).not.toContainText("読み込み中");
+    await pick(page, "lacZ");
+    await expect.poll(() => focus(page)).toMatch(/^gene:/);
+    await expect(chip(page)).toBeVisible();
+    await page.getByTestId("back").click();
+    await expect.poll(() => focus(page)).toBe(`strain:${MG}`);
+    await expect(chip(page)).toBeVisible();
+    await page.getByTestId("strain-next").click();
+    await expect.poll(() => focus(page)).toMatch(/^strain:synechocystis/);
+    await expect(page.getByTestId("map-message")).toContainText("該当なし");
+    await expect(chip(page)).toBeVisible();
+  });
+
+  test("b(200件超): 地図に出さず、知らせと「それでも表示する」。閉じても知らせは残り、押すと全部出る", async ({
+    page,
+  }) => {
+    await open(page, `/?strain=${MG}`);
+    await settle(page);
+    await type(page, "b");
+    // 多すぎるときは、状態の行の代わりに知らせが出る(周辺の遺伝子を読み終えてから)
+    await expect(page.getByTestId("search-too-many-status")).toContainText("多すぎて表示できません");
+    await expect.poll(async () => (await labels(page)).length).toBe(0);
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("search-too-many")).toBeVisible();
+    await expect(page.getByTestId("search-chip")).toContainText("b");
+    await page.getByTestId("search-force-map").click();
+    await expect(page.getByTestId("search-too-many")).toHaveCount(0);
+    await expect.poll(async () => (await labels(page)).length).toBeGreaterThan(0);
+    // 文字を変えると、また判定し直す
+    await page.getByTestId("search-button").click();
+    await input(page).fill("s");
+    await expect(page.getByTestId("search-too-many-status")).toBeVisible();
+  });
+
+  test("周辺の遺伝子(recR)は、株の視点でも灰色の名前で出る。ほかの菌だけのとき(psbA)は「この菌 0 件」", async ({
+    page,
+  }) => {
     await open(page, `/?strain=${MG}`);
     await settle(page);
     await type(page, "recR");
     await expect
       .poll(async () => (await labels(page)).find((l) => l.symbols.includes("recR"))?.origin)
       .toBe("neighbor");
-  });
-
-  test("ほかの菌の候補だけのとき(sll)、「この菌 0 件」と出て、地図に遺伝子は出ない", async ({ page }) => {
-    await open(page, `/?strain=${MG}`);
-    await settle(page);
     const cam = await camera(page);
-    await type(page, "sll");
+    await input(page).fill("psbA");
     await expect(page.getByTestId("search-status")).toContainText("この菌 0 件");
-    await expect.poll(async () => (await labels(page)).length).toBe(0);
     expect(await camera(page)).toEqual(cam);
   });
 
