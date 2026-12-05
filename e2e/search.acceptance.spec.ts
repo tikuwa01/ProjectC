@@ -35,6 +35,19 @@ async function pick(page: Page, sym: string, place?: RegExp) {
 test.describe("F-08: 名前で探す", () => {
   test.use({ reducedMotion: "reduce" });
 
+  test("1文字ずつ打っても、前の文字が消えない(2026-12-05 のバグ: 1文字ごとに全部選び直していた)", async ({ page }) => {
+    await open(page, `/?strain=${MG}`);
+    await settle(page);
+    await button(page).click();
+    await input(page).pressSequentially("dna", { delay: 80 });
+    await expect(input(page)).toHaveValue("dna");
+    // 閉じて札から開き直すと、文字が選ばれた状態になり、打てば置き換わる(開いたときだけ選ぶ)
+    await page.keyboard.press("Escape");
+    await page.getByTestId("search-button").click();
+    await input(page).pressSequentially("gyr", { delay: 80 });
+    await expect(input(page)).toHaveValue("gyr");
+  });
+
   test("一覧から: 小文字の lacz で lacZ が先頭に出て、選ぶとフォーカス。「戻る」で一覧へ", async ({ page }) => {
     await open(page);
     await settle(page);

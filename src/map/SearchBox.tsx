@@ -103,16 +103,20 @@ export function SearchBox({
   const result = useMemo(() => run(query), [query, version, run]);
 
   // 開いたら入力欄へ。外を押したら閉じる
+  // 開いたときだけ、入力欄に移って文字を選ぶ。onOpenChange は描き直しのたびに新しくなるので、
+  // 依存に入れると1文字ごとに選び直して、次の1文字で置き換わってしまう(2026-12-05 のバグ)
+  const onOpenChangeRef = useRef(onOpenChange);
+  onOpenChangeRef.current = onOpenChange;
   useEffect(() => {
     if (!open) return;
     inputRef.current?.focus();
     inputRef.current?.select();
     const onDown = (e: PointerEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) onOpenChange(false);
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) onOpenChangeRef.current(false);
     };
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);
-  }, [open, onOpenChange]);
+  }, [open]);
 
   // 選んでいる候補を地図でも目立たせる(窓が開いている間だけ)
   const activeId =
