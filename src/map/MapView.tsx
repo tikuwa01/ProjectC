@@ -26,7 +26,8 @@ import { ringOnScreen } from "./semantic";
 import type { DrawnLabel } from "./drawGenes";
 import { drawScene, type SceneInfo } from "./drawScene";
 import { GenePanel, panelInsets } from "./GenePanel";
-import { TagFilter } from "./TagFilter";
+import { TAG_PANEL_ID, TagFilter } from "./TagFilter";
+import { insetsAvoiding, tooSmallWithPanel } from "./tagPanelInsets";
 import { bacteriumAt, labelAt } from "./hitTest";
 import { bpPerPx } from "./scaleBar";
 
@@ -363,6 +364,17 @@ export function MapView({ bacteria, strains, genes }: Props) {
       animateTo(viewFor(next));
       schedule();
     };
+    /** 開いているタグの一覧が、地図(キャンバス)を覆う分 */
+    const tagPanelInsets = () => {
+      const panel = tagPanelRef.current.open ? document.getElementById(TAG_PANEL_ID) : null;
+      if (!panel) return {};
+      const p = panel.getBoundingClientRect();
+      const c = canvas.getBoundingClientRect();
+      return insetsAvoiding(
+        { left: p.left - c.left, top: p.top - c.top, right: p.right - c.left, bottom: p.bottom - c.top },
+        size,
+      );
+    };
     /** その株の、絞り込みのヒット(位置のある遺伝子)。DNA 分子ごと */
     const strainHitsByRing = (strainId: string) =>
       (bacteriumOf(strainId)?.rings ?? [])
@@ -381,21 +393,28 @@ export function MapView({ bacteria, strains, genes }: Props) {
       const b = bacteriumOf(focus.strainId);
       if (!b) return;
       if (filter.size === 0) {
-        if (focus.kind === "strain") animateTo(viewForStrain(b, size));
+        if (focus.kind === "strain") animateTo(viewForStrain(b, size, tagPanelInsets()));
         return;
       }
       const byRing = strainHitsByRing(focus.strainId);
       if (byRing.length === 0) return show({ x: size.width / 2, y: 96 }, NO_HITS_MESSAGE);
       if (focus.kind !== "strain") return;
+      // 開いているタグの一覧に隠れない範囲に収める(F-05 の修正)。狭すぎるときは一覧を閉じて画面全体を使う
+      let insets = tagPanelInsets();
+      if (tooSmallWithPanel(insets, size)) {
+        tagPanelRef.current.close();
+        insets = {};
+      }
       const only = byRing.length === 1 ? byRing[0]! : null;
       const cam = only
         ? viewForHits(
             only.ring,
             only.hits.map((g) => g.position),
             size,
+            insets,
           )
         : null;
-      animateTo(cam ?? viewForStrain(b, size));
+      animateTo(cam ?? viewForStrain(b, size, insets));
     };
     /** 詳細パネルの ×: 閉じるだけ。カメラも URL も変えない(DESIGN.md 4.3) */
     closePanelRef.current = () => {

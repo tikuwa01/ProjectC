@@ -193,8 +193,9 @@ body,
   top: calc(106px + env(safe-area-inset-top));
   left: calc(10px + env(safe-area-inset-left));
   box-sizing: border-box;
-  width: 300px;
-  max-height: calc(100dvh - 130px);
+  /* 画面に対する上限(F-05 の修正): 幅は 300px と画面の幅の 40% の小さい方 */
+  width: min(300px, 40vw);
+  max-height: calc(100dvh - 116px - env(safe-area-inset-top));
   overflow-y: auto;
   padding: 10px 12px 12px;
   border: 1px solid #d1d5db;
@@ -271,15 +272,22 @@ body,
   font-weight: 400;
 }
 
-/* スマートフォン: 下から出るシート(詳細パネルより上に重ねる) */
-@media (max-width: 767px) {
+/* 幅 768px 未満の横向き(小さいスマートフォン横): 左の小窓のまま、幅だけ少し広く許す */
+@media (max-width: 767px) and (orientation: landscape) {
+  .tag-panel {
+    width: min(300px, 45vw);
+  }
+}
+
+/* 縦長のスマートフォン: 下から出るシート(詳細パネルより上に重ねる。高さは詳細パネルと同じ上限) */
+@media (max-width: 767px) and (orientation: portrait) {
   .tag-panel {
     top: auto;
     right: 0;
     bottom: 0;
     left: 0;
     width: auto;
-    max-height: 50dvh;
+    max-height: min(45dvh, 360px);
     padding-bottom: calc(12px + env(safe-area-inset-bottom));
     border-radius: 12px 12px 0 0;
   }

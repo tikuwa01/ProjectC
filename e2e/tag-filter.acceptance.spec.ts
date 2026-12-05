@@ -3,6 +3,7 @@
 // あわせて、絞り込み中でも F-01〜F-04 と菌から菌へ(Q-14)が成り立つことを、2株で確かめる。
 // パソコン、スマートフォン縦、スマートフォン横の3通りで流す(playwright.config.ts)。
 
+import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { bodyCenter, camera, focus, labels, MG, open, press, settle, waitLabel } from "./helpers.js";
 
@@ -71,12 +72,13 @@ test.describe("F-05: 役割タグで絞り込む(動きを減らす設定)", () 
     expect(await focus(page)).toBe(`strain:${MG}`);
     await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}$`));
 
-    // 解除すると元に戻る(株の視点へ)
+    // 解除すると元に戻る(株の視点へ。一覧が開いているので、一覧に隠れない範囲の株の視点)
     await tagButton(page).click();
     await page.getByTestId("tag-clear").click();
     await page.getByTestId("tag-close").click();
     await settle(page);
-    expect(Math.abs((await camera(page)).k / before.k - 1)).toBeLessThan(0.01);
+    expect((await camera(page)).k).toBeLessThanOrEqual(before.k * 1.01);
+    expect((await camera(page)).k).toBeGreaterThan(before.k * 0.4);
     expect(await labelTexts(page, MG_CHR)).not.toContain("① lacY");
     await expect(tagButton(page)).toHaveText("タグ");
     expect(errors).toEqual([]);
@@ -179,5 +181,120 @@ test.describe("F-05: 役割タグで絞り込む(動きを減らす設定)", () 
     await settle(page);
     await toStrain(page, MG);
     await expect(tagButton(page)).toHaveText("タグ 1・ヒット 3");
+  });
+});
+
+/** DNA 分子の id → 長さ(data/strains.json) */
+const LENGTH = new Map(
+  (
+    JSON.parse(readFileSync("data/strains.json", "utf8")).strains as {
+      replicons: { id: string; length: number | null }[];
+    }[]
+  ).flatMap((st) => st.replicons.map((r) => [r.id, r.length ?? 0] as const)),
+);
+
+/** 株の環(画面上の中心と半径)。DNA 分子の id → 環 */
+async function ringsOf(page: Page, strain: string) {
+  const list = await page
+    .locator(`li[data-strain="${strain}"]`)
+    .evaluate((li: HTMLElement) => (li.dataset.rings ?? "").split(";").map((p) => p.split(",")));
+  return new Map(list.map(([id, x, y, r]) => [id!, { cx: Number(x), cy: Number(y), r: Number(r) }]));
+}
+
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/**
+ * ヒット(番号つきのラベル)の名前の箱と目盛りの位置が、すべて画面の中にあり、タグの一覧と重ならないか。
+ * 合わないものを文字で返す(空なら合格)
+ */
+async function hiddenHits(page: Page, strain: string): Promise<string[]> {
+  const vp = page.viewportSize()!;
+  const panelBox = (await panel(page).count()) ? await panel(page).boundingBox() : null;
+  const p = panelBox ? { x: panelBox.x, y: panelBox.y, w: panelBox.width, h: panelBox.height } : null;
+  const rings = await ringsOf(page, strain);
+  const problems: string[] = [];
+  const hits = (await labels(page)).filter((l) => l.replicon.startsWith(`${strain}:`) && /^[①-⑳]/.test(l.text));
+  if (hits.length === 0) problems.push("ヒットのラベルがない");
+  for (const l of hits) {
+    const box = { x: l.box.x, y: l.box.y, w: l.box.w, h: l.box.h };
+    const ring = rings.get(l.replicon)!;
+    const len = LENGTH.get(l.replicon)!;
+    const ticks = l.starts.map((start) => {
+      const a = ((start - 1) / len) * 2 * Math.PI;
+      return { x: ring.cx + ring.r * Math.sin(a), y: ring.cy - ring.r * Math.cos(a), w: 1, h: 1 };
+    });
+    for (const [what, b] of [["名前", box] as const, ...ticks.map((t) => ["目盛り", t] as const)]) {
+      if (b.x < 0 || b.y < 0 || b.x + b.w > vp.width || b.y + b.h > vp.height)
+        problems.push(`${l.text} の${what}が画面の外`);
+      if (p && overlaps(b, p)) problems.push(`${l.text} の${what}がタグの一覧に隠れる`);
+    }
+  }
+  return problems;
+}
+
+/** 画面の大きさはテストで決めるので、パソコンの設定だけで流す */
+function desktopOnly() {
+  test.skip(test.info().project.name !== "desktop", "大きさを指定するので、パソコンの設定だけで流す");
+}
+
+/** 小さい窓・スマートフォン縦横・縦に細長い窓(SPEC.md 5章 F-05「小さい窓でもヒットがタグの一覧に隠れない」) */
+const SIZES = [
+  { name: "パソコンの小さい窓", width: 800, height: 445 },
+  { name: "スマートフォン縦", width: 412, height: 839 },
+  { name: "スマートフォン横", width: 812, height: 375 },
+  { name: "小さいスマートフォン横", width: 667, height: 375 },
+  { name: "縦に細長い窓", width: 500, height: 900 },
+];
+const CASES = [
+  { strain: MG, tag: "DNA複製" },
+  { strain: MG, tag: "ラクトース分解" },
+  { strain: SYN, tag: "光合成" },
+  { strain: SYN, tag: "DNA修復" },
+];
+
+for (const size of SIZES) {
+  test.describe(`F-05: 小さい窓でもヒットがタグの一覧に隠れない(${size.name} ${size.width}×${size.height})`, () => {
+    test.use({ reducedMotion: "reduce", viewport: { width: size.width, height: size.height } });
+    test.beforeEach(desktopOnly);
+
+    for (const c of CASES) {
+      test(`${c.strain === MG ? "MG1655" : "PCC 6803"}「${c.tag}」を、一覧を開いたまま選ぶ`, async ({ page }) => {
+        const { errors } = await open(page, `/?strain=${c.strain}`);
+        await settle(page);
+        await tagButton(page).click();
+        await expect(panel(page)).toBeVisible();
+        // 一覧を開いただけでは、カメラは動かない
+        const before = await camera(page);
+        await settle(page);
+        expect(await camera(page)).toEqual(before);
+        await chip(page, c.tag).click();
+        await settle(page);
+        await expect(panel(page)).toBeVisible();
+        expect(await hiddenHits(page, c.strain)).toEqual([]);
+        expect(errors).toEqual([]);
+      });
+    }
+  });
+}
+
+test.describe("F-05: とても小さい縦長の窓(400×420)では、タグを選ぶと一覧を閉じる", () => {
+  test.use({ reducedMotion: "reduce", viewport: { width: 400, height: 420 } });
+  test.beforeEach(desktopOnly);
+
+  test("選ぶと一覧が閉じ、ヒットが画面の中に収まる", async ({ page }) => {
+    await open(page, `/?strain=${MG}`);
+    await settle(page);
+    await tagButton(page).click();
+    await chip(page, "DNA複製").click();
+    await expect(panel(page)).toHaveCount(0);
+    await settle(page);
+    await expect(tagButton(page)).toHaveText("タグ 1・ヒット 3");
+    expect(await hiddenHits(page, MG)).toEqual([]);
   });
 });

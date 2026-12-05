@@ -40,24 +40,33 @@ export function strainPadding(viewport: Viewport): number {
   return Math.min(VIEW.strainPaddingMax, Math.max(VIEW.strainPaddingMin, p));
 }
 
-/** 株の視点: 環とラベルの余白が画面に収まる */
-export function viewForStrain(b: BacteriumLayout, viewport: Viewport): Camera {
-  return fitBounds(ringsBounds(b.rings), viewport, strainPadding(viewport));
-}
-
-/** 画面のうち、詳細パネルなどが覆う分(px)。遺伝子は残りの部分の中心に置く */
+/**
+ * 画面のうち、詳細パネル(右・下)やタグの一覧(左・下)が覆う分(px)。
+ * 寄るときは、残りの部分(見える範囲)に収める。書いていない辺は 0
+ */
 export interface Insets {
-  right: number;
-  bottom: number;
+  left?: number;
+  top?: number;
+  right?: number;
+  bottom?: number;
 }
 
-export const NO_INSETS: Insets = { right: 0, bottom: 0 };
+export const NO_INSETS: Insets = {};
 
-/** 覆われていない部分の大きさと中心 */
-function freeArea(viewport: Viewport, insets: Insets) {
-  const width = Math.max(1, viewport.width - insets.right);
-  const height = Math.max(1, viewport.height - insets.bottom);
-  return { width, height, cx: width / 2, cy: height / 2 };
+/** 覆われていない部分(見える範囲)の左上・大きさ・中心 */
+export function freeArea(viewport: Viewport, insets: Insets) {
+  const left = insets.left ?? 0;
+  const top = insets.top ?? 0;
+  const width = Math.max(1, viewport.width - left - (insets.right ?? 0));
+  const height = Math.max(1, viewport.height - top - (insets.bottom ?? 0));
+  return { left, top, width, height, cx: left + width / 2, cy: top + height / 2 };
+}
+
+/** 株の視点: 環とラベルの余白が、見える範囲に収まる(余白は見える範囲の短い辺から決める) */
+export function viewForStrain(b: BacteriumLayout, viewport: Viewport, insets: Insets = NO_INSETS): Camera {
+  const area = freeArea(viewport, insets);
+  const cam = fitBounds(ringsBounds(b.rings), area, strainPadding(area));
+  return { k: cam.k, x: cam.x + area.left, y: cam.y + area.top };
 }
 
 /** 角度 midAngle を画面(覆われていない部分)の中心に置き、角度 arcAngle の弧が短い辺に収まる倍率 */
@@ -139,9 +148,14 @@ export const HITS_VIEW = {
  * ヒットが1個なら遺伝子の視点と同じ。弧が大きすぎるときと、ヒットがないときは null(呼ぶ側で株の視点にする)。
  * hits は並び順(start の順)。
  */
-export function viewForHits(ring: RingLayout, hits: readonly Position[], viewport: Viewport): Camera | null {
+export function viewForHits(
+  ring: RingLayout,
+  hits: readonly Position[],
+  viewport: Viewport,
+  insets: Insets = NO_INSETS,
+): Camera | null {
   if (hits.length === 0) return null;
-  if (hits.length === 1) return viewForGene(ring, hits[0]!, viewport);
+  if (hits.length === 1) return viewForGene(ring, hits[0]!, viewport, insets);
   const proj = projectionFor(ring);
   const arcs = hits.map((h) => proj.arcOf(h));
   // いちばん長い間(前の終わり → 次の始まり)を探す。最後 → 最初は原点をまたぐ間
@@ -160,5 +174,5 @@ export function viewForHits(ring: RingLayout, hits: readonly Position[], viewpor
   const arc = Math.max(0, TAU - longest);
   if (arc > HITS_VIEW.maxArc) return null;
   const padded = Math.max(arc * (1 + HITS_VIEW.arcPaddingRatio * 2), proj.angleForBp(VIEW.geneWindowMinBp));
-  return viewForArc(ring, (start + arc / 2) % TAU, padded, viewport, NO_INSETS);
+  return viewForArc(ring, (start + arc / 2) % TAU, padded, viewport, insets);
 }

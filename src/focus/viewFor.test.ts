@@ -6,6 +6,7 @@ import { FICT_CHR, FICT_P1, fictionalData, MG_CHR, realData } from "../model/fix
 import {
   geneWindowBp,
   HITS_VIEW,
+  type Insets,
   ringsBounds,
   strainPadding,
   viewForGene,
@@ -196,5 +197,45 @@ describe("ヒットに合わせる視点(F-05、DESIGN.md 4.6.5)", () => {
     const cam = viewForHits(ring, [pos(5000, 5100), pos(5200, 5300)], DESKTOP)!;
     const gene = viewForGene(ring, pos(5000, 5100), DESKTOP);
     expect(cam.k).toBeLessThanOrEqual(gene.k * 1.0001);
+  });
+});
+
+describe("見える範囲(タグの一覧を避ける。F-05 の修正)", () => {
+  const SIZES = [
+    { vp: { width: 800, height: 445 }, insets: { left: 318 } },
+    { vp: { width: 412, height: 839 }, insets: { bottom: 368 } },
+    { vp: { width: 812, height: 375 }, insets: { left: 318 } },
+    { vp: { width: 667, height: 375 }, insets: { left: 318 } },
+    { vp: { width: 500, height: 900 }, insets: { bottom: 368 } },
+  ];
+  const inside = (p: { x: number; y: number }, vp: { width: number; height: number }, ins: Insets) =>
+    p.x >= (ins.left ?? 0) &&
+    p.x <= vp.width - (ins.right ?? 0) &&
+    p.y >= (ins.top ?? 0) &&
+    p.y <= vp.height - (ins.bottom ?? 0);
+
+  for (const { vp, insets } of SIZES) {
+    it(`株の視点の環すべてが見える範囲に入る(${vp.width}×${vp.height})`, () => {
+      for (const b of [mg, fb]) {
+        const cam = viewForStrain(b, vp, insets);
+        const box = ringsBounds(b.rings);
+        expect(inside(worldToScreen(cam, { x: box.x, y: box.y }), vp, insets)).toBe(true);
+        expect(inside(worldToScreen(cam, { x: box.x + box.width, y: box.y + box.height }), vp, insets)).toBe(true);
+      }
+    });
+
+    it(`ヒットの視点のヒットが見える範囲に入る(${vp.width}×${vp.height})`, () => {
+      const ring = ringOf(mg, MG_CHR);
+      const hits = [100_000, 200_000, 300_000].map((s) => ({ start: s, end: s + 1000, strand: "+" as const }));
+      const cam = viewForHits(ring, hits, vp, insets)!;
+      for (const h of hits) {
+        const p = worldToScreen(cam, angleToPoint(ring.cx, ring.cy, ring.r, spanArc(h, ring.length!).mid));
+        expect(inside(p, vp, insets)).toBe(true);
+      }
+    });
+  }
+
+  it("覆う分がなければ、今までと同じ", () => {
+    expect(viewForStrain(mg, DESKTOP, {})).toEqual(viewForStrain(mg, DESKTOP));
   });
 });

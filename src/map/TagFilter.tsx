@@ -3,6 +3,9 @@
 
 import type { TagCount } from "../filter/tagFilter";
 
+/** タグの一覧の要素の id(地図が、一覧の覆う分を測るため) */
+export const TAG_PANEL_ID = "tag-panel";
+
 interface Props {
   /** 今見ている株のタグと件数(選んでいてこの株にないタグは件数 0) */
   tags: TagCount[];
@@ -29,13 +32,13 @@ export function TagFilter({ tags, selected, hitCount, open, onOpenChange, onChan
         className={`tag-button${active ? " tag-button-active" : ""}`}
         data-testid="tag-button"
         aria-expanded={open}
-        aria-controls="tag-panel"
+        aria-controls={TAG_PANEL_ID}
         onClick={() => onOpenChange(!open)}
       >
         {active ? `タグ ${selected.size}・ヒット ${hitCount}` : "タグ"}
       </button>
       {open && (
-        <section id="tag-panel" className="tag-panel" data-testid="tag-panel" aria-label="役割タグで絞り込む">
+        <section id={TAG_PANEL_ID} className="tag-panel" data-testid="tag-panel" aria-label="役割タグで絞り込む">
           <div className="tag-panel-head">
             <span className="tag-panel-count" data-testid="tag-hit-count" aria-live="polite">
               {active ? `ヒット ${hitCount} 個` : "タグを選ぶと絞り込みます(どれかを持つ遺伝子)"}
