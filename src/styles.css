@@ -624,12 +624,14 @@ body,
   box-sizing: border-box;
   border: 1px solid #d1d5db;
   border-radius: 12px;
-  background: #fff;
+  /* 地図が少し透けて見える(不透明度 85%。ぼかしは使わない。2026-12-05 ユーザー) */
+  background: rgba(255, 255, 255, 0.85);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
 }
 
 .search-input {
   width: 100%;
+  background: #fff;
   box-sizing: border-box;
   min-height: 40px;
   padding: 8px 12px;
