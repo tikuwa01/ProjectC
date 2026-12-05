@@ -1,0 +1,92 @@
+// 保存先(Supabase)のアクセスルールを、本物のプロジェクトに対して確かめる(docs/DESIGN.md 5.1、P3 タスク5)。
+// 使い方: npm run test:rls   (.env の VITE_SUPABASE_URL と VITE_SUPABASE_PUBLISHABLE_KEY を使う)
+// 公開用のキー(だれでも持てるキー)で、読めること・隠した行が見えないこと・書けないことを確かめる。
+// 書く試みは、どれも失敗するはずのもの。万一成功したら、その行を消せないので報告して止まる。
+
+import { existsSync } from "node:fs";
+
+if (existsSync(".env")) process.loadEnvFile(".env");
+const url = (process.env.VITE_SUPABASE_URL ?? "").replace(/\/rest\/v1\/?$/, "");
+const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "";
+if (!url || !key.startsWith("sb_publishable_")) {
+  console.error("VITE_SUPABASE_URL と公開用のキー(sb_publishable_…)を .env に入れてください");
+  process.exit(1);
+}
+
+const headers = { apikey: key, "Content-Type": "application/json", Prefer: "return=representation" };
+const rest = (path: string, init: RequestInit = {}) =>
+  fetch(`${url}/rest/v1/${path}`, { ...init, headers: { ...headers, ...(init.headers ?? {}) } });
+
+interface Result {
+  name: string;
+  ok: boolean;
+  detail: string;
+}
+const results: Result[] = [];
+const record = (name: string, ok: boolean, detail: string) => results.push({ name, ok, detail });
+
+/** 書く試み: 拒否(401・403)なら合格。成功(2xx)なら不合格 */
+async function mustRefuse(name: string, path: string, init: RequestInit) {
+  const res = await rest(path, init);
+  const body = await res.text();
+  record(name, res.status === 401 || res.status === 403, `${res.status} ${body.slice(0, 120)}`);
+}
+
+const ROW = {
+  strain_id: "ecoli-k12-mg1655",
+  replicon_id: "ecoli-k12-mg1655:chr",
+  symbol: "rlsTest",
+  role_tags: ["輸送"],
+};
+
+async function main() {
+  // 1. 読める
+  for (const table of ["visitor_genes", "replicons", "gene_annotations", "gene_annotation_fields"]) {
+    const res = await rest(`${table}?select=*&limit=1`);
+    record(`${table} を読める`, res.status === 200, `${res.status}`);
+  }
+  // 2. 隠した行は見えない
+  const hidden = await rest("visitor_genes?select=id&hidden=eq.true");
+  const hiddenRows = hidden.status === 200 ? ((await hidden.json()) as unknown[]) : null;
+  record("隠した行(hidden = true)は見えない", hiddenRows !== null && hiddenRows.length === 0, `${hidden.status}`);
+  // 3. 書けない(追加・編集・削除)
+  await mustRefuse("visitor_genes に追加できない", "visitor_genes", { method: "POST", body: JSON.stringify(ROW) });
+  await mustRefuse("visitor_genes を隠す印ごと追加できない", "visitor_genes", {
+    method: "POST",
+    body: JSON.stringify({ ...ROW, hidden: false, id: "00000000-0000-4000-8000-000000000000" }),
+  });
+  await mustRefuse("visitor_genes を編集できない", "visitor_genes?symbol=neq.__none__", {
+    method: "PATCH",
+    body: JSON.stringify({ hidden: true }),
+  });
+  await mustRefuse("visitor_genes を削除できない", "visitor_genes?symbol=neq.__none__", { method: "DELETE" });
+  await mustRefuse("replicons を変えられない", "replicons?strain_id=neq.__none__", {
+    method: "PATCH",
+    body: JSON.stringify({ length: 1 }),
+  });
+  await mustRefuse("gene_annotations に追加できない", "gene_annotations", {
+    method: "POST",
+    body: JSON.stringify({
+      strain_id: "ecoli-k12-mg1655",
+      locus_tag: "b0001",
+      replicon_id: "ecoli-k12-mg1655:chr",
+      batch_id: "rls",
+    }),
+  });
+  await mustRefuse("gene_annotation_fields を削除できない", "gene_annotation_fields?field=neq.__none__", {
+    method: "DELETE",
+  });
+
+  for (const r of results) console.log(`${r.ok ? "○" : "×"} ${r.name}(${r.detail})`);
+  const failed = results.filter((r) => !r.ok);
+  console.log(failed.length === 0 ? "すべて合格" : `不合格 ${failed.length} 件`);
+  return failed.length === 0 ? 0 : 1;
+}
+
+main().then(
+  (code) => process.exit(code),
+  (e: unknown) => {
+    console.error(e instanceof Error ? e.message : e);
+    process.exit(1);
+  },
+);

@@ -49,6 +49,8 @@ export const L1_STYLE = {
 const COLORS = {
   tickInitial: "#2563eb",
   tickNeighbor: "#9ca3af",
+  /** 訪問者の追加(F-09。初期データと見分ける。DESIGN.md 2.5) */
+  tickVisitor: "#d97706",
   /** 注目している遺伝子(L2) */
   tickFocus: "#1e3a8a",
   labelFocus: "#1e3a8a",
@@ -200,7 +202,13 @@ function drawTicks(
     const r0 = g.position.strand === "+" ? rPx : rPx - h;
     const r1 = r0 + h;
     const focused = g.id === focusGeneId;
-    ctx.fillStyle = focused ? COLORS.tickFocus : g.origin === "neighbor" ? COLORS.tickNeighbor : COLORS.tickInitial;
+    ctx.fillStyle = focused
+      ? COLORS.tickFocus
+      : g.origin === "neighbor"
+        ? COLORS.tickNeighbor
+        : g.origin === "visitor"
+          ? COLORS.tickVisitor
+          : COLORS.tickInitial;
     ctx.strokeStyle = ctx.fillStyle;
     if (arcPx < tickMinWidth) {
       // 実寸が最小幅より小さい: 中心に最小幅の短い線

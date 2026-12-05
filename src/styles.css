@@ -916,3 +916,53 @@ body,
     12px system-ui,
     sans-serif;
 }
+
+/* 訪問者の追加(F-09。地図の目盛りと同じ琥珀色で、初期データと見分ける) */
+.gene-panel-badge-visitor {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* 全遺伝子の詳細(SPEC.md 7章)。自動で集めたものは灰色の札 */
+.gene-panel-badge-auto {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.gene-panel-annotation .gene-panel-chips {
+  margin-top: 8px;
+}
+
+.gene-panel-summary {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.gene-panel-auto-note,
+.gene-panel-sources {
+  margin: 4px 0 0;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.gene-panel-original {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #374151;
+}
+
+.gene-panel-original summary {
+  cursor: pointer;
+  color: #1d4ed8;
+}
+
+/* 訪問者の追加を読めなかったとき(右下のビルド情報のすぐ上。押せない) */
+.visitor-status {
+  position: fixed;
+  right: 8px;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  font-size: 11px;
+  color: #92400e;
+  pointer-events: none;
+}

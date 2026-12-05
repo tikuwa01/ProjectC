@@ -261,4 +261,18 @@ Claude が報告したコミット番号と同じなら、最新の版を見て�
 9. スマートフォン縦・横で、0段目が増えても「‹ 一覧」「探す」「タグ」「名前:」「‹ 前の菌」「次の菌 ›」・探す窓・タグの一覧・知らせが重ならず押しやすい。地図が狭くなりすぎない。
 10. 切り替えや強調中のパン・ズームが重くならない。
 
+**保存先と訪問者の遺伝子(F-09 前半。P3 タスク5)**
+準備(ユーザー、1回だけ):
+- Supabase の管理画面 → SQL Editor で、`supabase/migrations/20261205000000_task5_tables.sql` の中身を貼って Run。
+- Cloudflare の管理画面 → Workers & Pages → このプロジェクト → Settings → Build → Variables and secrets(ビルドの環境変数)に、`VITE_SUPABASE_URL`(`https://<id>.supabase.co`)と `VITE_SUPABASE_PUBLISHABLE_KEY`(`sb_publishable_…`)を足す。秘密のキーは入れない。足したあとは、もう一度 push するか、管理画面から再ビルドする。
+- 試しの1行: Supabase の Table Editor → visitor_genes → Insert row で、strain_id `ecoli-k12-mg1655`、replicon_id `ecoli-k12-mg1655:chr`、symbol `testA`、role_tags `{輸送}`、pos_start `1200000`、pos_end `1201500`、strand `+` を入れて保存。
+
+確かめること(パソコン、スマートフォン縦・横で):
+1. MG1655 の株の視点に `testA` が出る。目盛りは琥珀色(初期データの青と違う)。
+2. `testA` を押すと、詳細パネルに「訪問者の追加・未確認」の札と追加日時。URL は `gene=<長い id>`。その URL を開き直しても寄る。
+3. 「探す」で `testA` が見つかる。タグ「輸送」の件数に入る。遺伝子強調モードでも大きく見える。
+4. Table Editor で、その行の hidden を true にして再読み込み: `testA` が消える(だれにも見えない)。確かめたら、その行は消してよい。
+5. 灰色の遺伝子(例 `thrA`)を押すと、パネルに「詳細はまだありません」(全遺伝子の詳細はタスク5.5 で入る)。
+6. 機内モードなどで通信を切って開くと、地図は出て、右下に小さく「訪問者の追加を読めませんでした」(数秒あと)。
+
 結果は「OK」か、問題があれば機種・ブラウザと、どの番号で何が起きたかを Claude に伝える。

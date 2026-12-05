@@ -43,8 +43,10 @@
 ## 作業中
 - P3 タスク5(保存先の準備と訪問者の遺伝子の表示、F-09 前半)。計画を承認(2026-12-05)。
   - 済み: 文書を先に直した(SPEC.md 6章 Q-02 の決定・本番の公開先、7章 全遺伝子の詳細の方針、9章 タスク5.5、10章 Q-02 を閉じ Q-21〜Q-23 を追加。DESIGN.md 5.1・5.2、PLAN.md、docs/DATA_SOURCES.md 新規)
-  - 待ち: ユーザーの Supabase の事前準備(プロジェクトを作り、Project URL と公開用のキーを教えてもらう)。そのあと、許可するホストと秘密のキーの欄を、承認の画面で足す
-  - 次: テーブルと RLS(supabase/migrations/)、`npm run test:rls`、アプリの読み込み・表示、check-dist.ts、テスト
+  - 済み: Supabase のプロジェクト(Tokyo)をユーザーが作成。このリポジトリ用の個人の環境「ProjectC」(NCBI・UniProt・Supabase に届く)を作って移った。テーブルと RLS の SQL(supabase/migrations/20261205000000_task5_tables.sql)、`npm run test:rls`(本物に対して、公開用のキーで読める・隠した行が見えない・書けないを確かめる)、アプリ(最初に描いたあとで訪問者の遺伝子を読む、琥珀色の目盛り、パネルの札・追加日時・出典、URL は id、読めないときの知らせ、灰色の遺伝子のパネルで全遺伝子の詳細を1件読む)、check-dist.ts に秘密のキーの形、画面のテストは偽の保存先(supabase.e2e.invalid)でビルドして通信を差し替える(e2e/visitor.acceptance.spec.ts)
+  - 秘密のキーは、タスク5では使わない(テーブル作りは SQL Editor、試しの行は Table Editor でユーザーが行う)。タスク5.5 で取り込みに要るときに、秘密情報の欄で受け取る
+  - 待ち: ユーザーが SQL を流す → `npm run test:rls` → Cloudflare のビルドの環境変数 → 試しの1行で実機の確認(docs/PREVIEW.md 6章)
+  - 自動テスト: `npm test` 293件、画面のテスト 381件(省略86件)、型チェック・lint・ビルド(漏れの確認)・`npm run perf`(最初の表示 0.49 秒、パソコンの目安を満たす)が通る
 
 ## 次にやること(優先順)
 1. P3 タスク5 の続き(上の「作業中」)

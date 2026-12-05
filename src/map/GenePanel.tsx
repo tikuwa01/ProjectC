@@ -1,6 +1,8 @@
 // 遺伝子の詳細パネル(F-03。DESIGN.md 4.6.3)。パソコンは右、スマートフォンは下に、滑って出る(Q-16)。
 // × で閉じても、カメラと URL は変えない(DESIGN.md 4.3)。
 
+import { useEffect, useState } from "react";
+import { type Annotation, toAnnotation } from "../model/annotation";
 import { spanLength } from "../model/geometry";
 import type { Gene, Replicon } from "../model/types";
 
@@ -27,7 +29,7 @@ export function uniprotStructureUrl(id: string): string {
 
 const ORIGIN_TEXT: Record<Gene["origin"], string> = {
   initial: "初期データ",
-  visitor: "訪問者の追加",
+  visitor: "訪問者の追加・未確認",
   neighbor: "周辺の遺伝子",
 };
 
@@ -48,17 +50,102 @@ interface Props {
   onClose: () => void;
   /** 下見(株の視点で1回押した遺伝子)のときだけ: 「この遺伝子へ寄る」を出し、押すとフォーカスする */
   onFocus?: () => void;
+  /** 周辺の遺伝子の詳細(全遺伝子の詳細。SPEC.md 7章)を保存先から読む。保存先がなければ渡さない */
+  loadAnnotation?: () => Promise<unknown[]>;
 }
 
-export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus }: Props) {
+/** 追加された日時(例「2026-12-05 14:03」。見ている人の時刻で) */
+export function createdText(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+type AnnotationState = "loading" | "none" | "error" | Annotation;
+
+/** 全遺伝子の詳細を、パネルを開いたときに1回だけ読む */
+function useAnnotation(load: (() => Promise<unknown[]>) | undefined): AnnotationState | null {
+  const [state, setState] = useState<AnnotationState | null>(load ? "loading" : null);
+  useEffect(() => {
+    if (!load) return;
+    let alive = true;
+    load().then(
+      (rows) => alive && setState(toAnnotation(rows) ?? "none"),
+      () => alive && setState("error"),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [load]);
+  return state;
+}
+
+function AnnotationSection({ state }: { state: AnnotationState }) {
+  if (state === "loading")
+    return (
+      <p className="gene-panel-note" data-testid="annotation-status">
+        詳細を読んでいます…
+      </p>
+    );
+  if (state === "none")
+    return (
+      <p className="gene-panel-note" data-testid="annotation-status">
+        詳細はまだありません。
+      </p>
+    );
+  if (state === "error")
+    return (
+      <p className="gene-panel-note" data-testid="annotation-status">
+        詳細を読めませんでした。
+      </p>
+    );
+  return (
+    <section className="gene-panel-annotation" data-testid="annotation">
+      <p className="gene-panel-chips">
+        <span className="gene-panel-badge gene-panel-badge-auto">自動収集</span>
+        {state.roleTags.map((t) => (
+          <span key={t} className="gene-panel-chip">
+            {t}
+          </span>
+        ))}
+      </p>
+      {state.proteinName && <p className="gene-panel-protein">{state.proteinName}</p>}
+      {state.summaryJa && (
+        <>
+          <p className="gene-panel-summary">{state.summaryJa}</p>
+          <p className="gene-panel-auto-note">自動で作った要約(未確認)</p>
+        </>
+      )}
+      {state.functionEn && (
+        <details className="gene-panel-original">
+          <summary>原文を見る</summary>
+          <p lang="en">{state.functionEn}</p>
+        </details>
+      )}
+      {state.sources.length > 0 && (
+        <p className="gene-panel-sources" data-testid="annotation-sources">
+          出典: {state.sources.join(" / ")}
+        </p>
+      )}
+    </section>
+  );
+}
+
+export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus, loadAnnotation }: Props) {
   const detailed = gene.origin !== "neighbor" ? gene : null;
+  const visitor = gene.origin === "visitor" ? gene : null;
   const pos = positionText(gene, replicon);
+  const annotation = useAnnotation(detailed ? undefined : loadAnnotation);
   const rows: [string, string | null][] = [
     ["説明", detailed?.description ?? null],
     [locusTagLabel ?? "遺伝子の番号", gene.locusTag],
     ["RefSeq の番号", gene.refSeqLocusTag ?? null],
     ["位置", pos],
     ["DNA 分子", replicon?.name ?? null],
+    ["追加日時", createdText(visitor?.createdAt)],
+    ["出典", visitor?.sourceNote ?? null],
   ];
   const uniprotId = detailed?.uniprotId ?? null;
   return (
@@ -84,13 +171,19 @@ export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus }: P
           この遺伝子へ寄る
         </button>
       )}
-      {!detailed && (
+      {!detailed && !(annotation && typeof annotation === "object") && (
         <p className="gene-panel-note" data-testid="gene-panel-neighbor-note">
           この遺伝子は、位置・向き・名前だけを載せています(説明・タンパク質名・UniProt はありません)。
         </p>
       )}
+      {annotation && <AnnotationSection state={annotation} />}
       <div className="gene-panel-chips">
-        <span className="gene-panel-badge">{ORIGIN_TEXT[gene.origin]}</span>
+        <span
+          className={`gene-panel-badge${visitor ? " gene-panel-badge-visitor" : ""}`}
+          data-testid="gene-panel-origin"
+        >
+          {ORIGIN_TEXT[gene.origin]}
+        </span>
         {detailed?.roleTags.map((t) => (
           <span key={t} className="gene-panel-chip">
             {t}

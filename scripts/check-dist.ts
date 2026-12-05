@@ -18,6 +18,19 @@ const isNeighbors = (p: string) => p.startsWith("neighbors/");
 /** 全遺伝子のファイルの名前の形(例 NC_000913.3.genes、NC_000911.1.genes-abc.json)。株によらない(Q-18) */
 export const GENES_FILE_NAME = /[A-Z]{1,2}_?\d+\.\d+\.genes/;
 
+/** JWT の形の文字列のうち、中身(2つ目の部分)の role が service_role のものがあるか */
+export function hasServiceRoleJwt(content: string): boolean {
+  for (const m of content.matchAll(/eyJ[\w-]+\.(eyJ[\w-]+)\.[\w-]+/g)) {
+    try {
+      const payload = JSON.parse(Buffer.from(m[1]!, "base64url").toString("utf8")) as { role?: unknown };
+      if (payload.role === "service_role") return true;
+    } catch {
+      // JWT ではなかった
+    }
+  }
+  return false;
+}
+
 /** 株によらない印 */
 export const MARKERS: Marker[] = [
   { label: "全遺伝子ファイル(ファイル名)", test: (p) => GENES_FILE_NAME.test(p) },
@@ -28,6 +41,10 @@ export const MARKERS: Marker[] = [
     test: (p, c) => isNeighbors(p) && neighborsProblem(c) !== null,
   },
   { label: "テスト専用の架空データ", test: (_p, c) => c.includes("test-fictional-plasmid-strain") },
+  // 保存先(Supabase)の秘密のキー。ブラウザに配るとすべてのデータを書き換えられる(SPEC.md 6章、DESIGN.md 5.1)
+  // 「sb_secret_」の文字だけ(ライブラリやアプリの確かめる処理の中)は問題にしない。後ろにキーの本体が続くものだけ
+  { label: "Supabase の秘密のキー(sb_secret_)", test: (_p, c) => /sb_secret_[A-Za-z0-9_-]{16,}/.test(c) },
+  { label: "Supabase の管理用のキー(service_role の JWT)", test: (_p, c) => hasServiceRoleJwt(c) },
   { label: "テスト用フォルダの参照", test: (p, c) => p.includes("tests/fixtures") || c.includes("tests/fixtures") },
 ];
 
