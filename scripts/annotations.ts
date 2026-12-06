@@ -1,14 +1,19 @@
 // 全遺伝子の詳細の取り込み(SPEC.md 7章、DESIGN.md 5.2、タスク5.5)。
 // 使い方: npm run annotations -- <手順> --batch <バッチ> [--offline]
 //   select    試行の遺伝子を選ぶ → data/annotations/<バッチ>/sample.json
+//   plan-full 5.5b: 残りの全遺伝子を200件ずつのバッチに分ける → data/annotations/full-5.5b.NN/sample.json(--batch 不要)
 //   fetch     UniProt から詳細を取る → .cache/uniprot/<バッチ>.json(--offline なら取らない)
 //   keywords  取った項目のキーワード・GO の数(対応表の下書き用)→ 標準出力
 //   build     組み立てる → data/annotations/<バッチ>/annotations.json と report.md
 //   check     .cache から作り直して annotations.json と同じか、要約・タグの決まりを守るかを確かめる
-//   sql       Supabase の SQL Editor で流す SQL → .cache/annotations/<バッチ>.sql
+//   sql       Supabase の SQL Editor で流す SQL → .cache/annotations/<バッチ>.sql([--max-bytes]、既定 50 KB)
+//             --batch full-5.5b なら、試行と 5.5b の全バッチをまとめて data/annotations/sql/full-5.5b/ に部品と manifest.json
+//             ([--before-ref <コミット>] 流す前の本番の中身として、その時点の annotations.json を使う)
 // 取り方の決まりは docs/DATA_SOURCES.md 4章(順番に、間をあけて、429 は待ってやり直す)。
 
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { RateLimiter, fetchText } from "./lib/http.js";
@@ -20,7 +25,10 @@ import {
   selectStratified,
   sharedLoci,
   countQuery,
+  stateOf,
+  toSqlBundle,
   toSqlParts,
+  SQL_PART_MAX_BYTES,
   validateRoleTagMap,
   type Candidate,
   type DetailEntry,
@@ -146,8 +154,10 @@ const PILOT_STRATA: Stratum[] = [
 ];
 const PILOT_SEED = 20261206;
 
-async function cmdSelect(batch: string) {
-  // Swiss-Prot か TrEMBL かは、fetch-genes の UniProt のキャッシュで分かる
+type LoadedGene = Awaited<ReturnType<typeof loadGenes>>["genes"][number];
+
+/** Swiss-Prot か TrEMBL かは、fetch-genes の UniProt のキャッシュで分かる */
+async function reviewedMap(): Promise<Map<string, boolean>> {
   const reviewed = new Map<string, boolean>();
   for (const f of ["NC_000913.3.json", "organism-1111708.json"]) {
     const doc = await readJson<{ entries: { accession: string; reviewed: boolean }[] }>(
@@ -159,32 +169,43 @@ async function cmdSelect(batch: string) {
     });
     for (const e of doc.entries) reviewed.set(e.accession, e.reviewed);
   }
+  return reviewed;
+}
+
+/** 対象にできる遺伝子なら候補にする(照合できていない UniProt・キャッシュにない番号は null) */
+function toCandidate(g: LoadedGene, reviewed: Map<string, boolean>): Candidate | null {
+  let status: Candidate["status"];
+  if (g.uniprotId && g.uniprotCheck === "verified") {
+    const r = reviewed.get(g.uniprotId);
+    if (r === undefined) return null;
+    status = r ? "swissprot" : "trembl";
+  } else if (!g.uniprotId) {
+    status = "none";
+  } else {
+    return null;
+  }
+  return {
+    strainId: g.strainId,
+    repliconId: g.repliconId,
+    accession: g.accession,
+    locusTag: g.locusTag,
+    symbol: g.symbol,
+    uniprotId: status === "none" ? null : g.uniprotId,
+    status,
+    plasmid: g.plasmid,
+  };
+}
+
+async function cmdSelect(batch: string) {
+  const reviewed = await reviewedMap();
   const { genes } = await loadGenes();
   const initial = await initialKeys();
   const excluded = new Set([...initial, ...EXCLUDED_FAILED]);
   const candidates: Candidate[] = [];
   for (const g of genes) {
     if (excluded.has(key(g))) continue;
-    let status: Candidate["status"];
-    if (g.uniprotId && g.uniprotCheck === "verified") {
-      const r = reviewed.get(g.uniprotId);
-      if (r === undefined) continue; // キャッシュにない(数えない)
-      status = r ? "swissprot" : "trembl";
-    } else if (!g.uniprotId) {
-      status = "none";
-    } else {
-      continue; // 照合できていない UniProt(使わない)
-    }
-    candidates.push({
-      strainId: g.strainId,
-      repliconId: g.repliconId,
-      accession: g.accession,
-      locusTag: g.locusTag,
-      symbol: g.symbol,
-      uniprotId: status === "none" ? null : g.uniprotId,
-      status,
-      plasmid: g.plasmid,
-    });
+    const c = toCandidate(g, reviewed);
+    if (c) candidates.push(c);
   }
   const selected = selectStratified(candidates, PILOT_STRATA, PILOT_SEED);
   const doc: SampleDoc = {
@@ -198,6 +219,57 @@ async function cmdSelect(batch: string) {
   await mkdir(batchDir(batch), { recursive: true });
   await writeFile(join(batchDir(batch), "sample.json"), json(doc));
   console.log(`選んだ: ${selected.length} 件(候補 ${candidates.length})`);
+}
+
+/** 5.5b のバッチ(DESIGN.md 5.2)。名前は `full-5.5b.01` から */
+const FULL_PREFIX = "full-5.5b";
+const FULL_BATCH_SIZE = 200;
+const PILOT_BATCH = "pilot-5.5a";
+
+/** 5.5b のバッチの一覧(data/annotations/ にあるもの、番号の順) */
+async function fullBatches(): Promise<string[]> {
+  const names = await readdir(join("data", "annotations")).catch(() => [] as string[]);
+  return names.filter((n) => n.startsWith(`${FULL_PREFIX}.`)).sort();
+}
+
+async function cmdPlanFull() {
+  const reviewed = await reviewedMap();
+  const { genes } = await loadGenes();
+  const initial = await initialKeys();
+  const pilot = await readJson<SampleDoc>(join(batchDir(PILOT_BATCH), "sample.json"));
+  const excluded = new Set([...initial, ...EXCLUDED_FAILED, ...pilot.genes.map(key)]);
+  const targets: Selected[] = [];
+  const skipped: string[] = [];
+  for (const g of genes) {
+    if (excluded.has(key(g))) continue;
+    const c = toCandidate(g, reviewed);
+    if (!c) {
+      skipped.push(key(g));
+      continue;
+    }
+    targets.push({ ...c, stratum: g.plasmid ? "プラスミド" : "染色体" });
+  }
+  if (skipped.length > 0) throw new Error(`対象にできない遺伝子があります: ${skipped.join(", ")}`);
+  const existing = await fullBatches();
+  if (existing.length > 0)
+    throw new Error(`5.5b のバッチがもうあります(${existing.length} 個)。作り直すなら消してから`);
+  const n = Math.ceil(targets.length / FULL_BATCH_SIZE);
+  const width = String(n).length < 2 ? 2 : String(n).length;
+  for (let i = 0; i < n; i++) {
+    const batch = `${FULL_PREFIX}.${String(i + 1).padStart(width, "0")}`;
+    const part = targets.slice(i * FULL_BATCH_SIZE, (i + 1) * FULL_BATCH_SIZE);
+    const doc: SampleDoc = {
+      batch,
+      seed: 0,
+      note: `タスク5.5b のバッチ ${i + 1} / ${n}。scripts/annotations.ts plan-full が、初期データ・試行・照合に失敗した遺伝子を除く全遺伝子を「株 → DNA 分子 → 位置」の順に並べ、${FULL_BATCH_SIZE} 件ずつに分けた。範囲: ${key(part[0]!)} 〜 ${key(part[part.length - 1]!)}。手で直さない`,
+      strata: [],
+      excluded: [],
+      genes: part,
+    };
+    await mkdir(batchDir(batch), { recursive: true });
+    await writeFile(join(batchDir(batch), "sample.json"), json(doc));
+  }
+  console.log(`対象 ${targets.length} 件を ${n} バッチに分けた(除外 ${excluded.size} 件)`);
 }
 
 async function cmdFetch(batch: string, offline: boolean) {
@@ -352,7 +424,9 @@ async function assemble(batch: string): Promise<{ doc: AnnotationsDoc; problems:
     for (const t of (a.fields.find((f) => f.field === "role_tags")?.value as string[] | undefined) ?? [])
       tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
   const stats = [
-    `遺伝子: ${out.length}(層: ${sample.strata.map((x) => `${x.name} ${x.count}`).join("、")})`,
+    sample.strata.length > 0
+      ? `遺伝子: ${out.length}(層: ${sample.strata.map((x) => `${x.name} ${x.count}`).join("、")})`
+      : `遺伝子: ${out.length}(Swiss-Prot ${sample.genes.filter((g) => g.status === "swissprot").length}、TrEMBL ${sample.genes.filter((g) => g.status === "trembl").length}、UniProt なし ${sample.genes.filter((g) => g.status === "none").length})`,
     `項目のある遺伝子: UniProt ${count("uniprot_id")}、推奨名・登録名 ${count("protein_name_en")}、Function ${count("function_en")}、キーワード ${count("keywords")}、GO ${count("go_ids")}、EC ${count("ec")}、NCBI の産物名 ${count("product_ncbi")}、要約 ${count("summary_ja")}、タグ ${count("role_tags")}`,
     `要約の確認: flagged ${flagged}、抜き取り ${spot.results.length} 件(ok ${spot.results.filter((r) => r.verdict === "ok").length})`,
     roleTags
@@ -398,6 +472,14 @@ async function cmdBuild(batch: string) {
 }
 
 async function cmdCheck(batch: string) {
+  if (batch === FULL_PREFIX) {
+    const problems = await checkBundle();
+    if (problems.length > 0) {
+      console.error(problems.map((p) => `- ${p}`).join("\n"));
+      process.exitCode = 1;
+    } else console.log("確認: SQL の部品と manifest は annotations.json から作り直したものと同じ");
+    return;
+  }
   const { doc, problems } = await assemble(batch);
   const saved = await readFile(join(batchDir(batch), "annotations.json"), "utf8");
   if (saved !== json(doc))
@@ -410,9 +492,10 @@ async function cmdCheck(batch: string) {
   }
 }
 
-async function cmdSql(batch: string) {
+async function cmdSql(batch: string, maxBytes: number, beforeRef: string | null) {
+  if (batch === FULL_PREFIX) return cmdSqlBundle(maxBytes, beforeRef);
   const doc = await readJson<AnnotationsDoc>(join(batchDir(batch), "annotations.json"));
-  const parts = toSqlParts(batch, doc.genes);
+  const parts = toSqlParts(batch, doc.genes, maxBytes);
   const dir = join(".cache", "annotations");
   await mkdir(dir, { recursive: true });
   for (const [i, sql] of parts.entries()) {
@@ -424,16 +507,145 @@ async function cmdSql(batch: string) {
   console.log(`遺伝子 ${doc.genes.length}、項目 ${rows}。確かめの問い合わせ:\n${countQuery(batch)}`);
 }
 
+/** 5.5b でまとめて流すバッチ: 試行(産物名を足したので入れ直す)と 5.5b の全バッチ */
+const bundleDir = join("data", "annotations", "sql", FULL_PREFIX);
+const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
+
+interface BundleManifest {
+  note: string;
+  title: string;
+  maxBytes: number;
+  before: { ref: string | null; genes: number; fields: number; note: string };
+  sources: { batch: string; annotationsSha256: string; genes: number; fields: number }[];
+  files: {
+    index: number;
+    file: string;
+    batches: string[];
+    bytes: number;
+    sha256: string;
+    expected: { genes: number; fields: number };
+  }[];
+  totals: { files: number; bytes: number; genes: number; fields: number };
+}
+
+/** git の ref の時点の annotations.json(なければ null) */
+function annotationsAt(ref: string, batch: string): AnnotationsDoc | null {
+  try {
+    const text = execFileSync("git", ["show", `${ref}:data/annotations/${batch}/annotations.json`], {
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    return JSON.parse(text) as AnnotationsDoc;
+  } catch {
+    return null;
+  }
+}
+
+async function makeBundle(maxBytes: number, beforeRef: string | null) {
+  const names = [PILOT_BATCH, ...(await fullBatches())];
+  const batches: { batchId: string; genes: GeneAnnotation[]; text: string }[] = [];
+  for (const b of names) {
+    const text = await readFile(join(batchDir(b), "annotations.json"), "utf8").catch(() => {
+      throw new Error(`annotations.json がありません: ${b}(先に build)`);
+    });
+    batches.push({ batchId: b, genes: (JSON.parse(text) as AnnotationsDoc).genes, text });
+  }
+  const beforeDocs = beforeRef
+    ? names.flatMap((b) => {
+        const d = annotationsAt(beforeRef, b);
+        return d ? [{ batchId: b, genes: d.genes }] : [];
+      })
+    : [];
+  const before = stateOf(beforeDocs);
+  const title = `全遺伝子の詳細 ${FULL_PREFIX}(試行 ${PILOT_BATCH} の入れ直しを含む)`;
+  const files = toSqlBundle(batches, { maxBytes, title, before });
+  const width = Math.max(3, String(files.length).length);
+  const beforeTotals = {
+    genes: before.size,
+    fields: [...before.values()].reduce((n, v) => n + v.fields, 0),
+  };
+  const manifest: BundleManifest = {
+    note: "scripts/annotations.ts sql --batch full-5.5b が作った。手で直さない。files を index の順に流し、各ファイルの最後の表(遺伝子の累計・項目の累計)を expected と比べる。どのファイルも何度流しても同じ結果",
+    title,
+    maxBytes,
+    before: {
+      ref: beforeRef,
+      ...beforeTotals,
+      note: beforeRef
+        ? `流す前の本番の表の中身として、コミット ${beforeRef} の時点の annotations.json を使った(本番の値と一致を確かめたもの)。expected はここから順に流した場合の値`
+        : "流す前の表は空とした",
+    },
+    sources: batches.map((b) => ({
+      batch: b.batchId,
+      annotationsSha256: sha256(b.text),
+      genes: b.genes.length,
+      fields: b.genes.reduce((n, g) => n + g.fields.length, 0),
+    })),
+    files: files.map((f, i) => ({
+      index: i + 1,
+      file: `${String(i + 1).padStart(width, "0")}.sql`,
+      batches: f.batches,
+      bytes: Buffer.byteLength(f.sql),
+      sha256: sha256(f.sql),
+      expected: f.expected,
+    })),
+    totals: {
+      files: files.length,
+      bytes: files.reduce((n, f) => n + Buffer.byteLength(f.sql), 0),
+      genes: files[files.length - 1]?.expected.genes ?? 0,
+      fields: files[files.length - 1]?.expected.fields ?? 0,
+    },
+  };
+  return { files, manifest };
+}
+
+async function cmdSqlBundle(maxBytes: number, beforeRef: string | null) {
+  const { files, manifest } = await makeBundle(maxBytes, beforeRef);
+  await rm(bundleDir, { recursive: true, force: true }); // 上限を変えたときに古い部品が残らないように
+  await mkdir(bundleDir, { recursive: true });
+  for (const [i, f] of files.entries()) await writeFile(join(bundleDir, manifest.files[i]!.file), f.sql);
+  await writeFile(join(bundleDir, "manifest.json"), json(manifest));
+  console.log(
+    `${bundleDir}: ${manifest.totals.files} ファイル、${manifest.totals.bytes} バイト(上限 ${maxBytes})。流す前 遺伝子 ${manifest.before.genes}・項目 ${manifest.before.fields} → 流したあと 遺伝子 ${manifest.totals.genes}・項目 ${manifest.totals.fields}`,
+  );
+}
+
+/** 置いてある部品と manifest が、annotations.json から作り直したものと同じか */
+async function checkBundle(): Promise<string[]> {
+  const saved = await readJsonOr<BundleManifest | null>(join(bundleDir, "manifest.json"), null);
+  if (!saved) return [];
+  const { files, manifest } = await makeBundle(saved.maxBytes, saved.before.ref);
+  const problems: string[] = [];
+  if (json(manifest) !== json(saved))
+    problems.push(`${bundleDir}/manifest.json が作り直したものと違う(sql を流し直す)`);
+  const present = (await readdir(bundleDir)).filter((n) => n.endsWith(".sql")).sort();
+  const expectedNames = manifest.files.map((f) => f.file);
+  if (present.join(",") !== expectedNames.join(","))
+    problems.push(`${bundleDir} の .sql のファイルの並びが manifest と違う`);
+  for (const [i, f] of files.entries()) {
+    const text = await readFile(join(bundleDir, manifest.files[i]!.file), "utf8").catch(() => null);
+    if (text !== f.sql) problems.push(`${bundleDir}/${manifest.files[i]!.file} が作り直したものと違う`);
+  }
+  return problems;
+}
+
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { batch: { type: "string" }, offline: { type: "boolean", default: false } },
+    options: {
+      batch: { type: "string" },
+      offline: { type: "boolean", default: false },
+      "max-bytes": { type: "string" },
+      "before-ref": { type: "string" },
+    },
   });
   const step = positionals[0];
   const batch = values.batch;
+  if (step === "plan-full") return cmdPlanFull();
   if (!step || !batch || !/^[a-z0-9.-]+$/.test(batch)) {
     throw new Error(
-      "使い方: npm run annotations -- <select|fetch|keywords|build|check|sql> --batch <バッチ> [--offline]",
+      "使い方: npm run annotations -- <select|plan-full|fetch|keywords|build|check|sql> --batch <バッチ> [--offline] [--max-bytes <バイト>] [--before-ref <コミット>]",
     );
   }
   switch (step) {
@@ -447,8 +659,11 @@ async function main() {
       return cmdBuild(batch);
     case "check":
       return cmdCheck(batch);
-    case "sql":
-      return cmdSql(batch);
+    case "sql": {
+      const maxBytes = values["max-bytes"] ? Number(values["max-bytes"]) : SQL_PART_MAX_BYTES;
+      if (!Number.isInteger(maxBytes) || maxBytes < 10_000) throw new Error("--max-bytes は 10000 以上の整数");
+      return cmdSql(batch, maxBytes, values["before-ref"] ?? null);
+    }
     default:
       throw new Error(`知らない手順: ${step}`);
   }

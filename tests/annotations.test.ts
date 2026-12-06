@@ -9,6 +9,9 @@ import {
   selectStratified,
   sharedLoci,
   countQuery,
+  stateOf,
+  toSqlBundle,
+  TOTALS_QUERY,
   toSqlParts,
   type GeneAnnotation,
   validateRoleTagMap,
@@ -327,6 +330,65 @@ describe("toSqlParts(SQL Editor で流す SQL を分ける)", () => {
     expect(parts).toHaveLength(1);
     expect(parts[0]).not.toContain("insert");
     expect(parts[0]).toContain("delete from public.gene_annotations where batch_id = 'b';");
+  });
+});
+
+describe("toSqlBundle(いくつものバッチをまとめて流す、5.5b)", () => {
+  const gene = (locusTag: string, n: number, size = 300): GeneAnnotation => ({
+    strainId: "s",
+    repliconId: "s:chr",
+    locusTag,
+    symbol: null,
+    fields: Array.from({ length: n }, (_, i) => ({
+      field: `f${i}`,
+      value: "a".repeat(size),
+      sourceDb: "uniprot" as const,
+      sourceId: "P1",
+      sourceRelease: "2026_04",
+      retrievedAt: "2026-12-06T00:00:00Z",
+      method: "verbatim" as const,
+      derivedFrom: null,
+      check: "unchecked" as const,
+    })),
+  });
+  const b1 = { batchId: "b.01", genes: Array.from({ length: 20 }, (_, i) => gene(`x${i}`, 3)) };
+  const b2 = { batchId: "b.02", genes: Array.from({ length: 20 }, (_, i) => gene(`y${i}`, 2)) };
+
+  it("上限以下に詰め、順番を変えない。最後に表全体の件数を返す", () => {
+    const files = toSqlBundle([b1, b2], { maxBytes: 12_000, title: "t", before: new Map() });
+    expect(files.length).toBeGreaterThan(2);
+    for (const f of files) {
+      expect(Buffer.byteLength(f.sql)).toBeLessThanOrEqual(12_000);
+      expect(f.sql.trimEnd().endsWith(TOTALS_QUERY)).toBe(true);
+      expect(f.sql).not.toMatch(/^(begin|commit);/m);
+    }
+    const order = files.flatMap((f) => [...f.sql.matchAll(/\('s', '([xy]\d+)', 'f0'/g)].map((m) => m[1]));
+    expect(order).toEqual([...b1.genes, ...b2.genes].map((g) => g.locusTag));
+    // 各バッチの遺伝子の行は、そのバッチの項目より先
+    const all = files.map((f) => f.sql).join("\n");
+    expect(all.indexOf("'b.02')\non conflict")).toBeLessThan(all.indexOf("('s', 'y0', 'f0'"));
+    expect(all.indexOf("('s', 'x19', 'f0'")).toBeLessThan(all.indexOf("'b.02')\non conflict"));
+  });
+
+  it("期待件数は、流す前の中身から順に当てはめた累計", () => {
+    const files = toSqlBundle([b1, b2], { maxBytes: 12_000, title: "t", before: new Map() });
+    const last = files[files.length - 1]!;
+    expect(last.expected).toEqual({ genes: 40, fields: 20 * 3 + 20 * 2 });
+    // 累計は減らない(空から入れるとき)
+    for (let i = 1; i < files.length; i++) {
+      expect(files[i]!.expected.fields).toBeGreaterThanOrEqual(files[i - 1]!.expected.fields);
+    }
+    // 流す前に b.01 の古い中身(項目が1つ少ない遺伝子と、もう要らない遺伝子)があるとき
+    const before = stateOf([{ batchId: "b.01", genes: [...b1.genes.map((g) => gene(g.locusTag, 2)), gene("old", 5)] }]);
+    const f2 = toSqlBundle([b1, b2], { maxBytes: 12_000, title: "t", before });
+    // 1つ目のファイルの最初で old は消え(項目も cascade で消える)、b.01 の 20 件は古い項目数のまま
+    expect(f2[f2.length - 1]!.expected).toEqual({ genes: 40, fields: 100 });
+    expect(f2[0]!.sql).toContain("delete from public.gene_annotations where batch_id = 'b.01' and");
+  });
+
+  it("1つのまとまりが上限を超えるならエラー", () => {
+    const big = { batchId: "b", genes: [gene("z", 1, 20_000)] };
+    expect(() => toSqlBundle([big], { maxBytes: 12_000, title: "t", before: new Map() })).toThrow(/上限/);
   });
 });
 

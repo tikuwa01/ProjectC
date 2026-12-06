@@ -48,6 +48,22 @@ async function main() {
     const res = await rest(`${table}?select=*&limit=1`);
     record(`${table} を読める`, res.status === 200, `${res.status}`);
   }
+  // 1c. まとめて流した SQL(5.5b)の manifest があれば、表全体の件数が最後の期待件数と同じ
+  const manifestPath = join("data", "annotations", "sql", "full-5.5b", "manifest.json");
+  if (existsSync(manifestPath)) {
+    const m = JSON.parse(readFileSync(manifestPath, "utf8")) as { totals: { genes: number; fields: number } };
+    const totalOf = async (table: string) => {
+      const res = await rest(`${table}?select=locus_tag`, { headers: { Prefer: "count=exact", Range: "0-0" } });
+      return Number(res.headers.get("content-range")?.split("/")[1] ?? "NaN");
+    };
+    const genes = await totalOf("gene_annotations");
+    const fields = await totalOf("gene_annotation_fields");
+    record(
+      `表全体の件数が manifest と同じ(遺伝子 ${m.totals.genes}、項目 ${m.totals.fields})`,
+      genes === m.totals.genes && fields === m.totals.fields,
+      `遺伝子 ${genes}、項目 ${fields}`,
+    );
+  }
   // 1b. 入れた全遺伝子の詳細が、公開用のキーで実際に読める(読むルールがないと、エラーなしで0行になるため)
   const dir = join("data", "annotations");
   for (const batch of existsSync(dir) ? readdirSync(dir).sort() : []) {

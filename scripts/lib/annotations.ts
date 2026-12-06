@@ -405,22 +405,15 @@ export function countQuery(batchId: string): string {
   );
 }
 
-/**
- * Supabase の SQL Editor で流す SQL を、順に流すファイルに分ける(SPEC.md 7章)。
- * - 1つ目: 遺伝子の行(バッチにない古い行は消し、あるものは入れ直す。項目は消さない)
- * - 2つ目から: 項目の行を、遺伝子ごとにまとめて maxBytes 以下に分ける(その遺伝子の項目を消してから入れる)
- * - begin/commit は書かない。SQL Editor は1回の実行をまとめて流し、全部通れば確定、失敗すれば全部取り消してエラーを出す
- * - どのファイルも、何度流しても同じ結果。最後に件数を表で返す(流したその場で確かめられる)
- */
-export function toSqlParts(batchId: string, genes: readonly GeneAnnotation[], maxBytes = SQL_PART_MAX_BYTES): string[] {
-  const bodies: string[] = [];
-  const geneSql = [
+/** 遺伝子の行の SQL(バッチにない古い行は消し、あるものは入れ直す。項目は消さない) */
+function geneRowsSql(batchId: string, genes: readonly GeneAnnotation[]): string {
+  const out = [
     `delete from public.gene_annotations where batch_id = ${q(batchId)}` +
       (genes.length > 0 ? ` and (strain_id, locus_tag) not in (${keyList(genes)})` : "") +
       ";",
   ];
   if (genes.length > 0) {
-    geneSql.push(
+    out.push(
       "insert into public.gene_annotations (strain_id, locus_tag, replicon_id, tier, batch_id) values\n" +
         genes
           .map((g) => `  (${q(g.strainId)}, ${q(g.locusTag)}, ${q(g.repliconId)}, 'auto', ${q(batchId)})`)
@@ -429,33 +422,52 @@ export function toSqlParts(batchId: string, genes: readonly GeneAnnotation[], ma
         "batch_id = excluded.batch_id, updated_at = now();",
     );
   }
-  bodies.push(geneSql.join("\n"));
+  return out.join("\n");
+}
 
-  const fieldsSql = (group: GeneAnnotation[]) => {
-    const rows = group.flatMap((g) => g.fields.map((f) => fieldRow(g, f)));
-    const del = `delete from public.gene_annotation_fields where (strain_id, locus_tag) in (${keyList(group)});`;
-    if (rows.length === 0) return del;
-    return (
-      del +
-      "\ninsert into public.gene_annotation_fields " +
-      '(strain_id, locus_tag, field, value, source_db, source_id, source_release, retrieved_at, method, derived_from, "check") values\n' +
-      rows.join(",\n") +
-      ";"
-    );
-  };
-  const budget = maxBytes - 1_500; // 見出し・確認の問い合わせの分
+/** 項目の行の SQL(その遺伝子の項目を消してから入れる) */
+function fieldRowsSql(group: readonly GeneAnnotation[]): string {
+  const rows = group.flatMap((g) => g.fields.map((f) => fieldRow(g, f)));
+  const del = `delete from public.gene_annotation_fields where (strain_id, locus_tag) in (${keyList(group)});`;
+  if (rows.length === 0) return del;
+  return (
+    del +
+    "\ninsert into public.gene_annotation_fields " +
+    '(strain_id, locus_tag, field, value, source_db, source_id, source_release, retrieved_at, method, derived_from, "check") values\n' +
+    rows.join(",\n") +
+    ";"
+  );
+}
+
+/** 遺伝子を、項目の SQL が budget バイト以下になるまとまりに分ける */
+function fieldGroups(genes: readonly GeneAnnotation[], budget: number): GeneAnnotation[][] {
+  const groups: GeneAnnotation[][] = [];
   let group: GeneAnnotation[] = [];
   for (const g of genes) {
     const next = [...group, g];
-    if (group.length > 0 && Buffer.byteLength(fieldsSql(next)) > budget) {
-      bodies.push(fieldsSql(group));
+    if (group.length > 0 && Buffer.byteLength(fieldRowsSql(next)) > budget) {
+      groups.push(group);
       group = [g];
     } else {
       group = next;
     }
   }
-  if (group.length > 0) bodies.push(fieldsSql(group));
+  if (group.length > 0) groups.push(group);
+  return groups;
+}
 
+/** 見出し・確認の問い合わせに取っておく分 */
+const SQL_OVERHEAD = 1_500;
+
+/**
+ * Supabase の SQL Editor で流す SQL を、順に流すファイルに分ける(SPEC.md 7章)。
+ * - 1つ目: 遺伝子の行(バッチにない古い行は消し、あるものは入れ直す。項目は消さない)
+ * - 2つ目から: 項目の行を、遺伝子ごとにまとめて maxBytes 以下に分ける(その遺伝子の項目を消してから入れる)
+ * - begin/commit は書かない。SQL Editor は1回の実行をまとめて流し、全部通れば確定、失敗すれば全部取り消してエラーを出す
+ * - どのファイルも、何度流しても同じ結果。最後に件数を表で返す(流したその場で確かめられる)
+ */
+export function toSqlParts(batchId: string, genes: readonly GeneAnnotation[], maxBytes = SQL_PART_MAX_BYTES): string[] {
+  const bodies = [geneRowsSql(batchId, genes), ...fieldGroups(genes, maxBytes - SQL_OVERHEAD).map(fieldRowsSql)];
   return bodies.map((body, i) => {
     const sql = [
       `-- 全遺伝子の詳細 バッチ ${batchId}  ファイル ${i + 1} / ${bodies.length}(scripts/annotations.ts sql が作った。手で直さない)`,
@@ -466,5 +478,108 @@ export function toSqlParts(batchId: string, genes: readonly GeneAnnotation[], ma
     ].join("\n");
     if (Buffer.byteLength(sql) > maxBytes) throw new Error(`SQL のファイル ${i + 1} が ${maxBytes} バイトを超えます`);
     return sql + "\n";
+  });
+}
+
+/** 表全体の件数(いくつものバッチをまとめて流すときの確かめ。visitor_genes は別の表なので数えない) */
+export const TOTALS_QUERY =
+  "select (select count(*) from public.gene_annotations) as 遺伝子の累計, " +
+  "(select count(*) from public.gene_annotation_fields) as 項目の累計;";
+
+/** 本番の表の中身の写し(遺伝子 → バッチと項目の数)。期待件数を出すのに使う */
+export type DbState = Map<string, { batchId: string; fields: number }>;
+
+const geneKey = (g: { strainId: string; locusTag: string }) => `${g.strainId}/${g.locusTag}`;
+
+/** annotations.json の遺伝子から、表の中身の写しを作る */
+export function stateOf(batches: readonly { batchId: string; genes: readonly GeneAnnotation[] }[]): DbState {
+  const s: DbState = new Map();
+  for (const b of batches) for (const g of b.genes) s.set(geneKey(g), { batchId: b.batchId, fields: g.fields.length });
+  return s;
+}
+
+const totalsOf = (s: DbState) => ({
+  genes: s.size,
+  fields: [...s.values()].reduce((n, v) => n + v.fields, 0),
+});
+
+export interface SqlBundleFile {
+  sql: string;
+  batches: string[];
+  /** このファイルを流したあとの表全体の件数 */
+  expected: { genes: number; fields: number };
+}
+
+/**
+ * いくつものバッチを、順に流すファイルにまとめる(5.5b。SPEC.md 7章、DESIGN.md 5.2)。
+ * 中身の単位は toSqlParts と同じ(バッチごとに遺伝子の行 → 項目のまとまり)で、順番を変えずに maxBytes まで詰める。
+ * どの単位も何度流しても同じ結果なので、どのファイルも何度流しても同じ結果になる。
+ * 各ファイルの最後で表全体の件数を返す。期待件数は、流す前の表の中身(before)から順に当てはめて出す
+ * (遺伝子の行を消すと、その項目も消える: on delete cascade)。
+ */
+export function toSqlBundle(
+  batches: readonly { batchId: string; genes: readonly GeneAnnotation[] }[],
+  opts: { maxBytes: number; title: string; before: DbState },
+): SqlBundleFile[] {
+  const budget = opts.maxBytes - SQL_OVERHEAD;
+  const state: DbState = new Map(opts.before);
+  type Unit = { batchId: string; body: string; apply: () => void };
+  const units: Unit[] = [];
+  for (const b of batches) {
+    const keys = new Set(b.genes.map(geneKey));
+    units.push({
+      batchId: b.batchId,
+      body: geneRowsSql(b.batchId, b.genes),
+      apply: () => {
+        for (const [k, v] of state) if (v.batchId === b.batchId && !keys.has(k)) state.delete(k);
+        for (const g of b.genes) {
+          const cur = state.get(geneKey(g));
+          state.set(geneKey(g), { batchId: b.batchId, fields: cur?.fields ?? 0 });
+        }
+      },
+    });
+    for (const group of fieldGroups(b.genes, budget)) {
+      units.push({
+        batchId: b.batchId,
+        body: fieldRowsSql(group),
+        apply: () => {
+          for (const g of group) state.set(geneKey(g), { batchId: b.batchId, fields: g.fields.length });
+        },
+      });
+    }
+  }
+  for (const u of units)
+    if (Buffer.byteLength(u.body) > budget)
+      throw new Error(`バッチ ${u.batchId} の SQL のまとまりが ${budget} バイトを超えます(上限を上げる)`);
+
+  const files: { units: Unit[] }[] = [];
+  let cur: Unit[] = [];
+  let size = 0;
+  for (const u of units) {
+    const add = Buffer.byteLength(u.body) + 1;
+    if (cur.length > 0 && size + add > budget) {
+      files.push({ units: cur });
+      cur = [];
+      size = 0;
+    }
+    cur.push(u);
+    size += add;
+  }
+  if (cur.length > 0) files.push({ units: cur });
+
+  return files.map((f, i) => {
+    for (const u of f.units) u.apply();
+    const expected = totalsOf(state);
+    const names = [...new Set(f.units.map((u) => u.batchId))];
+    const sql = [
+      `-- ${opts.title}  ファイル ${i + 1} / ${files.length}(バッチ: ${names.join(", ")})(scripts/annotations.ts sql が作った。手で直さない)`,
+      `-- 1 から順に流す。どのファイルも、何度流しても同じ結果。最後の表の値を manifest.json の期待件数と比べる`,
+      ...f.units.map((u) => u.body),
+      `-- 確かめ(このファイルまで流したら 遺伝子の累計 ${expected.genes}、項目の累計 ${expected.fields})`,
+      TOTALS_QUERY,
+    ].join("\n");
+    if (Buffer.byteLength(sql) > opts.maxBytes)
+      throw new Error(`SQL のファイル ${i + 1} が ${opts.maxBytes} バイトを超えます`);
+    return { sql: sql + "\n", batches: names, expected };
   });
 }
