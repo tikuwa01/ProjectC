@@ -20,8 +20,18 @@ export interface Opened {
   neighborRequests: string[];
 }
 
-/** ページを開き、最初の描画(カメラの記録)まで待つ */
-export async function open(page: Page, url = "/"): Promise<Opened> {
+/** 画面のテストのビルドで使う偽の保存先(playwright.config.ts の E2E_SUPABASE_URL と同じ) */
+export const E2E_SUPABASE = "https://supabase.e2e.invalid";
+
+/**
+ * ページを開き、最初の描画(カメラの記録)まで待つ。
+ * 保存先(Supabase)への通信は、既定では「訪問者の追加も詳細も0件」と答える(本物にはつながない)。
+ * 自分で答えを差し替えるテストは、先に page.route を足し、supabase: "own" を渡す
+ */
+export async function open(page: Page, url = "/", opts: { supabase?: "empty" | "own" } = {}): Promise<Opened> {
+  if ((opts.supabase ?? "empty") === "empty") {
+    await page.route(`${E2E_SUPABASE}/**`, (r) => r.fulfill({ json: [] }));
+  }
   const opened: Opened = { errors: [], neighborRequests: [] };
   page.on("console", (m) => m.type() === "error" && opened.errors.push(m.text()));
   page.on("pageerror", (e) => opened.errors.push(e.message));

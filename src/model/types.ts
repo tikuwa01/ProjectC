@@ -60,6 +60,9 @@ export interface DetailedGene extends GeneBase {
   uniprotId: string | null;
   uniprotCheck: Check;
   positionCheck: Check | null;
+  /** 訪問者の追加分だけ: 追加された日時(ISO 8601)と出典の欄(SPEC.md 6章 Q-02) */
+  createdAt?: string | null;
+  sourceNote?: string | null;
 }
 
 /** 周辺の遺伝子(Q-13 用): 位置・向き・名前だけ。説明やタグはない(DESIGN.md 3章) */

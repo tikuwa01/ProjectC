@@ -96,3 +96,22 @@ describe("checkDist", () => {
     expect((await checkDist(dir)).map((f) => f.label)).toEqual(["周辺の遺伝子のファイルに、許していない項目がある"]);
   });
 });
+
+describe("checkDist: 保存先の秘密のキー(P3 タスク5)", () => {
+  const jwt = (payload: object) =>
+    ["eyJhbGciOiJIUzI1NiJ9", Buffer.from(JSON.stringify(payload)).toString("base64url"), "sig_x-1"].join(".");
+
+  it("秘密のキー(sb_secret_)が入っていたら止める", async () => {
+    const dir = await makeDist({ "assets/app.js": 'const k="sb_secret_AbCdEf0123456789_xyz"' });
+    expect((await checkDist(dir)).map((f) => f.label)).toContain("Supabase の秘密のキー(sb_secret_)");
+  });
+
+  it("service_role の JWT が入っていたら止める。anon の JWT と公開用のキーは通る", async () => {
+    const bad = await makeDist({ "assets/app.js": `const k="${jwt({ role: "service_role" })}"` });
+    expect((await checkDist(bad)).map((f) => f.label)).toContain("Supabase の管理用のキー(service_role の JWT)");
+    const ok = await makeDist({
+      "assets/app.js": `const a="${jwt({ role: "anon" })}";const p="sb_publishable_abc";s.startsWith("sb_secret_")`,
+    });
+    expect(await checkDist(ok)).toEqual([]);
+  });
+});

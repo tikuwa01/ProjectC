@@ -21,6 +21,8 @@ import { type ZoomOutMeasure, zoomOutStep } from "../focus/zoomOut";
 import type { GeneStore } from "../model/geneStore";
 import type { BacteriumLayout } from "../model/layout";
 import { createNeighborLoader, NEIGHBORS_LOAD_BP_PER_PX } from "../model/neighbors";
+import { fetchAnnotationRows, fetchVisitorRows, supabaseConfig } from "../model/supabase";
+import { parseVisitorRows } from "../model/visitor";
 import { type EmphasisInput, emphasisProjections, sameEmphasis } from "../model/emphasis";
 import {
   blendProjection,
@@ -153,6 +155,10 @@ export function MapView({ bacteria, strains, genes }: Props) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchVersion, setSearchVersion] = useState(0);
+  /** 訪問者の遺伝子(F-09 前半)を読んだ結果。保存先がない(環境変数なし)ときは "none" */
+  const [visitorStatus, setVisitorStatus] = useState<"none" | "loading" | "ok" | "error">(() =>
+    supabaseConfig() ? "loading" : "none",
+  );
   const [message, setMessage] = useState<Message | null>(null);
   const [focusUi, setFocusUi] = useState<Focus>(LIST);
   /** 詳細パネルに出している遺伝子(閉じていれば null) */
@@ -229,6 +235,34 @@ export function MapView({ bacteria, strains, genes }: Props) {
       genes,
       { base: import.meta.env.BASE_URL, fetch: (url) => fetch(url), onLoaded: () => schedule() },
     );
+    let disposed = false;
+    // 訪問者の遺伝子(F-09 前半。SPEC.md 6章): 最初に描いたあとで1回だけ読み、遺伝子の集まりに足す。
+    // 読めなくても地図はそのまま(初期データと周辺の遺伝子だけ)。読み終えた(読めなかった)ら解ける
+    let visitorsLoaded: () => void = () => {};
+    const visitorsReady = new Promise<void>((resolve) => (visitorsLoaded = resolve));
+    const visitorConfig = supabaseConfig();
+    const loadVisitors = () => {
+      if (!visitorConfig) return visitorsLoaded();
+      fetchVisitorRows(visitorConfig)
+        .then((rows) => {
+          if (disposed) return;
+          const parsed = parseVisitorRows(
+            rows,
+            strains.flatMap((st) => st.replicons),
+          );
+          genes.add(parsed.genes.filter((g) => !genes.findById(g.id)));
+          setVisitorStatus("ok");
+          setSearchVersion((v) => v + 1);
+          // 遺伝子強調モードの対象(詳細のある遺伝子)が増えたので、縮め方を作り直す
+          emphasisKey = null;
+          refreshEmphasis();
+          schedule();
+        })
+        .catch(() => {
+          if (!disposed) setVisitorStatus("error");
+        })
+        .finally(() => visitorsLoaded());
+    };
 
     const draw = () => {
       frame = 0;
@@ -253,6 +287,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
       if (!firstDrawn) {
         firstDrawn = true;
         performance.mark(FIRST_DRAW_MARK);
+        window.setTimeout(loadVisitors, 0);
       }
       drawPulse(ctx);
       publish(info);
@@ -692,7 +727,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
       const strain = start.kind === "list" ? undefined : strains.find((s) => s.id === start.strainId);
       const notFound = () => show({ x: size.width / 2, y: MESSAGE_Y }, GENE_NOT_FOUND_MESSAGE);
       if (!strain) return notFound();
-      void Promise.all(strain.replicons.map((r) => neighbors.ensure(r.id))).then(() => {
+      // 訪問者の追加分(URL は id)も、読み終えるのを待ってから探し直す
+      void Promise.all([...strain.replicons.map((r) => neighbors.ensure(r.id)), visitorsReady]).then(() => {
         // 待っている間に、ほかへ移っていたら何もしない
         if (!sameFocus(focus, start)) return;
         const again = queryToFocus(initialSearch, focusCtx);
@@ -1023,6 +1059,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
     observer.observe(canvas);
     resize();
     return () => {
+      disposed = true;
       observer.disconnect();
       sel.interrupt();
       sel.on(".zoom", null);
@@ -1038,6 +1075,10 @@ export function MapView({ bacteria, strains, genes }: Props) {
       if (frame) cancelAnimationFrame(frame);
     };
   }, [bacteria, strains, genes]);
+
+  useEffect(() => {
+    if (canvasRef.current) canvasRef.current.dataset.visitors = visitorStatus;
+  }, [visitorStatus]);
 
   searchQueryRef.current = searchQuery;
   /** 窓を閉じる。候補を選ばずに閉じ、文字が開いたときから変わっていれば、タグを変えたときと同じく寄る */
@@ -1139,6 +1180,13 @@ export function MapView({ bacteria, strains, genes }: Props) {
     ? strains.find((s) => s.replicons.some((r) => r.id === panelGene.repliconId))
     : undefined;
   const panelReplicon = panelStrain?.replicons.find((r) => r.id === panelGene?.repliconId);
+  // 周辺の遺伝子の詳細(全遺伝子の詳細。SPEC.md 7章): パネルを開いたときに保存先から1件だけ読む
+  const panelAnnotationLoader = useMemo(() => {
+    const cfg = supabaseConfig();
+    const strainId = panelStrain?.id;
+    const tag = panelGene?.origin === "neighbor" ? panelGene.locusTag : null;
+    return cfg && strainId && tag ? () => fetchAnnotationRows(cfg, strainId, tag) : undefined;
+  }, [panelGene, panelStrain]);
 
   return (
     <>
@@ -1228,6 +1276,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
           locusTagLabel={panelStrain?.locusTagLabel ?? null}
           onClose={() => closePanelRef.current()}
           onFocus={panelPreview ? () => focusPreviewRef.current() : undefined}
+          loadAnnotation={panelAnnotationLoader}
         />
       )}
       {searchTooMany && !searchOpen && (
@@ -1236,6 +1285,11 @@ export function MapView({ bacteria, strains, genes }: Props) {
           <button type="button" data-testid="search-force-map" onClick={() => setSearchForced(searchQuery)}>
             それでも表示する
           </button>
+        </div>
+      )}
+      {visitorStatus === "error" && (
+        <div className="visitor-status" data-testid="visitor-status" role="status">
+          訪問者の追加を読めませんでした
         </div>
       )}
       <div className="map-message-area" role="status" aria-live="polite">

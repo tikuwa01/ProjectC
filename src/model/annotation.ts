@@ -1,0 +1,85 @@
+// 全遺伝子の詳細(SPEC.md 7章、docs/DESIGN.md 5.2)の1遺伝子分を、詳細パネルで出す形にする。
+// 中身はタスク5.5 で入れる。項目ごとに出典(取り込み元・番号・リリース・取得日)と作り方を持つ。
+
+export type AnnotationMethod = "verbatim" | "mapped" | "auto_summary";
+
+export interface AnnotationField {
+  value: unknown;
+  sourceDb: string;
+  sourceId: string | null;
+  sourceRelease: string | null;
+  retrievedAt: string | null;
+  method: AnnotationMethod;
+  check: "unchecked" | "spot_checked" | "flagged";
+}
+
+export interface Annotation {
+  proteinName: string | null;
+  /** 日本語の要約(自動で作ったもの) */
+  summaryJa: string | null;
+  /** 要約の元の文(英語、取り込み元のまま) */
+  functionEn: string | null;
+  roleTags: string[];
+  /** 出典の一覧(重ならないように、取り込み元・番号・リリースでまとめる) */
+  sources: string[];
+}
+
+const SOURCE_NAMES: Record<string, string> = { uniprot: "UniProt", ncbi: "NCBI RefSeq", go: "Gene Ontology" };
+const METHODS = new Set(["verbatim", "mapped", "auto_summary"]);
+const CHECKS = new Set(["unchecked", "spot_checked", "flagged"]);
+
+const str = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v : null);
+
+export function parseAnnotationFields(rows: unknown): Map<string, AnnotationField> {
+  const out = new Map<string, AnnotationField>();
+  for (const v of Array.isArray(rows) ? (rows as unknown[]) : []) {
+    if (typeof v !== "object" || v === null) continue;
+    const o = v as Record<string, unknown>;
+    const field = str(o.field);
+    const sourceDb = str(o.source_db);
+    if (!field || !sourceDb || !METHODS.has(String(o.method))) continue;
+    out.set(field, {
+      value: o.value,
+      sourceDb,
+      sourceId: str(o.source_id),
+      sourceRelease: str(o.source_release),
+      retrievedAt: str(o.retrieved_at),
+      method: o.method as AnnotationMethod,
+      check: CHECKS.has(String(o.check)) ? (o.check as AnnotationField["check"]) : "unchecked",
+    });
+  }
+  return out;
+}
+
+/** 行 → パネルの中身。出せる項目が1つもなければ null(「詳細はまだありません」) */
+export function toAnnotation(rows: unknown): Annotation | null {
+  const f = parseAnnotationFields(rows);
+  if (f.size === 0) return null;
+  const text = (k: string) => {
+    const x = f.get(k);
+    // 問題ありの印(flagged)の項目は出さない
+    return x && x.check !== "flagged" ? str(x.value) : null;
+  };
+  const tags = f.get("role_tags");
+  const roleTags =
+    tags && tags.check !== "flagged" && Array.isArray(tags.value)
+      ? tags.value.filter((t): t is string => str(t) !== null)
+      : [];
+  const sources = new Set<string>();
+  for (const x of f.values()) {
+    if (x.sourceDb === "derived") continue;
+    const name = SOURCE_NAMES[x.sourceDb] ?? x.sourceDb;
+    const parts = [name, x.sourceId, x.sourceRelease ? `リリース ${x.sourceRelease}` : null].filter(Boolean);
+    const date = x.retrievedAt ? `(取得 ${x.retrievedAt.slice(0, 10)})` : "";
+    sources.add(parts.join(" ") + date);
+  }
+  const annotation: Annotation = {
+    proteinName: text("protein_name_en"),
+    summaryJa: text("summary_ja"),
+    functionEn: text("function_en"),
+    roleTags,
+    sources: [...sources].sort(),
+  };
+  const empty = !annotation.proteinName && !annotation.summaryJa && !annotation.functionEn && roleTags.length === 0;
+  return empty ? null : annotation;
+}
