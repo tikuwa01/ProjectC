@@ -14,7 +14,7 @@ export function tooManyText(total: number): string {
 }
 
 export interface CandidateText {
-  /** 2つ目の名前(表示名の設定に合わせる。周辺の遺伝子は「周辺の遺伝子・詳細なし」) */
+  /** 2つ目の名前(表示名の設定に合わせる。周辺の遺伝子は「周辺の遺伝子」) */
   secondary: string | null;
   /** 株と DNA 分子(例「K-12 MG1655・染色体」) */
   place: string;
