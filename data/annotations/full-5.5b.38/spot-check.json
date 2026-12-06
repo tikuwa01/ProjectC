@@ -1,0 +1,21 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "synechocystis-pcc6803/sll0504",
+      "verdict": "ok",
+      "note": "meso-DAP の特異的脱炭酸で L-リシンを作る点が一致"
+    },
+    {
+      "key": "synechocystis-pcc6803/slr0525",
+      "verdict": "ok",
+      "note": "SAM を補因子に Mg-プロトポルフィリン IX をメチルエステルへ変換する点が一致"
+    },
+    {
+      "key": "synechocystis-pcc6803/slr0786",
+      "verdict": "ok",
+      "note": "N 末端 Met 除去、often を『よく』で保ち、脱ホルミル化が前提である点も一致"
+    }
+  ]
+}

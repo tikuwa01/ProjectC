@@ -1,0 +1,21 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "synechocystis-pcc6803/sll0245",
+      "verdict": "ok",
+      "note": "ヌクレオチド非依存で70Sと50Sの両方に結合するATPase、原文どおり"
+    },
+    {
+      "key": "synechocystis-pcc6803/sll1951",
+      "verdict": "ok",
+      "note": "S層の説明と、補助的だが決定的ではない役割を原文どおり記載"
+    },
+    {
+      "key": "synechocystis-pcc6803/slr0854",
+      "verdict": "ok",
+      "note": "光依存のCPD単量体化(300-600 nm)と光回復が除去修復より重要な点を確認"
+    }
+  ]
+}

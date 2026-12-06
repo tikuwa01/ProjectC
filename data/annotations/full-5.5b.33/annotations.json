@@ -737,7 +737,7 @@
           "retrievedAt": "2026-12-06T14:40:27Z",
           "method": "auto_summary",
           "derivedFrom": "function_en",
-          "check": "unchecked"
+          "check": "spot_checked"
         }
       ]
     },
@@ -19252,7 +19252,7 @@
           "retrievedAt": "2026-12-06T14:40:27Z",
           "method": "auto_summary",
           "derivedFrom": "function_en",
-          "check": "unchecked"
+          "check": "spot_checked"
         }
       ]
     },
@@ -20712,7 +20712,7 @@
         },
         {
           "field": "summary_ja",
-          "value": "アデニンで始まるコドンを読む転移リボ核酸の 37 位アデノシンに、トレオニルカルバモイル基を付ける(t(6)A37)のに必要。TsaD・TsaB とともに TC-AMP のトレオニルカルバモイル部分を A37 の N6 位へ移す。TsaE は間接的な役割をもち、TsaD の働きを調節するとみられる。",
+          "value": "アデニンで始まるコドンを読む転移リボ核酸の 37 位アデノシンに、トレオニルカルバモイル基を付ける(t(6)A37)のに必要。TsaD・TsaB とともに TC-AMP のトレオニルカルバモイル部分を A37 の N6 位へ移す。TsaE は間接的な役割をもつとみられ、TsaD の働きを調節している可能性がある。",
           "sourceDb": "derived",
           "sourceId": "P74415",
           "sourceRelease": "2026_04",

@@ -1,0 +1,41 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "ecoli-k12-mg1655/b3847",
+      "verdict": "ok",
+      "note": "C末端プロリンのジペプチド切断、低効率の有機リン分解とパラオキソン分解を原文どおり記載"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3869",
+      "verdict": "ok",
+      "note": "自己リン酸化→NtrCへの転移と窒素存在下の脱リン酸化を正しく要約"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3870",
+      "verdict": "ok",
+      "note": "ATP依存でグルタミン酸とアンモニアからグルタミン合成、原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3911",
+      "verdict": "ok",
+      "note": "外被ストレスでの活性化、CpxRリン酸化、ホスファターゼ活性、CpxPによる阻害を確認"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3939",
+      "verdict": "ok",
+      "note": "OSHSとL-システインからのγ置換、チオール非存在下のγ脱離の産物を確認"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3949",
+      "verdict": "ok",
+      "note": "PTSが糖を膜輸送と同時にリン酸化する点を原文どおり記載"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3991",
+      "verdict": "ok",
+      "note": "DXPの転位によるチアゾールリン酸部分の生成とThiSからの硫黄供給を確認"
+    }
+  ]
+}

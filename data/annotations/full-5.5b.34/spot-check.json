@@ -1,0 +1,21 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "synechocystis-pcc6803/slr0164",
+      "verdict": "ok",
+      "note": "could be inactive を「不活性である可能性がある」で保っている"
+    },
+    {
+      "key": "synechocystis-pcc6803/slr0186",
+      "verdict": "ok",
+      "note": "アセチル-CoA と 2-ケトイソ吉草酸の縮合で 2-イソプロピルリンゴ酸を作る点が原文どおり"
+    },
+    {
+      "key": "synechocystis-pcc6803/slr1938",
+      "verdict": "ok",
+      "note": "MTR-1-P と MTRu-1-P の相互変換を正しく述べている"
+    }
+  ]
+}

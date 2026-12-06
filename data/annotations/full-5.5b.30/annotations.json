@@ -3978,7 +3978,7 @@
           "retrievedAt": "2026-12-06T14:40:22Z",
           "method": "auto_summary",
           "derivedFrom": "function_en",
-          "check": "unchecked"
+          "check": "spot_checked"
         }
       ]
     },
@@ -12268,7 +12268,7 @@
           "retrievedAt": "2026-12-06T14:40:22Z",
           "method": "auto_summary",
           "derivedFrom": "function_en",
-          "check": "unchecked"
+          "check": "spot_checked"
         }
       ]
     },
@@ -21164,7 +21164,7 @@
           "retrievedAt": "2026-12-06T14:40:22Z",
           "method": "auto_summary",
           "derivedFrom": "function_en",
-          "check": "unchecked"
+          "check": "spot_checked"
         }
       ]
     },

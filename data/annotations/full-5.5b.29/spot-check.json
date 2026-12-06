@@ -1,0 +1,21 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "synechocystis-pcc6803/sll1316",
+      "verdict": "ok",
+      "note": "主要なリスケタンパク質と複合体の3つの役割を原文どおり記載"
+    },
+    {
+      "key": "synechocystis-pcc6803/sll2005",
+      "verdict": "ok",
+      "note": "ATP依存の負の超らせん導入、鎖分離の促進、カテナン等の相互変換を確認"
+    },
+    {
+      "key": "synechocystis-pcc6803/slr1356",
+      "verdict": "ok",
+      "note": "mRNA結合のみで原文どおり"
+    }
+  ]
+}
