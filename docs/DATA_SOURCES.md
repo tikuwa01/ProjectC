@@ -9,10 +9,12 @@
 |---|---|---|---|
 | UniProt の利用条件(License & disclaimer) | 2026-12-06 | ユーザーがブラウザで公式ページの原文を読んだ。Claude も同じ文を UniProt の REST API の help(`rest.uniprot.org/help/license`、ページの更新 2024-12-18)で読んで照合した | 確認済み |
 | UniProt の引用 | 2026-12-06 | ユーザーがブラウザで公式ページ(How to cite us)を読んだ | 確認済み |
-| UniProt REST API の使い方の決まり | 2026-12-06 | Claude が REST API の help(`api`・`programmatic_access`・`api_queries`・`pagination`・`rest-api-headers`・`api_retrieve_entries`)の原文を読んだ | 一部確認(下の 4章) |
+| UniProt REST API の使い方の決まり | 2026-12-06 | Claude が REST API の help(`api`・`programmatic_access`・`api_queries`・`pagination`・`rest-api-headers`・`api_retrieve_entries`)の原文を読んだ | 確認済み(下の 4章) |
 | Gene Ontology の利用条件と引用(GO citation policy and license) | 2026-12-06 | ユーザーがブラウザで公式ページの原文を読んだ | 確認済み |
 | NCBI の方針(Website and Data Usage Policies and Disclaimers) | 2026-12-06 | ユーザーがブラウザで公式ページの原文を読んだ | 確認済み |
-| **NCBI E-utilities の使い方の決まり** | 2026-12-06 | 公式の説明ページは reCAPTCHA で開けなかった。**検索結果の文言で補った** | **未確認**(下の 5章は検索結果から読んだ内容) |
+| NCBI E-utilities の使い方の決まり | 2026-12-06 | ユーザーがブラウザで公式の説明ページ(https://www.ncbi.nlm.nih.gov/books/NBK25497/)の原文を読んだ | 確認済み(下の 5章) |
+| EMBL-EBI の利用条件(Terms of Use、最終改訂 2026-10-14) | 2026-12-06 | ユーザーがブラウザで公式ページの原文を読んだ | 確認済み。ただし **rest.uniprot.org にこの条件がそのまま当てはまるかは未確認**(下の 4章) |
+| UniProt の API の説明(Swagger)と、プログラムでの使い方のヘルプ | 2026-12-06 | ユーザーがブラウザで原文を読んだ | 確認済み(下の 4章) |
 | COG(NCBI) | 2026-12-05 | 検索では、データのファイルの利用条件の記載を見つけられなかった | 使わない |
 
 - この作業環境からは www.uniprot.org・ftp.uniprot.org・geneontology.org・www.ncbi.nlm.nih.gov に接続できない(2026-12-05 確認)。UniProt の help は、届く `rest.uniprot.org` の help の API で読める。
@@ -45,31 +47,45 @@
 - 引用する論文の一覧(2章)。
 - 自動で集めた詳細(自動収集・未確認)は、元のデータベースの内容を写し・要約したもので、このサイトが正しさを確かめたものではないこと。
 
-## 4. UniProt REST API の使い方の決まり(2026-12-06、REST API の help で確認)
-- 1秒あたりの回数などの決まった上限は、読んだ help のページには書かれていない。
+## 4. UniProt REST API の使い方の決まり(2026-12-06 確認)
+UniProt の help(Claude が REST API の help で読んだ)、Swagger の説明とプログラムでの使い方のヘルプ(ユーザーがブラウザで読んだ)より。
+- **回数の上限、`User-Agent`、`email` の決まりは、どこにも書かれていない。**
 - `stream` の窓口は重い処理なので、同時に受ける数に上限があり、多すぎると `429` を返す。そのときは、ページ送り(pagination)を使うか、あとでやり直す。
 - 結果が多いときは、`stream` より、ページ送り(`search` の `size` と `cursor`、次のページは応答の `Link` 見出し)を勧めている。`size=500` を勧めている。途中で切れても、そのページからやり直せる。
 - 応答の見出しで、使ったリリース(`X-UniProt-Release`、`X-UniProt-Release-Date`)が分かる。取り込みの記録に残す。
-- 利用者の名前やメールアドレスを付ける決まりは、読んだ help のページには書かれていない。
-- 読んでいないもの: Swagger の説明(www.uniprot.org/api-documentation)と、EMBL-EBI 全体の利用条件(Terms of Use)。必要なら、ユーザーにブラウザで確かめてもらう(下の 6章)。
 
-## 5. NCBI E-utilities の使い方の決まり(**検索結果から読んだ内容。公式の説明ページは未確認**)
-- 1秒に3回まで(API キーがあれば 10回まで)。
-- 要求に `tool`(プログラムの名前)と `email`(連絡先)を付ける。
+EMBL-EBI の利用条件(Terms of Use、最終改訂 2026-10-14。ユーザーが読んだ):
+- 回数の数字はない。「他の人の利用を妨げる使い方はブロックされる」とある。
+- データには、元の持ち主の条件以外の制限を足さない。出典の表示は、各サービスのページに従う(UniProt なら 2章・3章のとおり)。
+- **rest.uniprot.org にこの条件がそのまま当てはまるかは未確認。** 当てはまるものとして、控えめに使う。
+
+5.5a での使い方(方針):
+- 控えめな頻度: 要求は1つずつ順番に送り、間をあける(同時に送らない)。
+- `429`(や `503`)が返ったら、待ってからやり直す(待つ時間を少しずつ延ばす。応答に `Retry-After` があれば従う)。
+- ページ送りで取る(`stream` は使わない)。
+
+## 5. NCBI E-utilities の使い方の決まり(2026-12-06、公式の説明ページで確認)
+- 1秒に3回まで(API キー付きは10回まで)。
+- 大きな作業は、週末か、平日の米国東部時間 21:00〜5:00 に行う。
+- 止められたときは、`tool` と `email` を NCBI に登録すると解除される。`email` は、ソフトの開発者本人の有効なアドレス。
 - 問い合わせ先(窓口)は `eutils.ncbi.nlm.nih.gov`。
+- 数百件は、EFetch(または EPost)でまとめて取る(1件ずつ取らない)。
 - NCBI の免責と著作権の表示を、見える形で出す(3章)。
 
+このプロジェクトでの決定(2026-12-06、ユーザー):
+- `tool` は `projectc-fetch-genes`。
+- **`email` は付けない**(個人のアドレスは出さない)。
+- 1秒に3回以下を守る(要求の間を 0.34 秒以上あける)。API キーは使わない。
+- 5.5a のお試し100件は少量なので、時間帯の指定はしない。
+- **全遺伝子を取る段階(5.5b)になったら、`email` の扱いと実行する時間帯を、改めてユーザーに聞く。**
+
 5.5a の取得プログラムに入れること:
-- 待ち時間: NCBI は要求の間を 0.34 秒以上あける(API キーなし)。UniProt はページ送りで1つずつ順に取り、`429`・`503` なら待ってからやり直す。
-- `tool` と `email`: `tool` は一般的な名前(例 `projectc-fetch-genes`)。**`email` に何を入れるかはユーザーが決める**(ユーザーのメールアドレスは、ユーザーの許可なく外部に送らない)。決まるまでは `email` を付けずに、今の取得スクリプトと同じ少ない回数で取る。
-- 止まったときの再開: 取った応答は `.cache/` に置き、もう一度取らない。バッチごとに終わった印を付け、印のないところから続ける(SPEC.md 7章、計画 C.8)。
+- 待ち時間: NCBI は 0.34 秒以上あける。UniProt は順番に取り、`429`・`503` なら待ってからやり直す。
+- まとめて取る: NCBI は EFetch(必要なら EPost)、UniProt はページ送り。
+- 止まったときの再開: 取った応答は `.cache/` に置き、もう一度取らない。バッチごとに終わった印を付け、印のないところから続ける(SPEC.md 7章)。
 
-## 6. 5.5a の計画の前に、ユーザーに確かめてほしいこと
-UniProt REST API の使い方の決まりは、確かめる必要がある。5.5a では数百件をまとめて取るため。help のページで基本は確かめられた(4章)。残りは次の2つ。どちらも、この作業環境からは開けない。
-1. **EMBL-EBI の利用条件(Terms of Use)**: https://www.ebi.ac.uk/about/terms-of-use 。UniProt は EMBL-EBI などが運営している。自動で大量に取るときの決まり(回数の上限、名前の付け方、禁止されていること)が書かれていれば、その文を教えてほしい。
-2. **UniProt の API の説明(Swagger)**: https://www.uniprot.org/api-documentation/ 。回数の上限(rate limit)や、`User-Agent` などの決まりの記載があれば、その文を教えてほしい。
-
-あわせて、E-utilities の公式の説明ページ(https://www.ncbi.nlm.nih.gov/books/NBK25497/ の「Usage Guidelines and Requirements」)を、ほかのブラウザや時間をおいて開けたら、1秒の回数と `tool`・`email` の決まりの原文を教えてほしい。開けなければ、5章のまま(検索結果から読んだ内容)で進め、未確認と書いておく。
+## 6. 5.5a の前の確認
+2026-12-06 に済んだ(1章の表)。残る未確認は、EMBL-EBI の利用条件が rest.uniprot.org にそのまま当てはまるか、だけ。控えめに使う方針(4章)で進める。
 
 ## 検索で読んだページ(2026-12-05)
 - UniProt の README(写し): https://ddbj.nig.ac.jp/public/mirror_database/uniprot/knowledgebase/complete/LICENSE 、https://ddbj.nig.ac.jp/public/mirror_database/uniprot/README
