@@ -224,3 +224,57 @@
   - `npm run test:rls`: 99件すべて合格(43 バッチの遺伝子・項目が読める、表全体の件数が manifest の totals と同じ、書き込みは 401)。
   - 全件の突き合わせ: 本番の `gene_annotations` 8,358行と `gene_annotation_fields` 60,507行を、annotations.json(43 バッチ)と全部の列で比べ、**違い 0**。check の内訳は unchecked 60,292 / spot_checked 215。
 - product_ncbi が 8,230件(遺伝子 8,358 − 127 = 8,231 と1件違う)わけ: 産物名のない遺伝子は、5.5b の 127件に加え、試行の b0691(ybfG、偽遺伝子。試行のときから項目0個)がある。8,358 − 128 = 8,230 で合っている。
+
+## 9. Q-24 の案(2026-12-06、ユーザーの方針に沿った下書き。承認前)
+方針(ユーザー): GO は穴埋めにだけ使う。土台は B1(UniProt のキーワード ↔ GO の対応)。外す GO は意味で選ぶ。GO から付けたタグは別の項目 `role_tags_go`(method: mapped、derived_from: go_ids)。`role_tags` は derived_from: keywords にする。パネルでは「GO から」の印。絞り込み(F-05)は両方のタグを使う。B2 は今回はやらない。
+
+### 9.1 7章 (3) の19件: 残す / 外す
+- B1 の対応は、キーワード → GO の組でできている。外すのは「その GO をそのタグに当てる」組だけ(同じ GO を別のタグに当てる組は、別に判断する)。
+
+| GO | 名前 | タグ | 元のキーワード | 案 | 理由(意味) |
+|---|---|---|---|---|---|
+| GO:0003677 | DNA binding | 組換え | KW-0230 DNA invertase | **外す** | DNA に結合するだけでは組換えではない(ユーザーの案) |
+| GO:0006355 | regulation of DNA-templated transcription | 転写 | KW-0731 Sigma factor | **外す** | 転写の調節は「転写制御」の意味で、「転写」(転写の装置そのもの)ではない(ユーザーの案)。「転写制御」に当て直すのは B2 なので、今回はしない |
+| GO:0009636 | response to toxic substance | その他の代謝 | KW-0216 Detoxification | **外す** | 毒への応答は、解毒の代謝とは限らない(ユーザーの案) |
+| GO:0006974 | DNA damage response | DNA修復 | KW-0227 DNA damage | **外す** | DNA 損傷への応答には、修復でないもの(損傷で誘導される毒素・細胞分裂の抑制など)も入る |
+| GO:0046677 | response to antibiotic | 抗生物質耐性 | KW-0046 Antibiotic resistance ほか | **外す** | 抗生物質への応答は耐性と同じではない(壊すと感受性が変わる、というだけの付け方もある) |
+| GO:0003677 | DNA binding | DNA・RNA結合(その他) | KW-0238 DNA-binding | 残す | 予備のタグの意味(DNA や RNA に結合する)とそのまま合う |
+| GO:0003723 | RNA binding | DNA・RNA結合(その他) | KW-0694 RNA-binding | 残す | 同上 |
+| GO:0006412 | translation | 翻訳 | KW-0648 Protein biosynthesis | 残す | 意味が同じ。一致率が低いのは、リボソームのタンパク質に「リボソーム」が付いているため |
+| GO:0022904 | respiratory electron transport chain | 呼吸 | KW-0679 Respiratory chain | 残す | 意味が同じ |
+| GO:0007059 | chromosome segregation | 細胞分裂 | KW-0159 Chromosome partition | 残す | 表で KW-0159 を細胞分裂に入れたのと同じ考え(5.5a で承認) |
+| GO:0071555 | cell wall organization | 細胞壁 | KW-0961 Cell wall biogenesis/degradation | 残す | 意味が同じ |
+| GO:0042128 | nitrate assimilation | 窒素代謝 | KW-0534 Nitrate assimilation | 残す | 意味が同じ |
+| GO:0016491 | oxidoreductase activity | 酵素(その他) | KW-0560 Oxidoreductase | 残す | 酵素の働き。予備のタグなので、ほかのタグが当たれば出ない |
+| GO:0008168 | methyltransferase activity | 酵素(その他) | KW-0489 Methyltransferase | 残す | 同上 |
+| GO:0016787 | hydrolase activity | 酵素(その他) | KW-0378 Hydrolase | 残す | 同上 |
+| GO:0016740 | transferase activity | 酵素(その他) | KW-0808 Transferase | 残す | 同上 |
+| GO:0016301 | kinase activity | 酵素(その他) | KW-0418 Kinase | 残す | 同上 |
+| GO:0016779 | nucleotidyltransferase activity | 酵素(その他) | KW-0548 Nucleotidyltransferase | 残す | 同上 |
+| GO:0016746 | acyltransferase activity | 酵素(その他) | KW-0012 Acyltransferase | 残す | 同上 |
+
+- 外すのは5組(ユーザーの3組 + DNA damage response→DNA修復、response to antibiotic→抗生物質耐性)。
+- 注意: 外した2組の元のキーワード(KW-0227 DNA damage・KW-0046 Antibiotic resistance)は、キーワードの表では今もそのタグに当たる。キーワードは UniProt の人が付けたもので、GO の応答(response to …)より狭い意味で使われているので、そのままにする案。
+
+### 9.2 予想の件数(試行と 5.5b の UniProt がある 7,242件で数えた)
+| | 未分類 | GO で付く | 付いたあとの未分類 |
+|---|---|---|---|
+| B1 をそのまま | 2,633 | 302 | 2,331 |
+| **5組を外す(案)** | 2,633 | **229**(うち予備のタグだけ 86) | **2,404(33%)** |
+
+- 新しく付くタグ(多い順): 酵素(その他)47、DNA・RNA結合(その他)39、輸送 24、二成分制御系 16、外膜・構造 16、タンパク質分解 12、線毛・付着 10、呼吸 10 ほか。
+- 未分類のまま残る 2,404件の多くは、GO が0個(約 1,400件)か、場所だけ(約 300件)。B1 では埋まらない。
+
+### 9.3 予備のタグだけの遺伝子を含めるか
+- 予備のタグ(「酵素(その他)」「DNA・RNA結合(その他)」)だけの遺伝子: 1,050件。そのうち、GO からふつうのタグ(予備でないもの)が付くのは **101件**。
+  - 例: sll0729 Modification methylase → 防御・制限修飾、b2133 D-lactate dehydrogenase → 呼吸、slr0682 Histidinol dehydrogenase homolog → アミノ酸合成、b4383 Phosphopentomutase → ヌクレオチド合成。
+- **案: 含める。ただし `role_tags_go` には、ふつうのタグだけを入れる**(予備のタグは GO から足さない。`role_tags` はそのまま)。
+  - 理由: 予備のタグは「ほかに当たらないときだけ」の受け皿なので、GO で具体的なタグが分かれば、それを見せる意味がある。101件と少なく、表の外し方(9.1)の影響も受けにくい。
+  - 含めない場合、穴埋めは未分類の 229件だけになる。
+- 穴埋めの全体: 未分類 229件 + 予備だけ 101件 = **330件**に `role_tags_go` が付く。
+
+### 9.4 パネルの「未分類」の説明(新しい文面)
+- 今: 「UniProt に、役割を示すキーワードがありません(働きが分かっていないとは限りません)」
+- 案: 「**UniProt に、役割を示すキーワードや GO がありません(働きが分かっていないとは限りません)**」
+  - 正確には「表に当たるキーワードや GO がない」だが、パネルでは短くする。GO を外した組(9.1)で未分類のままの遺伝子もあるので、「GO が1つもない」とは書かない。
+- GO から付けたタグの印: タグの右肩に小さく「GO から」。指を置くかマウスを重ねると「UniProt の GO から付けたタグ(キーワードからではない)」。
