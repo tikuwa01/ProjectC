@@ -1,0 +1,41 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "ecoli-k12-mg1655/b2711",
+      "verdict": "ok",
+      "note": "NO 還元酵素の補助タンパク質、ルブレドキシン部分の還元を原文どおり記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2713",
+      "verdict": "ok",
+      "note": "ギ酸から水素への電子伝達という原文のみを記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2752",
+      "verdict": "ok",
+      "note": "CysN とともに ATPS を形成、APS と二リン酸の生成、硫黄同化の最初の段階を正しく記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2800",
+      "verdict": "ok",
+      "note": "Fuc1P→DHAP+L-ラクトアルデヒドの可逆切断、D-リブロース1-リン酸も切断可を正しく記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2812",
+      "verdict": "ok",
+      "note": "t(6)A37→ct(6)A37 の ATP 依存脱水、試験管内で CsdA から硫黄を受け取る点を限定付きで保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2838",
+      "verdict": "ok",
+      "note": "meso-DAP→L-リシン、DD/LL 型に不活性を原文どおり記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2867",
+      "verdict": "ok",
+      "note": "Presumed を『推定』、possibly を『可能性』で保っている"
+    }
+  ]
+}

@@ -1342,7 +1342,7 @@
           "retrievedAt": "2026-12-06T14:39:54Z",
           "method": "auto_summary",
           "derivedFrom": "function_en",
-          "check": "unchecked"
+          "check": "spot_checked"
         }
       ]
     },
@@ -3270,7 +3270,7 @@
           "retrievedAt": "2026-12-06T14:39:54Z",
           "method": "auto_summary",
           "derivedFrom": "function_en",
-          "check": "unchecked"
+          "check": "spot_checked"
         }
       ]
     },
@@ -3421,7 +3421,7 @@
           "retrievedAt": "2026-12-06T14:39:54Z",
           "method": "auto_summary",
           "derivedFrom": "function_en",
-          "check": "unchecked"
+          "check": "spot_checked"
         }
       ]
     },
@@ -11191,7 +11191,7 @@
           "retrievedAt": "2026-12-06T14:39:54Z",
           "method": "auto_summary",
           "derivedFrom": "function_en",
-          "check": "unchecked"
+          "check": "spot_checked"
         }
       ]
     },
@@ -16754,7 +16754,7 @@
         },
         {
           "field": "summary_ja",
-          "value": "[NiFe] ヒドロゲナーゼの成熟に関わり、Fe(CN)(2)CO 補因子の合成を担う。HybG は鉄に結合した二酸化炭素を HypD に渡す。ヒドロゲナーゼ2の成熟に関わり、ヒドロゲナーゼ1の成熟にも加わる。",
+          "value": "[NiFe] ヒドロゲナーゼの成熟に関わり、Fe(CN)(2)CO 補因子の合成に関わる。HybG は鉄に結合した二酸化炭素を HypD に渡す。ヒドロゲナーゼ2の成熟に関わり、ヒドロゲナーゼ1の成熟にも加わる。",
           "sourceDb": "derived",
           "sourceId": "P0AAM7",
           "sourceRelease": "2026_04",
@@ -18325,7 +18325,7 @@
           "retrievedAt": "2026-12-06T14:39:54Z",
           "method": "auto_summary",
           "derivedFrom": "function_en",
-          "check": "unchecked"
+          "check": "spot_checked"
         }
       ]
     },
@@ -24602,7 +24602,7 @@
           "retrievedAt": "2026-12-06T14:39:54Z",
           "method": "auto_summary",
           "derivedFrom": "function_en",
-          "check": "unchecked"
+          "check": "spot_checked"
         }
       ]
     },

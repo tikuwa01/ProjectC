@@ -1,0 +1,36 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "ecoli-k12-mg1655/b1402",
+      "verdict": "ok",
+      "note": "IS2 の転移への関与のみで原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1434",
+      "verdict": "ok",
+      "note": "12〜16転写単位、抑制対象・活性化対象・SutRボックス結合とも原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1483",
+      "verdict": "ok",
+      "note": "2つの probably を「とみられる」「考えられる」で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1488",
+      "verdict": "ok",
+      "note": "D-Ala-D-Ala 加水分解は断定、May を「可能性がある」で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1511",
+      "verdict": "ok",
+      "note": "AI-2リン酸化→LsrR不活性化→lsr転写、lsrと他遺伝子の調節に必要を原文どおり記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1516",
+      "verdict": "ok",
+      "note": "複合体の一部は断定、(Probable)の結合・受け渡しを「考えられる」で保っている"
+    }
+  ]
+}

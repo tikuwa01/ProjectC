@@ -1,0 +1,46 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "ecoli-k12-mg1655/b0783",
+      "verdict": "ok",
+      "note": "基質と産物 cPMP が原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0812",
+      "verdict": "ok",
+      "note": "定常期のDNA結合・保護、Fe(2+)隔離とFe(3+)鉱物貯蔵、各種ストレス保護が原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0886",
+      "verdict": "ok",
+      "note": "チオール排出・シトクロム組み立てへの必要性、別説(シスチン還元)を『提案されている』で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0914",
+      "verdict": "ok",
+      "note": "リピドA-コアの内膜内層→外層移送、ATPase、May の2機能を『可能性がある』で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0925",
+      "verdict": "ok",
+      "note": "at least in part を『少なくとも一部』で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0953",
+      "verdict": "ok",
+      "note": "70S→90S→100S(HPF)の休眠、PTase中心と出口トンネル入口の被覆、熱ストレス保護が原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0962",
+      "verdict": "ok",
+      "note": "(d)ATP依存、結合一本鎖に対し3'→5'方向の巻き戻しが原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0969",
+      "verdict": "ok",
+      "note": "mnm(5)s(2)U の2-チオ化の硫黄リレー、Could を『可能性がある』で保っている"
+    }
+  ]
+}

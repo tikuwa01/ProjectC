@@ -1,0 +1,42 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "ecoli-k12-mg1655/b2891",
+      "verdict": "ok",
+      "note": "UGA/UAA での終結、ペプチジル-tRNA 加水分解、ArfA による救出を正しく記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2903",
+      "verdict": "ok",
+      "note": "P タンパク質がPLP を介してグリシンと結合し CO2 放出、メチルアミンを H タンパク質へ、を原文どおり記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2904",
+      "verdict": "ok",
+      "note": "H タンパク質がメチルアミン基を P から T へ運ぶ、を原文どおり記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2954",
+      "verdict": "ok",
+      "note": "Seems to function を『とみられる』で保ち、基質の好みも原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2990",
+      "verdict": "overstated",
+      "note": "原文は biosynthesis に『Involved in』だが、要約は『合成を担う』と主担当のように強めている(軽微)",
+      "fixed": true
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3001",
+      "verdict": "ok",
+      "note": "probably plays a significant role(グリオキサール)を『考えられる』で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3041",
+      "verdict": "ok",
+      "note": "D-リブロース5-リン酸→ギ酸+DHBP を原文どおり記述"
+    }
+  ]
+}

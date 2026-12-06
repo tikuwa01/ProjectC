@@ -1,0 +1,46 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "ecoli-k12-mg1655/b3157",
+      "verdict": "ok",
+      "note": "Likely を『考えられる』で保ち、嫌気・好気の移行も原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3179",
+      "verdict": "ok",
+      "note": "23S rRNA 2552位ウリジンの 2'-O メチル化、組み立て済み 50S 中を原文どおり記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3183",
+      "verdict": "ok",
+      "note": "possibly (p)ppGpp を『おそらく』で保ち、染色体分配・緊縮応答・後期組み立て・持続菌増加は原文に記載あり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3190",
+      "verdict": "ok",
+      "note": "酸ストレス耐性への関与のみを記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3229",
+      "verdict": "ok",
+      "note": "ホロ酵素とのみ等モル複合体、アミノ酸飢餓で50%以上、P1 の発現移行を原文どおり記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3232",
+      "verdict": "ok",
+      "note": "ATP 存在下で FtsZ 重合体を不安定化、低酸素での分裂に必要、ATP のみ加水分解を原文どおり記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3233",
+      "verdict": "ok",
+      "note": "may regulate LpxC / assist MsbA を『可能性がある』で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3249",
+      "verdict": "ok",
+      "note": "May contribute を『可能性がある』で保っている"
+    }
+  ]
+}

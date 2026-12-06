@@ -1,0 +1,42 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "ecoli-k12-mg1655/b2127",
+      "verdict": "ok",
+      "note": "csgDプロモーター結合と転写活性化、cadC/ibaG制御、カーリー合成シグナル系の一部を原文どおり記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2128",
+      "verdict": "ok",
+      "note": "低親和性グリシンベタイン取り込み、Probably を「考えられる」で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2201",
+      "verdict": "ok",
+      "note": "ヘム排出説の否定と役割不明の不確かさ、エネルギー共役を原文どおり記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2203",
+      "verdict": "ok",
+      "note": "NapC→NapB→NapAの電子の流れ、硝酸還元に必須を原文どおり記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2207",
+      "verdict": "ok",
+      "note": "ツインアルギニンシグナルペプチド結合とTatとの早期相互作用防止、May を「可能性がある」で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2261",
+      "verdict": "overstated",
+      "note": "原文は N-アセチル-S-メチオニンを基質としたときに活性が検出されないとしているが、要約は基質の条件を落としてラセマーゼ活性全般が無いように広げている",
+      "fixed": true
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2287",
+      "verdict": "ok",
+      "note": "NADH→FMN・Fe-S→キノン、ユビキノンが直接の受容体、プロトン輸送との共役を原文どおり記述"
+    }
+  ]
+}

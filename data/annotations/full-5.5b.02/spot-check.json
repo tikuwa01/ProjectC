@@ -1,0 +1,36 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "ecoli-k12-mg1655/b0211",
+      "verdict": "ok",
+      "note": "ムレイン分解は断定、ムロペプチド再利用は May を『可能性がある』で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0268",
+      "verdict": "ok",
+      "note": "KDG生成は断定、ペントン酸アルドラーゼは May を『可能性がある』で保ち、過剰発現の記述も原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0311",
+      "verdict": "ok",
+      "note": "コリン→ベタインアルデヒド→グリシンベタインの2段階酸化と『同じ速さ』が原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0334",
+      "verdict": "ok",
+      "note": "2-MC脱水でcis-2-メチルアコニット酸、低速の副反応、seems to を『とみられる』で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0336",
+      "verdict": "ok",
+      "note": "シトシンの細胞内輸送に必要、で原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0346",
+      "verdict": "ok",
+      "note": "mhpABCDFEオペロンの活性化因子で原文どおり"
+    }
+  ]
+}

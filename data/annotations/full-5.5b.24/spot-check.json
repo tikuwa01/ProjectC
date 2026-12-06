@@ -1,0 +1,21 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "synechocystis-pcc6803/sll1028",
+      "verdict": "ok",
+      "note": "六量体の面形成 (Probable) を『みられる』、孔の probably を『考えられる』で保っている"
+    },
+    {
+      "key": "synechocystis-pcc6803/sll1056",
+      "verdict": "ok",
+      "note": "FGAR+グルタミン→FGAM+グルタミン酸の向きと3サブユニット構成が原文どおり"
+    },
+    {
+      "key": "synechocystis-pcc6803/slr0252",
+      "verdict": "ok",
+      "note": "6A から 6B への還元の向きが原文どおり"
+    }
+  ]
+}

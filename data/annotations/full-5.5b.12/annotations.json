@@ -3548,7 +3548,7 @@
           "retrievedAt": "2026-12-06T14:39:46Z",
           "method": "auto_summary",
           "derivedFrom": "function_en",
-          "check": "unchecked"
+          "check": "spot_checked"
         }
       ]
     },
@@ -3851,7 +3851,7 @@
           "retrievedAt": "2026-12-06T14:39:46Z",
           "method": "auto_summary",
           "derivedFrom": "function_en",
-          "check": "unchecked"
+          "check": "spot_checked"
         }
       ]
     },
@@ -15734,7 +15734,7 @@
           "retrievedAt": "2026-12-06T14:39:46Z",
           "method": "auto_summary",
           "derivedFrom": "function_en",
-          "check": "unchecked"
+          "check": "spot_checked"
         }
       ]
     },
@@ -16098,7 +16098,7 @@
           "retrievedAt": "2026-12-06T14:39:46Z",
           "method": "auto_summary",
           "derivedFrom": "function_en",
-          "check": "unchecked"
+          "check": "spot_checked"
         }
       ]
     },
@@ -16848,7 +16848,7 @@
           "retrievedAt": "2026-12-06T14:39:46Z",
           "method": "auto_summary",
           "derivedFrom": "function_en",
-          "check": "unchecked"
+          "check": "spot_checked"
         }
       ]
     },
@@ -25994,7 +25994,7 @@
         },
         {
           "field": "summary_ja",
-          "value": "2-スクシニル-6-ヒドロキシ-2,4-シクロヘキサジエン-1-カルボン酸(SHCHC)を 2-スクシニル安息香酸(OSB)に変換する。N-アシルアミノ酸ラセマーゼ活性は検出されない。",
+          "value": "2-スクシニル-6-ヒドロキシ-2,4-シクロヘキサジエン-1-カルボン酸(SHCHC)を 2-スクシニル安息香酸(OSB)に変換する。N-アセチル-S-メチオニンを基質としたとき、N-アシルアミノ酸ラセマーゼ活性は検出されない。",
           "sourceDb": "derived",
           "sourceId": "P29208",
           "sourceRelease": "2026_04",
@@ -30303,7 +30303,7 @@
           "retrievedAt": "2026-12-06T14:39:46Z",
           "method": "auto_summary",
           "derivedFrom": "function_en",
-          "check": "unchecked"
+          "check": "spot_checked"
         }
       ]
     },
