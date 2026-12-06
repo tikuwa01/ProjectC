@@ -17,6 +17,10 @@
 - 時間のほとんどは通信: 6行しかない replicons を読んでも 0.9 秒かかった。この環境は米国(Cloudflare の IAD)を通り、データベースは東京にある。
 - 日本からの実際の時間は、ユーザーの端末で測る必要がある(ブラウザーの開発者ツールの Network で、`gene_annotation_fields` の要求の時間を見る)。
 
+## 3b. ユーザーの読み比べ(2026-12-06)
+- プレビューで試行の遺伝子を押し、日本語の要約と原文を読み比べて、良好。
+- sml0008 の「May help in the organization of the PsaE and PsaF subunits」→「PsaE と PsaF のサブユニットの配置を助ける可能性がある」: 「organization」の訳を相談したが、今のままでよいとユーザーが判断(直さない)。
+
 ## 4. 5.5b(残りの全遺伝子)の見積もり
 ### 件数(初期40件・試行100件・照合に失敗した2件を除く)
 | 株 | Swiss-Prot | TrEMBL | UniProt なし | 計 |
