@@ -296,3 +296,16 @@ Claude が報告したコミット番号と同じなら、最新の版を見て�
 3. 右下の「出典とライセンス」を押すと欄が開き、UniProt・GO・NCBI の表示・免責・引用する論文が出る。「閉じる」か外側を押すと閉じる。
 4. 試行にない灰色の遺伝子は、今までどおり「詳細はまだありません。」。
 5. パネルが出るまでの時間を、日本の端末で見る(任意)。ブラウザーの開発者ツールの Network を開いて遺伝子を押し、`gene_annotation_fields` の要求の時間を見る。この環境(米国経由)からは 0.4〜1.5 秒(中央値 約 1.2 秒)だった。
+
+### タスク5.5b(残りの全遺伝子の詳細 8,258件)
+前提: SQL をユーザー(ブラウザの Claude)が Supabase の SQL Editor で流す。秘密のキーはこの環境に置かない。
+- 部品: `data/annotations/sql/full-5.5b/001.sql`〜`091.sql`(各 200,000 バイト以下)と `manifest.json`。公開の raw(`https://raw.githubusercontent.com/tikuwa01/ProjectC/<ブランチ>/data/annotations/sql/full-5.5b/<ファイル>`)で取れる。
+- 流す前に、各ファイルの SHA-256 とバイト数を manifest の `files[].sha256`・`bytes` と照合する。
+- 001 から順に流す(001 は試行 pilot-5.5a の入れ直し)。各ファイルの最後の表(遺伝子の累計・項目の累計)を、manifest の `files[].expected` と比べる。最後は 8,358 / 60,507。
+- どのファイルも、何度流しても同じ結果になる(途中で失敗したら、そのファイルから流し直せばよい)。
+- 200 KB で入らないときは、上限を下げて作り直す(`npm run annotations -- sql --batch full-5.5b --max-bytes <バイト数> --before-ref 6c2c8d1`。古い部品は消してから書く)。
+- そのあと `npm run test:rls`(確認 1c で表全体の件数を manifest の totals と比べる)と、全件の突き合わせを Claude Code が行う。
+
+1. 試行にない灰色の遺伝子を押すと、詳細が出る。例: tRNA の遺伝子(産物名だけ。例 b0664 「tRNA-Gln」)、Swiss-Prot の遺伝子、PCC 6803 の TrEMBL の遺伝子。
+2. 偽遺伝子など 127件は、今までどおり「詳細はまだありません。」。
+3. 報告: `data/annotations/full-5.5b.report.md`(件数、抜き取り、Q-24 の資料)。
