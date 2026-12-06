@@ -47,7 +47,7 @@
    | Preview command(ほかのブランチのとき) | `npx wrangler preview` |
    | Root directory | 空のまま(リポジトリの一番上) |
    | 本番のブランチ | `main` |
-   | Environment variables | なし(P3 タスク5から、ビルドの変数に `VITE_SUPABASE_URL` と `VITE_SUPABASE_PUBLISHABLE_KEY`。6章) |
+   | Environment variables | なし(保存先の公開の値は、リポジトリの `.env.production` に置く。6章) |
 
 3. 保存して、デプロイする。
    - `main` には、まだ `wrangler.jsonc` もアプリも入っていない。そのため、`main` の最初のビルドは失敗することがある。気にしなくてよい。
@@ -266,7 +266,7 @@ Claude が報告したコミット番号と同じなら、最新の版を見て�
 **保存先と訪問者の遺伝子(F-09 前半。P3 タスク5)**
 準備(ユーザー、1回だけ):
 - Supabase の管理画面 → SQL Editor で、`supabase/migrations/20261205000000_task5_tables.sql` の中身を貼って Run。
-- Cloudflare の管理画面 → Workers & Pages → このプロジェクト → Settings → Build → Variables and secrets(ビルドの環境変数)に、`VITE_SUPABASE_URL`(`https://<id>.supabase.co`)と `VITE_SUPABASE_PUBLISHABLE_KEY`(`sb_publishable_…`)を足す。秘密のキーは入れない。足したあとは、もう一度 push するか、管理画面から再ビルドする。
+- 保存先の URL と公開用のキーは、リポジトリの `.env.production` に入っている(2026-12-06)。Cloudflare のビルドの変数(Settings → Build → Variables and secrets)に入れても、ブランチのプレビューのビルドには渡らなかったため。Cloudflare の側の設定は要らない(残っていても害はない)。
 - 試しの1行: Supabase の Table Editor → visitor_genes → Insert row で、strain_id `ecoli-k12-mg1655`、replicon_id `ecoli-k12-mg1655:chr`、symbol `testA`、role_tags `{輸送}`、pos_start `1200000`、pos_end `1201500`、strand `+` を入れて保存。
 
 確かめること(パソコン、スマートフォン縦・横で):
