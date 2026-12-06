@@ -86,7 +86,8 @@ export function Credits() {
               <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
                 CC BY 4.0
               </a>
-              。使った GO のリリース日と DOI は確認中です(UniProt {UNIPROT_RELEASE} に含まれる GO の注釈)。
+              。UniProt {UNIPROT_RELEASE} に含まれる GO の注釈を使っています。GO のリリース日と DOI は、UniProt
+              が公表していないため、記載できません。
             </li>
             <li>
               元へのリンク:{" "}

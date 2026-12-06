@@ -72,6 +72,9 @@ test.describe("出典とライセンス(DATA_SOURCES.md 3章)", () => {
     await expect(dialog).toContainText("UniProt: the Universal Protein Knowledgebase in 2025");
     await expect(dialog).toContainText("The Gene Ontology knowledgebase in 2026");
     await expect(dialog).toContainText("Ashburner et al.");
+    await expect(dialog).toContainText(
+      "UniProt 2026_04 に含まれる GO の注釈を使っています。GO のリリース日と DOI は、UniProt が公表していないため、記載できません。",
+    );
     await expect(page.getByTestId("credits-uniprot-disclaimer")).toContainText(
       "We make no warranties regarding the correctness of the data",
     );
