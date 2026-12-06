@@ -8,7 +8,9 @@ import {
   parseDetailEntry,
   selectStratified,
   sharedLoci,
-  toSql,
+  countQuery,
+  toSqlParts,
+  type GeneAnnotation,
   validateRoleTagMap,
   type BuildContext,
   type Candidate,
@@ -271,38 +273,60 @@ describe("buildGeneAnnotation(項目の組み立て)", () => {
   });
 });
 
-describe("toSql(SQL Editor で流す SQL)", () => {
-  it("バッチの行を消して入れ直す。引用符を逃がし、jsonb にする", () => {
-    const sql = toSql("b-1", [
+describe("toSqlParts(SQL Editor で流す SQL を分ける)", () => {
+  const gene = (locusTag: string, value: string): GeneAnnotation => ({
+    strainId: "s",
+    repliconId: "s:chr",
+    locusTag,
+    symbol: null,
+    fields: [
       {
-        strainId: "s",
-        repliconId: "s:chr",
-        locusTag: "x1",
-        symbol: null,
-        fields: [
-          {
-            field: "function_en",
-            value: "It's 3'-5'.",
-            sourceDb: "uniprot",
-            sourceId: "P1",
-            sourceRelease: "2026_04",
-            retrievedAt: "2026-12-06T00:00:00Z",
-            method: "verbatim",
-            derivedFrom: null,
-            check: "unchecked",
-          },
-        ],
+        field: "function_en",
+        value,
+        sourceDb: "uniprot",
+        sourceId: "P1",
+        sourceRelease: "2026_04",
+        retrievedAt: "2026-12-06T00:00:00Z",
+        method: "verbatim",
+        derivedFrom: null,
+        check: "unchecked",
       },
-    ]);
-    expect(sql).toContain("begin;\ndelete from public.gene_annotations where batch_id = 'b-1';");
-    expect(sql).toContain("('s', 'x1', 's:chr', 'auto', 'b-1')");
-    expect(sql).toContain(`('s', 'x1', 'function_en', '"It''s 3''-5''."'::jsonb, 'uniprot', 'P1', '2026_04'`);
-    expect(sql).toContain("null, 'unchecked')");
-    expect(sql.trimEnd().split("\n").at(-2)).toBe("commit;");
+    ],
   });
 
-  it("空のバッチは消すだけ", () => {
-    expect(toSql("b", [])).not.toContain("insert");
+  it("1つ目は遺伝子の行、2つ目から項目。begin/commit なし、引用符を逃がし、最後に件数を返す", () => {
+    const parts = toSqlParts("b-1", [gene("x1", "It's 3'-5'.")]);
+    expect(parts).toHaveLength(2);
+    const [genes, fields] = parts as [string, string];
+    expect(genes).toContain(
+      "delete from public.gene_annotations where batch_id = 'b-1' and (strain_id, locus_tag) not in (('s', 'x1'));",
+    );
+    expect(genes).toContain("('s', 'x1', 's:chr', 'auto', 'b-1')\non conflict (strain_id, locus_tag) do update");
+    expect(fields).toContain(
+      "delete from public.gene_annotation_fields where (strain_id, locus_tag) in (('s', 'x1'));",
+    );
+    expect(fields).toContain(`('s', 'x1', 'function_en', '"It''s 3''-5''."'::jsonb, 'uniprot', 'P1', '2026_04'`);
+    for (const p of parts) {
+      expect(p).not.toMatch(/^(begin|commit);/m);
+      expect(p.trimEnd().endsWith(countQuery("b-1"))).toBe(true);
+    }
+    expect(genes).toContain("ファイル 1 / 2");
+  });
+
+  it("大きさの上限で、遺伝子ごとに分ける(1つの遺伝子の項目は1つのファイルに)", () => {
+    const genes = Array.from({ length: 30 }, (_, i) => gene(`x${i}`, "a".repeat(900)));
+    const parts = toSqlParts("b", genes, 6_000);
+    expect(parts.length).toBeGreaterThan(3);
+    for (const p of parts) expect(Buffer.byteLength(p)).toBeLessThanOrEqual(6_000);
+    const inserted = parts.slice(1).flatMap((p) => [...p.matchAll(/\('s', '(x\d+)', 'function_en'/g)].map((m) => m[1]));
+    expect(inserted).toEqual(genes.map((g) => g.locusTag));
+  });
+
+  it("空のバッチは、そのバッチの行を消すだけ", () => {
+    const parts = toSqlParts("b", []);
+    expect(parts).toHaveLength(1);
+    expect(parts[0]).not.toContain("insert");
+    expect(parts[0]).toContain("delete from public.gene_annotations where batch_id = 'b';");
   });
 });
 

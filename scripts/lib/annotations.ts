@@ -386,42 +386,85 @@ export function checkSummary(summary: string, source: string | null): string[] {
 
 const q = (v: string | null): string => (v === null ? "null" : `'${v.replace(/'/g, "''")}'`);
 
-/** Supabase の SQL Editor で流す SQL。バッチの行を消して入れ直す(1つの transaction、何度流しても同じ) */
-export function toSql(batchId: string, genes: readonly GeneAnnotation[]): string {
-  const lines: string[] = [];
-  lines.push(`-- 全遺伝子の詳細 バッチ ${batchId}(scripts/annotations.ts sql が作った。手で直さない)`);
-  lines.push("begin;");
-  lines.push(`delete from public.gene_annotations where batch_id = ${q(batchId)};`);
+/** 1つのファイルの大きさの上限(SQL Editor に貼る。タスク5.5a で 212 KB の1ファイルが本番に入らなかったため、分ける) */
+export const SQL_PART_MAX_BYTES = 50_000;
+
+const keyList = (genes: readonly GeneAnnotation[]) =>
+  genes.map((g) => `(${q(g.strainId)}, ${q(g.locusTag)})`).join(", ");
+
+const fieldRow = (g: GeneAnnotation, f: FieldRow) =>
+  `  (${q(g.strainId)}, ${q(g.locusTag)}, ${q(f.field)}, ${q(JSON.stringify(f.value))}::jsonb, ${q(f.sourceDb)}, ` +
+  `${q(f.sourceId)}, ${q(f.sourceRelease)}, ${q(f.retrievedAt)}, ${q(f.method)}, ${q(f.derivedFrom)}, ${q(f.check)})`;
+
+/** 流したあとに SQL Editor で見る確認の問い合わせ(バッチの遺伝子と項目の件数) */
+export function countQuery(batchId: string): string {
+  return (
+    `select (select count(*) from public.gene_annotations where batch_id = ${q(batchId)}) as 遺伝子, ` +
+    `(select count(*) from public.gene_annotation_fields f join public.gene_annotations a using (strain_id, locus_tag) ` +
+    `where a.batch_id = ${q(batchId)}) as 項目;`
+  );
+}
+
+/**
+ * Supabase の SQL Editor で流す SQL を、順に流すファイルに分ける(SPEC.md 7章)。
+ * - 1つ目: 遺伝子の行(バッチにない古い行は消し、あるものは入れ直す。項目は消さない)
+ * - 2つ目から: 項目の行を、遺伝子ごとにまとめて maxBytes 以下に分ける(その遺伝子の項目を消してから入れる)
+ * - begin/commit は書かない。SQL Editor は1回の実行をまとめて流し、全部通れば確定、失敗すれば全部取り消してエラーを出す
+ * - どのファイルも、何度流しても同じ結果。最後に件数を表で返す(流したその場で確かめられる)
+ */
+export function toSqlParts(batchId: string, genes: readonly GeneAnnotation[], maxBytes = SQL_PART_MAX_BYTES): string[] {
+  const bodies: string[] = [];
+  const geneSql = [
+    `delete from public.gene_annotations where batch_id = ${q(batchId)}` +
+      (genes.length > 0 ? ` and (strain_id, locus_tag) not in (${keyList(genes)})` : "") +
+      ";",
+  ];
   if (genes.length > 0) {
-    lines.push(
-      "delete from public.gene_annotations where (strain_id, locus_tag) in (" +
-        genes.map((g) => `(${q(g.strainId)}, ${q(g.locusTag)})`).join(", ") +
-        ");",
+    geneSql.push(
+      "insert into public.gene_annotations (strain_id, locus_tag, replicon_id, tier, batch_id) values\n" +
+        genes
+          .map((g) => `  (${q(g.strainId)}, ${q(g.locusTag)}, ${q(g.repliconId)}, 'auto', ${q(batchId)})`)
+          .join(",\n") +
+        "\non conflict (strain_id, locus_tag) do update set replicon_id = excluded.replicon_id, tier = excluded.tier, " +
+        "batch_id = excluded.batch_id, updated_at = now();",
     );
-    lines.push("insert into public.gene_annotations (strain_id, locus_tag, replicon_id, tier, batch_id) values");
-    lines.push(
-      genes
-        .map((g) => `  (${q(g.strainId)}, ${q(g.locusTag)}, ${q(g.repliconId)}, 'auto', ${q(batchId)})`)
-        .join(",\n") + ";",
+  }
+  bodies.push(geneSql.join("\n"));
+
+  const fieldsSql = (group: GeneAnnotation[]) => {
+    const rows = group.flatMap((g) => g.fields.map((f) => fieldRow(g, f)));
+    const del = `delete from public.gene_annotation_fields where (strain_id, locus_tag) in (${keyList(group)});`;
+    if (rows.length === 0) return del;
+    return (
+      del +
+      "\ninsert into public.gene_annotation_fields " +
+      '(strain_id, locus_tag, field, value, source_db, source_id, source_release, retrieved_at, method, derived_from, "check") values\n' +
+      rows.join(",\n") +
+      ";"
     );
-    const rows = genes.flatMap((g) =>
-      g.fields.map(
-        (f) =>
-          `  (${q(g.strainId)}, ${q(g.locusTag)}, ${q(f.field)}, ${q(JSON.stringify(f.value))}::jsonb, ${q(f.sourceDb)}, ` +
-          `${q(f.sourceId)}, ${q(f.sourceRelease)}, ${q(f.retrievedAt)}, ${q(f.method)}, ${q(f.derivedFrom)}, ${q(f.check)})`,
-      ),
-    );
-    if (rows.length > 0) {
-      lines.push(
-        "insert into public.gene_annotation_fields " +
-          '(strain_id, locus_tag, field, value, source_db, source_id, source_release, retrieved_at, method, derived_from, "check") values',
-      );
-      lines.push(rows.join(",\n") + ";");
+  };
+  const budget = maxBytes - 1_500; // 見出し・確認の問い合わせの分
+  let group: GeneAnnotation[] = [];
+  for (const g of genes) {
+    const next = [...group, g];
+    if (group.length > 0 && Buffer.byteLength(fieldsSql(next)) > budget) {
+      bodies.push(fieldsSql(group));
+      group = [g];
+    } else {
+      group = next;
     }
   }
-  lines.push("commit;");
-  lines.push(
-    `-- 確かめ: select count(*) from public.gene_annotations where batch_id = ${q(batchId)};  -- ${genes.length} 行`,
-  );
-  return lines.join("\n") + "\n";
+  if (group.length > 0) bodies.push(fieldsSql(group));
+
+  return bodies.map((body, i) => {
+    const sql = [
+      `-- 全遺伝子の詳細 バッチ ${batchId}  ファイル ${i + 1} / ${bodies.length}(scripts/annotations.ts sql が作った。手で直さない)`,
+      `-- 1 から順に流す。どのファイルも、何度流しても同じ結果。全部を流したあとの件数は、最後の表の値で確かめる`,
+      body,
+      `-- 確かめ(全部を流し終えたら 遺伝子 ${genes.length}、項目 ${genes.reduce((n, g) => n + g.fields.length, 0)})`,
+      countQuery(batchId),
+    ].join("\n");
+    if (Buffer.byteLength(sql) > maxBytes) throw new Error(`SQL のファイル ${i + 1} が ${maxBytes} バイトを超えます`);
+    return sql + "\n";
+  });
 }

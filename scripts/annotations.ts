@@ -19,7 +19,8 @@ import {
   parseDetailSearch,
   selectStratified,
   sharedLoci,
-  toSql,
+  countQuery,
+  toSqlParts,
   validateRoleTagMap,
   type Candidate,
   type DetailEntry,
@@ -411,12 +412,16 @@ async function cmdCheck(batch: string) {
 
 async function cmdSql(batch: string) {
   const doc = await readJson<AnnotationsDoc>(join(batchDir(batch), "annotations.json"));
-  const sql = toSql(batch, doc.genes);
-  await mkdir(join(".cache", "annotations"), { recursive: true });
-  const path = join(".cache", "annotations", `${batch}.sql`);
-  await writeFile(path, sql);
+  const parts = toSqlParts(batch, doc.genes);
+  const dir = join(".cache", "annotations");
+  await mkdir(dir, { recursive: true });
+  for (const [i, sql] of parts.entries()) {
+    const path = join(dir, `${batch}.${i + 1}-of-${parts.length}.sql`);
+    await writeFile(path, sql);
+    console.log(`${path}: ${Buffer.byteLength(sql)} バイト`);
+  }
   const rows = doc.genes.reduce((n, g) => n + g.fields.length, 0);
-  console.log(`${path}: 遺伝子 ${doc.genes.length}、項目 ${rows}、${Buffer.byteLength(sql)} バイト`);
+  console.log(`遺伝子 ${doc.genes.length}、項目 ${rows}。確かめの問い合わせ:\n${countQuery(batch)}`);
 }
 
 async function main() {
