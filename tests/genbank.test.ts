@@ -55,7 +55,8 @@ describe("extractGenes", () => {
   it("pseudo、RNA 遺伝子、partial、位置の続き行と原点またぎ", () => {
     expect(by("b0004").pseudo).toBe(true);
     expect(by("b0005").uniprotXrefs).toEqual([]);
-    expect(by("b0005").product).toBeNull();
+    expect(by("b0005").product).toBe("16S ribosomal RNA"); // RNA の領域の産物名
+    expect(by("b0004").product).toBeNull();
     expect(by("b0006").position.partial).toBe(true);
     expect(by("b0007").position).toEqual({ start: 951, end: 40, strand: "+" });
   });

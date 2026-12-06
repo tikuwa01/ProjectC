@@ -7425,28 +7425,76 @@
       "repliconId": "ecoli-k12-mg1655:chr",
       "locusTag": "b3798",
       "symbol": "leuT",
-      "fields": []
+      "fields": [
+        {
+          "field": "product_ncbi",
+          "value": "tRNA-Leu",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_000913.3",
+          "sourceRelease": "2026-09-02",
+          "retrievedAt": "2026-12-03T10:30:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        }
+      ]
     },
     {
       "strainId": "ecoli-k12-mg1655",
       "repliconId": "ecoli-k12-mg1655:chr",
       "locusTag": "b4841",
       "symbol": "ascrp",
-      "fields": []
+      "fields": [
+        {
+          "field": "product_ncbi",
+          "value": "small antisense RNA AsCRP",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_000913.3",
+          "sourceRelease": "2026-09-02",
+          "retrievedAt": "2026-12-03T10:30:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        }
+      ]
     },
     {
       "strainId": "ecoli-k12-mg1655",
       "repliconId": "ecoli-k12-mg1655:chr",
       "locusTag": "b3970",
       "symbol": "rrlB",
-      "fields": []
+      "fields": [
+        {
+          "field": "product_ncbi",
+          "value": "23S ribosomal RNA",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_000913.3",
+          "sourceRelease": "2026-09-02",
+          "retrievedAt": "2026-12-03T10:30:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        }
+      ]
     },
     {
       "strainId": "ecoli-k12-mg1655",
       "repliconId": "ecoli-k12-mg1655:chr",
       "locusTag": "b0664",
       "symbol": "glnX",
-      "fields": []
+      "fields": [
+        {
+          "field": "product_ncbi",
+          "value": "tRNA-Gln",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_000913.3",
+          "sourceRelease": "2026-09-02",
+          "retrievedAt": "2026-12-03T10:30:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        }
+      ]
     },
     {
       "strainId": "ecoli-k12-mg1655",
