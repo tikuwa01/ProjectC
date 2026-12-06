@@ -280,7 +280,7 @@ Claude が報告したコミット番号と同じなら、最新の版を見て�
 結果は「OK」か、問題があれば機種・ブラウザと、どの番号で何が起きたかを Claude に伝える。
 
 ### タスク5.5a(全遺伝子の詳細の試行100件)
-前提: SQL(`npm run annotations -- sql --batch pilot-5.5a` が作る `.cache/annotations/pilot-5.5a.sql`)を、Supabase の SQL Editor で流してあること。何度流しても同じ結果になる(バッチの行を消して入れ直す)。
+前提: SQL(`npm run annotations -- sql --batch pilot-5.5a` が作る `.cache/annotations/pilot-5.5a.<n>-of-<m>.sql`)を、Supabase の SQL Editor で1つ目から順に流してあること。各ファイルは最後に件数を表で返す(全部を流し終えたら 遺伝子 100、項目 733)。何度流しても同じ結果になる。そのあと `npm run test:rls` で、公開用のキーから読めることを確かめる。
 
 1. 灰色の遺伝子(試行の一覧 `data/annotations/pilot-5.5a/sample.json` のもの)を押すと、パネルに「自動収集」の札・役割タグ・名前・日本語の要約・「自動で作った要約(未確認)」・「原文を見る」・出典が出る。例:
    - nuoL(b2278): Swiss-Prot の印、タグ「未分類」(指を置くか、マウスを重ねると説明)
