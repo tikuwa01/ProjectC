@@ -386,6 +386,15 @@ describe("toSqlBundle(いくつものバッチをまとめて流す、5.5b)", ()
     expect(f2[0]!.sql).toContain("delete from public.gene_annotations where batch_id = 'b.01' and");
   });
 
+  it("遺伝子の行と項目を同じファイルに詰め、最後のファイルのほかは残りが1遺伝子分より小さい", () => {
+    const files = toSqlBundle([b1, b2], { maxBytes: 12_000, title: "t", before: new Map() });
+    // 1つ目のファイルに、b.01 の遺伝子の行と、その項目の両方が入る
+    expect(files[0]!.sql).toContain("on conflict");
+    expect(files[0]!.sql).toContain("('s', 'x0', 'f0'");
+    // 1遺伝子分の項目(約 1 KB)が入る余りを残して次のファイルに移らない
+    for (const f of files.slice(0, -1)) expect(Buffer.byteLength(f.sql)).toBeGreaterThan(12_000 - 2_500);
+  });
+
   it("1つのまとまりが上限を超えるならエラー", () => {
     const big = { batchId: "b", genes: [gene("z", 1, 20_000)] };
     expect(() => toSqlBundle([big], { maxBytes: 12_000, title: "t", before: new Map() })).toThrow(/上限/);

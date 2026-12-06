@@ -1,0 +1,1497 @@
+{
+  "note": "scripts/annotations.ts sql --batch full-5.5b が作った。手で直さない。files を index の順に流し、各ファイルの最後の表(遺伝子の累計・項目の累計)を expected と比べる。どのファイルも何度流しても同じ結果",
+  "title": "全遺伝子の詳細 full-5.5b(試行 pilot-5.5a の入れ直しを含む)",
+  "maxBytes": 200000,
+  "before": {
+    "ref": "6c2c8d1",
+    "genes": 100,
+    "fields": 733,
+    "note": "流す前の本番の表の中身として、コミット 6c2c8d1 の時点の annotations.json を使った(本番の値と一致を確かめたもの)。expected はここから順に流した場合の値"
+  },
+  "sources": [
+    {
+      "batch": "pilot-5.5a",
+      "annotationsSha256": "56b2caf96a0b49151cee92a2510186dcd93404ce3c410d0745276410adc8eb44",
+      "genes": 100,
+      "fields": 737
+    },
+    {
+      "batch": "full-5.5b.01",
+      "annotationsSha256": "a78a200834b7ead031fec25f62780a12964d3a41d1c1863851878e96d8bf8574",
+      "genes": 200,
+      "fields": 1752
+    },
+    {
+      "batch": "full-5.5b.02",
+      "annotationsSha256": "6f7b791b7f5db7b3962e010e004413b38827d24fe6efa16fe00cc50333047bcc",
+      "genes": 200,
+      "fields": 1440
+    },
+    {
+      "batch": "full-5.5b.03",
+      "annotationsSha256": "c3c69daac0f88290263f1a9e8265b3c397b5db1f83f7cd18202989e83a92ed01",
+      "genes": 200,
+      "fields": 1610
+    },
+    {
+      "batch": "full-5.5b.04",
+      "annotationsSha256": "532575ed1ce7d11141dae084ea82243d1de757c144e3bb395b25ab4b0e879edf",
+      "genes": 200,
+      "fields": 1620
+    },
+    {
+      "batch": "full-5.5b.05",
+      "annotationsSha256": "d0868a3b1a218f4ca17cb633590893bf4a84365f656cbe978778e5b619fbdd3e",
+      "genes": 200,
+      "fields": 1749
+    },
+    {
+      "batch": "full-5.5b.06",
+      "annotationsSha256": "65115117c6fb5a313f941e4609d8f4cbb82d4db18d84c9862c66639173bcea7c",
+      "genes": 200,
+      "fields": 1614
+    },
+    {
+      "batch": "full-5.5b.07",
+      "annotationsSha256": "7b1cf64b9c7fadbd83887cc0cd183d9ddb536021f1a4332512f650593c74a5d1",
+      "genes": 200,
+      "fields": 1628
+    },
+    {
+      "batch": "full-5.5b.08",
+      "annotationsSha256": "a86fa0a53a9cf2865a3f1291c567aa04e4f6c552a95d158c4e018d9fbc9087c1",
+      "genes": 200,
+      "fields": 1556
+    },
+    {
+      "batch": "full-5.5b.09",
+      "annotationsSha256": "be2387da28e643e15401fc30766775ef8bf6f7adc0d279fb1e2daf253b3c160f",
+      "genes": 200,
+      "fields": 1600
+    },
+    {
+      "batch": "full-5.5b.10",
+      "annotationsSha256": "bed4111aa5b7f55a9321e2f014e4fbbe0920b64269195df34f96bd20b0c97a17",
+      "genes": 200,
+      "fields": 1649
+    },
+    {
+      "batch": "full-5.5b.11",
+      "annotationsSha256": "a1fc3ae3b45fa319140ed42bc13c47d0ee851ca9a79adcc82480a8c6451af357",
+      "genes": 200,
+      "fields": 1494
+    },
+    {
+      "batch": "full-5.5b.12",
+      "annotationsSha256": "4146d6c4878dc63f2d9f4582efc7f368e4977cc872f3126e02204a2756b88b68",
+      "genes": 200,
+      "fields": 1676
+    },
+    {
+      "batch": "full-5.5b.13",
+      "annotationsSha256": "12351c3dd265307fc46278d4b8fd1080567761385140ea040efc32b485098924",
+      "genes": 200,
+      "fields": 1657
+    },
+    {
+      "batch": "full-5.5b.14",
+      "annotationsSha256": "6b171ecc15c617a8764db7e0f79f157b281f40ec1c3a2b1e715d2b1e317a4345",
+      "genes": 200,
+      "fields": 1570
+    },
+    {
+      "batch": "full-5.5b.15",
+      "annotationsSha256": "8eebd0f583b87b12538431565eb39786e74f4f79e1f7ebeba913bd3465bb78e8",
+      "genes": 200,
+      "fields": 1590
+    },
+    {
+      "batch": "full-5.5b.16",
+      "annotationsSha256": "2f74b01b86ffea35bff8268c111177dcda7fea92f50f84e799de2c2bcb5a2f10",
+      "genes": 200,
+      "fields": 1683
+    },
+    {
+      "batch": "full-5.5b.17",
+      "annotationsSha256": "3315a3f49c362637cdc38ee4f2d60523ac675dbe7642add15138274c73cf1e97",
+      "genes": 200,
+      "fields": 1636
+    },
+    {
+      "batch": "full-5.5b.18",
+      "annotationsSha256": "33a2928d8d995477ddb04cf03e3220132b2fad7c8f16a025c20ca671cd812cdd",
+      "genes": 200,
+      "fields": 1706
+    },
+    {
+      "batch": "full-5.5b.19",
+      "annotationsSha256": "3261ef0d88f0a4bc2bd37de08bb8311a49659e7b76f252ca1a175b7e4df1178c",
+      "genes": 200,
+      "fields": 1553
+    },
+    {
+      "batch": "full-5.5b.20",
+      "annotationsSha256": "291e7a8b370574b76b2a49e81786d435c68b2f7227790873b41ec7f7a32a55b4",
+      "genes": 200,
+      "fields": 1604
+    },
+    {
+      "batch": "full-5.5b.21",
+      "annotationsSha256": "a0e078db98d34b27af74871b564016db19f18f0b639ff21e2bf9ca264a64c16c",
+      "genes": 200,
+      "fields": 1600
+    },
+    {
+      "batch": "full-5.5b.22",
+      "annotationsSha256": "e21c94345efc3cdf88e89f21e8935dd067a1ed814b867e843bca8315a18a0307",
+      "genes": 200,
+      "fields": 1690
+    },
+    {
+      "batch": "full-5.5b.23",
+      "annotationsSha256": "91ef9d2947b7d62294d981c04c99b096113051ebc938d429e3a8e143a242e6c5",
+      "genes": 200,
+      "fields": 1462
+    },
+    {
+      "batch": "full-5.5b.24",
+      "annotationsSha256": "184f5a815e317b1bc70b2149c30276a51e1eba86da310aeea66e055600d778e0",
+      "genes": 200,
+      "fields": 1190
+    },
+    {
+      "batch": "full-5.5b.25",
+      "annotationsSha256": "e8702131e7264f08fa9f83da0a6e7165a744887df953a84cdca969dd394cf40d",
+      "genes": 200,
+      "fields": 1175
+    },
+    {
+      "batch": "full-5.5b.26",
+      "annotationsSha256": "5ecb74694e128c085b2c082bbececacb59f542a6957242024ca118952483b519",
+      "genes": 200,
+      "fields": 1205
+    },
+    {
+      "batch": "full-5.5b.27",
+      "annotationsSha256": "0f2e55142f89fe1f370e50d21e324e494f14626d89c7ac495f5c10bf6e8ab867",
+      "genes": 200,
+      "fields": 1363
+    },
+    {
+      "batch": "full-5.5b.28",
+      "annotationsSha256": "ec38a562f37523a0c718ebda67b5dda99184a8a17b1eac10c50e0ee3e9724ec5",
+      "genes": 200,
+      "fields": 1146
+    },
+    {
+      "batch": "full-5.5b.29",
+      "annotationsSha256": "0cca4c05e94a08a10d384f09f48508f5bd75fef1f57d5bfe34d0cc7609bbbd79",
+      "genes": 200,
+      "fields": 1226
+    },
+    {
+      "batch": "full-5.5b.30",
+      "annotationsSha256": "2e7f8eedd6a0d3bf16bebca983864a294c879a5aaa42df2b0b2050b4bdd5789f",
+      "genes": 200,
+      "fields": 1246
+    },
+    {
+      "batch": "full-5.5b.31",
+      "annotationsSha256": "d367331326299e17f4d515691fbbce8bdd492918c0f7ee7ff678aca8a8f01a22",
+      "genes": 200,
+      "fields": 1170
+    },
+    {
+      "batch": "full-5.5b.32",
+      "annotationsSha256": "aacdd7df8265d8e949f834f0b723267abc429c7218aefc765b005aebce28c7d3",
+      "genes": 200,
+      "fields": 1291
+    },
+    {
+      "batch": "full-5.5b.33",
+      "annotationsSha256": "6ca1c94b8f76121b20f0f8427eb9581ee44cbc627f14fcdbe79203ab2d9559bc",
+      "genes": 200,
+      "fields": 1312
+    },
+    {
+      "batch": "full-5.5b.34",
+      "annotationsSha256": "ed32fdddbfbc2229d2301dd1f76ca5f7e1bc31b25d4585dd6c37894b9512992c",
+      "genes": 200,
+      "fields": 1206
+    },
+    {
+      "batch": "full-5.5b.35",
+      "annotationsSha256": "10972f5920b7336de952c349bb81b0fd8f4821a161cb0888eca6342be91533c5",
+      "genes": 200,
+      "fields": 1203
+    },
+    {
+      "batch": "full-5.5b.36",
+      "annotationsSha256": "d30c405c4a302a17c766c7fcdeca4f484ee1c7d54847fe6d434951d2dc7b2d30",
+      "genes": 200,
+      "fields": 1275
+    },
+    {
+      "batch": "full-5.5b.37",
+      "annotationsSha256": "7d3986a72991ca55a794c4012f5cffaec289388d223171b70db30c52c54af6fc",
+      "genes": 200,
+      "fields": 1318
+    },
+    {
+      "batch": "full-5.5b.38",
+      "annotationsSha256": "9ef903ffbe65d98518d1b33f4e7922ece2c0f0646fb0cfe780e9eaefb0a1caa4",
+      "genes": 200,
+      "fields": 1280
+    },
+    {
+      "batch": "full-5.5b.39",
+      "annotationsSha256": "c3600e5c166ab4dbdc6b956b023a8ead82b19b94036aacc20451fbc03aadaf4f",
+      "genes": 200,
+      "fields": 1264
+    },
+    {
+      "batch": "full-5.5b.40",
+      "annotationsSha256": "669ccf5dfe285b436991077d4e847345b1b5b11bd7a08498be96e3183811cb4c",
+      "genes": 200,
+      "fields": 1220
+    },
+    {
+      "batch": "full-5.5b.41",
+      "annotationsSha256": "22f24a8ac99ce9dffe1db6107bdaa73543b649e5e4e0f2b99cf1a192fb972bbc",
+      "genes": 200,
+      "fields": 1223
+    },
+    {
+      "batch": "full-5.5b.42",
+      "annotationsSha256": "1ce7838f7cf8f1c644793be6fc1bbfa159073ed395de5744dcb7b86b50f38899",
+      "genes": 58,
+      "fields": 318
+    }
+  ],
+  "files": [
+    {
+      "index": 1,
+      "file": "001.sql",
+      "batches": [
+        "pilot-5.5a"
+      ],
+      "bytes": 198594,
+      "sha256": "384460f0f6e68ba64ae527642b6ab13cd40715b08642c932f53836b12845bf01",
+      "expected": {
+        "genes": 100,
+        "fields": 737
+      }
+    },
+    {
+      "index": 2,
+      "file": "002.sql",
+      "batches": [
+        "pilot-5.5a",
+        "full-5.5b.01"
+      ],
+      "bytes": 198291,
+      "sha256": "1a8ea2f36eeaed94107d14ecd683de638c12b13a618e0b8efc7bab6f58e05322",
+      "expected": {
+        "genes": 300,
+        "fields": 1263
+      }
+    },
+    {
+      "index": 3,
+      "file": "003.sql",
+      "batches": [
+        "full-5.5b.01"
+      ],
+      "bytes": 198328,
+      "sha256": "851b3723ee5fa917c4fd16cbf9e15e891e3212dd4cec2bd0546cd47b3a5de12f",
+      "expected": {
+        "genes": 300,
+        "fields": 1902
+      }
+    },
+    {
+      "index": 4,
+      "file": "004.sql",
+      "batches": [
+        "full-5.5b.01"
+      ],
+      "bytes": 181984,
+      "sha256": "2167b0400bc6d6a7c85ef36924aecf9621341d0f17cc2fe5074470f8479bdaa0",
+      "expected": {
+        "genes": 300,
+        "fields": 2489
+      }
+    },
+    {
+      "index": 5,
+      "file": "005.sql",
+      "batches": [
+        "full-5.5b.02"
+      ],
+      "bytes": 196882,
+      "sha256": "042e3e577143ea52d81a934aa494e579ba7f89316550b947b28d0ec3e303557b",
+      "expected": {
+        "genes": 500,
+        "fields": 3120
+      }
+    },
+    {
+      "index": 6,
+      "file": "006.sql",
+      "batches": [
+        "full-5.5b.02"
+      ],
+      "bytes": 197677,
+      "sha256": "6892100c0bf5c5dcfc028f64d442e05b2fc61edd406ef1029892f86ebbda8f76",
+      "expected": {
+        "genes": 500,
+        "fields": 3862
+      }
+    },
+    {
+      "index": 7,
+      "file": "007.sql",
+      "batches": [
+        "full-5.5b.02",
+        "full-5.5b.03"
+      ],
+      "bytes": 197175,
+      "sha256": "3c9626a0b5ce5be6a0b349a448d9075191f2704f3a28d8bf9a25e73d10244b2e",
+      "expected": {
+        "genes": 700,
+        "fields": 4403
+      }
+    },
+    {
+      "index": 8,
+      "file": "008.sql",
+      "batches": [
+        "full-5.5b.03"
+      ],
+      "bytes": 196572,
+      "sha256": "f7fd4d2706c569a31c68c499fde67ed01e482163645fc5face2bdf3d7857a122",
+      "expected": {
+        "genes": 700,
+        "fields": 5070
+      }
+    },
+    {
+      "index": 9,
+      "file": "009.sql",
+      "batches": [
+        "full-5.5b.03",
+        "full-5.5b.04"
+      ],
+      "bytes": 198002,
+      "sha256": "c31aefe17cebc1ac739e7fcb9125379d76d7f55da722e3b113408932b41be508",
+      "expected": {
+        "genes": 900,
+        "fields": 5670
+      }
+    },
+    {
+      "index": 10,
+      "file": "010.sql",
+      "batches": [
+        "full-5.5b.04"
+      ],
+      "bytes": 197254,
+      "sha256": "65e0edb695adbc273ad41620ef86bd487792d572f2315ee97caafa99ad6b36a2",
+      "expected": {
+        "genes": 900,
+        "fields": 6335
+      }
+    },
+    {
+      "index": 11,
+      "file": "011.sql",
+      "batches": [
+        "full-5.5b.04"
+      ],
+      "bytes": 198020,
+      "sha256": "921cb57b2651d84051480eaf7a4deb0172878f60f26e2b8531f8dff4eb163a31",
+      "expected": {
+        "genes": 900,
+        "fields": 6990
+      }
+    },
+    {
+      "index": 12,
+      "file": "012.sql",
+      "batches": [
+        "full-5.5b.04",
+        "full-5.5b.05"
+      ],
+      "bytes": 197944,
+      "sha256": "d342d1f67c65fc269157192e29915d7087edfac64eaefdcab4c7a929b83dc884",
+      "expected": {
+        "genes": 1100,
+        "fields": 7583
+      }
+    },
+    {
+      "index": 13,
+      "file": "013.sql",
+      "batches": [
+        "full-5.5b.05"
+      ],
+      "bytes": 198784,
+      "sha256": "cdc106d45f8b4c5e137493bb531035629efa64a4872524de0353b0d2d8043bf8",
+      "expected": {
+        "genes": 1100,
+        "fields": 8211
+      }
+    },
+    {
+      "index": 14,
+      "file": "014.sql",
+      "batches": [
+        "full-5.5b.05"
+      ],
+      "bytes": 198243,
+      "sha256": "10931c4a1ac55dfc7d8a7f9a65f8290fe2298549736de508b68ba9ae49a76a89",
+      "expected": {
+        "genes": 1100,
+        "fields": 8869
+      }
+    },
+    {
+      "index": 15,
+      "file": "015.sql",
+      "batches": [
+        "full-5.5b.05",
+        "full-5.5b.06"
+      ],
+      "bytes": 197698,
+      "sha256": "33cbb6cd8492796f51d7f595132110ec03a3375372ba3b21a73c61d3b4cbd92f",
+      "expected": {
+        "genes": 1300,
+        "fields": 9478
+      }
+    },
+    {
+      "index": 16,
+      "file": "016.sql",
+      "batches": [
+        "full-5.5b.06"
+      ],
+      "bytes": 199080,
+      "sha256": "842a252729d9433713df875a9874d51b5effdc19070978be6e2e3b895e3b186d",
+      "expected": {
+        "genes": 1300,
+        "fields": 10172
+      }
+    },
+    {
+      "index": 17,
+      "file": "017.sql",
+      "batches": [
+        "full-5.5b.06",
+        "full-5.5b.07"
+      ],
+      "bytes": 197046,
+      "sha256": "4e5e5f0258f15a57f08f2876954b5def86928f131a3fac610f179fcee12f3a3e",
+      "expected": {
+        "genes": 1500,
+        "fields": 10802
+      }
+    },
+    {
+      "index": 18,
+      "file": "018.sql",
+      "batches": [
+        "full-5.5b.07"
+      ],
+      "bytes": 196597,
+      "sha256": "15d2083fe69831daaeb594f6343c262db7aa6bfbc9b471d8236f01d543c9cb00",
+      "expected": {
+        "genes": 1500,
+        "fields": 11439
+      }
+    },
+    {
+      "index": 19,
+      "file": "019.sql",
+      "batches": [
+        "full-5.5b.07"
+      ],
+      "bytes": 198899,
+      "sha256": "88c9bcffa6dfef94304e6040279ecda7d1ab1de80ed11c78eda5c06b672b1dbb",
+      "expected": {
+        "genes": 1500,
+        "fields": 12105
+      }
+    },
+    {
+      "index": 20,
+      "file": "020.sql",
+      "batches": [
+        "full-5.5b.07",
+        "full-5.5b.08"
+      ],
+      "bytes": 198034,
+      "sha256": "bd4bc6772164a90da7f8459836cfc73c5cd607a69e56ca2105b8a4bd76297a36",
+      "expected": {
+        "genes": 1700,
+        "fields": 12760
+      }
+    },
+    {
+      "index": 21,
+      "file": "021.sql",
+      "batches": [
+        "full-5.5b.08"
+      ],
+      "bytes": 198200,
+      "sha256": "6f84d8ad67d4ee4fba076c30b34de069147c7a777902089bc0e678126fe1e292",
+      "expected": {
+        "genes": 1700,
+        "fields": 13443
+      }
+    },
+    {
+      "index": 22,
+      "file": "022.sql",
+      "batches": [
+        "full-5.5b.08",
+        "full-5.5b.09"
+      ],
+      "bytes": 198925,
+      "sha256": "0caca67453e6568862f2e965dae51b7fac30be56f092fc18564783039f063036",
+      "expected": {
+        "genes": 1900,
+        "fields": 14104
+      }
+    },
+    {
+      "index": 23,
+      "file": "023.sql",
+      "batches": [
+        "full-5.5b.09"
+      ],
+      "bytes": 196352,
+      "sha256": "ff551d165246a29804b843fe3d33f2e710b12746629638c863c7df5e97c103a6",
+      "expected": {
+        "genes": 1900,
+        "fields": 14772
+      }
+    },
+    {
+      "index": 24,
+      "file": "024.sql",
+      "batches": [
+        "full-5.5b.09",
+        "full-5.5b.10"
+      ],
+      "bytes": 197606,
+      "sha256": "38639fd37cd3aa58b1cf3e8a28d0ffd5b4715c8fb6c68205c18f783d7fe179a0",
+      "expected": {
+        "genes": 2100,
+        "fields": 15356
+      }
+    },
+    {
+      "index": 25,
+      "file": "025.sql",
+      "batches": [
+        "full-5.5b.10"
+      ],
+      "bytes": 199073,
+      "sha256": "543926d24b0ef0806371b9e189ffd5062c8152f78de741390a58b833f9930d04",
+      "expected": {
+        "genes": 2100,
+        "fields": 16058
+      }
+    },
+    {
+      "index": 26,
+      "file": "026.sql",
+      "batches": [
+        "full-5.5b.10"
+      ],
+      "bytes": 198404,
+      "sha256": "17b4bad52c26e4fb86525ad713c30c70d4ffab85f795499aae63e3d7757c01f5",
+      "expected": {
+        "genes": 2100,
+        "fields": 16714
+      }
+    },
+    {
+      "index": 27,
+      "file": "027.sql",
+      "batches": [
+        "full-5.5b.10",
+        "full-5.5b.11"
+      ],
+      "bytes": 197222,
+      "sha256": "72c160574bbab043df76550968c3223882ed103aa4db64b2a8f284111e84b385",
+      "expected": {
+        "genes": 2300,
+        "fields": 17282
+      }
+    },
+    {
+      "index": 28,
+      "file": "028.sql",
+      "batches": [
+        "full-5.5b.11"
+      ],
+      "bytes": 197562,
+      "sha256": "e9c173219c895db9e866bc4ab4edfaed9bb0b21b09f15d8e368598ae06ab825c",
+      "expected": {
+        "genes": 2300,
+        "fields": 17954
+      }
+    },
+    {
+      "index": 29,
+      "file": "029.sql",
+      "batches": [
+        "full-5.5b.11",
+        "full-5.5b.12"
+      ],
+      "bytes": 198303,
+      "sha256": "085ee89a13e8c64e1eef629dfbca4c0ada6adcb78cd7807148e90d533d95fbef",
+      "expected": {
+        "genes": 2500,
+        "fields": 18605
+      }
+    },
+    {
+      "index": 30,
+      "file": "030.sql",
+      "batches": [
+        "full-5.5b.12"
+      ],
+      "bytes": 197766,
+      "sha256": "348866479531eb24736b5157987526665529bc8a131f92cfe9fae2eecd3191df",
+      "expected": {
+        "genes": 2500,
+        "fields": 19249
+      }
+    },
+    {
+      "index": 31,
+      "file": "031.sql",
+      "batches": [
+        "full-5.5b.12"
+      ],
+      "bytes": 197993,
+      "sha256": "00bfc44d0318978076c2ad8cc2ae2dd638487bfcdb187381819dae4715fdd109",
+      "expected": {
+        "genes": 2500,
+        "fields": 19895
+      }
+    },
+    {
+      "index": 32,
+      "file": "032.sql",
+      "batches": [
+        "full-5.5b.12",
+        "full-5.5b.13"
+      ],
+      "bytes": 198863,
+      "sha256": "591bd2f27f29fdad169677e7a67a710cf41976cb13d655a12a21ddaa69e896fb",
+      "expected": {
+        "genes": 2700,
+        "fields": 20458
+      }
+    },
+    {
+      "index": 33,
+      "file": "033.sql",
+      "batches": [
+        "full-5.5b.13"
+      ],
+      "bytes": 197574,
+      "sha256": "b84b1c4e39c2c37b62e9ea44cb7556f46f89a085cf5482c8d63ebfdbe42f2409",
+      "expected": {
+        "genes": 2700,
+        "fields": 21162
+      }
+    },
+    {
+      "index": 34,
+      "file": "034.sql",
+      "batches": [
+        "full-5.5b.13",
+        "full-5.5b.14"
+      ],
+      "bytes": 196986,
+      "sha256": "57f57987052307e32380d6b191aef8e93bb83ea09120a2d0dc7a5eae5eb62a06",
+      "expected": {
+        "genes": 2900,
+        "fields": 21782
+      }
+    },
+    {
+      "index": 35,
+      "file": "035.sql",
+      "batches": [
+        "full-5.5b.14"
+      ],
+      "bytes": 196932,
+      "sha256": "8a9719aa7d88ac2d403bc52d65839ed863663b5394af2ea01c0564054d6fcbad",
+      "expected": {
+        "genes": 2900,
+        "fields": 22420
+      }
+    },
+    {
+      "index": 36,
+      "file": "036.sql",
+      "batches": [
+        "full-5.5b.14"
+      ],
+      "bytes": 198426,
+      "sha256": "35999c05d67fd1e7aacdd4143b166ffc20fd531b1a2f4eb62cd63e42a907eba4",
+      "expected": {
+        "genes": 2900,
+        "fields": 23082
+      }
+    },
+    {
+      "index": 37,
+      "file": "037.sql",
+      "batches": [
+        "full-5.5b.14",
+        "full-5.5b.15"
+      ],
+      "bytes": 198259,
+      "sha256": "9762a96f6dae0cdb2429217ea8d71d6e2e9ce3eb8dd3bc152a48b7aaa245cde6",
+      "expected": {
+        "genes": 3100,
+        "fields": 23644
+      }
+    },
+    {
+      "index": 38,
+      "file": "038.sql",
+      "batches": [
+        "full-5.5b.15"
+      ],
+      "bytes": 196692,
+      "sha256": "338d375cb2b810a18b16ac035211acb650609e25feab89b82463022bc7147cbb",
+      "expected": {
+        "genes": 3100,
+        "fields": 24271
+      }
+    },
+    {
+      "index": 39,
+      "file": "039.sql",
+      "batches": [
+        "full-5.5b.15"
+      ],
+      "bytes": 193995,
+      "sha256": "0ecea7f163c23ef570fd8a4112afbabb75eac1562347724c640da6a8c909ab32",
+      "expected": {
+        "genes": 3100,
+        "fields": 24942
+      }
+    },
+    {
+      "index": 40,
+      "file": "040.sql",
+      "batches": [
+        "full-5.5b.16"
+      ],
+      "bytes": 196010,
+      "sha256": "8a9a58095045c07048ba343ca027374556c7fd126ac7f33a1a7face8272c3e7f",
+      "expected": {
+        "genes": 3300,
+        "fields": 25556
+      }
+    },
+    {
+      "index": 41,
+      "file": "041.sql",
+      "batches": [
+        "full-5.5b.16"
+      ],
+      "bytes": 198094,
+      "sha256": "7aff63d492ee4cc59d16c4763892a13940f6d36a8be7c5ee3735f1071285fde0",
+      "expected": {
+        "genes": 3300,
+        "fields": 26223
+      }
+    },
+    {
+      "index": 42,
+      "file": "042.sql",
+      "batches": [
+        "full-5.5b.16",
+        "full-5.5b.17"
+      ],
+      "bytes": 198075,
+      "sha256": "1e097af3df581556ee13ccc7ebab1a52988696fd3e89bc511ae6e80ae22eed1c",
+      "expected": {
+        "genes": 3500,
+        "fields": 26843
+      }
+    },
+    {
+      "index": 43,
+      "file": "043.sql",
+      "batches": [
+        "full-5.5b.17"
+      ],
+      "bytes": 197292,
+      "sha256": "f912d9b15e761e1ca4bbd4db1e011d1021a0997366cc5d9b3c2f41f33cf75ddd",
+      "expected": {
+        "genes": 3500,
+        "fields": 27494
+      }
+    },
+    {
+      "index": 44,
+      "file": "044.sql",
+      "batches": [
+        "full-5.5b.17"
+      ],
+      "bytes": 198422,
+      "sha256": "280aeb433c1dc4ebaeb5a4d535ec0d695df9838972febd93ef7b029ad0cc1803",
+      "expected": {
+        "genes": 3500,
+        "fields": 28139
+      }
+    },
+    {
+      "index": 45,
+      "file": "045.sql",
+      "batches": [
+        "full-5.5b.17",
+        "full-5.5b.18"
+      ],
+      "bytes": 195940,
+      "sha256": "76096338e818daff93d8ba858303b3cf8b26fcb7818fa59cd2e130f86547ffd0",
+      "expected": {
+        "genes": 3700,
+        "fields": 28668
+      }
+    },
+    {
+      "index": 46,
+      "file": "046.sql",
+      "batches": [
+        "full-5.5b.18"
+      ],
+      "bytes": 194831,
+      "sha256": "527aef79556b5bf4b1575accb0867a9553e44c1f3970b4fcc8ff45597d7aada5",
+      "expected": {
+        "genes": 3700,
+        "fields": 29341
+      }
+    },
+    {
+      "index": 47,
+      "file": "047.sql",
+      "batches": [
+        "full-5.5b.18"
+      ],
+      "bytes": 195261,
+      "sha256": "2c0c0fdf31c6898b206ae4cb74da18b2775ed580c2bb6b314195e628679f9fd0",
+      "expected": {
+        "genes": 3700,
+        "fields": 29967
+      }
+    },
+    {
+      "index": 48,
+      "file": "048.sql",
+      "batches": [
+        "full-5.5b.19"
+      ],
+      "bytes": 199075,
+      "sha256": "18dd161d1112d23f126b52cd3207e90c1a87f0884b2b2903508fdf266af9615b",
+      "expected": {
+        "genes": 3900,
+        "fields": 30582
+      }
+    },
+    {
+      "index": 49,
+      "file": "049.sql",
+      "batches": [
+        "full-5.5b.19"
+      ],
+      "bytes": 198752,
+      "sha256": "2c6518090b7bca534c6d2feac97b3a99532a32f9660ea89030d906a336777b42",
+      "expected": {
+        "genes": 3900,
+        "fields": 31298
+      }
+    },
+    {
+      "index": 50,
+      "file": "050.sql",
+      "batches": [
+        "full-5.5b.19",
+        "full-5.5b.20"
+      ],
+      "bytes": 197848,
+      "sha256": "7f1c0eda8738b8614139db021abb4bdeff454883b904883053b0815034b91934",
+      "expected": {
+        "genes": 4100,
+        "fields": 31899
+      }
+    },
+    {
+      "index": 51,
+      "file": "051.sql",
+      "batches": [
+        "full-5.5b.20"
+      ],
+      "bytes": 196871,
+      "sha256": "2da28e60e56e9861bdc4afc7bb734fcaf0693f370416b0ead4e53d86d72195f0",
+      "expected": {
+        "genes": 4100,
+        "fields": 32515
+      }
+    },
+    {
+      "index": 52,
+      "file": "052.sql",
+      "batches": [
+        "full-5.5b.20"
+      ],
+      "bytes": 186001,
+      "sha256": "db2b472483fa53aa355ea1c84f3253dcbacfd4302386545328b19bc1be101b57",
+      "expected": {
+        "genes": 4100,
+        "fields": 33124
+      }
+    },
+    {
+      "index": 53,
+      "file": "053.sql",
+      "batches": [
+        "full-5.5b.21"
+      ],
+      "bytes": 197052,
+      "sha256": "30151dc46dee6ce4e4b5050e051d71026b12e87e0aaf8fc010f045a03202e623",
+      "expected": {
+        "genes": 4300,
+        "fields": 33684
+      }
+    },
+    {
+      "index": 54,
+      "file": "054.sql",
+      "batches": [
+        "full-5.5b.21"
+      ],
+      "bytes": 199041,
+      "sha256": "1ed7cfc00fd97f7f15a5d990851536e4769af85fa3f196a74aa34cefbb7d72fa",
+      "expected": {
+        "genes": 4300,
+        "fields": 34283
+      }
+    },
+    {
+      "index": 55,
+      "file": "055.sql",
+      "batches": [
+        "full-5.5b.21",
+        "full-5.5b.22"
+      ],
+      "bytes": 195792,
+      "sha256": "2db651a1c50b50acae5c0f17eacfc6004bbdf645e42a71ca12bc09bca35b0597",
+      "expected": {
+        "genes": 4500,
+        "fields": 34843
+      }
+    },
+    {
+      "index": 56,
+      "file": "056.sql",
+      "batches": [
+        "full-5.5b.22"
+      ],
+      "bytes": 195661,
+      "sha256": "cdac5699d61e75a8511d07a635882cb131c65b1906664f51a8d3ac00494630d0",
+      "expected": {
+        "genes": 4500,
+        "fields": 35509
+      }
+    },
+    {
+      "index": 57,
+      "file": "057.sql",
+      "batches": [
+        "full-5.5b.22"
+      ],
+      "bytes": 198234,
+      "sha256": "7103f7d379a6c0d77af29a65bdef66a8be385438542a19a8f822771964d96506",
+      "expected": {
+        "genes": 4500,
+        "fields": 36147
+      }
+    },
+    {
+      "index": 58,
+      "file": "058.sql",
+      "batches": [
+        "full-5.5b.22",
+        "full-5.5b.23"
+      ],
+      "bytes": 198100,
+      "sha256": "b43367578c297a5cfd6fa128428ed19dedca792824481776c77acee6526dddf8",
+      "expected": {
+        "genes": 4700,
+        "fields": 36756
+      }
+    },
+    {
+      "index": 59,
+      "file": "059.sql",
+      "batches": [
+        "full-5.5b.23"
+      ],
+      "bytes": 196971,
+      "sha256": "64836b06b5f2d220f9c4b85cd00fb0fef147f4adf7a4900bb7db4170fef0f87a",
+      "expected": {
+        "genes": 4700,
+        "fields": 37449
+      }
+    },
+    {
+      "index": 60,
+      "file": "060.sql",
+      "batches": [
+        "full-5.5b.23",
+        "full-5.5b.24"
+      ],
+      "bytes": 198775,
+      "sha256": "38ca0784ae5e7b610977e77f46ac0005feb8fc248514dca466ea9aaaff86b183",
+      "expected": {
+        "genes": 4900,
+        "fields": 38094
+      }
+    },
+    {
+      "index": 61,
+      "file": "061.sql",
+      "batches": [
+        "full-5.5b.24"
+      ],
+      "bytes": 198901,
+      "sha256": "cae4eb221797d1ee9a2ad44494a67642667ec0ddee6c4acc61829c500fc434f2",
+      "expected": {
+        "genes": 4900,
+        "fields": 38865
+      }
+    },
+    {
+      "index": 62,
+      "file": "062.sql",
+      "batches": [
+        "full-5.5b.24",
+        "full-5.5b.25"
+      ],
+      "bytes": 197301,
+      "sha256": "162cf9a3d8493e65b5df22588e2ad69d3c231ed1ef752d26daa4bac3a9785c51",
+      "expected": {
+        "genes": 5100,
+        "fields": 39534
+      }
+    },
+    {
+      "index": 63,
+      "file": "063.sql",
+      "batches": [
+        "full-5.5b.25",
+        "full-5.5b.26"
+      ],
+      "bytes": 198846,
+      "sha256": "d1163e4f47b2a34303280baf702e073ba47508ee8c50c8ce9baaf7bf2746ee53",
+      "expected": {
+        "genes": 5300,
+        "fields": 40264
+      }
+    },
+    {
+      "index": 64,
+      "file": "064.sql",
+      "batches": [
+        "full-5.5b.26"
+      ],
+      "bytes": 198879,
+      "sha256": "bff1dc6998a414f9d79c55a749842d1fdfbafa87818e7a6c6511e501f902e80a",
+      "expected": {
+        "genes": 5300,
+        "fields": 41046
+      }
+    },
+    {
+      "index": 65,
+      "file": "065.sql",
+      "batches": [
+        "full-5.5b.26",
+        "full-5.5b.27"
+      ],
+      "bytes": 198830,
+      "sha256": "b2f7ece0b667f90baba54eba064b2f8eeb7ae21263370ddf2bf1bb2215d06f04",
+      "expected": {
+        "genes": 5500,
+        "fields": 41769
+      }
+    },
+    {
+      "index": 66,
+      "file": "066.sql",
+      "batches": [
+        "full-5.5b.27"
+      ],
+      "bytes": 198302,
+      "sha256": "75b7d54948d7ddec51b624244fce09dfc66e0cec77b732959aadb0ad01b5ff16",
+      "expected": {
+        "genes": 5500,
+        "fields": 42531
+      }
+    },
+    {
+      "index": 67,
+      "file": "067.sql",
+      "batches": [
+        "full-5.5b.27",
+        "full-5.5b.28"
+      ],
+      "bytes": 198820,
+      "sha256": "b7c969e4454999457e06ba998d4696631a6f24d3c4ebc6155898d209cafdecf2",
+      "expected": {
+        "genes": 5700,
+        "fields": 43204
+      }
+    },
+    {
+      "index": 68,
+      "file": "068.sql",
+      "batches": [
+        "full-5.5b.28"
+      ],
+      "bytes": 187754,
+      "sha256": "297fe738cbd3d6a7857e14972dcf7c8215eed29560b33d8bfc80daadb0229b67",
+      "expected": {
+        "genes": 5700,
+        "fields": 43955
+      }
+    },
+    {
+      "index": 69,
+      "file": "069.sql",
+      "batches": [
+        "full-5.5b.29"
+      ],
+      "bytes": 197949,
+      "sha256": "381baa029210779888160a70b99dbe534277ccbe9b0b585d339bb1c8647e18b6",
+      "expected": {
+        "genes": 5900,
+        "fields": 44641
+      }
+    },
+    {
+      "index": 70,
+      "file": "070.sql",
+      "batches": [
+        "full-5.5b.29",
+        "full-5.5b.30"
+      ],
+      "bytes": 197587,
+      "sha256": "40c44db8764002caa4f050c214f7490614f6da028e1245f402e9be5d910d0bbf",
+      "expected": {
+        "genes": 6100,
+        "fields": 45342
+      }
+    },
+    {
+      "index": 71,
+      "file": "071.sql",
+      "batches": [
+        "full-5.5b.30"
+      ],
+      "bytes": 197665,
+      "sha256": "7ee481b9f32c2a79c4b661008c79e165b596a5c63c0da7c1dd61d28b504f31b6",
+      "expected": {
+        "genes": 6100,
+        "fields": 46126
+      }
+    },
+    {
+      "index": 72,
+      "file": "072.sql",
+      "batches": [
+        "full-5.5b.30",
+        "full-5.5b.31"
+      ],
+      "bytes": 198537,
+      "sha256": "d853130037cbdde0fb3b0752268bff3ba4c96c4a5e00344f120424317945bd4e",
+      "expected": {
+        "genes": 6300,
+        "fields": 46796
+      }
+    },
+    {
+      "index": 73,
+      "file": "073.sql",
+      "batches": [
+        "full-5.5b.31"
+      ],
+      "bytes": 196662,
+      "sha256": "2e8fb12e0bd2dba58229a9f6320f4d102ef2644a136ce7fdd249c4d0e4a3947a",
+      "expected": {
+        "genes": 6300,
+        "fields": 47597
+      }
+    },
+    {
+      "index": 74,
+      "file": "074.sql",
+      "batches": [
+        "full-5.5b.32"
+      ],
+      "bytes": 195980,
+      "sha256": "c76d0125c9b0774089a4702366202d2b2aaf0922f980d92cb6749c5483bf8f48",
+      "expected": {
+        "genes": 6500,
+        "fields": 48254
+      }
+    },
+    {
+      "index": 75,
+      "file": "075.sql",
+      "batches": [
+        "full-5.5b.32",
+        "full-5.5b.33"
+      ],
+      "bytes": 197275,
+      "sha256": "b96b908b6f301000bd380d7384752699eef3d72172f69204d2d9e5c2915061ac",
+      "expected": {
+        "genes": 6700,
+        "fields": 48898
+      }
+    },
+    {
+      "index": 76,
+      "file": "076.sql",
+      "batches": [
+        "full-5.5b.33"
+      ],
+      "bytes": 197100,
+      "sha256": "e3a183de424bd34a2b91378395c308749ad9c2ee0c6d5c1c8a46ebbe143a68c6",
+      "expected": {
+        "genes": 6700,
+        "fields": 49699
+      }
+    },
+    {
+      "index": 77,
+      "file": "077.sql",
+      "batches": [
+        "full-5.5b.33",
+        "full-5.5b.34"
+      ],
+      "bytes": 198383,
+      "sha256": "d88c90157e002572664c6f662d979f1e8bd59f5b18b03125e6ba382655f3986a",
+      "expected": {
+        "genes": 6900,
+        "fields": 50367
+      }
+    },
+    {
+      "index": 78,
+      "file": "078.sql",
+      "batches": [
+        "full-5.5b.34"
+      ],
+      "bytes": 198360,
+      "sha256": "ac1f54568000fe7b649e793dfa51d8e4b79b6d41c2e5dca340693af3396925c6",
+      "expected": {
+        "genes": 6900,
+        "fields": 51174
+      }
+    },
+    {
+      "index": 79,
+      "file": "079.sql",
+      "batches": [
+        "full-5.5b.34",
+        "full-5.5b.35"
+      ],
+      "bytes": 198136,
+      "sha256": "091d08081e83f5cd999ae5411324ad8b64bde0996033a8b8cb65f099cca82770",
+      "expected": {
+        "genes": 7100,
+        "fields": 51829
+      }
+    },
+    {
+      "index": 80,
+      "file": "080.sql",
+      "batches": [
+        "full-5.5b.35"
+      ],
+      "bytes": 197587,
+      "sha256": "76b5553e33906dc7e367cac8163fdd7f846365812463ff772d94a50d2b44383f",
+      "expected": {
+        "genes": 7100,
+        "fields": 52609
+      }
+    },
+    {
+      "index": 81,
+      "file": "081.sql",
+      "batches": [
+        "full-5.5b.36"
+      ],
+      "bytes": 198188,
+      "sha256": "065251764650e2f97dc5c06697a598388dc206ee4b2c44188d8d2c6b93182e04",
+      "expected": {
+        "genes": 7300,
+        "fields": 53274
+      }
+    },
+    {
+      "index": 82,
+      "file": "082.sql",
+      "batches": [
+        "full-5.5b.36",
+        "full-5.5b.37"
+      ],
+      "bytes": 198164,
+      "sha256": "d3270143b82539b95180abcd70535050bab526a7ffa80f4a1105db8541dd099e",
+      "expected": {
+        "genes": 7500,
+        "fields": 53964
+      }
+    },
+    {
+      "index": 83,
+      "file": "083.sql",
+      "batches": [
+        "full-5.5b.37"
+      ],
+      "bytes": 197549,
+      "sha256": "589e7e31d2fa2e8ff960235453f79a4f3fdb3d60732ad9e9ba27e03c363283f1",
+      "expected": {
+        "genes": 7500,
+        "fields": 54731
+      }
+    },
+    {
+      "index": 84,
+      "file": "084.sql",
+      "batches": [
+        "full-5.5b.37",
+        "full-5.5b.38"
+      ],
+      "bytes": 197544,
+      "sha256": "de4b8df751c74aee25cc102b320ddc116fad60e54be828bb16baddf123987ce2",
+      "expected": {
+        "genes": 7700,
+        "fields": 55418
+      }
+    },
+    {
+      "index": 85,
+      "file": "085.sql",
+      "batches": [
+        "full-5.5b.38"
+      ],
+      "bytes": 198624,
+      "sha256": "0a8be55ff84d2ede9cc030e29ec5549493c32e013286d2b92f505e2c25c5d447",
+      "expected": {
+        "genes": 7700,
+        "fields": 56213
+      }
+    },
+    {
+      "index": 86,
+      "file": "086.sql",
+      "batches": [
+        "full-5.5b.38",
+        "full-5.5b.39"
+      ],
+      "bytes": 196495,
+      "sha256": "802625bafab0f0a8f3abbfb1fcac9f12404f5dedaddf658c7a88eab0542ceb75",
+      "expected": {
+        "genes": 7900,
+        "fields": 56848
+      }
+    },
+    {
+      "index": 87,
+      "file": "087.sql",
+      "batches": [
+        "full-5.5b.39"
+      ],
+      "bytes": 197802,
+      "sha256": "b970e6afa857a624cf3ae5651a3645e7042c6525bf821c646794ca9b8ff00241",
+      "expected": {
+        "genes": 7900,
+        "fields": 57635
+      }
+    },
+    {
+      "index": 88,
+      "file": "088.sql",
+      "batches": [
+        "full-5.5b.39",
+        "full-5.5b.40"
+      ],
+      "bytes": 198243,
+      "sha256": "8f76fac2397c3fd1fb895def69213abf207291f2ba72c34934893c4b620ea256",
+      "expected": {
+        "genes": 8100,
+        "fields": 58356
+      }
+    },
+    {
+      "index": 89,
+      "file": "089.sql",
+      "batches": [
+        "full-5.5b.40",
+        "full-5.5b.41"
+      ],
+      "bytes": 198537,
+      "sha256": "8cac5b32aefc901063e8936dfa78a3add6d94016a0d18dbc5d8a0a9ece3f9418",
+      "expected": {
+        "genes": 8300,
+        "fields": 59118
+      }
+    },
+    {
+      "index": 90,
+      "file": "090.sql",
+      "batches": [
+        "full-5.5b.41"
+      ],
+      "bytes": 198264,
+      "sha256": "c16c10912786942b708608a45d5e98b783b687ea87356cf272b6eb2a733fabc1",
+      "expected": {
+        "genes": 8300,
+        "fields": 60009
+      }
+    },
+    {
+      "index": 91,
+      "file": "091.sql",
+      "batches": [
+        "full-5.5b.41",
+        "full-5.5b.42"
+      ],
+      "bytes": 122472,
+      "sha256": "cc104eccd99d51a660951788c21c88d2c91d83bb1fc8f2ccab6acbc902c19162",
+      "expected": {
+        "genes": 8358,
+        "fields": 60507
+      }
+    }
+  ],
+  "totals": {
+    "files": 91,
+    "bytes": 17879071,
+    "genes": 8358,
+    "fields": 60507
+  }
+}

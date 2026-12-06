@@ -523,52 +523,61 @@ export function toSqlBundle(
 ): SqlBundleFile[] {
   const budget = opts.maxBytes - SQL_OVERHEAD;
   const state: DbState = new Map(opts.before);
-  type Unit = { batchId: string; body: string; apply: () => void };
-  const units: Unit[] = [];
+  // 1ファイルは「まとまり」の並び。遺伝子の行のまとまり(バッチごとに1つ)と、項目のまとまり(同じバッチの遺伝子をいくつか)。
+  // 項目は遺伝子1つずつ詰めるので、ファイルの残りの大きさを無駄にしない
+  type Unit = { batchId: string; kind: "genes" | "fields"; genes: GeneAnnotation[]; body: string };
+  const files: { units: Unit[]; size: number }[] = [];
+  let cur: { units: Unit[]; size: number } = { units: [], size: 0 };
+  const close = () => {
+    if (cur.units.length > 0) files.push(cur);
+    cur = { units: [], size: 0 };
+  };
+  const tooBig = (batchId: string, body: string) => {
+    if (Buffer.byteLength(body) > budget)
+      throw new Error(`バッチ ${batchId} の SQL のまとまりが ${budget} バイトを超えます(上限を上げる)`);
+  };
   for (const b of batches) {
-    const keys = new Set(b.genes.map(geneKey));
-    units.push({
-      batchId: b.batchId,
-      body: geneRowsSql(b.batchId, b.genes),
-      apply: () => {
-        for (const [k, v] of state) if (v.batchId === b.batchId && !keys.has(k)) state.delete(k);
-        for (const g of b.genes) {
-          const cur = state.get(geneKey(g));
-          state.set(geneKey(g), { batchId: b.batchId, fields: cur?.fields ?? 0 });
+    const body = geneRowsSql(b.batchId, b.genes);
+    tooBig(b.batchId, body);
+    if (cur.size + Buffer.byteLength(body) + 1 > budget) close();
+    cur.units.push({ batchId: b.batchId, kind: "genes", genes: [...b.genes], body });
+    cur.size += Buffer.byteLength(body) + 1;
+    for (const g of b.genes) {
+      const last = cur.units[cur.units.length - 1];
+      if (last && last.kind === "fields" && last.batchId === b.batchId) {
+        const trial = fieldRowsSql([...last.genes, g]);
+        const size = cur.size - Buffer.byteLength(last.body) + Buffer.byteLength(trial);
+        if (size <= budget) {
+          last.genes.push(g);
+          last.body = trial;
+          cur.size = size;
+          continue;
         }
-      },
-    });
-    for (const group of fieldGroups(b.genes, budget)) {
-      units.push({
-        batchId: b.batchId,
-        body: fieldRowsSql(group),
-        apply: () => {
-          for (const g of group) state.set(geneKey(g), { batchId: b.batchId, fields: g.fields.length });
-        },
-      });
+      }
+      const one = fieldRowsSql([g]);
+      tooBig(b.batchId, one);
+      if (cur.size + Buffer.byteLength(one) + 1 > budget) close();
+      cur.units.push({ batchId: b.batchId, kind: "fields", genes: [g], body: one });
+      cur.size += Buffer.byteLength(one) + 1;
     }
   }
-  for (const u of units)
-    if (Buffer.byteLength(u.body) > budget)
-      throw new Error(`バッチ ${u.batchId} の SQL のまとまりが ${budget} バイトを超えます(上限を上げる)`);
+  close();
 
-  const files: { units: Unit[] }[] = [];
-  let cur: Unit[] = [];
-  let size = 0;
-  for (const u of units) {
-    const add = Buffer.byteLength(u.body) + 1;
-    if (cur.length > 0 && size + add > budget) {
-      files.push({ units: cur });
-      cur = [];
-      size = 0;
+  const apply = (u: Unit) => {
+    if (u.kind === "genes") {
+      const keys = new Set(u.genes.map(geneKey));
+      for (const [k, v] of state) if (v.batchId === u.batchId && !keys.has(k)) state.delete(k);
+      for (const g of u.genes) {
+        const c = state.get(geneKey(g));
+        state.set(geneKey(g), { batchId: u.batchId, fields: c?.fields ?? 0 });
+      }
+    } else {
+      for (const g of u.genes) state.set(geneKey(g), { batchId: u.batchId, fields: g.fields.length });
     }
-    cur.push(u);
-    size += add;
-  }
-  if (cur.length > 0) files.push({ units: cur });
+  };
 
   return files.map((f, i) => {
-    for (const u of f.units) u.apply();
+    for (const u of f.units) apply(u);
     const expected = totalsOf(state);
     const names = [...new Set(f.units.map((u) => u.batchId))];
     const sql = [
