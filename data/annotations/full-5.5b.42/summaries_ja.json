@@ -1,0 +1,8 @@
+{
+  "note": "日本語の要約(自動で作った要約・未確認)。タスク5.5b で、このバッチ用に新しく起こした別の Claude(Agent)が、各遺伝子の UniProt の Function の文(function_en)と書き方の決まりだけを見て書いた(2026-12-06)。原文にないことは足さない。scripts/annotations.ts build が取り込み、check が原文と照らす。notes は、書いた Agent が「原文どおりか自信がない」とした項目と理由",
+  "summaries": {
+    "synechocystis-pcc6803/slr7092": "可動遺伝因子から身を守る適応免疫システム CRISPR の一部。二本鎖 DNA を切るエンドヌクレアーゼとして働き、スペーサー DNA を CRISPR カセットに組み込む過程に関わる。",
+    "synechocystis-pcc6803/ssr7093": "可動遺伝因子から身を守る適応免疫システム CRISPR の一部。一本鎖 RNA に特異的なエンドリボヌクレアーゼとして働き、スペーサー DNA を CRISPR カセットに組み込む過程に関わる。"
+  },
+  "notes": {}
+}
