@@ -89,7 +89,7 @@ export function selectStratified(
 
 // ---------- UniProt の応答(詳細の項目) ----------
 
-export const DETAIL_FIELDS = "accession,reviewed,protein_name,cc_function,keyword,go_id,ec";
+export const DETAIL_FIELDS = "accession,reviewed,protein_name,cc_function,keyword,go_id,ec,gene_oln";
 
 export interface Keyword {
   id: string;
@@ -114,6 +114,8 @@ export interface DetailEntry {
   keywords: Keyword[];
   go: GoTerm[];
   ec: string[];
+  /** Ordered locus names(UniProt が同じ配列のコピーを1項目にまとめていると、複数) */
+  orderedLocusNames: string[];
 }
 
 interface RawName {
@@ -132,6 +134,7 @@ interface RawDetail {
   comments?: { commentType?: string; texts?: { value?: string }[] }[];
   keywords?: { id?: string; name?: string; category?: string }[];
   uniProtKBCrossReferences?: { database?: string; id?: string; properties?: { key?: string; value?: string }[] }[];
+  genes?: { orderedLocusNames?: { value?: string }[] }[];
 }
 
 function ecOf(names: (RawName | undefined)[]): string[] {
@@ -165,6 +168,9 @@ export function parseDetailEntry(r: RawDetail): DetailEntry {
       .filter((x) => x.database === "GO" && x.id)
       .map((x) => ({ id: x.id as string, term: x.properties?.find((p) => p.key === "GoTerm")?.value ?? null })),
     ec,
+    orderedLocusNames: (r.genes ?? []).flatMap((g) =>
+      (g.orderedLocusNames ?? []).flatMap((o) => (o.value ? [o.value] : [])),
+    ),
   };
 }
 
@@ -181,7 +187,14 @@ export interface RoleTagMap {
   approved: string | null;
   unknownTag: string;
   /** fallback のタグは、ほかのタグが1つも当たらないときだけ付ける(例「酵素(その他)」) */
-  tags: { tag: string; keywords: string[]; go: string[]; fallback?: boolean }[];
+  tags: {
+    tag: string;
+    keywords: string[];
+    go: string[];
+    fallback?: boolean;
+    /** このタグ(tag)が当たったときは付けない。ただし unlessKeywords のどれかがあれば付ける(例: 転写制御があれば転写は付けない) */
+    suppressedBy?: { tag: string; unlessKeywords: string[] };
+  }[];
 }
 
 /**
@@ -191,7 +204,11 @@ export interface RoleTagMap {
 export function mapRoleTags(map: RoleTagMap, keywords: readonly Keyword[], go: readonly GoTerm[]): string[] {
   const kw = new Set(keywords.map((k) => k.id));
   const gs = new Set(go.map((g) => g.id));
-  const hits = map.tags.filter((t) => t.keywords.some((k) => kw.has(k)) || t.go.some((g) => gs.has(g)));
+  const raw = map.tags.filter((t) => t.keywords.some((k) => kw.has(k)) || t.go.some((g) => gs.has(g)));
+  const hitNames = new Set(raw.map((t) => t.tag));
+  const hits = raw.filter(
+    (t) => !t.suppressedBy || !hitNames.has(t.suppressedBy.tag) || t.suppressedBy.unlessKeywords.some((k) => kw.has(k)),
+  );
   const main = hits.filter((t) => !t.fallback).map((t) => t.tag);
   const fallback = hits.filter((t) => t.fallback).map((t) => t.tag);
   if (main.length > 0) return [...new Set(main)];
@@ -209,6 +226,9 @@ export function validateRoleTagMap(map: RoleTagMap): string[] {
     for (const k of t.keywords) if (!/^KW-\d{4}$/.test(k)) errors.push(`${t.tag}: キーワードの形が違います: ${k}`);
     for (const g of t.go) if (!/^GO:\d{7}$/.test(g)) errors.push(`${t.tag}: GO の番号の形が違います: ${g}`);
     if (t.keywords.length + t.go.length === 0) errors.push(`${t.tag}: 当てる番号がありません`);
+    if (t.suppressedBy && !map.tags.some((x) => x.tag === t.suppressedBy?.tag)) {
+      errors.push(`${t.tag}: suppressedBy のタグが一覧にありません: ${t.suppressedBy.tag}`);
+    }
   }
   if (seen.has(map.unknownTag)) errors.push(`unknownTag(${map.unknownTag})は一覧に入れません`);
   return errors;
@@ -252,8 +272,21 @@ export interface SummaryEntry {
   check?: FieldCheck;
 }
 
+/**
+ * 同じ UniProt の項目にまとめられた、同じ株のほかの遺伝子の番号(同じ配列のコピー)。
+ * Ordered locus names のうち、その株の遺伝子の番号として実在するものだけ(JW 番号などは外す)
+ */
+export function sharedLoci(
+  entry: DetailEntry,
+  self: readonly string[],
+  strainLocusTags: ReadonlySet<string>,
+): string[] {
+  const me = new Set(self);
+  return [...new Set(entry.orderedLocusNames.filter((n) => !me.has(n) && strainLocusTags.has(n)))].sort();
+}
+
 export function buildGeneAnnotation(
-  gene: Selected & { product: string | null },
+  gene: Selected & { product: string | null; sharedLoci?: string[] },
   entry: DetailEntry | null,
   summary: SummaryEntry | null,
   ctx: BuildContext,
@@ -279,6 +312,7 @@ export function buildGeneAnnotation(
     if (entry.keywords.length > 0) up("keywords", entry.keywords);
     if (entry.go.length > 0) up("go_ids", entry.go);
     if (entry.ec.length > 0) up("ec", entry.ec);
+    if (gene.sharedLoci && gene.sharedLoci.length > 0) up("uniprot_shared_loci", gene.sharedLoci);
   }
   if (gene.product) {
     fields.push({
@@ -327,9 +361,9 @@ export function buildGeneAnnotation(
 
 export const SUMMARY_MAX_CHARS = 200;
 
-/** 要約の中の英字・数字のかたまり(遺伝子名・物質名・数字・EC 番号など) */
+/** 英字・数字のかたまり(記号で切る。例 "N5-CAIR" → N5、CAIR。"3'-5'" → 3、5) */
 export function asciiTokens(text: string): string[] {
-  return [...text.matchAll(/[A-Za-z0-9][A-Za-z0-9.+'-]*/g)].map((m) => m[0].replace(/[.'-]+$/, ""));
+  return [...text.matchAll(/[A-Za-z0-9]+/g)].map((m) => m[0]);
 }
 
 /** 要約の問題の一覧(空なら問題なし) */
@@ -340,9 +374,10 @@ export function checkSummary(summary: string, source: string | null): string[] {
     problems.push(`${SUMMARY_MAX_CHARS}字を超える(${[...summary].length}字)`);
   const sentences = summary.split("。").filter((s) => s.trim() !== "").length;
   if (sentences < 1 || sentences > 3) problems.push(`文の数が1〜3でない(${sentences})`);
-  const lower = source.toLowerCase();
+  // 要約の英字・数字のかたまりは、原文のかたまりとそのまま一致しなければならない(部分一致は数えない。"23S" の中の "2" など)
+  const known = new Set(asciiTokens(source).map((t) => t.toLowerCase()));
   for (const t of new Set(asciiTokens(summary))) {
-    if (!lower.includes(t.toLowerCase())) problems.push(`原文にない語・数字: ${t}`);
+    if (!known.has(t.toLowerCase())) problems.push(`原文にない語・数字: ${t}`);
   }
   return problems;
 }

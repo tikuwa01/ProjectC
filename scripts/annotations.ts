@@ -18,6 +18,7 @@ import {
   checkSummary,
   parseDetailSearch,
   selectStratified,
+  sharedLoci,
   toSql,
   validateRoleTagMap,
   type Candidate,
@@ -72,7 +73,7 @@ interface SummariesDoc {
 }
 interface SpotCheckDoc {
   note: string;
-  results: { key: string; verdict: "ok" | "overstated" | "wrong"; note: string }[];
+  results: { key: string; verdict: "ok" | "overstated" | "wrong"; note: string; fixed?: boolean }[];
 }
 interface AnnotationsDoc {
   meta: {
@@ -279,6 +280,12 @@ async function assemble(batch: string): Promise<{ doc: AnnotationsDoc; problems:
   const { cache, entries } = await loadEntries(batch);
   const { genes, ncbi } = await loadGenes();
   const byKey = new Map(genes.map((g) => [key(g), g]));
+  const tagsByStrain = new Map<string, Set<string>>();
+  for (const g of genes) {
+    const set = tagsByStrain.get(g.strainId) ?? new Set<string>();
+    set.add(g.locusTag);
+    tagsByStrain.set(g.strainId, set);
+  }
   const map = await readJsonOr<RoleTagMap | null>(ROLE_TAG_MAP, null);
   const problems: string[] = [];
   if (map) problems.push(...validateRoleTagMap(map).map((e) => `対応表: ${e}`));
@@ -288,7 +295,7 @@ async function assemble(batch: string): Promise<{ doc: AnnotationsDoc; problems:
     summaries: {},
   });
   const spot = await readJsonOr<SpotCheckDoc>(join(batchDir(batch), "spot-check.json"), { note: "", results: [] });
-  const verdicts = new Map(spot.results.map((r) => [r.key, r.verdict]));
+  const verdicts = new Map(spot.results.map((r) => [r.key, r.fixed ? "fixed" : r.verdict]));
 
   const out: GeneAnnotation[] = [];
   let flagged = 0;
@@ -309,13 +316,20 @@ async function assemble(batch: string): Promise<{ doc: AnnotationsDoc; problems:
         problems.push(...issues.map((i) => `${key(s)} 要約: ${i}`));
         check = "flagged";
       } else if (verdict === "ok") check = "spot_checked";
-      else if (verdict) check = "flagged";
+      else if (verdict && verdict !== "fixed") check = "flagged";
       if (check === "flagged") flagged++;
       summary = { text, check };
     } else if (entry?.functionText) {
       problems.push(`${key(s)} 要約: 原文があるのに要約がない`);
     }
-    const ann = buildGeneAnnotation({ ...s, product: g.product }, entry, summary, {
+    const shared = entry
+      ? sharedLoci(
+          entry,
+          [g.locusTag, ...(g.refSeqLocusTag ? [g.refSeqLocusTag] : [])],
+          tagsByStrain.get(g.strainId) ?? new Set(),
+        )
+      : [];
+    const ann = buildGeneAnnotation({ ...s, product: g.product, sharedLoci: shared }, entry, summary, {
       uniprotRelease: cache.release,
       uniprotRetrievedAt: cache.retrievedAt,
       ncbi: { accession: meta.accession, updateDate: meta.ncbiUpdateDate, retrievedAt: meta.retrievedAt },
