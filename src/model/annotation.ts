@@ -20,6 +20,12 @@ export interface Annotation {
   /** 要約の元の文(英語、取り込み元のまま) */
   functionEn: string | null;
   roleTags: string[];
+  /** NCBI の産物名(UniProt がない遺伝子では、これが名前の代わり) */
+  productNcbi: string | null;
+  /** UniProt の項目が Swiss-Prot(人が確かめた項目)か。UniProt がなければ null */
+  reviewed: boolean | null;
+  /** 同じ UniProt の項目にまとめられた、同じ株のほかの遺伝子の番号(同じ配列のコピー) */
+  sharedLoci: string[];
   /** 出典の一覧(重ならないように、取り込み元・番号・リリースでまとめる) */
   sources: string[];
 }
@@ -60,16 +66,23 @@ export function toAnnotation(rows: unknown): Annotation | null {
     // 問題ありの印(flagged)の項目は出さない
     return x && x.check !== "flagged" ? str(x.value) : null;
   };
-  const tags = f.get("role_tags");
-  const roleTags =
-    tags && tags.check !== "flagged" && Array.isArray(tags.value)
-      ? tags.value.filter((t): t is string => str(t) !== null)
+  const list = (k: string): string[] => {
+    const x = f.get(k);
+    return x && x.check !== "flagged" && Array.isArray(x.value)
+      ? x.value.filter((t): t is string => str(t) !== null)
       : [];
+  };
+  const roleTags = list("role_tags");
+  const rev = f.get("uniprot_reviewed");
   const sources = new Set<string>();
   for (const x of f.values()) {
     if (x.sourceDb === "derived") continue;
     const name = SOURCE_NAMES[x.sourceDb] ?? x.sourceDb;
-    const parts = [name, x.sourceId, x.sourceRelease ? `リリース ${x.sourceRelease}` : null].filter(Boolean);
+    const parts = [
+      name,
+      x.sourceId,
+      x.sourceRelease ? `${x.sourceDb === "ncbi" ? "更新" : "リリース"} ${x.sourceRelease}` : null,
+    ].filter(Boolean);
     const date = x.retrievedAt ? `(取得 ${x.retrievedAt.slice(0, 10)})` : "";
     sources.add(parts.join(" ") + date);
   }
@@ -78,8 +91,16 @@ export function toAnnotation(rows: unknown): Annotation | null {
     summaryJa: text("summary_ja"),
     functionEn: text("function_en"),
     roleTags,
+    productNcbi: text("product_ncbi"),
+    reviewed: rev && typeof rev.value === "boolean" ? rev.value : null,
+    sharedLoci: list("uniprot_shared_loci"),
     sources: [...sources].sort(),
   };
-  const empty = !annotation.proteinName && !annotation.summaryJa && !annotation.functionEn && roleTags.length === 0;
+  const empty =
+    !annotation.proteinName &&
+    !annotation.summaryJa &&
+    !annotation.functionEn &&
+    !annotation.productNcbi &&
+    roleTags.length === 0;
   return empty ? null : annotation;
 }

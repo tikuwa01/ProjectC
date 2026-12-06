@@ -72,6 +72,38 @@ export async function geneMarkers(generatedDir = "data/generated", dataDir = "da
   return markers;
 }
 
+/**
+ * 全遺伝子の詳細(data/annotations/<バッチ>/annotations.json)は配らない(SPEC.md 7章。押したときに Supabase から読む)。
+ * バッチごとに、最初の原文(function_en)と要約(summary_ja)の一部を印にする。
+ * 配るファイルは latin1 で読むので、要約(日本語)は UTF-8 のバイト列を latin1 にした形で探す。
+ */
+export async function annotationMarkers(dir = join("data", "annotations")): Promise<Marker[]> {
+  const batches = await readdir(dir, { withFileTypes: true }).catch(() => []);
+  const markers: Marker[] = [];
+  for (const b of batches
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name)
+    .sort()) {
+    const text = await readFile(join(dir, b, "annotations.json"), "utf8").catch(() => null);
+    if (text === null) continue;
+    const doc = JSON.parse(text) as { genes: { fields: { field: string; value: unknown }[] }[] };
+    const first = (field: string) =>
+      doc.genes.flatMap((g) => g.fields).find((f) => f.field === field && typeof f.value === "string")?.value as
+        string | undefined;
+    const fn = first("function_en");
+    const ja = first("summary_ja");
+    if (fn) {
+      const snippet = fn.slice(0, 60);
+      markers.push({ label: `全遺伝子の詳細の原文(${b})`, test: (_p, c) => c.includes(snippet) });
+    }
+    if (ja) {
+      const snippet = Buffer.from([...ja].slice(0, 20).join(""), "utf8").toString("latin1");
+      markers.push({ label: `全遺伝子の詳細の要約(${b})`, test: (_p, c) => c.includes(snippet) });
+    }
+  }
+  return markers;
+}
+
 export interface Finding {
   file: string;
   label: string;
@@ -86,7 +118,7 @@ async function listFiles(dir: string): Promise<string[]> {
 }
 
 export async function checkDist(dir: string, markers?: Marker[]): Promise<Finding[]> {
-  markers ??= [...MARKERS, ...(await geneMarkers())];
+  markers ??= [...MARKERS, ...(await geneMarkers()), ...(await annotationMarkers())];
   const findings: Finding[] = [];
   for (const file of await listFiles(dir)) {
     const rel = relative(dir, file).split("\\").join("/");

@@ -1,0 +1,84 @@
+// タスク5.5a: 全遺伝子の詳細(試行)の見せ方と、出典とライセンスの欄。
+// 本物の Supabase にはつながず、偽の保存先(E2E_SUPABASE)への通信を差し替えて試す。
+
+import { expect, type Page, test } from "@playwright/test";
+import { E2E_SUPABASE, MG, open } from "./helpers.js";
+
+const f = (field: string, value: unknown, extra = {}) => ({
+  field,
+  value,
+  source_db: "uniprot",
+  source_id: "Q6YRR6",
+  source_release: "2026_04",
+  retrieved_at: "2026-12-06T12:00:00Z",
+  method: "verbatim",
+  derived_from: null,
+  check: "unchecked",
+  ...extra,
+});
+
+async function serveFields(page: Page, fields: unknown[]) {
+  await page.route(`${E2E_SUPABASE}/**`, (route) =>
+    route.fulfill({ json: route.request().url().includes("/gene_annotation_fields") ? fields : [] }),
+  );
+}
+
+test.describe("全遺伝子の詳細の見せ方(タスク5.5a)", () => {
+  test("UniProt がない遺伝子: NCBI の産物名だけを出す(タグなし)", async ({ page }) => {
+    await serveFields(page, [
+      f("product_ncbi", "tRNA-Leu", { source_db: "ncbi", source_id: "NC_000913.3", source_release: "2026-09-02" }),
+    ]);
+    await open(page, `/?strain=${MG}&gene=b0002`, { supabase: "own" });
+    const sec = page.getByTestId("annotation");
+    await expect(sec).toContainText("自動収集");
+    await expect(page.getByTestId("annotation-product")).toHaveText("NCBI の産物名: tRNA-Leu");
+    await expect(sec.locator(".gene-panel-chip")).toHaveCount(0);
+    await expect(page.getByTestId("annotation-sources")).toContainText("NCBI RefSeq NC_000913.3");
+    await expect(page.getByTestId("annotation-reviewed")).toHaveCount(0);
+  });
+
+  test("TrEMBL の印、未分類のタグの説明、同じ配列のコピー", async ({ page }) => {
+    await serveFields(page, [
+      f("uniprot_id", "Q6YRR6"),
+      f("uniprot_reviewed", false),
+      f("protein_name_en", "Slr6029 protein"),
+      f("uniprot_shared_loci", ["slr6029"]),
+      f("role_tags", ["未分類"], { source_db: "derived", method: "mapped" }),
+    ]);
+    await open(page, `/?strain=${MG}&gene=b0002`, { supabase: "own" });
+    await expect(page.getByTestId("annotation-reviewed")).toHaveText("(UniProt: TrEMBL・機械の注釈)");
+    await expect(page.getByTestId("annotation-shared")).toHaveText(
+      "このタンパク質の UniProt の項目は、slr6029 と共通です(同じ配列のコピー)。",
+    );
+    const chip = page.getByTestId("annotation").locator(".gene-panel-chip", { hasText: "未分類" });
+    await expect(chip).toHaveAttribute("title", /役割を示すキーワードがありません/);
+  });
+
+  test("Swiss-Prot の印", async ({ page }) => {
+    await serveFields(page, [f("protein_name_en", "X"), f("uniprot_reviewed", true)]);
+    await open(page, `/?strain=${MG}&gene=b0002`, { supabase: "own" });
+    await expect(page.getByTestId("annotation-reviewed")).toHaveText("(UniProt: Swiss-Prot・人が確かめた項目)");
+  });
+});
+
+test.describe("出典とライセンス(DATA_SOURCES.md 3章)", () => {
+  test("右下のリンクで開き、UniProt・GO・NCBI の表示と免責があり、閉じられる", async ({ page }) => {
+    await open(page);
+    const dialog = page.getByTestId("credits");
+    await expect(dialog).toBeHidden();
+    await page.getByTestId("credits-open").click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText("CC BY 4.0");
+    await expect(dialog).toContainText("UniProt: the Universal Protein Knowledgebase in 2025");
+    await expect(dialog).toContainText("The Gene Ontology knowledgebase in 2026");
+    await expect(dialog).toContainText("Ashburner et al.");
+    await expect(page.getByTestId("credits-uniprot-disclaimer")).toContainText(
+      "We make no warranties regarding the correctness of the data",
+    );
+    await expect(
+      dialog.getByRole("link", { name: "NCBI Website and Data Usage Policies and Disclaimers" }),
+    ).toHaveAttribute("href", "https://www.ncbi.nlm.nih.gov/home/about/policies/");
+    await page.getByTestId("credits-close").click();
+    await expect(dialog).toBeHidden();
+  });
+});

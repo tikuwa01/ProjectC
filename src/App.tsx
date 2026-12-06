@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { Credits } from "./Credits";
 import { MapView } from "./map/MapView";
 import { loadAppData } from "./model/data";
 import { layoutList } from "./model/layout";
@@ -14,6 +15,7 @@ export function App() {
     <>
       <MapView bacteria={bacteria} strains={strains} genes={genes} />
       <div className="build-info" data-testid="build-info">
+        <Credits />
         {__BUILD_INFO__}
         {/* 保存先(Supabase)の設定がないビルドか(Cloudflare のビルドの変数が入っているかを、画面で確かめるため) */}
         {supabaseConfig() ? "" : " · 保存先なし"}

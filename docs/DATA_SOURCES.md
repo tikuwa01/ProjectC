@@ -29,7 +29,7 @@
 | COG(NCBI) | **使わない** | 利用条件の記載を見つけられなかった | — |
 
 - EcoCyc・CyanoBase など、ここにない取り込み元は使わない(利用条件を確かめていない)。
-- GO の注釈は UniProt の項目から取るので、GO のリリースは UniProt のリリースに含まれる GO の版になる。どのリリース日・DOI を書くかは、5.5a の取り込みのときに UniProt の項目から確かめて記録する(確かめられなければ、ユーザーに相談する)。
+- GO の注釈は UniProt の項目から取るので、GO のリリースは UniProt のリリースに含まれる GO の版になる。2026-12-06 に、UniProt 2026_04 のリリースノート(rest.uniprot.org/release-notes/2026-11-04-release)と項目の GO の欄を見たが、GO のリリース日・DOI の記載はなかった。**未確認**。サイトの出典とライセンスの欄は「確認中(UniProt 2026_04 に含まれる GO の注釈)」と書いている。ユーザーに確かめ方を相談する。
 
 ### 引用する論文
 - **UniProt**: UniProt Consortium. "UniProt: the Universal Protein Knowledgebase in 2025". Nucleic Acids Res. 53:D609–D617 (2025).
