@@ -25,6 +25,8 @@ import {
   pressGene,
   settle,
   waitLabel,
+  hiddenLabelSymbols,
+  markIds,
   zoomAt,
 } from "./helpers.js";
 
@@ -312,16 +314,15 @@ test.describe("F-04: MG1655 のプラスミド表示を開く → 「この株�
 });
 
 test.describe("P2 の完了の定義: 初期20遺伝子がマップ上に表示される", () => {
-  test("株の視点で、まとめた分も数えて20個の名前がそろう", async ({ page }) => {
+  // 2026-12-07 の読み替え(SPEC.md 7章・PLAN.md): 目盛りは20個とも出る。名前は置ける所に出て、
+  // 置けない分も読み上げ用の一覧にある(初期データは試しの標本で、特別扱いしない)
+  test("株の視点で、初期20遺伝子の目盛りがすべて出て、名前は地図か読み上げ用の一覧にある", async ({ page }) => {
     await open(page);
     await toStrain(page);
-    await expect
-      .poll(async () => {
-        const ls = (await labels(page)).filter((l) => l.replicon === `${MG}:chr`);
-        return new Set(ls.flatMap((l) => l.symbols)).size;
-      })
-      .toBe(20);
-    const symbols = new Set((await labels(page)).flatMap((l) => l.symbols));
+    await expect.poll(async () => (await markIds(page)).filter((id) => /^init:[^:]+$/.test(id)).length).toBe(20);
+    const marks = new Set(await markIds(page));
+    for (const g of INITIAL) expect(marks.has(`init:${g.symbol}`), g.symbol).toBe(true);
+    const symbols = new Set([...(await labels(page)).flatMap((l) => l.symbols), ...(await hiddenLabelSymbols(page))]);
     for (const g of INITIAL) expect(symbols.has(g.symbol), g.symbol).toBe(true);
   });
 });

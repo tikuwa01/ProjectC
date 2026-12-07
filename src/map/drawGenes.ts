@@ -10,7 +10,16 @@ import type { RingLayout } from "../model/layout";
 import type { Gene, PlacedGene } from "../model/types";
 import { type Camera, type Point, type Viewport, worldToScreen } from "./camera";
 import { type DisplayMode, labelText, truncateLabel } from "./displayName";
-import { groupName, groupTicks, layoutLabelAngles, type Tick } from "./labels";
+import {
+  groupName,
+  groupTicks,
+  type LabelCandidateBase,
+  layoutLabelAngles,
+  type Obstacle,
+  type Placement,
+  SCREEN_EDGE_PX,
+  type Tick,
+} from "./labels";
 import { ringBpPerPx } from "./scaleBar";
 import { annularSectorOutline, arrowSectorOutline, CLIP_MARGIN_PX, clipPolygon, type Rect } from "./screenGeometry";
 import { visibleAngleRange } from "./semantic";
@@ -46,7 +55,7 @@ export const L1_STYLE = {
   originFont: "10px system-ui, sans-serif",
 } as const;
 
-const COLORS = {
+export const GENE_COLORS = {
   tickInitial: "#2563eb",
   tickNeighbor: "#9ca3af",
   /** 訪問者の追加(F-09。初期データと見分ける。DESIGN.md 2.5) */
@@ -203,12 +212,12 @@ function drawTicks(
     const r1 = r0 + h;
     const focused = g.id === focusGeneId;
     ctx.fillStyle = focused
-      ? COLORS.tickFocus
+      ? GENE_COLORS.tickFocus
       : g.origin === "neighbor"
-        ? COLORS.tickNeighbor
+        ? GENE_COLORS.tickNeighbor
         : g.origin === "visitor"
-          ? COLORS.tickVisitor
-          : COLORS.tickInitial;
+          ? GENE_COLORS.tickVisitor
+          : GENE_COLORS.tickInitial;
     ctx.strokeStyle = ctx.fillStyle;
     if (arcPx < tickMinWidth) {
       // 実寸が最小幅より小さい: 中心に最小幅の短い線
@@ -277,7 +286,7 @@ function drawCoords(
 ) {
   const r = rPx - L1_STYLE.bandMax - 18;
   ctx.font = L1_STYLE.coordFont;
-  ctx.fillStyle = COLORS.labelFocus;
+  ctx.fillStyle = GENE_COLORS.labelFocus;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   const a = polar(c, r, arc.start);
@@ -286,7 +295,62 @@ function drawCoords(
   ctx.fillText(formatCoord(g.position.end), b.x, b.y);
 }
 
-function drawLabels(
+/** ラベルを外へ離して試す量(px。DESIGN.md 4.4 の第2段) */
+export const LABEL_OFFSETS_PX = [0, 12, 24, 36, 48, 60] as const;
+
+/**
+ * ラベルの大事さ(DESIGN.md 4.4。2026-12-07 ユーザーが決定)。大きいほど先に場所を取り、hit 以上は置けなくても出す。
+ * 遺伝子の種類(初期データ・周辺・訪問者)では特別扱いしない。初期データは、同じ順位の中でだけ少し先にする(initialBonus)
+ */
+export const LABEL_PRIORITY = { unnamed: 1, named: 2, hit: 4, active: 5, focused: 6, initialBonus: 0.5 } as const;
+
+/** 遺伝子名があるか(名前のない遺伝子は、遺伝子名の代わりに遺伝子の番号が入っている) */
+export function hasGeneName(g: Gene): boolean {
+  return g.symbol !== "" && g.symbol !== g.locusTag;
+}
+
+/** 置き方の1つ: 描く文字と、ラベルの円の上の点(右半分は左寄せ、左半分は右寄せ) */
+export interface GeneLabelPlacement {
+  text: string;
+  anchor: Point;
+  right: boolean;
+}
+
+/** 遺伝子のラベルの候補(第1段の結果。第2段 resolveLabels で置き方を選び、drawGeneLabel で描く) */
+export interface GeneLabelCandidate extends LabelCandidateBase<GeneLabelPlacement> {
+  kind: "gene";
+  alpha: number;
+  hovered: boolean;
+  /** 引き出し線の始まり(+鎖の帯の外)と折れ目 */
+  leaderStart: Point;
+  elbow: Point;
+  /** 置いたときの DrawnLabel(text と box と fullWidth は置き方で決まる) */
+  label: Omit<DrawnLabel, "text" | "box" | "fullWidth"> & { fullWidth: number };
+}
+
+/**
+ * 名前を短くした形の一覧(全文から、名前を1文字ずつ減らして最低2文字まで)。
+ * 頭の番号(環の名前つきを含む)と、終わりの「ほか<n>」「×<n>」は残す(fitLabel と同じ決まり)
+ */
+export function labelVariants(text: string, ringName?: string): string[] {
+  const { head, body, tail } = splitLabel(text, ringName);
+  const chars = [...body.replace(/…$/u, "")];
+  const out = [text];
+  for (let n = chars.length - 1; n >= 2; n--) out.push(`${head}${chars.slice(0, n).join("").trimEnd()}…${tail}`);
+  return out;
+}
+
+function splitLabel(text: string, ringName?: string): { head: string; body: string; tail: string } {
+  // 頭の番号(①〜⑳・㉑〜㊿・(51) と「〜」。環の名前つきならその名前も)と、終わりのまとまりの印
+  const nameHead = ringName && text.startsWith(`${ringName} `) ? `${ringName} ` : "";
+  const numHead = /^[\u2460-\u2473\u3251-\u325f\u32b1-\u32bf()0-9〜]+ /u.exec(text.slice(nameHead.length))?.[0] ?? "";
+  const head = numHead ? nameHead + numHead : "";
+  const tail = / (?:ほか\d+|×\d+)$/u.exec(text)?.[0] ?? "";
+  return { head, body: text.slice(head.length, text.length - tail.length), tail };
+}
+
+/** 環のラベルの候補を作る(第1段: 環ごとに角度を決める。描かない) */
+function labelCandidates(
   ctx: CanvasRenderingContext2D,
   ring: RingLayout,
   list: readonly PlacedGene[],
@@ -294,7 +358,8 @@ function drawLabels(
   c: Point,
   rPx: number,
   viewport: Viewport,
-  out: DrawnLabel[],
+  out: GeneLabelCandidate[],
+  alpha: number,
   hoverKey: string | null,
   focusGeneId: string | null,
   numbers: ReadonlyMap<string, number> | null,
@@ -316,13 +381,14 @@ function drawLabels(
           ordered.map((m) => shortName(m.item)),
           display !== "protein",
         ),
+        hit: false,
       };
     })
     .map((g) => {
       // 絞り込み中(F-05): ヒットの通し番号を名前の前に付ける(まとまりは「①〜③」)
       const nums = numbers ? g.members.flatMap((m) => numbers.get(m.item.id) ?? []) : [];
       if (nums.length === 0) return g;
-      return { ...g, text: `${hitPrefix(ring, nums)} ${g.text}` };
+      return { ...g, text: `${hitPrefix(ring, nums)} ${g.text}`, hit: true };
     });
   if (groups.length === 0) return;
   // 番号の前の環の名前(染色体以外)。短くするときも残す
@@ -332,11 +398,11 @@ function drawLabels(
   const fullWidths = groups.map((g) => ctx.measureText(g.text).width + 6);
   ctx.font = L1_STYLE.labelFont;
   const R = rPx + L1_STYLE.labelOffset;
-  // 画面の端に近いラベルは、はみ出さない長さまで名前を短くする(F-06。長いタンパク質名がスマートフォンで切れないように)
+  // 画面の端に近いラベルは、はみ出さない長さまで名前を短くしてから並べる(F-06)
   for (const g of groups) {
     const ax = c.x + R * Math.sin(g.angle);
     if (ax < 0 || ax > viewport.width) continue;
-    const room = Math.sin(g.angle) >= 0 ? viewport.width - ax - LABEL_EDGE_PX : ax - LABEL_EDGE_PX;
+    const room = Math.sin(g.angle) >= 0 ? viewport.width - ax - SCREEN_EDGE_PX : ax - SCREEN_EDGE_PX;
     g.text = fitLabel(ctx, g.text, room, headName);
   }
   const boxes = groups.map((g) => ({ width: ctx.measureText(g.text).width + 6, height: L1_STYLE.labelHeight }));
@@ -345,32 +411,41 @@ function drawLabels(
     boxes,
     R,
   );
+  // 同じ大事さでは、画面の中心に近い環から(環の縁までの距離)
+  const ringDist = Math.max(0, Math.hypot(c.x - viewport.width / 2, c.y - viewport.height / 2) - rPx);
+  const h = L1_STYLE.labelHeight;
 
-  ctx.textBaseline = "middle";
   groups.forEach((g, i) => {
     const a = angles[i]!;
-    const anchor = polar(c, R, a);
     const right = Math.sin(a) >= 0;
-    // 並べたあとの位置でも、画面の端からはみ出すなら、名前をもう一度短くする(幅が減るだけなので、並べ直さない)
-    if (anchor.x >= 0 && anchor.x <= viewport.width) {
-      const room = right ? viewport.width - anchor.x - LABEL_EDGE_PX : anchor.x - LABEL_EDGE_PX;
-      const fitted = fitLabel(ctx, g.text, room, headName);
-      if (fitted !== g.text) {
-        g.text = fitted;
-        boxes[i] = { width: ctx.measureText(fitted).width + 6, height: L1_STYLE.labelHeight };
-      }
-    }
-    const b = boxes[i]!;
-    const x = right ? anchor.x : anchor.x - b.width;
-    const box = { x, y: anchor.y - b.height / 2, width: b.width, height: b.height };
-    // 画面から大きく外れたラベルは描かない
+    const boxAt = (text: string, width: number, off: number): Placement<GeneLabelPlacement> => {
+      const anchor = polar(c, R + off, a);
+      return {
+        box: { x: right ? anchor.x : anchor.x - width, y: anchor.y - h / 2, width, height: h },
+        value: { text, anchor, right },
+      };
+    };
+    const first = boxAt(g.text, boxes[i]!.width, 0).box;
+    // 画面から大きく外れたラベルは候補にしない
     if (
-      box.x > viewport.width + 50 ||
-      box.x + box.width < -50 ||
-      box.y > viewport.height + 50 ||
-      box.y + box.height < -50
+      first.x > viewport.width + 50 ||
+      first.x + first.width < -50 ||
+      first.y > viewport.height + 50 ||
+      first.y + first.height < -50
     )
       return;
+    // 第2段で試す置き方
+    const options: Placement<GeneLabelPlacement>[] = [];
+    // 段(tier): まず名前のまま外へ離していき(段 0〜5)、それでもだめなら短くした名前で同じように(段 6〜11)。
+    // 短くした形は、同じ段の中で長い順(DESIGN.md 4.4)
+    const [full, ...shorter] = labelVariants(g.text, headName).map((text) => ({
+      text,
+      width: ctx.measureText(text).width + 6,
+    }));
+    LABEL_OFFSETS_PX.forEach((off, k) => options.push({ ...boxAt(full!.text, full!.width, off), tier: k }));
+    LABEL_OFFSETS_PX.forEach((off, k) => {
+      for (const v of shorter) options.push({ ...boxAt(v.text, v.width, off), tier: LABEL_OFFSETS_PX.length + k });
+    });
 
     // 引き出し線は、+鎖の帯(L2 では太くなる)の外から
     const outer = Math.max(
@@ -381,66 +456,112 @@ function drawLabels(
           : 0,
       ),
     );
-    const start = polar(c, rPx + outer + 2, g.angle);
-    const elbow = polar(c, rPx + L1_STYLE.leaderElbow, g.angle);
-    ctx.strokeStyle = COLORS.leader;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(start.x, start.y);
-    ctx.lineTo(elbow.x, elbow.y);
-    ctx.lineTo(anchor.x, anchor.y);
-    ctx.stroke();
-
     const geneIds = g.members.map((m) => m.item.id);
     const key = labelKey(geneIds);
     const neighborOnly = g.members.every((m) => m.item.origin === "neighbor");
     const focused = focusGeneId !== null && geneIds.includes(focusGeneId);
     // 「探す」で選んでいる候補も、マウスを乗せたときと同じ見た目(F-08)
     const active = activeGeneId !== null && geneIds.includes(activeGeneId);
-    const hovered = key === hoverKey || active;
-    ctx.fillStyle = hovered
-      ? COLORS.labelHover
-      : focused
-        ? COLORS.labelFocus
-        : neighborOnly
-          ? COLORS.labelNeighbor
-          : COLORS.label;
-    ctx.font = hovered || focused ? `600 ${L1_STYLE.labelFont}` : L1_STYLE.labelFont;
-    ctx.textAlign = right ? "left" : "right";
-    ctx.fillText(g.text, right ? anchor.x + 3 : anchor.x - 3, anchor.y);
+    const priority = focused
+      ? LABEL_PRIORITY.focused
+      : active
+        ? LABEL_PRIORITY.active
+        : g.hit
+          ? LABEL_PRIORITY.hit
+          : (g.members.some((m) => hasGeneName(m.item)) ? LABEL_PRIORITY.named : LABEL_PRIORITY.unnamed) +
+            (g.members.some((m) => m.item.origin === "initial") ? LABEL_PRIORITY.initialBonus : 0);
     out.push({
-      repliconId: ring.repliconId,
-      text: g.text,
-      symbols: g.members.map((m) => m.symbol),
-      names: g.members.map((m) => labelText(m.item, display)),
-      starts: g.members.map((m) => m.item.position.start),
-      geneIds,
-      key,
-      clickable: true,
-      neighborOnly,
-      focused,
-      active,
-      box,
-      ringCenter: c,
-      tick: polar(c, rPx, g.angle),
-      fullWidth: Math.max(b.width, fullWidths[i]!),
+      kind: "gene",
+      priority,
+      order: Math.round(ringDist) * 10_000 + i,
+      must: priority >= LABEL_PRIORITY.hit,
+      options,
+      alpha,
+      hovered: key === hoverKey || active,
+      leaderStart: polar(c, rPx + outer + 2, g.angle),
+      elbow: polar(c, rPx + L1_STYLE.leaderElbow, g.angle),
+      label: {
+        repliconId: ring.repliconId,
+        symbols: g.members.map((m) => m.symbol),
+        names: g.members.map((m) => labelText(m.item, display)),
+        starts: g.members.map((m) => m.item.position.start),
+        geneIds,
+        key,
+        clickable: true,
+        neighborOnly,
+        focused,
+        active,
+        ringCenter: c,
+        tick: polar(c, rPx, g.angle),
+        fullWidth: Math.max(boxes[i]!.width, fullWidths[i]!),
+      },
     });
   });
 }
 
-function drawNoPlasmid(ctx: CanvasRenderingContext2D, ring: RingLayout, c: Point, rPx: number, notes: DrawnNote[]) {
+/** 置き方を選んだ遺伝子のラベルを描く(引き出し線と名前)。描いたラベルを返す */
+export function drawGeneLabel(
+  ctx: CanvasRenderingContext2D,
+  cand: GeneLabelCandidate,
+  placed: Placement<GeneLabelPlacement>,
+): DrawnLabel {
+  const { text, anchor, right } = placed.value;
+  ctx.save();
+  ctx.globalAlpha = cand.alpha;
+  ctx.strokeStyle = GENE_COLORS.leader;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cand.leaderStart.x, cand.leaderStart.y);
+  ctx.lineTo(cand.elbow.x, cand.elbow.y);
+  ctx.lineTo(anchor.x, anchor.y);
+  ctx.stroke();
+  const { focused, neighborOnly } = cand.label;
+  ctx.fillStyle = cand.hovered
+    ? GENE_COLORS.labelHover
+    : focused
+      ? GENE_COLORS.labelFocus
+      : neighborOnly
+        ? GENE_COLORS.labelNeighbor
+        : GENE_COLORS.label;
+  ctx.font = cand.hovered || focused ? `600 ${L1_STYLE.labelFont}` : L1_STYLE.labelFont;
+  ctx.textAlign = right ? "left" : "right";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, right ? anchor.x + 3 : anchor.x - 3, anchor.y);
+  ctx.restore();
+  return {
+    ...cand.label,
+    text,
+    box: placed.box,
+    fullWidth: Math.max(cand.label.fullWidth, placed.box.width),
+  };
+}
+
+function drawNoPlasmid(
+  ctx: CanvasRenderingContext2D,
+  ring: RingLayout,
+  c: Point,
+  rPx: number,
+  notes: DrawnNote[],
+  obstacles: Obstacle[],
+) {
   ctx.font = L1_STYLE.noteFont;
-  ctx.fillStyle = COLORS.note;
+  ctx.fillStyle = GENE_COLORS.note;
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
   const y = c.y + rPx + 6;
   // 枠より大きくはみ出すときは2行にする
-  if (ctx.measureText(NO_PLASMID_TEXT).width > rPx * 4) {
+  const full = ctx.measureText(NO_PLASMID_TEXT).width;
+  if (full > rPx * 4) {
     ctx.fillText("この株には", c.x, y);
     ctx.fillText("プラスミドなし", c.x, y + 15);
+    const w = ctx.measureText("プラスミドなし").width;
+    obstacles.push({ kind: "rect", x: c.x - w / 2, y, width: w, height: 30 });
   } else {
     ctx.fillText(NO_PLASMID_TEXT, c.x, y);
+    obstacles.push({ kind: "rect", x: c.x - full / 2, y, width: full, height: 15 });
   }
+  // 点線の枠
+  obstacles.push({ kind: "ring", cx: c.x, cy: c.y, r0: Math.max(0, rPx - 2), r1: rPx + 2 });
   notes.push({ kind: "note", repliconId: ring.repliconId, text: NO_PLASMID_TEXT, x: c.x, y: y + 6 });
 }
 
@@ -453,11 +574,20 @@ export function plasmidNameLines(ring: RingLayout): [string, string] | null {
 }
 
 /** プラスミドの環の中に名前と長さを出す(環が小さすぎるときは出さない) */
-function drawPlasmidName(ctx: CanvasRenderingContext2D, ring: RingLayout, c: Point, rPx: number, notes: DrawnNote[]) {
+function drawPlasmidName(
+  ctx: CanvasRenderingContext2D,
+  ring: RingLayout,
+  c: Point,
+  rPx: number,
+  notes: DrawnNote[],
+  obstacles: Obstacle[],
+) {
   const lines = plasmidNameLines(ring);
   if (!lines || rPx < L1_STYLE.plasmidNameMinRadius) return;
   ctx.font = L1_STYLE.noteFont;
-  ctx.fillStyle = COLORS.note;
+  const w = Math.max(ctx.measureText(lines[0]).width, ctx.measureText(lines[1]).width);
+  obstacles.push({ kind: "rect", x: c.x - w / 2, y: c.y - 16, width: w, height: 32 });
+  ctx.fillStyle = GENE_COLORS.note;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(lines[0], c.x, c.y - 8);
@@ -477,12 +607,13 @@ function drawOrigin(
   rPx: number,
   viewport: Viewport,
   notes: DrawnNote[],
+  obstacles: Obstacle[],
 ) {
   const a = proj.angleOf(1);
   const p = polar(c, rPx - L1_STYLE.originMark, a);
   const q = polar(c, rPx + L1_STYLE.originMark, a);
   if (!onScreen(p, viewport, 20) && !onScreen(q, viewport, 20)) return;
-  ctx.strokeStyle = COLORS.origin;
+  ctx.strokeStyle = GENE_COLORS.origin;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(p.x, p.y);
@@ -491,16 +622,14 @@ function drawOrigin(
   const t = polar(c, rPx - L1_STYLE.originMark - 8, a);
   if (rPx >= L1_STYLE.originTextMinRadius) {
     ctx.font = L1_STYLE.originFont;
-    ctx.fillStyle = COLORS.origin;
+    ctx.fillStyle = GENE_COLORS.origin;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("1", t.x, t.y);
+    obstacles.push({ kind: "rect", x: t.x - 5, y: t.y - 7, width: 10, height: 14 });
   }
   notes.push({ kind: "origin", repliconId: ring.repliconId, text: "1", x: t.x, y: t.y });
 }
-
-/** ラベルを画面の端から離す分(px) */
-const LABEL_EDGE_PX = 8;
 
 /**
  * 絞り込み中のヒットの番号の頭(F-05・F-08)。染色体以外の環は、番号の前に環の名前を付ける(例「pSYSA ①」。
@@ -523,12 +652,7 @@ export function fitLabel(
 ): string {
   const pad = 6;
   if (ctx.measureText(text).width + pad <= maxWidth) return text;
-  // 頭の番号(①〜⑳・㉑〜㊿・(51) と「〜」。環の名前つきならその名前も)と、終わりのまとまりの印
-  const nameHead = ringName && text.startsWith(`${ringName} `) ? `${ringName} ` : "";
-  const numHead = /^[\u2460-\u2473\u3251-\u325f\u32b1-\u32bf()0-9〜]+ /u.exec(text.slice(nameHead.length))?.[0] ?? "";
-  const head = numHead ? nameHead + numHead : "";
-  const tail = / (?:ほか\d+|×\d+)$/u.exec(text)?.[0] ?? "";
-  const body = text.slice(head.length, text.length - tail.length);
+  const { head, body, tail } = splitLabel(text, ringName);
   const chars = [...body.replace(/…$/u, "")];
   for (let n = chars.length - 1; n >= 2; n--) {
     const t = `${head}${chars.slice(0, n).join("").trimEnd()}…${tail}`;
@@ -561,7 +685,10 @@ export interface GeneDrawOptions {
   searchActive?: string | null;
 }
 
-/** 1つの細菌の環の上の遺伝子を描く。描いたラベルと注記を labels・notes に足す */
+/**
+ * 1つの細菌の環の上の遺伝子を描く(目盛り・注記)。ラベルは描かずに候補を labels に足し、
+ * 注記・環はラベルの障害物として obstacles に足す(ラベルは drawScene がまとめて置いて描く)
+ */
 export function drawGenes(
   ctx: CanvasRenderingContext2D,
   rings: RingLayout[],
@@ -570,8 +697,9 @@ export function drawGenes(
   viewport: Viewport,
   rect: Rect,
   alpha: number,
-  labels: DrawnLabel[],
+  labels: GeneLabelCandidate[],
   notes: DrawnNote[],
+  obstacles: Obstacle[],
   options: GeneDrawOptions = {},
 ): void {
   const hoverLabel = options.hoverLabel ?? null;
@@ -588,10 +716,18 @@ export function drawGenes(
     const c = worldToScreen(camera, { x: ring.cx, y: ring.cy });
     const rPx = ring.r * camera.k;
     if (!ring.present || ring.length === null) {
-      drawNoPlasmid(ctx, ring, c, rPx, notes);
+      drawNoPlasmid(ctx, ring, c, rPx, notes, obstacles);
       continue;
     }
-    drawPlasmidName(ctx, ring, c, rPx, notes);
+    drawPlasmidName(ctx, ring, c, rPx, notes, obstacles);
+    // 環の線と目盛り(L2 の帯の太さまで)。プラスミドの環は円盤ごと(ほかの環のラベルが中に入らないように)
+    obstacles.push({
+      kind: "ring",
+      cx: c.x,
+      cy: c.y,
+      r0: ring.kind === "chromosome" ? Math.max(0, rPx - L1_STYLE.bandMax) : 0,
+      r1: rPx + L1_STYLE.bandMax,
+    });
     const proj = projectionFor(ring);
     // 絞り込み中は、周辺の遺伝子を出さず、ヒットと注目している遺伝子だけを描く(SPEC.md 4章)
     const neighbors = !filter && !search && showsNeighbors({ length: ring.length, repliconId: ring.repliconId }, rPx);
@@ -606,7 +742,7 @@ export function drawGenes(
         ? ringHits(ring.repliconId, ring.length, genes.all(ring.repliconId), filter ?? NO_TAGS, search)
         : null;
     const numbers = hits ? new Map(hits.hits.map((g, i) => [g.id, i + 1])) : null;
-    drawOrigin(ctx, ring, proj, c, rPx, viewport, notes);
+    drawOrigin(ctx, ring, proj, c, rPx, viewport, notes, obstacles);
     drawTicks(
       ctx,
       list,
@@ -619,7 +755,7 @@ export function drawGenes(
       ring.repliconId,
       options.marks ?? null,
     );
-    drawLabels(
+    labelCandidates(
       ctx,
       ring,
       list,
@@ -628,6 +764,7 @@ export function drawGenes(
       rPx,
       viewport,
       labels,
+      alpha,
       hoverLabel,
       focusGeneId,
       numbers,

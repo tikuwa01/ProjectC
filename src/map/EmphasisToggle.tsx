@@ -8,7 +8,7 @@ interface Props {
 
 export function EmphasisToggle({ emphasized, onChange }: Props) {
   return (
-    <div className="mode-row" role="group" aria-label="地図の表示モード" data-testid="emphasis-toggle">
+    <div className="mode-row" role="group" aria-label="地図の表示モード" data-testid="emphasis-toggle" data-map-avoid>
       {(
         [
           [false, "通常"],

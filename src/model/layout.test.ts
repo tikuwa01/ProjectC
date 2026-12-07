@@ -49,6 +49,31 @@ describe("layoutStrain", () => {
     }
   });
 
+  it("プラスミドが多いと、列の高さが染色体の直径(2)を超えないように右へ折り返す(P4 タスクB)", () => {
+    const base = fictionalData().strain;
+    const plasmid = base.replicons.find((r) => r.kind === "plasmid")!;
+    const many = {
+      ...base,
+      replicons: [
+        ...base.replicons,
+        ...Array.from({ length: 8 }, (_, i) => ({ ...plasmid, id: `${plasmid.id}-${i}`, name: `q${i}` })),
+      ],
+    };
+    const { rings, bounds } = layoutStrain(many);
+    const others = rings.slice(1);
+    const xs = [...new Set(others.map((r) => Math.round(r.cx * 1000)))];
+    expect(xs.length).toBeGreaterThanOrEqual(2);
+    for (const x of xs) {
+      const col = others.filter((r) => Math.round(r.cx * 1000) === x);
+      const top = Math.min(...col.map((r) => r.cy - r.r));
+      const bottom = Math.max(...col.map((r) => r.cy + r.r));
+      expect(bottom - top).toBeLessThanOrEqual(2 + 1e-9);
+    }
+    expect(noOverlap(rings)).toBe(true);
+    // 全体の高さは染色体の直径のまま
+    expect(bounds.height).toBeCloseTo(2);
+  });
+
   it("present な染色体がない株はエラー", () => {
     const placeholder = realData().strains[2]!;
     expect(() => layoutStrain(placeholder)).toThrow(/染色体がありません/);
@@ -73,13 +98,14 @@ describe("layoutList", () => {
       ["synechocystis-pcc6803", true],
       ["placeholder-2", false],
     ]);
+    // どの株も同じ幅の枠に入り、体は枠の真ん中(中心どうしの間隔が一定)
+    const centers = list.map((b) => b.body.x + b.body.width / 2);
     for (let i = 1; i < list.length; i++) {
-      const prev = list[i - 1]!.body;
-      expect(list[i]!.body.x).toBeCloseTo(prev.x + prev.width + LIST_LAYOUT.bodyGap);
+      expect(centers[i]! - centers[i - 1]!).toBeCloseTo(LIST_LAYOUT.bodyWidth + LIST_LAYOUT.bodyGap);
+      expect(list[i]!.body.x).toBeGreaterThan(list[i - 1]!.body.x + list[i - 1]!.body.width);
     }
     const first = list[0]!.body;
-    const last = list[list.length - 1]!.body;
-    expect((first.x + last.x + last.width) / 2).toBeCloseTo(0);
+    expect((centers[0]! + centers[centers.length - 1]!) / 2).toBeCloseTo(0);
     expect(first.y + first.height / 2).toBeCloseTo(0);
   });
 
@@ -105,6 +131,31 @@ describe("layoutList", () => {
     expect(bottom - top).toBeLessThanOrEqual(2 * chr!.r + 1e-9);
     expect(plasmids[3]!.r).toBeCloseTo(0.15);
     expect(noOverlap(rings)).toBe(true);
+  });
+
+  it("体の形は株ごと(SPEC.md 4章): MG1655 は桿菌(300×180)、PCC 6803 は球菌(直径 180 の円)、準備中は桿菌。高さは全株で同じ", () => {
+    const [mg, syn, p2] = layoutList(realData().strains);
+    expect([mg!.body.shape, syn!.body.shape, p2!.body.shape]).toEqual(["rod", "coccus", "rod"]);
+    expect([mg!.body.width, mg!.body.height]).toEqual([300, 180]);
+    expect([syn!.body.width, syn!.body.height, syn!.body.cornerRadius]).toEqual([180, 180, 90]);
+    expect(p2!.body.height).toBe(180);
+  });
+
+  it("球菌の体: プラスミドの多い架空の株も円の内側に収まる", () => {
+    const base = fictionalData().strain;
+    const plasmid = base.replicons.find((r) => r.kind === "plasmid")!;
+    const many = {
+      ...base,
+      appearance: { shape: "coccus" as const, fill: "#ffffff", stroke: "#000000" },
+      replicons: [
+        ...base.replicons,
+        ...[1, 2, 3, 4].map((i) => ({ ...plasmid, id: `${plasmid.id}-${i}`, name: `p${i}` })),
+      ],
+    };
+    const [b] = layoutList([many]);
+    expect(b!.body.shape).toBe("coccus");
+    for (const r of b!.rings) expect(insideCapsule(r, b!.body)).toBe(true);
+    expect(noOverlap(b!.rings)).toBe(true);
   });
 
   it("架空データの株(プラスミド2本)も体の内側に収まる", () => {

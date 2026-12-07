@@ -28,6 +28,7 @@ export function DisplayNameSwitch({ mode, open, onOpenChange, onChange }: Props)
         type="button"
         className="display-button"
         data-testid="display-button"
+        data-map-avoid
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => onOpenChange(!open)}

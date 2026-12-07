@@ -25,16 +25,31 @@ export interface Replicon {
 /** present な DNA 分子(長さが必ずある) */
 export type PresentReplicon = Replicon & { present: true; length: number };
 
+/** 細胞の形の型(SPEC.md 4章。P4 タスクA)。rod = 桿菌(カプセル形)、coccus = 球菌(円) */
+export type CellShape = "rod" | "coccus";
+
+/** 菌の体の見た目(data/strains.json の appearance) */
+export interface Appearance {
+  shape: CellShape;
+  /** 塗り・縁の色(#rrggbb) */
+  fill: string;
+  stroke: string;
+}
+
 export interface Strain {
   id: string;
   scientificName: string | null;
   strainName: string | null;
   displayName: string;
+  /** 短い名前(一覧で名前が重なるとき。例「MG1655」。SPEC.md 4章、P4 タスクB)。なければ短くしない */
+  shortName: string | null;
   displayOrder: number;
   /** false なら準備中の枠(Q-11) */
   available: boolean;
   /** 遺伝子の番号(locusTag)の呼び名。例「b番号」「遺伝子番号(Kazusa)」(DESIGN.md 2.2、Q-18) */
   locusTagLabel: string | null;
+  /** 体の形と色。null なら既定(桿菌・既定の色。準備中の枠とテスト専用のデータ) */
+  appearance: Appearance | null;
   replicons: Replicon[];
 }
 

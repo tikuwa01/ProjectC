@@ -5,7 +5,16 @@ import type { GeneStore } from "../model/geneStore";
 import type { BacteriumLayout, RingLayout } from "../model/layout";
 import type { Strain } from "../model/types";
 import type { DisplayMode } from "./displayName";
-import { type DrawnLabel, type DrawnMark, type DrawnNote, drawGenes } from "./drawGenes";
+import {
+  type DrawnLabel,
+  type DrawnMark,
+  type DrawnNote,
+  drawGeneLabel,
+  drawGenes,
+  type GeneLabelCandidate,
+  type GeneLabelPlacement,
+} from "./drawGenes";
+import { type LabelCandidateBase, type Obstacle, resolveLabels, type ScreenBox } from "./labels";
 import { niceScaleBar, ringBpPerPx, type ScaleBar } from "./scaleBar";
 import { l1Alpha } from "./semantic";
 import { type Camera, type Point, type Viewport, worldToScreen } from "./camera";
@@ -48,11 +57,18 @@ export interface Scene {
   search?: ReadonlySet<string> | null;
   /** 「探す」の窓で選んでいる候補(地図でも目立たせる) */
   searchActive?: string | null;
+  /** 地図の上に重なる画面の部品の矩形(ラベルが避ける。DESIGN.md 4.6.6 の決まり7) */
+  avoid?: readonly ScreenBox[];
 }
 
 /** 描いた結果のうち、画面の外(読み上げ・縮尺バー・テスト)へ伝えるもの */
 export interface SceneInfo {
+  /** 地図に置いたラベル */
   labels: DrawnLabel[];
+  /** 置けなくて出さなかったラベル(読み上げ用の一覧にだけ残す。box は置こうとした最初の位置) */
+  hiddenLabels: DrawnLabel[];
+  /** 株の名前(一覧)。出さなかった株は text が null */
+  strainNames: { strainId: string; text: string | null; box: ScreenBox | null }[];
   /** 描いた目盛り・帯(押せる場所) */
   marks: DrawnMark[];
   notes: DrawnNote[];
@@ -150,32 +166,56 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
   ctx.fillRect(0, 0, viewport.width, viewport.height);
   ctx.lineJoin = "round";
 
-  const names = new Map(scene.strains.map((s) => [s.id, s.displayName]));
+  const strainOf = new Map(scene.strains.map((s) => [s.id, s]));
+  const nameCands: StrainNameCandidate[] = [];
+  const looks = new Map(scene.strains.map((s) => [s.id, s.appearance]));
   for (const b of scene.bacteria) {
     const tl = worldToScreen(camera, { x: b.body.x, y: b.body.y });
     const w = b.body.width * camera.k;
     const h = b.body.height * camera.k;
     const outline = capsuleOutline(tl.x, tl.y, w, h, rect);
-    fillOutline(ctx, outline, rect, b.available ? COLORS.bodyFill : COLORS.placeholderFill);
+    // 体の色は株ごと(SPEC.md 4章。appearance がなければ既定の色)
+    const look = looks.get(b.strainId);
+    const fill = b.available ? (look?.fill ?? COLORS.bodyFill) : COLORS.placeholderFill;
+    const stroke = b.available ? (look?.stroke ?? COLORS.bodyStroke) : COLORS.placeholderStroke;
+    fillOutline(ctx, outline, rect, fill);
     // マウスを乗せた、寄れる菌は縁を太くする
     const hovered = b.available && scene.hover?.strainId === b.strainId;
-    strokeOutline(ctx, outline, rect, b.available ? COLORS.bodyStroke : COLORS.placeholderStroke, hovered ? 3.5 : 2);
+    strokeOutline(ctx, outline, rect, stroke, hovered ? 3.5 : 2);
     for (const ring of b.rings) drawRing(ctx, ring, camera, rect);
 
-    // 株名(L0 のラベル)。体の下に出す。体が小さすぎるときと、大きく写って画面外のときは出さない
+    // 株名(L0 のラベル)。体の下に出す。体が小さすぎるときと、大きく写って画面外のときは候補にしない。
+    // 置き場所は遺伝子のラベルと一緒に決める(全文 → 短い名前 → 出さない。SPEC.md 4章)
     const labelY = tl.y + h + 20;
     const labelX = tl.x + w / 2;
     if (w >= 40 && labelY > -20 && labelY < viewport.height + 20 && labelX > -400 && labelX < viewport.width + 400) {
-      ctx.fillStyle = b.available ? COLORS.label : COLORS.placeholderLabel;
-      ctx.font = `${b.available ? "600 " : ""}14px system-ui, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(names.get(b.strainId) ?? b.strainId, labelX, labelY);
+      const strain = strainOf.get(b.strainId);
+      const font = `${b.available ? "600 " : ""}${STRAIN_NAME_FONT}`;
+      ctx.font = font;
+      const texts = [strain?.displayName ?? b.strainId, ...(strain?.shortName ? [strain.shortName] : [])];
+      nameCands.push({
+        kind: "strain",
+        strainId: b.strainId,
+        font,
+        color: b.available ? COLORS.label : COLORS.placeholderLabel,
+        priority: STRAIN_NAME_PRIORITY,
+        order: Math.round(Math.abs(labelX - viewport.width / 2)),
+        must: false,
+        options: texts.map((text) => {
+          const width = ctx.measureText(text).width;
+          return {
+            box: { x: labelX - width / 2, y: labelY - STRAIN_NAME_HEIGHT / 2, width, height: STRAIN_NAME_HEIGHT },
+            value: { text, x: labelX, y: labelY },
+          };
+        }),
+      });
     }
   }
 
   // 株のレベル(L1): 染色体の環が画面上で大きくなった細菌だけ
-  const info: SceneInfo = { labels: [], marks: [], notes: [], scaleBar: null };
+  const info: SceneInfo = { labels: [], hiddenLabels: [], strainNames: [], marks: [], notes: [], scaleBar: null };
+  const geneCands: GeneLabelCandidate[] = [];
+  const obstacles: Obstacle[] = (scene.avoid ?? []).map((r) => ({ kind: "rect" as const, ...r }));
   const repliconNames = new Map(scene.strains.flatMap((s) => s.replicons.map((r) => [r.id, r.name] as const)));
   let viewing: { ring: RingLayout; dist: number; rPx: number; alpha: number } | null = null;
   const center = { x: viewport.width / 2, y: viewport.height / 2 };
@@ -184,7 +224,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
     if (!chr) continue;
     const alpha = l1Alpha(chr.r * camera.k);
     if (alpha <= 0) continue;
-    drawGenes(ctx, b.rings, scene.genes, camera, viewport, rect, alpha, info.labels, info.notes, {
+    drawGenes(ctx, b.rings, scene.genes, camera, viewport, rect, alpha, geneCands, info.notes, obstacles, {
       hoverLabel: scene.hover?.labelKey,
       hoverGene: scene.hover?.geneId ?? null,
       marks: info.marks,
@@ -204,6 +244,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
         viewing = { ring, dist, rPx, alpha };
     }
   }
+  placeLabels(ctx, nameCands, geneCands, obstacles, viewport, info);
+
   if (viewing && viewing.ring.length !== null) {
     info.scaleBar = {
       ...niceScaleBar(ringBpPerPx({ length: viewing.ring.length, repliconId: viewing.ring.repliconId }, viewing.rPx)),
@@ -214,4 +256,68 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
     };
   }
   return info;
+}
+
+/** 株の名前の文字(L0) */
+const STRAIN_NAME_FONT = "14px system-ui, sans-serif";
+const STRAIN_NAME_HEIGHT = 18;
+/** 株の名前は遺伝子のラベルより先に場所を取る */
+const STRAIN_NAME_PRIORITY = 100;
+
+interface StrainNameCandidate extends LabelCandidateBase<{ text: string; x: number; y: number }> {
+  kind: "strain";
+  strainId: string;
+  font: string;
+  color: string;
+}
+
+/**
+ * 株の名前と遺伝子のラベルを、画面の上でまとめて置いて描く(DESIGN.md 4.4 の第2段)。
+ * 置いたものは info.labels・info.strainNames に、置けなかった遺伝子のラベルは info.hiddenLabels に入れる
+ */
+function placeLabels(
+  ctx: CanvasRenderingContext2D,
+  names: StrainNameCandidate[],
+  genes: GeneLabelCandidate[],
+  obstacles: Obstacle[],
+  viewport: Viewport,
+  info: SceneInfo,
+): void {
+  // 株の名前は、全文で全部置けるならそのまま。1つでも置けなければ、全株そろえて短い名前にする
+  // (1つだけ長い名前が場所を取って、隣の株の名前が消えないように。SPEC.md 4章)
+  const fullOnly = names.map((c) => ({ ...c, options: c.options.slice(0, 1) }));
+  // 中心が画面の外にある名前(隣の株の、はみ出した名前)は、そろえるかどうかの判定に入れない
+  const onScreen = (c: StrainNameCandidate) => {
+    const b = c.options[0]!.box;
+    const x = b.x + b.width / 2;
+    return x >= 0 && x <= viewport.width;
+  };
+  const fullOk = resolveLabels(fullOnly, obstacles, viewport).every((p, i) => p !== null || !onScreen(names[i]!));
+  const chosen = fullOk ? fullOnly : names.map((c) => ({ ...c, options: c.options.slice(-1) }));
+  const all: (StrainNameCandidate | GeneLabelCandidate)[] = [...chosen, ...genes];
+  const placed = resolveLabels<{ text: string; x: number; y: number } | GeneLabelPlacement>(all, obstacles, viewport);
+  all.forEach((c, i) => {
+    const p = placed[i];
+    if (c.kind === "strain") {
+      info.strainNames.push({
+        strainId: c.strainId,
+        text: p ? (p.value as { text: string }).text : null,
+        box: p?.box ?? null,
+      });
+      if (!p) return;
+      const v = p.value as { text: string; x: number; y: number };
+      ctx.fillStyle = c.color;
+      ctx.font = c.font;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(v.text, v.x, v.y);
+      return;
+    }
+    if (p) {
+      info.labels.push(drawGeneLabel(ctx, c, p as { box: ScreenBox; value: GeneLabelPlacement }));
+    } else {
+      const first = c.options[0]!;
+      info.hiddenLabels.push({ ...c.label, text: first.value.text, box: first.box });
+    }
+  });
 }

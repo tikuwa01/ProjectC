@@ -178,7 +178,7 @@ export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus, loa
   ];
   const uniprotId = detailed?.uniprotId ?? null;
   return (
-    <aside className="gene-panel" data-testid="gene-panel" aria-label={`遺伝子 ${gene.symbol} の詳細`}>
+    <aside className="gene-panel" data-testid="gene-panel" data-map-avoid aria-label={`遺伝子 ${gene.symbol} の詳細`}>
       <div className="gene-panel-head">
         <div>
           <h2 className="gene-panel-symbol">{gene.symbol}</h2>

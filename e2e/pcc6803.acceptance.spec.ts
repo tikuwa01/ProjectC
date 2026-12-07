@@ -245,8 +245,8 @@ test.describe("URL と「戻る」(PCC 6803)", () => {
   }) => {
     const { errors } = await open(page);
     await toStrain(page);
-    await pressGene(page, await waitLabel(page, "darT"));
-    await expect(page).toHaveURL(new RegExp(`gene=${gene("darT").locusTag}$`));
+    await pressGene(page, await waitLabel(page, "chrA"));
+    await expect(page).toHaveURL(new RegExp(`gene=${gene("chrA").locusTag}$`));
     await settle(page);
 
     await page.goBack();

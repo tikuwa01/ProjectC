@@ -81,7 +81,8 @@ test.describe("ボタンで隣の菌へ(動きを減らす設定)", () => {
     const a = freeArea(page);
     const mid = { x: a.width / 2, y: a.height / 2 };
     const c0 = await camera(page);
-    await drag(page, mid, 40, 0);
+    // 左へずらす(右の端のプラスミドの名前が、画面の外へ出て置けなくならないように)
+    await drag(page, mid, -40, 0);
     await zoomAt(page, mid, 1.5);
     await expect.poll(async () => (await camera(page)).k).toBeGreaterThan(c0.k * 1.2);
     expect(await focus(page)).toBe(`strain:${SYN}`);

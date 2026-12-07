@@ -1,0 +1,101 @@
+// 第2段: 画面の上でまとめて置く(DESIGN.md 4.4、P4 タスクB)
+import { describe, expect, it } from "vitest";
+import { boxHitsRing, type LabelCandidateBase, type Obstacle, resolveLabels, type ScreenBox } from "./labels";
+
+const VP = { width: 400, height: 300 };
+const at = (x: number, y: number, width = 40, height = 16): ScreenBox => ({ x, y, width, height });
+const cand = (
+  options: ScreenBox[],
+  o: Partial<LabelCandidateBase<string>> & { name?: string } = {},
+): LabelCandidateBase<string> => ({
+  priority: o.priority ?? 1,
+  order: o.order ?? 0,
+  must: o.must ?? false,
+  options: options.map((box, i) => ({ box, value: `${o.name ?? "x"}${i}` })),
+});
+
+describe("boxHitsRing", () => {
+  it("円環の内側の空いた所・外側は当たらず、線の上は当たる", () => {
+    const ring = { cx: 100, cy: 100, r0: 45, r1: 55 };
+    expect(boxHitsRing(at(90, 92, 20, 16), ring)).toBe(false); // 中心
+    expect(boxHitsRing(at(140, 92, 20, 16), ring)).toBe(true); // 右の線にかかる
+    expect(boxHitsRing(at(170, 92, 20, 16), ring)).toBe(false); // 外
+    expect(boxHitsRing(at(90, 92, 20, 16), { ...ring, r0: 0 })).toBe(true); // 円盤なら中心も当たる
+  });
+});
+
+describe("resolveLabels", () => {
+  it("重ならなければ最初の置き方のまま", () => {
+    const out = resolveLabels([cand([at(20, 20)], { name: "a" }), cand([at(100, 20)], { name: "b" })], [], VP);
+    expect(out.map((p) => p?.value)).toEqual(["a0", "b0"]);
+  });
+
+  it("先に置いたラベル・障害物と重なる置き方は飛ばし、次を試す", () => {
+    const obstacles: Obstacle[] = [{ kind: "rect", x: 200, y: 0, width: 100, height: 60 }];
+    const out = resolveLabels(
+      [
+        cand([at(20, 20)], { name: "a", order: 0 }),
+        cand([at(30, 25), at(30, 60)], { name: "b", order: 1 }),
+        cand([at(220, 20), at(220, 80)], { name: "c", order: 2 }),
+      ],
+      obstacles,
+      VP,
+    );
+    expect(out.map((p) => p?.value)).toEqual(["a0", "b1", "c1"]);
+  });
+
+  it("大事な候補が先に場所を取り、置けない大事でない候補は出さない", () => {
+    const out = resolveLabels(
+      [
+        cand([at(20, 20)], { name: "neighbor", priority: 0, order: 0 }),
+        cand([at(25, 22)], { name: "hit", priority: 2, order: 1 }),
+      ],
+      [],
+      VP,
+    );
+    expect(out.map((p) => p?.value ?? null)).toEqual([null, "hit0"]);
+  });
+
+  it("must の候補は、置けなくても最初の置き方で出す(重なってよい)", () => {
+    const obstacles: Obstacle[] = [{ kind: "rect", x: 0, y: 0, width: 400, height: 300 }];
+    const out = resolveLabels([cand([at(20, 20), at(60, 60)], { must: true, name: "focus" })], obstacles, VP);
+    expect(out[0]?.value).toBe("focus0");
+  });
+
+  it("画面の端(左右 8px)からはみ出す置き方は採らない", () => {
+    const out = resolveLabels([cand([at(-10, 20), at(4, 40), at(370, 40), at(352, 40)], { name: "e" })], [], VP);
+    expect(out[0]?.value).toBe("e3");
+  });
+
+  it("円環の障害物(ほかの環の線)を避ける", () => {
+    const obstacles: Obstacle[] = [{ kind: "ring", cx: 200, cy: 150, r0: 52, r1: 68 }];
+    const out = resolveLabels([cand([at(240, 142), at(280, 142)], { name: "r" })], obstacles, VP);
+    expect(out[0]?.value).toBe("r1");
+  });
+
+  it("結果のラベルどうしは重ならない(must を除く)", () => {
+    // 同じ場所に 30 個: 置けるのは、ずらした置き方の分だけ
+    const list = Array.from({ length: 30 }, (_, i) =>
+      cand([at(100, 100), at(100, 120), at(100, 140), at(100, 160)], { order: i, name: `g${i}` }),
+    );
+    const out = resolveLabels(list, [], VP).filter((p) => p !== null);
+    expect(out).toHaveLength(4);
+    for (let i = 0; i < out.length; i++)
+      for (let j = i + 1; j < out.length; j++) {
+        const a = out[i]!.box;
+        const b = out[j]!.box;
+        expect(a.y + a.height <= b.y || b.y + b.height <= a.y).toBe(true);
+      }
+  });
+});
+
+describe("hasGeneName(ラベルの大事さ。遺伝子名があるか)", () => {
+  it("遺伝子名が遺伝子の番号と同じ・空なら、名前がない", async () => {
+    const { hasGeneName } = await import("./drawGenes");
+    const g = (symbol: string, locusTag: string | null) => ({ symbol, locusTag }) as Parameters<typeof hasGeneName>[0];
+    expect(hasGeneName(g("psbA", "slr1311"))).toBe(true);
+    expect(hasGeneName(g("slr0612", "slr0612"))).toBe(false);
+    expect(hasGeneName(g("", "b0001"))).toBe(false);
+    expect(hasGeneName(g("visA", null))).toBe(true);
+  });
+});

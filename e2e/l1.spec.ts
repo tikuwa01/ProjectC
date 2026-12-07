@@ -2,7 +2,16 @@
 // 遺伝子の目盛りとラベル、「この株にはプラスミドなし」(F-04)、縮尺バー、架空のプラスミド2本(テスト専用ページ)。
 
 import { expect, type Page, test } from "@playwright/test";
-import { HARNESS, labels as allLabels, type LabelInfo, MG, open as openPage, pixel as pixelAt } from "./helpers.js";
+import {
+  HARNESS,
+  hiddenLabelSymbols,
+  labels as allLabels,
+  type LabelInfo,
+  markIds,
+  MG,
+  open as openPage,
+  pixel as pixelAt,
+} from "./helpers.js";
 
 const FICT = "test-fictional-plasmid-strain";
 
@@ -92,9 +101,13 @@ test("MG1655 の L1: 初期20遺伝子のラベル、プラスミドなし(F-04)
   const vp = page.viewportSize()!;
 
   const ls = (await labels(page)).filter((l) => l.replicon === `${MG}:chr`);
-  // まとめた分も数えて、初期20遺伝子がすべて地図に出る
-  expect(ls.reduce((n, l) => n + l.symbols.length, 0)).toBe(20);
-  expect(new Set(ls.flatMap((l) => l.symbols)).size).toBe(20);
+  // 初期20遺伝子の目盛りはすべて地図に出る。名前は置ける所に出て、置けない分も読み上げ用の一覧にある
+  // (P2 の完了の定義の読み替え。2026-12-07 ユーザーが決定。SPEC.md 7章・PLAN.md)
+  expect((await markIds(page)).filter((id) => /^init:[^:]+$/.test(id))).toHaveLength(20);
+  const named = new Set([...ls.flatMap((l) => l.symbols), ...(await hiddenLabelSymbols(page))]);
+  expect(named.size).toBeGreaterThanOrEqual(20);
+  // 置いた名前は、少なくとも半分以上
+  expect(ls.reduce((n, l) => n + l.symbols.length, 0)).toBeGreaterThanOrEqual(10);
 
   // 画面の中にあり(スマートフォンの縦向きでは端が少し切れてよい)、重ならない
   const slack = vp.width < 600 ? 60 : 0;
@@ -182,9 +195,9 @@ test("テスト専用ページ: 架空のプラスミド2本が重ならず、�
     }
 
   const ls = await labels(page);
-  const symbols = ls.flatMap((l) => l.symbols);
+  // 名前は地図か、置けなければ読み上げ用の一覧にある(P4 タスクB)
+  const symbols = [...ls.flatMap((l) => l.symbols), ...(await hiddenLabelSymbols(page))];
   for (const s of ["tstD", "tstG", "tstJ"]) expect(symbols).toContain(s);
-  expect(new Set(ls.map((l) => l.replicon))).toEqual(new Set([`${FICT}:chr`, `${FICT}:p1`, `${FICT}:p2`]));
   for (const id of [`${FICT}:chr`, `${FICT}:p1`, `${FICT}:p2`]) {
     const mine = ls.filter((l) => l.replicon === id);
     if (mine.length > 1) expect(cyclicOrderMatches(mine), id).toBe(true);

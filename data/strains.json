@@ -1,16 +1,24 @@
 {
-  "note": "細菌一覧の株と DNA 分子(docs/DESIGN.md 2.2・2.3・2.6)。MG1655 の長さ・環状は NCBI NC_000913.3 の要約で確認(2026-12-03)、data/generated/NC_000913.3.genes.json の meta.length と一致することをテストで確かめる。準備中の枠は Q-11 で決定(名前を出さない)。 Synechocystis sp. PCC 6803 は Q-18 で決定(2026-12-04)。Kazusa のアセンブリ GCF_000009725.1 の5本。長さ・環状は NCBI の要約で確認し、data/generated/<番号>.genes.json の meta.length と一致することをテストで確かめる。準備中の枠1つを PCC 6803 に入れ替えた。locusTagSource・uniprotOrganismId は取得スクリプトが使う(DESIGN.md 7.10)。",
+  "note": "細菌一覧の株と DNA 分子(docs/DESIGN.md 2.2・2.3・2.6)。MG1655 の長さ・環状は NCBI NC_000913.3 の要約で確認(2026-12-03)、data/generated/NC_000913.3.genes.json の meta.length と一致することをテストで確かめる。準備中の枠は Q-11 で決定(名前を出さない)。 Synechocystis sp. PCC 6803 は Q-18 で決定(2026-12-04)。Kazusa のアセンブリ GCF_000009725.1 の5本。長さ・環状は NCBI の要約で確認し、data/generated/<番号>.genes.json の meta.length と一致することをテストで確かめる。準備中の枠1つを PCC 6803 に入れ替えた。locusTagSource・uniprotOrganismId は取得スクリプトが使う(DESIGN.md 7.10)。 appearance(体の形と色、P4 タスクA、2026-12-06): shape は細胞の形の型(rod 桿菌・coccus 球菌)。形態は shapeSource の出典で照合した(shapeCheck)。色は形態ではなく、SPEC.md 4章の決め方で選んだ見た目の値。大きさは実際の比ではない。",
   "strains": [
     {
       "id": "ecoli-k12-mg1655",
       "scientificName": "Escherichia coli",
       "strainName": "K-12 MG1655",
       "displayName": "E. coli K-12 MG1655",
+      "shortName": "MG1655",
       "displayOrder": 1,
       "available": true,
       "locusTagLabel": "b番号",
       "locusTagSource": "locus_tag",
       "uniprotOrganismId": null,
+      "appearance": {
+        "shape": "rod",
+        "shapeSource": "BacDive 139472(E. coli K-12 MG1655: rod-shaped)・172479(MG1655 の派生株: cell shape rod-shaped)",
+        "shapeCheck": "verified",
+        "fill": "#fbf1dc",
+        "stroke": "#a16207"
+      },
       "replicons": [
         {
           "id": "ecoli-k12-mg1655:chr",
@@ -37,11 +45,19 @@
       "scientificName": "Synechocystis sp.",
       "strainName": "PCC 6803(Kazusa)",
       "displayName": "Synechocystis sp. PCC 6803",
+      "shortName": "PCC 6803",
       "displayOrder": 2,
       "available": true,
       "locusTagLabel": "遺伝子番号(Kazusa)",
       "locusTagSource": "old_locus_tag",
       "uniprotOrganismId": 1111708,
+      "appearance": {
+        "shape": "coccus",
+        "shapeSource": "Zavřel et al. 2017(PCC 6803 の亜株の細胞の直径 平均 2.07 µm、1.67〜2.46 µm。BioNumbers 114564 経由)。球形の単細胞",
+        "shapeCheck": "verified",
+        "fill": "#d9f3ef",
+        "stroke": "#0f766e"
+      },
       "replicons": [
         {
           "id": "synechocystis-pcc6803:chr",

@@ -1,7 +1,7 @@
 // JSON を型に変換し、必須項目と値の範囲を確かめる(docs/DESIGN.md 2章・3章)。
 // 合わないときは、どのデータのどの項目かを書いたエラーにする。
 
-import type { Check, DetailedGene, Gene, Position, Replicon, Strain } from "./types";
+import type { Appearance, Check, DetailedGene, Gene, Position, Replicon, Strain } from "./types";
 import { isPresent } from "./types";
 
 export class DataError extends Error {
@@ -83,6 +83,24 @@ function parseReplicon(v: unknown, where: string): Replicon {
   };
 }
 
+const COLOR_RE = /^#[0-9a-f]{6}$/;
+
+/** appearance(体の形と色)。形態の出典(source)と照合(check)は必須。色は #rrggbb(小文字) */
+function parseAppearance(v: unknown, where: string): Appearance | null {
+  if (v === undefined || v === null) return null;
+  const o = obj(v, where);
+  const shape = o.shape;
+  if (shape !== "rod" && shape !== "coccus") throw new DataError(`${where}.shape: rod か coccus が必要です`);
+  const color = (key: string) => {
+    const c = str(o, key, where);
+    if (!COLOR_RE.test(c)) throw new DataError(`${where}.${key}: #rrggbb(小文字)が必要です`);
+    return c;
+  };
+  str(o, "shapeSource", where);
+  check(o, "shapeCheck", where);
+  return { shape, fill: color("fill"), stroke: color("stroke") };
+}
+
 function parseStrain(v: unknown, where: string): Strain {
   const o = obj(v, where);
   const id = str(o, "id", where);
@@ -94,9 +112,11 @@ function parseStrain(v: unknown, where: string): Strain {
     scientificName: optStr(o, "scientificName", w),
     strainName: optStr(o, "strainName", w),
     displayName: str(o, "displayName", w),
+    shortName: optStr(o, "shortName", w),
     displayOrder: int(o.displayOrder, `${w}.displayOrder`),
     available,
     locusTagLabel: optStr(o, "locusTagLabel", w),
+    appearance: parseAppearance(o.appearance, `${w}.appearance`),
     replicons,
   };
   if (available) {
