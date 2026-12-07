@@ -8,6 +8,7 @@ import {
   chromosome,
   focus,
   freeArea,
+  hintVisible,
   isMobile,
   MG,
   open as openPage,
@@ -15,6 +16,7 @@ import {
   pressGene,
   pressTwice,
   settle,
+  showBySearch,
   waitLabel as waitLabelBy,
 } from "./helpers.js";
 
@@ -43,11 +45,13 @@ test("F-01: 一覧で菌を押す → 環へ寄る → 遺伝子の名前を押�
   await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}$`));
   await expect(page.getByTestId("map")).toHaveAttribute("data-animating", "true");
   await settle(page);
-  // 株の視点: 染色体が L1 の大きさ、目盛りとラベルが出ている
+  // 株の視点: 染色体が L1 の大きさ。遺伝子はまだ出ず、出し方の手がかりが出る(P5-1b)
   expect((await chromosome(page)).r).toBeGreaterThanOrEqual(80);
-  await expect(page.locator('[data-testid="gene-labels"] li[data-kind="label"]').first()).toBeAttached();
+  await expect.poll(() => hintVisible(page)).toBe(true);
   await expect(page.getByTestId("back")).toHaveText(/一覧/);
 
+  // 「探す」で gyrA を出す(探す文字は URL に入らない)
+  await showBySearch(page, "gyrA");
   await pressGene(page, await waitLabel(page, (s) => s.length === 1 && s[0] === "gyrA"));
   await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}&gene=b2231$`));
   expect(await focus(page)).toMatch(/^gene:/);
@@ -69,6 +73,7 @@ test.describe("履歴と「戻る」", () => {
     await open(page);
     await press(page, await body(page, MG));
     await settle(page);
+    await showBySearch(page, "gyrA");
     await pressGene(page, await waitLabel(page, (s) => s.length === 1 && s[0] === "gyrA"));
     await expect(page).toHaveURL(/gene=b2231/);
     await settle(page);
@@ -144,11 +149,17 @@ test.describe("履歴と「戻る」", () => {
   });
 
   test("「lac ×3」を押すと、URL は変えずに3つに分かれるところまで寄る", async ({ page }) => {
-    await open(page, `/?strain=${MG}`);
+    // タグ「ラクトース分解」で開くとヒットへ寄るので、隣の菌へ行って戻り、株の視点で「①〜③ lac ×3」にする
+    await open(page, `/?strain=${MG}&tags=lactose-catabolism`);
+    await settle(page);
+    await page.getByTestId("strain-next").click();
+    await expect.poll(() => focus(page)).not.toBe(`strain:${MG}`);
+    await page.getByTestId("strain-prev").click();
+    await expect.poll(() => focus(page)).toBe(`strain:${MG}`);
     await settle(page);
     await press(page, await waitLabel(page, (s) => s.length > 1 && s.includes("lacZ")));
     await settle(page);
-    await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}$`));
+    await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}&tags=lactose-catabolism$`));
     expect(await focus(page)).toBe(`strain:${MG}`);
     for (const s of ["lacY", "lacZ", "lacI"]) await waitLabel(page, (x) => x.length === 1 && x[0] === s);
   });
@@ -239,7 +250,7 @@ test.describe("URL から開いたとき(アニメーションあり)", () => {
     expect(c.x).toBeCloseTo(strainView.x, 1);
     expect(c.y).toBeCloseTo(strainView.y, 1);
     expect((await chromosome(page)).r).toBeGreaterThanOrEqual(80);
-    await expect(page.locator('[data-testid="gene-labels"] li[data-kind="label"]').first()).toBeAttached();
+    await expect.poll(() => hintVisible(page)).toBe(true);
     await expect(page.getByTestId("back")).toHaveText(/一覧/);
     expect(errors).toEqual([]);
   });

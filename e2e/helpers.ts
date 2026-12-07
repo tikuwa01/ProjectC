@@ -333,3 +333,21 @@ export const SMALL_TAG: Record<string, string> = {
   psaA: "photosystem-i",
   darT: "toxin-antitoxin",
 };
+
+/**
+ * 「探す」に文字を入れて閉じ、その文字の絞り込みで遺伝子を出す(P5-1b。探す文字は URL に入らないので、
+ * URL を確かめるテストで使う)。閉じると、ヒットに合わせて寄る
+ */
+export async function showBySearch(page: Page, query: string) {
+  await page.getByTestId("search-button").click();
+  await page.getByTestId("search-input").fill(query);
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("search-input")).toHaveCount(0);
+  await settle(page);
+}
+
+/** 株の視点の手がかりの一言が出ているか(狭い画面は「タグ」の段の短い文) */
+export async function hintVisible(page: Page): Promise<boolean> {
+  const narrow = page.viewportSize()!.width <= 560;
+  return page.getByTestId(narrow ? "gene-hint-narrow" : "gene-hint").isVisible();
+}
