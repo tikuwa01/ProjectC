@@ -1,6 +1,8 @@
 // 株のレベル(L1)の画面のテスト(PLAN.md P2 T4)。パソコンとスマートフォンの両方で流す。
 // 遺伝子の目盛りとラベル、「この株にはプラスミドなし」(F-04)、縮尺バー、架空のプラスミド2本(テスト専用ページ)。
+// P5-1b から、株の視点ではタグか「探す」で選んだ遺伝子だけを描く(初期データも特別扱いしない)。
 
+import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import {
   HARNESS,
@@ -11,9 +13,14 @@ import {
   MG,
   open as openPage,
   pixel as pixelAt,
+  showBySearch,
 } from "./helpers.js";
 
 const FICT = "test-fictional-plasmid-strain";
+/** 名前の重ならない、少なめのタグ(ラクトース・ガラクトース・アラビノース・DNAトポロジー) */
+const FEW_TAGS = ["lactose-catabolism", "galactose-metabolism", "arabinose-metabolism", "dna-topology"];
+const MG_INDEX = (JSON.parse(readFileSync(`public/tags/${MG}.json`, "utf8")) as { tags: Record<string, string[]> })
+  .tags;
 
 interface Ring {
   id: string;
@@ -94,20 +101,20 @@ test("引いた一覧(環の半径が40px未満)では、ラベルと縮尺バ�
   expect(errors).toEqual([]);
 });
 
-test("MG1655 の L1: 初期20遺伝子のラベル、プラスミドなし(F-04)、縮尺バー", async ({ page }) => {
-  const errors = await open(page);
+test("MG1655 の L1: タグのヒットの目盛りとラベル、プラスミドなし(F-04)、縮尺バー", async ({ page }) => {
+  const errors = await open(page, `/?tags=${FEW_TAGS.join(",")}`);
   await frameChromosome(page, MG, 0.3);
   await page.waitForTimeout(100);
   const vp = page.viewportSize()!;
 
   const ls = (await labels(page)).filter((l) => l.replicon === `${MG}:chr`);
-  // 初期20遺伝子の目盛りはすべて地図に出る。名前は置ける所に出て、置けない分も読み上げ用の一覧にある
-  // (P2 の完了の定義の読み替え。2026-12-07 ユーザーが決定。SPEC.md 7章・PLAN.md)
-  expect((await markIds(page)).filter((id) => /^init:[^:]+$/.test(id))).toHaveLength(20);
+  // ヒットの目盛りはすべて地図に出る(数は索引と同じ)。名前は地図か、置けない分も読み上げ用の一覧にある
+  const hits = new Set(FEW_TAGS.flatMap((t) => MG_INDEX[t]!));
+  expect((await markIds(page)).filter((id) => /^(ncbi:b|init:[^:]+$)/.test(id))).toHaveLength(hits.size);
   const named = new Set([...ls.flatMap((l) => l.symbols), ...(await hiddenLabelSymbols(page))]);
-  expect(named.size).toBeGreaterThanOrEqual(20);
+  expect(named.size).toBeGreaterThanOrEqual(hits.size);
   // 置いた名前は、少なくとも半分以上
-  expect(ls.reduce((n, l) => n + l.symbols.length, 0)).toBeGreaterThanOrEqual(10);
+  expect(ls.reduce((n, l) => n + l.symbols.length, 0)).toBeGreaterThanOrEqual(hits.size / 2);
 
   // 画面の中にあり(スマートフォンの縦向きでは端が少し切れてよい)、重ならない
   const slack = vp.width < 600 ? 60 : 0;
@@ -158,7 +165,7 @@ test("MG1655 の L1: 初期20遺伝子のラベル、プラスミドなし(F-04)
 });
 
 test("拡大すると lac のまとまりが分かれ、縮尺バーの値が小さくなる", async ({ page }) => {
-  await open(page);
+  await open(page, "/?tags=lactose-catabolism");
   await frameChromosome(page, MG, 0.3);
   const before = await page.getByTestId("scale-bar").textContent();
   // lacY・lacZ・lacI の目盛りの近くへ寄る
@@ -175,13 +182,16 @@ test("拡大すると lac のまとまりが分かれ、縮尺バーの値が小
     await page.waitForTimeout(40);
   }
   const symbols = (await labels(page)).filter((l) => l.symbols.some((s) => s.startsWith("lac")));
-  expect(symbols.map((l) => l.text).sort()).toEqual(["lacI", "lacY", "lacZ"]);
+  // ヒットなので、ゲノム上の順の番号が付く(lacY・lacZ・lacI の順)
+  expect(symbols.map((l) => l.text).sort()).toEqual(["① lacY", "② lacZ", "③ lacI"]);
   const after = await page.getByTestId("scale-bar").textContent();
   expect(after).not.toBe(before);
 });
 
 test("テスト専用ページ: 架空のプラスミド2本が重ならず、原点をまたぐ遺伝子にもラベルが付く", async ({ page }, info) => {
   const errors = await open(page, HARNESS);
+  // 架空の遺伝子(名前は tst で始まる)を「探す」で出す
+  await showBySearch(page, "tst");
   await frameChromosome(page, FICT, 0.22);
   await page.waitForTimeout(100);
 
