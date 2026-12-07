@@ -80,7 +80,6 @@ describe("layoutList", () => {
       expect(list[i]!.body.x).toBeGreaterThan(list[i - 1]!.body.x + list[i - 1]!.body.width);
     }
     const first = list[0]!.body;
-    const last = list[list.length - 1]!.body;
     expect((centers[0]! + centers[centers.length - 1]!) / 2).toBeCloseTo(0);
     expect(first.y + first.height / 2).toBeCloseTo(0);
   });
