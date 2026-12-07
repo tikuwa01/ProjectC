@@ -104,10 +104,14 @@ test.describe("遺伝子の下見(株の視点で1回目は詳細だけ、2回�
 
   test("別の名前を押すと、寄らずに下見が切り替わる", async ({ page }) => {
     await toStrain(page);
-    const [a, b] = await freeLabels(page);
+    const [a] = await freeLabels(page);
     const cam = await camera(page);
     await press(page, a!);
     await expect(symbol(page)).toHaveText(a!.symbols[0]!);
+    // 下見の名前は太字になり、パネルも開くので、ほかの名前は置き直される(出なくなる名前もある)。今の名前から選ぶ
+    await settle(page);
+    const b = (await freeLabels(page)).find((x) => !x.focused && x.symbols[0] !== a!.symbols[0]);
+    expect(b).toBeTruthy();
     await press(page, b!);
     await expect(symbol(page)).toHaveText(b!.symbols[0]!);
     await settle(page);
@@ -204,7 +208,7 @@ function inside(l: LabelInfo, area: { left: number; top: number; right: number; 
 /** 1つだけの遺伝子のラベルで、条件に合うもの。なければ、地図を動かして探し直す */
 async function findLabel(page: Page, ok: (l: LabelInfo) => boolean, pan: { dx: number; dy: number }) {
   const vp = page.viewportSize()!;
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 8; i++) {
     const l = (await labels(page)).find(
       (x) => x.symbols.length === 1 && x.x > 10 && x.x < vp.width - 10 && x.y > 120 && x.y < vp.height - 10 && ok(x),
     );

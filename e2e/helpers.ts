@@ -154,8 +154,15 @@ export async function hiddenLabelSymbols(page: Page): Promise<string[]> {
 /** 条件に合うラベルが描かれるまで待って返す(描き直しは次のコマなので、少し遅れる) */
 export async function waitLabel(page: Page, match: string | ((symbols: string[]) => boolean)) {
   const m = typeof match === "string" ? (s: string[]) => s.length === 1 && s[0] === match : match;
-  await expect.poll(async () => (await labels(page)).some((l) => m(l.symbols))).toBe(true);
-  return (await labels(page)).find((l) => m(l.symbols))!;
+  // 見つけたその時のラベルを返す(探し直すと、描き直しの合間で一瞬いないことがある)
+  let found: LabelInfo | undefined;
+  await expect
+    .poll(async () => {
+      found = (await labels(page)).find((l) => m(l.symbols));
+      return found !== undefined;
+    })
+    .toBe(true);
+  return found!;
 }
 
 /** 押す(スマートフォンはタップ) */

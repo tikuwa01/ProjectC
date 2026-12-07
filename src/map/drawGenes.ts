@@ -2,7 +2,7 @@
 // プラスミドの枠の「この株にはプラスミドなし」。寄ると(L2)、目盛りが鎖の向きの矢印になり、
 // 周辺の遺伝子(Q-13)が灰色で並ぶ。注目している遺伝子は濃い青で、両端の座標を出す。L1 の濃さ(alpha)で重ねる。
 
-import { HIT_NUMBER_LIMIT, hitNumber, isHit, ringHits } from "../filter/tagFilter";
+import { HIT_NUMBER_LIMIT, hitMustLimit, hitNumber, isHit, ringHits } from "../filter/tagFilter";
 import type { GeneStore } from "../model/geneStore";
 import { NEIGHBORS_SHOW_BP_PER_PX } from "../model/neighbors";
 import { type Projection, projectionFor } from "../model/projection";
@@ -304,7 +304,8 @@ export const LABEL_OFFSETS_PX = [0, 12, 24, 36, 48, 60] as const;
 
 /**
  * ラベルの大事さ(DESIGN.md 4.4。2026-12-07 ユーザーが決定)。大きいほど先に場所を取り、hit 以上は置けなくても出す
- * (ただしヒットは、今見ている株のヒットが HIT_NUMBER_LIMIT 以下のときだけ。P5-1b)。
+ * (ただしヒットは、今見ている株のヒットが hitMustLimit 以下のときだけ。重ねて出すときも、画面の外・部品・注記の
+ * 文字にかかる形は採らない。P5-1b)。
  * 遺伝子の種類(初期データ・周辺・訪問者)では特別扱いしない(初期データを少し先にする決まりは P5-1b でやめた)
  */
 export const LABEL_PRIORITY = { unnamed: 1, named: 2, hit: 4, active: 5, focused: 6 } as const;
@@ -484,6 +485,7 @@ function labelCandidates(
       priority,
       order: Math.round(ringDist) * 10_000 + i,
       must: priority > LABEL_PRIORITY.hit || (priority === LABEL_PRIORITY.hit && hitsMust),
+      fallback: priority > LABEL_PRIORITY.hit ? "force" : "clear",
       options,
       alpha,
       hovered: key === hoverKey || active,
@@ -721,13 +723,15 @@ export function drawGenes(
   const hovering = !!hoverLabel || !!options.hoverGene;
   const activeGeneId = !hovering ? (options.searchActive ?? null) : null;
   if (alpha <= 0) return;
-  // この株(rings)のヒット。50個以下なら番号を付け、名前を重なっても出す(P5-1b)
+  // この株(rings)のヒット。50個以下なら番号を付け、重ねて出す上限(画面の大きさで変わる)以下なら名前を重なっても出す(P5-1b)
   const ringHitsOf = new Map<string, ReturnType<typeof ringHits>>();
   if (filter || search)
     for (const r of rings)
       if (r.present && r.length !== null)
         ringHitsOf.set(r.repliconId, ringHits(r.repliconId, r.length, genes.all(r.repliconId), filter, search));
-  const hitsMust = [...ringHitsOf.values()].reduce((n, h) => n + h.hits.length, 0) <= HIT_NUMBER_LIMIT;
+  const hitTotal = [...ringHitsOf.values()].reduce((n, h) => n + h.hits.length, 0);
+  const hitsNumbered = hitTotal <= HIT_NUMBER_LIMIT;
+  const hitsMust = hitTotal <= hitMustLimit(viewport);
   ctx.save();
   ctx.globalAlpha = alpha;
   for (const ring of rings) {
@@ -758,7 +762,7 @@ export function drawGenes(
     );
     const hits = ringHitsOf.get(ring.repliconId) ?? null;
     const hitIds = hits ? new Set(hits.hits.map((g) => g.id)) : null;
-    const numbers = hits && hitsMust ? new Map(hits.hits.map((g, i) => [g.id, i + 1])) : null;
+    const numbers = hits && hitsNumbered ? new Map(hits.hits.map((g, i) => [g.id, i + 1])) : null;
     drawOrigin(ctx, ring, proj, c, rPx, viewport, notes, obstacles);
     drawTicks(
       ctx,

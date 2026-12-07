@@ -55,6 +55,13 @@ async function choose(page: Page, ...tags: string[]) {
 async function labelTexts(page: Page, replicon: string) {
   return (await labels(page)).filter((l) => l.replicon === replicon).map((l) => l.text);
 }
+/** その環のラベルの文字(置けなくて出さなかった名前も。小さい画面ではヒットが多いと一部を出さない。P5-1b) */
+async function allLabelTexts(page: Page, replicon: string) {
+  const hidden = await page
+    .locator(`[data-testid="gene-labels"] li[data-kind="label-hidden"][data-replicon="${replicon}"]`)
+    .evaluateAll((lis: HTMLElement[]) => lis.map((li) => li.dataset.text ?? ""));
+  return [...(await labelTexts(page, replicon)), ...hidden];
+}
 
 /** 番号(①〜㊿・(51))で始まるラベル */
 const NUMBERED = /^(?:\S+ )?[\u2460-\u2473\u3251-\u325f\u32b1-\u32bf(]/u;
@@ -197,7 +204,7 @@ test.describe("F-05: 役割タグで絞り込む(動きを減らす設定)", () 
     await choose(page, "dna-repair");
     await expect(tagButton(page)).toHaveText(`タグ 1・ヒット ${INDEX(SYN)["dna-repair"]!.length}`);
     // 染色体以外の環は、番号の前に環の名前(P3 タスク4。どの環の①かが分かるように)
-    const pSYSA = await labelTexts(page, `${SYN}:pSYSA`);
+    const pSYSA = await allLabelTexts(page, `${SYN}:pSYSA`);
     expect(pSYSA.length).toBeGreaterThan(0);
     for (const t of pSYSA) expect(t).toMatch(/^pSYSA [①②]/);
     expect(Math.abs((await camera(page)).k / strainView.k - 1)).toBeLessThan(0.01);
@@ -407,3 +414,81 @@ for (const [width, height] of [
     });
   });
 }
+
+/**
+ * スマートフォン縦(390×844)で、ヒットが多めのとき(DNA複製 42個)と、上限(22個)以下で重ねて出すとき
+ * (防御・制限修飾 20個)の名前(P5-1b の確認でユーザーが依頼。SPEC.md 4章「地図の上のラベル」)。
+ * 名前は画面の外・ボタンなどの部品・「この株にはプラスミドなし」の文字に重ならない。出せない名前は読み上げ用の一覧に残る
+ */
+test.describe("P5-1b: スマートフォン縦で、ヒットの名前が画面の外・部品・注記の文字に重ならない", () => {
+  test.use({ reducedMotion: "reduce", viewport: { width: 390, height: 844 } });
+  test.beforeEach(() => {
+    test.skip(test.info().project.name !== "mobile", "スマートフォン縦の設定だけで流す");
+  });
+
+  const PARTS = [
+    "emphasis-toggle",
+    "back",
+    "search-button",
+    "tag-button",
+    "display-button",
+    "strain-prev",
+    "strain-next",
+    "scale-bar-vertical",
+    "scale-bar-horizontal",
+    "build-info",
+    "gene-hint-narrow",
+    "tag-panel",
+  ];
+  async function problems(page: Page): Promise<string[]> {
+    const vp = page.viewportSize()!;
+    const boxes: { id: string; x: number; y: number; w: number; h: number }[] = [];
+    for (const id of PARTS) {
+      const loc = page.getByTestId(id);
+      if ((await loc.count()) === 0 || !(await loc.isVisible())) continue;
+      const b = (await loc.boundingBox())!;
+      boxes.push({ id, x: b.x, y: b.y, w: b.width, h: b.height });
+    }
+    // 「この株にはプラスミドなし」(2行。data-pos は1行目の文字の中ほど)の文字の範囲
+    const [nx, ny] = ((await notes(page, "note", `${MG}:plasmid`).getAttribute("data-pos")) ?? "")
+      .split(",")
+      .map(Number);
+    boxes.push({ id: "プラスミドなし", x: nx! - 45, y: ny! - 12, w: 90, h: 36 });
+    const out: string[] = [];
+    for (const l of await labels(page)) {
+      const b = { x: l.box.x, y: l.box.y, w: l.box.w, h: l.box.h };
+      if (b.x < 0 || b.y < 0 || b.x + b.w > vp.width || b.y + b.h > vp.height) out.push(`${l.text} が画面の外`);
+      for (const p of boxes) if (overlaps(b, p)) out.push(`${l.text} が ${p.id} に重なる`);
+    }
+    return out;
+  }
+
+  for (const [tag, n, numbered] of [
+    ["dna-replication", 42, true],
+    ["defense-restriction-modification", 20, true],
+  ] as const) {
+    test(`${tag}(${n}個): 株の視点でも、タグの一覧を開いたままでも重ならない`, async ({ page }) => {
+      const { errors } = await open(page, `/?strain=${MG}&tags=${tag}`);
+      await expect.poll(async () => (await labels(page)).length).toBeGreaterThan(0);
+      await settle(page);
+      expect(INDEX(MG)[tag]).toHaveLength(n);
+      expect(await problems(page)).toEqual([]);
+      const ls = await labels(page);
+      if (numbered) expect(ls.every((l) => NUMBERED.test(l.text))).toBe(true);
+      // 置いた名前と、出せなかった名前(読み上げ用の一覧)で、ヒットの遺伝子名がそろう
+      const symbols = new Set([
+        ...ls.flatMap((l) => l.symbols),
+        ...(await page
+          .locator('[data-testid="gene-labels"] li[data-kind="label-hidden"]')
+          .evaluateAll((lis: HTMLElement[]) => lis.flatMap((li) => (li.dataset.symbols ?? "").split(",")))),
+      ]);
+      expect(symbols.size).toBeGreaterThanOrEqual(n - 2);
+      // タグの一覧(下のシート)を開いても
+      await tagButton(page).click();
+      await expect(panel(page)).toBeVisible();
+      await settle(page);
+      expect(await problems(page)).toEqual([]);
+      expect(errors).toEqual([]);
+    });
+  }
+});

@@ -4,8 +4,16 @@
 import type { Gene, PlacedGene } from "../model/types";
 import { isPlaced } from "../model/types";
 
-/** 番号を付け、ヒットの名前を重なっても出すのは、今見ている株のヒットがこの数以下のときだけ(P5-1b。㊿まで) */
+/** 番号を付けるのは、今見ている株のヒットがこの数以下のときだけ(P5-1b。㊿まで) */
 export const HIT_NUMBER_LIMIT = 50;
+
+/**
+ * ヒットの名前を重ねて出す上限(SPEC.md 4章「地図の上のラベル」): 画面の短い辺 ÷ 18 を四捨五入し、10〜50 に収める。
+ * 小さい画面では名前が端で切れたり注記にかかったりするため(P5-1b の確認でユーザーが依頼)
+ */
+export function hitMustLimit(viewport: { width: number; height: number }): number {
+  return Math.min(HIT_NUMBER_LIMIT, Math.max(10, Math.round(Math.min(viewport.width, viewport.height) / 18)));
+}
 
 /** 選んだタグ(ID)のどれかを持つ遺伝子の id(または)。tagsOf は遺伝子のタグの ID */
 export function tagHitIds(

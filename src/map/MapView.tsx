@@ -175,6 +175,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
   const searchFilterRef = useRef<(ids: ReadonlySet<string> | null, tooMany: boolean, fit: boolean) => void>(() => {});
   /** 絞り込みに合わせて寄る(タグを変えたときと同じ。F-05・F-08) */
   const fitHitsRef = useRef<() => void>(() => {});
+  /** 描き直す(画面の部品の矩形が変わったとき。ラベルは部品を避けるので。DESIGN.md 4.4) */
+  const redrawRef = useRef<() => void>(() => {});
   /** 「探す」の窓で選んでいる候補を地図へ伝える */
   const searchActiveRef = useRef<(id: string | null) => void>(() => {});
   /** 探す文字(F-08)。窓を閉じても残る絞り込み。URL には入れない */
@@ -944,6 +946,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
         window.history.replaceState(window.history.state, "", url);
     };
     fitHitsRef.current = () => fitHits();
+    redrawRef.current = () => schedule();
     function fitHits() {
       if (focus.kind === "list") return;
       const b = bacteriumOf(focus.strainId);
@@ -1221,6 +1224,11 @@ export function MapView({ bacteria, strains, genes }: Props) {
   };
   searchRef.current = { open: searchOpen, close: () => closeSearch(false) };
   tagPanelRef.current = { open: tagPanelOpen && focusUi.kind !== "list", close: () => setTagPanelOpen(false) };
+  // タグの一覧・名前の選択肢を開け閉めしたら、描いた後の部品の矩形でラベルを置き直す
+  // (開いたままのシートにヒットの名前が重ならないように。P5-1b の確認で分かった)
+  useEffect(() => {
+    redrawRef.current();
+  }, [tagPanelOpen, displayMenuOpen]);
   displayMenuRef.current = {
     open: displayMenuOpen && focusUi.kind !== "list",
     close: () => setDisplayMenuOpen(false),

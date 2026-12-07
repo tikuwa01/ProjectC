@@ -11,6 +11,7 @@ const cand = (
   priority: o.priority ?? 1,
   order: o.order ?? 0,
   must: o.must ?? false,
+  fallback: o.fallback,
   options: options.map((box, i) => ({ box, value: `${o.name ?? "x"}${i}` })),
 });
 
@@ -60,6 +61,22 @@ describe("resolveLabels", () => {
     const obstacles: Obstacle[] = [{ kind: "rect", x: 0, y: 0, width: 400, height: 300 }];
     const out = resolveLabels([cand([at(20, 20), at(60, 60)], { must: true, name: "focus" })], obstacles, VP);
     expect(out[0]?.value).toBe("focus0");
+  });
+
+  it("ヒット(fallback clear)は、置けなければ、画面の中で部品・文字にかからない置き方を重ねて出す。なければ出さない", () => {
+    const button: Obstacle = { kind: "rect", x: 0, y: 0, width: 100, height: 40 };
+    const ring: Obstacle = { kind: "ring", cx: 200, cy: 150, r0: 0, r1: 400 };
+    const out = resolveLabels(
+      [
+        cand([at(20, 20), at(-30, 60), at(120, 60)], { name: "hit", must: true, fallback: "clear" }),
+        cand([at(20, 20), at(380, 60)], { name: "lost", must: true, fallback: "clear", order: 1 }),
+        cand([at(20, 20)], { name: "focus", must: true, priority: 3 }),
+      ],
+      // 円環はどこにでもかかる(重なってよい)。左上のボタンにかかる形と、画面の外の形は採らない
+      [button, ring],
+      VP,
+    );
+    expect(out.map((p) => p?.value ?? null)).toEqual(["hit2", null, "focus0"]);
   });
 
   it("画面の端(左右 8px)からはみ出す置き方は採らない", () => {

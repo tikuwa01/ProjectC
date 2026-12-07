@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fictionalData, MG_CHR, realData } from "../model/fixtures.test-util";
 import type { DetailedGene, Gene, PlacedGene } from "../model/types";
-import { HIT_NUMBER_LIMIT, hitNumber, isHit, placedHits, ringHits, tagHitIds } from "./tagFilter";
+import { HIT_NUMBER_LIMIT, hitMustLimit, hitNumber, isHit, placedHits, ringHits, tagHitIds } from "./tagFilter";
 
 const { store } = realData();
 const L = 4_641_652;
@@ -68,6 +68,14 @@ describe("書き方", () => {
   it("通し番号。番号を付けるのは50個まで(㊿)", () => {
     expect([1, 3, 20, 21, 35, 36, 50, 51].map(hitNumber)).toEqual(["①", "③", "⑳", "㉑", "㉟", "㊱", "㊿", "(51)"]);
     expect(HIT_NUMBER_LIMIT).toBe(50);
+  });
+
+  it("名前を重ねて出す上限は、画面の短い辺 ÷ 18(10〜50)。スマートフォン縦は20前後", () => {
+    expect(hitMustLimit({ width: 390, height: 844 })).toBe(22);
+    expect(hitMustLimit({ width: 915, height: 412 })).toBe(23);
+    expect(hitMustLimit({ width: 1280, height: 800 })).toBe(44);
+    expect(hitMustLimit({ width: 1920, height: 1080 })).toBe(50);
+    expect(hitMustLimit({ width: 120, height: 120 })).toBe(10);
   });
 });
 

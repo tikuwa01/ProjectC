@@ -49,7 +49,7 @@ test("F-03: 遺伝子の名前を押すと、その遺伝子へ寄り、詳細�
   await expect(panel).toContainText("b2231");
   await expect(panel).toContainText("2,336,793–2,339,420 / −鎖 / 2,628 bp");
   await expect(panel).toContainText("P0AES4");
-  await expect(panel).toContainText("初期データ");
+  await expect(page.getByTestId("gene-panel-origin")).toHaveText("手書きの説明");
   await expect(panel.getByRole("button", { name: "詳細を閉じる" })).toBeVisible();
 
   // 遺伝子の中心が画面の中にあり、パネルの外にある
