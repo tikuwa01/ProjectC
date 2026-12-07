@@ -54,6 +54,11 @@ describe("checkDist", () => {
     expect((await checkDist(dir)).map((f) => f.label)).toEqual(["テスト専用の架空データ"]);
   });
 
+  it("架空の10株(P5-1)の id が混ざっても見つける", async () => {
+    const dir = await makeDist({ "assets/app.js": 'id:"test-fictional-s06"' });
+    expect((await checkDist(dir)).map((f) => f.label)).toEqual(["テスト専用の架空データ"]);
+  });
+
   it("周辺の遺伝子の軽いファイルは、b0001 を含んでも通る", async () => {
     const dir = await makeDist({ "neighbors/NC_000913.3.json": formatNeighbors(META, [gene("b0001", 190)]) });
     expect(await checkDist(dir)).toEqual([]);

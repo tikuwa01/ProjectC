@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { fictionalData, realData } from "./fixtures.test-util";
-import { LIST_LAYOUT, layoutList, layoutStrain, plasmidRadius, type RingLayout, STRAIN_LAYOUT } from "./layout";
+import {
+  LIST_LAYOUT,
+  layoutList,
+  layoutStrain,
+  listRows,
+  plasmidRadius,
+  type RingLayout,
+  STRAIN_LAYOUT,
+} from "./layout";
 
 function overlaps(a: RingLayout, b: RingLayout): boolean {
   return Math.hypot(a.cx - b.cx, a.cy - b.cy) < a.r + b.r;
@@ -165,5 +173,75 @@ describe("layoutList", () => {
     expect(noOverlap(b!.rings)).toBe(true);
     // 環の大きさの比は、株の中の配置と同じ
     expect(b!.rings[1]!.r / b!.rings[0]!.r).toBeCloseTo(Math.sqrt(0.1), 12);
+  });
+});
+
+describe("一覧の折り返し(P5-1)", () => {
+  it("listRows: 1行に最大5株。行の数は ceil(n/5)、上の行から詰める", () => {
+    expect(listRows(0)).toEqual([]);
+    expect([1, 2, 3, 4, 5].map((n) => listRows(n))).toEqual([[1], [2], [3], [4], [5]]);
+    expect(listRows(6)).toEqual([3, 3]);
+    expect(listRows(7)).toEqual([4, 3]);
+    expect(listRows(8)).toEqual([4, 4]);
+    expect(listRows(9)).toEqual([5, 4]);
+    expect(listRows(10)).toEqual([5, 5]);
+    expect(listRows(11)).toEqual([4, 4, 3]);
+    expect(listRows(12)).toEqual([4, 4, 4]);
+    for (let n = 1; n <= 30; n++) {
+      const r = listRows(n);
+      expect(r.reduce((a, b) => a + b, 0)).toBe(n);
+      expect(Math.max(...r)).toBeLessThanOrEqual(LIST_LAYOUT.maxPerRow);
+      // 最後の行のほかは同じ数(上の行から詰める)
+      expect(new Set(r.slice(0, -1)).size).toBeLessThanOrEqual(1);
+      expect(r.length).toBe(Math.ceil(n / LIST_LAYOUT.maxPerRow));
+    }
+  });
+
+  /** 実データの2株を写して、n 株の一覧を作る(id と並びだけ変える) */
+  function manyStrains(n: number) {
+    const base = realData().strains;
+    return Array.from({ length: n }, (_, i) => {
+      const s = base[i % 2]!;
+      return { ...s, id: `copy-${i + 1}`, displayOrder: n - i };
+    });
+  }
+
+  it("5株までは1行(今までと同じ座標の決まり)。6株目から2行目になる", () => {
+    const five = layoutList(manyStrains(5));
+    expect(new Set(five.map((b) => b.body.y)).size).toBe(1);
+    expect(five[0]!.body.y + five[0]!.body.height / 2).toBeCloseTo(0);
+    const six = layoutList(manyStrains(6));
+    const ys = [...new Set(six.map((b) => b.body.y))].sort((a, b) => a - b);
+    expect(ys).toHaveLength(2);
+    expect(ys[1]! - ys[0]!).toBeCloseTo(LIST_LAYOUT.bodyHeight + LIST_LAYOUT.rowGap);
+    // displayOrder の順: 1〜3 が上の行、4〜6 が下の行
+    expect(six.slice(0, 3).every((b) => b.body.y === ys[0])).toBe(true);
+    expect(six.slice(3).every((b) => b.body.y === ys[1])).toBe(true);
+  });
+
+  it("10株: 5+5。各行は中央にそろい、全体の中心が (0, 0)。体どうしは重ならず、環は自分の体の中", () => {
+    const list = layoutList(manyStrains(10));
+    const center = (b: (typeof list)[number]) => b.body.x + b.body.width / 2;
+    for (const row of [list.slice(0, 5), list.slice(5)]) {
+      expect((center(row[0]!) + center(row[4]!)) / 2).toBeCloseTo(0);
+      for (let i = 1; i < row.length; i++)
+        expect(row[i]!.body.x).toBeGreaterThan(row[i - 1]!.body.x + row[i - 1]!.body.width);
+    }
+    const top = Math.min(...list.map((b) => b.body.y));
+    const bottom = Math.max(...list.map((b) => b.body.y + b.body.height));
+    expect((top + bottom) / 2).toBeCloseTo(0);
+    for (const b of list) {
+      for (const r of b.rings) {
+        expect(r.cy - r.r).toBeGreaterThanOrEqual(b.body.y);
+        expect(r.cy + r.r).toBeLessThanOrEqual(b.body.y + b.body.height);
+      }
+    }
+  });
+
+  it("7株: 4+3。下の行も中央にそろう", () => {
+    const list = layoutList(manyStrains(7));
+    const center = (b: (typeof list)[number]) => b.body.x + b.body.width / 2;
+    expect((center(list[4]!) + center(list[6]!)) / 2).toBeCloseTo(0);
+    expect(list[4]!.body.y).toBeGreaterThan(list[3]!.body.y);
   });
 });

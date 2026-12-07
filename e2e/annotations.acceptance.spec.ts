@@ -54,6 +54,37 @@ test.describe("全遺伝子の詳細の見せ方(タスク5.5a)", () => {
     await expect(chip).toHaveAttribute("title", /役割を示すキーワードがありません/);
   });
 
+  test("名前と UniProt だけの詳細(P5): 名前・「詳細はまだありません。」・UniProt のリンク", async ({ page }) => {
+    await serveFields(page, [
+      f("uniprot_id", "P05648"),
+      f("uniprot_reviewed", true),
+      f("protein_name_en", "Chromosomal replication initiator protein DnaA"),
+    ]);
+    await open(page, `/?strain=${MG}&gene=b0002`, { supabase: "own" });
+    const sec = page.getByTestId("annotation");
+    await expect(sec).toContainText("Chromosomal replication initiator protein DnaA");
+    await expect(page.getByTestId("annotation-no-summary")).toHaveText("詳細はまだありません。");
+    await expect(page.getByTestId("gene-panel-neighbor-note")).toHaveCount(0);
+    await expect(page.getByTestId("uniprot-link")).toHaveAttribute(
+      "href",
+      "https://www.uniprot.org/uniprotkb/P05648/entry#structure",
+    );
+  });
+
+  test("要約のある周辺の遺伝子: 要約を出し、「詳細はまだありません。」は出さない。UniProt のリンクも出る", async ({
+    page,
+  }) => {
+    await serveFields(page, [
+      f("uniprot_id", "P05648"),
+      f("protein_name_en", "X"),
+      f("summary_ja", "複製を始める。", { source_db: "derived", method: "auto_summary", source_id: null }),
+    ]);
+    await open(page, `/?strain=${MG}&gene=b0002`, { supabase: "own" });
+    await expect(page.getByTestId("annotation")).toContainText("複製を始める。");
+    await expect(page.getByTestId("annotation-no-summary")).toHaveCount(0);
+    await expect(page.getByTestId("uniprot-link")).toBeVisible();
+  });
+
   test("Swiss-Prot の印", async ({ page }) => {
     await serveFields(page, [f("protein_name_en", "X"), f("uniprot_reviewed", true)]);
     await open(page, `/?strain=${MG}&gene=b0002`, { supabase: "own" });

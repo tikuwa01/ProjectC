@@ -15,6 +15,8 @@ export interface AnnotationField {
 
 export interface Annotation {
   proteinName: string | null;
+  /** UniProt の番号(周辺の遺伝子でも、F-07 のリンクに使う。SPEC.md 4章) */
+  uniprotId: string | null;
   /** 日本語の要約(自動で作ったもの) */
   summaryJa: string | null;
   /** 要約の元の文(英語、取り込み元のまま) */
@@ -88,6 +90,7 @@ export function toAnnotation(rows: unknown): Annotation | null {
   }
   const annotation: Annotation = {
     proteinName: text("protein_name_en"),
+    uniprotId: text("uniprot_id"),
     summaryJa: text("summary_ja"),
     functionEn: text("function_en"),
     roleTags,
@@ -98,6 +101,7 @@ export function toAnnotation(rows: unknown): Annotation | null {
   };
   const empty =
     !annotation.proteinName &&
+    !annotation.uniprotId &&
     !annotation.summaryJa &&
     !annotation.functionEn &&
     !annotation.productNcbi &&

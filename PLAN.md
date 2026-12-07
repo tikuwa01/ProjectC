@@ -241,14 +241,16 @@
 P5-1 を先にする(今は株の名前が data.ts・annotations.ts に直書きで、実データの株を足すたびに同じ所を直すことになるため)。10株のテストは P5-1 で作り、P5-2 では実データの株も加えて回す。
 
 ### P5-1 株を増やせる作り(実データなし)
+**状況(2026-12-07)**: 実装と確認は済み。行の間の広さと Q-27 をユーザーが画面写真で決めたら完了(PROGRESS.md)
 1. 初期データを任意にする: src/model/data.ts を `import.meta.glob` で `data/genes_initial*.json` を集める形にし、ファイルのない株も許す
 2. 初期データが0件の株の株の視点(Q-27): 推奨は、環と原点の印だけを出し、寄ると灰色の遺伝子が出る。案内の文を出すかは画面写真で決める
 3. 一覧の折り返し(`layoutList`): 1行に最大5株。行数は `ceil(n/5)` で、各行の株数をそろえる(6株は3+3、7株は4+3、10株は5+5)。各行は中央にそろえ、`displayOrder` の順に左から右・上から下。行の間は株の名前の分を空ける。世界の座標は画面の大きさで変えない。5株以下は今の横1列と同じ。株の切り替えの順は `displayOrder` のまま
 4. 「名前と UniProt だけ」の詳細パネル: annotation.ts に `uniprotId`。灰色の遺伝子でも、詳細に UniProt の番号があればリンクの行を出す。要約がなければ「詳細はまだありません。」。SPEC.md 4章 F-07 を先に直す
-5. scripts/annotations.ts の直書きを外す(初期データのファイルと strainId を strains.json とファイル名から決める)。名前と UniProt だけを組み立てる形(`--fields basic`: `uniprot_id`・`uniprot_reviewed`・`protein_name_en`・`product_ncbi`・`uniprot_shared_loci`)を足す。5.5b の正本は変えない(`check` で確かめる)
+5. (P5-2 の最初へ移した。2026-12-07 承認: 実データのキャッシュが要り、最初の実の株で要るものが分かってから作るため)
 6. 架空の10株: `tests/fixtures/many-strains.json` と `harness/many-strains.html`(DESIGN.md 4.7 の決まりどおり、実在の名前を使わず、配信物に入れない)。**一覧の折り返しが働く(6株目から2行目になる)ことを必ず確かめる**(実データの2株 + 3株の5株では、まだ折り返さないため)。rod と coccus、プラスミド 0・1・5本、長い名前・短い名前・短い名前なし、初期データ0件の株を混ぜる。`e2e/many-strains.spec.ts` で、5つの画面の大きさごとに、一覧の体・株の名前・画面の部品が重ならない、10株を株の切り替えで回れる、初期データ0件の株で寄ると灰色の遺伝子が出て押せる、名前で探すと株をまたいで見つかる、を確かめる。`npm run perf` に10株の一覧の場面を足す
 
 ### P5-2 1株を足す手順(要点。詳しくは P5-2 の最初に docs/ADDING_STRAINS.md に書く)
+0. 最初に: scripts/annotations.ts の直書きを外す(初期データのファイルと strainId を strains.json とファイル名から決める)。名前と UniProt だけを組み立てる形(`--fields basic`: `uniprot_id`・`uniprot_reviewed`・`protein_name_en`・`product_ncbi`・`uniprot_shared_loci`)を足す。5.5b の正本は変えない(`check` で確かめる)。取得スクリプトの番号の形を株ごと(`locusTagPattern`)にする
 1. 株を選ぶ(ユーザー)
 2. 形の照合(BacDive か文献。`shapeSource`・`shapeCheck`)。今の型に合わない株は、型を足すと決めるまで入れない
 3. 色: SPEC.md 4章の決め方で2〜3組の候補を作り、画面写真でユーザーが選ぶ
