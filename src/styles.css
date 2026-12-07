@@ -410,6 +410,17 @@ body,
   font-weight: 400;
 }
 
+.tag-panel-note {
+  margin: 0 0 calc(8 * var(--u));
+  color: #6b7280;
+  font-size: calc(12 * var(--u));
+  line-height: 1.5;
+}
+
+.tag-list + .tag-panel-note {
+  margin: calc(10 * var(--u)) 0 0;
+}
+
 /* 縦長のスマートフォン: 下から出るシート(詳細パネルより上に重ねる)。案C: 高さは画面の高さの 40%、中は 412px 幅で元の大きさ */
 @media (max-width: 767px) and (orientation: portrait) {
   .tag-panel {
@@ -753,6 +764,34 @@ body,
   }
   .top-row-with-nav .search-chip-count,
   .top-row-with-nav .search-chip-label {
+    display: none;
+  }
+}
+
+/* 株の視点の手がかり(P5-1b): 遺伝子がまだ出ない倍率の間、「探す」の右に。
+   狭い画面(上の段が「‹ 前の菌」「次の菌 ›」で埋まる)では、短い文を「タグ」の段の右に */
+.gene-hint {
+  align-self: center;
+  min-width: 0;
+  padding: 4px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #4b5563;
+  font:
+    13px system-ui,
+    sans-serif;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .gene-hint-wide {
+    display: none;
+  }
+}
+
+@media (min-width: 561px) {
+  .gene-hint-narrow {
     display: none;
   }
 }

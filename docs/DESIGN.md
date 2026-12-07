@@ -613,7 +613,7 @@ npm run fetch-genes -- NC_000913.3
 - タグの ID: data/role-tag-map.json の各タグの `id`(英字と `-`)。未分類は `unknownTagId`(`unclassified`)。日本語の名前を直しても ID は変えない(URL に入る)。
 - 中身の決め方: 地図に出る遺伝子(public/neighbors/*.json の全行)ごとに、初期データの番号なら手書きの `roleTags`(詳細パネルと同じ)、そうでなければ全遺伝子の詳細(data/annotations/pilot-5.5a と full-5.5b.* の annotations.json。どちらも保存先に入れてある。重ならない)の `role_tags`。どちらもなければ(UniProt の項目がない遺伝子)未分類。
 - 作り方: `npm run tags`(scripts/tag-index.ts。通信しない)。`npm run tags -- --check` は作り直した結果とコミット済みのファイルを比べ、違えば止まる(tests/tag-index.test.ts も同じことを確かめる)。
-- 保存先との突き合わせ: `npm run check-tags`(公開用のキーで読むだけ)。株ごとに決まった間隔で選んだ遺伝子の `role_tags` を Supabase から読み、索引と比べる(タグなし = 未分類)。
+- 保存先との突き合わせ: `npm run check-tags`(公開用のキーで読むだけ)。株ごとに全部の `role_tags` を Supabase から読み(1000行ずつ)、初期データを除く索引の全遺伝子と、タグごとの件数を比べる(タグなし = 未分類)。
 - **タグの表を変えたときの作り直しの手順**: (1) role-tag-map.json を直す(ID は変えない。新しいタグには新しい ID) → (2) `npm run annotations -- build`(キャッシュから role_tags を作り直す) → (3) SQL の部品を作り、ユーザーが SQL Editor で流す → (4) `npm run tags` → (5) `npm test` → (6) `npm run check-tags` → (7) コミット。
 - 配るファイルの確認(check-dist): tags/ のファイルは、許した形(meta と、ID → 番号の一覧だけ)であること。tags/ は全遺伝子の番号の印(b0001 など)の対象から外す(neighbors/ と同じ)。
 - 読むとき: タグの一覧を初めて開いたとき、または URL に `tags` があるとき。今の株から先に読み、ほかの株は画面に描くときに読む。周辺の遺伝子のファイルも一緒に読む(ヒットの位置が要るため)。

@@ -1,7 +1,7 @@
 // 遺伝子強調モード(F-10、SPEC.md 4章)で大きく見せる遺伝子(対象)と、環ごとの変換の表を作る。
 // 対象は上から順に決まる:
 //   1. タグか探す文字で絞り込み中なら、そのヒット(探す文字が多すぎて地図に出していないときは、絞り込みなしとして扱う)
-//   2. 絞り込みがなければ、詳細のある遺伝子(初期データ・訪問者の追加)。周辺の遺伝子は入れない
+//   2. 絞り込みがなければ、対象なし(P5-1b。初期データを特別扱いしない。画面に「タグか『探す』で選ぶと…」と出す)
 //   3. それに加えて、注目している遺伝子(周辺の遺伝子でも入る。下見では変えない)を、遺伝子の視点の窓ごと
 //      (遺伝子の中まで寄ったとき、通常と同じ L2 の見え方になり、周辺の遺伝子も出るように)
 
@@ -12,8 +12,8 @@ import { emphasizedProjection, type Projection } from "./projection";
 import { type Gene, isPlaced, type PlacedGene, type Position } from "./types";
 
 export interface EmphasisInput {
-  /** 選んだタグ(空なら絞り込みなし) */
-  filter: ReadonlySet<string>;
+  /** タグの絞り込みに当てはまる遺伝子の id(null なら絞り込みなし) */
+  filter: ReadonlySet<string> | null;
   /** 探す文字に当てはまる id。null なら絞り込みなし */
   search: ReadonlySet<string> | null;
   /** 探す文字のヒットが多すぎて、地図に出していないか */
@@ -29,10 +29,7 @@ export function emphasisTargets(
   o: EmphasisInput,
 ): { start: number; end: number }[] {
   const search = o.tooMany ? null : o.search;
-  const filtering = o.filter.size > 0 || search !== null;
-  const base: PlacedGene[] = filtering
-    ? placedHits(ringGenes, o.filter, search)
-    : ringGenes.filter((g): g is PlacedGene => g.origin !== "neighbor" && isPlaced(g));
+  const base: PlacedGene[] = placedHits(ringGenes, o.filter, search);
   const out: { start: number; end: number }[] = base.map((g) => g.position);
   const f = o.focusGeneId ? ringGenes.find((g) => g.id === o.focusGeneId) : undefined;
   if (f && isPlaced(f)) out.push(focusWindow(f.position, length));

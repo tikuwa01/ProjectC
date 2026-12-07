@@ -2,7 +2,7 @@
 // プラスミドの枠の「この株にはプラスミドなし」。寄ると(L2)、目盛りが鎖の向きの矢印になり、
 // 周辺の遺伝子(Q-13)が灰色で並ぶ。注目している遺伝子は濃い青で、両端の座標を出す。L1 の濃さ(alpha)で重ねる。
 
-import { hitNumber, isHit, ringHits } from "../filter/tagFilter";
+import { HIT_NUMBER_LIMIT, hitNumber, isHit, ringHits } from "../filter/tagFilter";
 import type { GeneStore } from "../model/geneStore";
 import { NEIGHBORS_SHOW_BP_PER_PX } from "../model/neighbors";
 import { type Projection, projectionFor } from "../model/projection";
@@ -56,14 +56,15 @@ export const L1_STYLE = {
 } as const;
 
 export const GENE_COLORS = {
-  tickInitial: "#2563eb",
+  /** 絞り込み(タグ・探す)のヒット。P5-1b から、初期データも含めて選ばれていない遺伝子は灰色 */
+  tickHit: "#2563eb",
   tickNeighbor: "#9ca3af",
   /** 訪問者の追加(F-09。初期データと見分ける。DESIGN.md 2.5) */
   tickVisitor: "#d97706",
   /** 注目している遺伝子(L2) */
   tickFocus: "#1e3a8a",
   labelFocus: "#1e3a8a",
-  /** 周辺の遺伝子だけのラベル(押せない) */
+  /** ヒットでない遺伝子のラベル(灰色。P5-1b から初期データも) */
   labelNeighbor: "#6b7280",
   leader: "#9ca3af",
   label: "#1f2937",
@@ -87,6 +88,8 @@ export interface DrawnLabel {
   clickable: boolean;
   /** 周辺の遺伝子だけのラベルか */
   neighborOnly: boolean;
+  /** 絞り込み(タグ・探す)のヒットを含むか */
+  hit: boolean;
   /** 注目している遺伝子を含むか */
   focused: boolean;
   /** 「探す」で選んでいる候補を含むか(F-08) */
@@ -145,8 +148,9 @@ function visibleGenes(
 
 /**
  * その遺伝子を描くか(DESIGN.md 4.3 F-05・F-08)。決める順番:
- * 注目中(下見中を含む)はいつも → 絞り込み中(タグ・探す文字)ならヒットだけ → 周辺の遺伝子は寄ったときだけ。
- * search は探す文字に当てはまる遺伝子の id(多すぎて出さないときは空)
+ * 注目中(下見中を含む)はいつも → 絞り込み中(タグ・探す文字)ならヒットだけ → ほかは寄ったときだけ
+ * (P5-1b から、初期データも周辺の遺伝子と同じ。株の視点では環と原点の印だけ)。
+ * filter・search は当てはまる遺伝子の id(探す文字が多すぎて出さないときは空)
  */
 export function shouldDraw(
   g: Gene,
@@ -158,11 +162,9 @@ export function shouldDraw(
   },
 ): boolean {
   if (g.id === o.focusGeneId) return true;
-  if (o.search) return isHit(g, o.filter ?? NO_TAGS, o.search);
-  if (o.filter) return isHit(g, o.filter);
-  return g.origin !== "neighbor" || o.neighbors;
+  if (o.search || o.filter) return isHit(g, o.filter, o.search);
+  return o.neighbors;
 }
-const NO_TAGS: ReadonlySet<string> = new Set();
 
 /** 周辺の遺伝子を描くほど寄っているか(Q-13) */
 export function showsNeighbors(ring: { length: number; repliconId: string }, rPx: number): boolean {
@@ -200,6 +202,7 @@ function drawTicks(
   hoverGeneId: string | null,
   ringId: string,
   marks: DrawnMark[] | null,
+  hitIds: ReadonlySet<string> | null,
 ) {
   const { tickMinWidth, arrowFromPx } = L1_STYLE;
   // 注目している遺伝子は最後に描く(上に重ねる)
@@ -211,13 +214,14 @@ function drawTicks(
     const r0 = g.position.strand === "+" ? rPx : rPx - h;
     const r1 = r0 + h;
     const focused = g.id === focusGeneId;
+    // 青はヒット(タグ・探す)と注目中・下見中だけ(P5-1b)。訪問者の追加の色はタスク6で決める
     ctx.fillStyle = focused
       ? GENE_COLORS.tickFocus
-      : g.origin === "neighbor"
-        ? GENE_COLORS.tickNeighbor
+      : hitIds?.has(g.id)
+        ? GENE_COLORS.tickHit
         : g.origin === "visitor"
           ? GENE_COLORS.tickVisitor
-          : GENE_COLORS.tickInitial;
+          : GENE_COLORS.tickNeighbor;
     ctx.strokeStyle = ctx.fillStyle;
     if (arcPx < tickMinWidth) {
       // 実寸が最小幅より小さい: 中心に最小幅の短い線
@@ -299,10 +303,11 @@ function drawCoords(
 export const LABEL_OFFSETS_PX = [0, 12, 24, 36, 48, 60] as const;
 
 /**
- * ラベルの大事さ(DESIGN.md 4.4。2026-12-07 ユーザーが決定)。大きいほど先に場所を取り、hit 以上は置けなくても出す。
- * 遺伝子の種類(初期データ・周辺・訪問者)では特別扱いしない。初期データは、同じ順位の中でだけ少し先にする(initialBonus)
+ * ラベルの大事さ(DESIGN.md 4.4。2026-12-07 ユーザーが決定)。大きいほど先に場所を取り、hit 以上は置けなくても出す
+ * (ただしヒットは、今見ている株のヒットが HIT_NUMBER_LIMIT 以下のときだけ。P5-1b)。
+ * 遺伝子の種類(初期データ・周辺・訪問者)では特別扱いしない(初期データを少し先にする決まりは P5-1b でやめた)
  */
-export const LABEL_PRIORITY = { unnamed: 1, named: 2, hit: 4, active: 5, focused: 6, initialBonus: 0.5 } as const;
+export const LABEL_PRIORITY = { unnamed: 1, named: 2, hit: 4, active: 5, focused: 6 } as const;
 
 /** 遺伝子名があるか(名前のない遺伝子は、遺伝子名の代わりに遺伝子の番号が入っている) */
 export function hasGeneName(g: Gene): boolean {
@@ -365,30 +370,33 @@ function labelCandidates(
   numbers: ReadonlyMap<string, number> | null,
   display: DisplayMode,
   activeGeneId: string | null,
+  hitIds: ReadonlySet<string> | null,
+  hitsMust: boolean,
 ) {
   const ticks: Tick<PlacedGene>[] = list.map((g) => ({ item: g, symbol: g.symbol, angle: proj.arcOf(g.position).mid }));
   // 表示名(F-06): 地図の上では長い名前を切る。まとまりの名前も表示名で作る
   const shortName = (g: PlacedGene) => truncateLabel(labelText(g, display));
   const groups = groupTicks(ticks, rPx)
     .map((g) => {
-      // 周辺の遺伝子と混ざったまとまりは、詳細のある遺伝子の名前を先に出す
-      const detailed = g.members.filter((m) => m.item.origin !== "neighbor");
-      const rest = g.members.filter((m) => m.item.origin === "neighbor");
-      const ordered = detailed.length === 0 ? g.members : [...detailed, ...rest];
+      // ヒットとそうでない遺伝子が混ざったまとまりは、ヒットの名前を先に出す
+      const isHitGene = (id: string) => hitIds?.has(id) ?? false;
+      const hits = g.members.filter((m) => isHitGene(m.item.id));
+      const rest = g.members.filter((m) => !isHitGene(m.item.id));
+      const ordered = hits.length === 0 ? g.members : [...hits, ...rest];
       return {
         ...g,
         text: groupName(
           ordered.map((m) => shortName(m.item)),
           display !== "protein",
         ),
-        hit: false,
+        hit: hits.length > 0,
       };
     })
     .map((g) => {
       // 絞り込み中(F-05): ヒットの通し番号を名前の前に付ける(まとまりは「①〜③」)
       const nums = numbers ? g.members.flatMap((m) => numbers.get(m.item.id) ?? []) : [];
       if (nums.length === 0) return g;
-      return { ...g, text: `${hitPrefix(ring, nums)} ${g.text}`, hit: true };
+      return { ...g, text: `${hitPrefix(ring, nums)} ${g.text}` };
     });
   if (groups.length === 0) return;
   // 番号の前の環の名前(染色体以外)。短くするときも残す
@@ -468,13 +476,14 @@ function labelCandidates(
         ? LABEL_PRIORITY.active
         : g.hit
           ? LABEL_PRIORITY.hit
-          : (g.members.some((m) => hasGeneName(m.item)) ? LABEL_PRIORITY.named : LABEL_PRIORITY.unnamed) +
-            (g.members.some((m) => m.item.origin === "initial") ? LABEL_PRIORITY.initialBonus : 0);
+          : g.members.some((m) => hasGeneName(m.item))
+            ? LABEL_PRIORITY.named
+            : LABEL_PRIORITY.unnamed;
     out.push({
       kind: "gene",
       priority,
       order: Math.round(ringDist) * 10_000 + i,
-      must: priority >= LABEL_PRIORITY.hit,
+      must: priority > LABEL_PRIORITY.hit || (priority === LABEL_PRIORITY.hit && hitsMust),
       options,
       alpha,
       hovered: key === hoverKey || active,
@@ -489,6 +498,7 @@ function labelCandidates(
         key,
         clickable: true,
         neighborOnly,
+        hit: g.hit,
         focused,
         active,
         ringCenter: c,
@@ -515,14 +525,15 @@ export function drawGeneLabel(
   ctx.lineTo(cand.elbow.x, cand.elbow.y);
   ctx.lineTo(anchor.x, anchor.y);
   ctx.stroke();
-  const { focused, neighborOnly } = cand.label;
+  // ラベルの色: ヒットは濃く、ほかは灰色(P5-1b から初期データも)
+  const { focused, hit } = cand.label;
   ctx.fillStyle = cand.hovered
     ? GENE_COLORS.labelHover
     : focused
       ? GENE_COLORS.labelFocus
-      : neighborOnly
-        ? GENE_COLORS.labelNeighbor
-        : GENE_COLORS.label;
+      : hit
+        ? GENE_COLORS.label
+        : GENE_COLORS.labelNeighbor;
   ctx.font = cand.hovered || focused ? `600 ${L1_STYLE.labelFont}` : L1_STYLE.labelFont;
   ctx.textAlign = right ? "left" : "right";
   ctx.textBaseline = "middle";
@@ -671,7 +682,7 @@ export interface GeneDrawOptions {
   hoverLabel?: string | null;
   /** 注目している遺伝子の id */
   focusGeneId?: string | null;
-  /** 役割タグの絞り込み(F-05)。選んだタグ。空なら絞り込みなし */
+  /** 役割タグの絞り込み(F-05): 選んだタグに当てはまる遺伝子の id。null なら絞り込みなし */
   filter?: ReadonlySet<string> | null;
   /** 表示名(F-06)。省略時は遺伝子名 */
   display?: DisplayMode;
@@ -705,11 +716,18 @@ export function drawGenes(
   const hoverLabel = options.hoverLabel ?? null;
   const focusGeneId = options.focusGeneId ?? null;
   const search = options.search ?? null;
-  const filter = options.filter && options.filter.size > 0 ? options.filter : null;
+  const filter = options.filter ?? null;
   const display = options.display ?? "symbol";
   const hovering = !!hoverLabel || !!options.hoverGene;
   const activeGeneId = !hovering ? (options.searchActive ?? null) : null;
   if (alpha <= 0) return;
+  // この株(rings)のヒット。50個以下なら番号を付け、名前を重なっても出す(P5-1b)
+  const ringHitsOf = new Map<string, ReturnType<typeof ringHits>>();
+  if (filter || search)
+    for (const r of rings)
+      if (r.present && r.length !== null)
+        ringHitsOf.set(r.repliconId, ringHits(r.repliconId, r.length, genes.all(r.repliconId), filter, search));
+  const hitsMust = [...ringHitsOf.values()].reduce((n, h) => n + h.hits.length, 0) <= HIT_NUMBER_LIMIT;
   ctx.save();
   ctx.globalAlpha = alpha;
   for (const ring of rings) {
@@ -732,16 +750,15 @@ export function drawGenes(
     // 絞り込み中は、周辺の遺伝子を出さず、ヒットと注目している遺伝子だけを描く(SPEC.md 4章)
     const neighbors = !filter && !search && showsNeighbors({ length: ring.length, repliconId: ring.repliconId }, rPx);
     // 遺伝子強調モード(F-10): 周辺の遺伝子は、遺伝子と同じ倍率に近い所だけ(強く縮めた区間の中は詰まりすぎる)
+    // (絞り込み中はヒットと注目中だけなので、どれも描く)
     const list = visibleGenes(genes, ring, c, rPx, viewport).filter(
       (g) =>
         shouldDraw(g, { focusGeneId, filter, search, neighbors }) &&
-        (g.origin !== "neighbor" || g.id === focusGeneId || !g.position || proj.magnifiedAt(g.position.start)),
+        (filter || search || g.id === focusGeneId || !g.position || proj.magnifiedAt(g.position.start)),
     );
-    const hits =
-      filter || search
-        ? ringHits(ring.repliconId, ring.length, genes.all(ring.repliconId), filter ?? NO_TAGS, search)
-        : null;
-    const numbers = hits ? new Map(hits.hits.map((g, i) => [g.id, i + 1])) : null;
+    const hits = ringHitsOf.get(ring.repliconId) ?? null;
+    const hitIds = hits ? new Set(hits.hits.map((g) => g.id)) : null;
+    const numbers = hits && hitsMust ? new Map(hits.hits.map((g, i) => [g.id, i + 1])) : null;
     drawOrigin(ctx, ring, proj, c, rPx, viewport, notes, obstacles);
     drawTicks(
       ctx,
@@ -754,6 +771,7 @@ export function drawGenes(
       options.hoverGene ?? activeGeneId,
       ring.repliconId,
       options.marks ?? null,
+      hitIds,
     );
     labelCandidates(
       ctx,
@@ -770,6 +788,8 @@ export function drawGenes(
       numbers,
       display,
       activeGeneId,
+      hitIds,
+      hitsMust,
     );
   }
   ctx.restore();

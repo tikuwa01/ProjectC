@@ -194,6 +194,19 @@ describe("ヒットに合わせる視点(F-05、DESIGN.md 4.6.5)", () => {
     expect(viewForHits(ring, hits, DESKTOP)).toBeNull();
   });
 
+  it("重なり合う遺伝子があっても、ほぼ一周の間と数えない(全ゲノムに散らばるヒットは株の視点。P5-1b の修正)", () => {
+    const hits = [
+      pos(1_000, 3_000),
+      pos(2_500, 4_000), // 前の遺伝子と重なる
+      pos(Math.round(L / 3), Math.round(L / 3) + 1000),
+      pos(Math.round((2 * L) / 3), Math.round((2 * L) / 3) + 1000),
+    ];
+    expect(viewForHits(ring, hits, DESKTOP)).toBeNull();
+    // 重なる2つだけなら、その2つに寄る
+    const two = viewForHits(ring, hits.slice(0, 2), DESKTOP)!;
+    expect(centerAngle(two, DESKTOP)).toBeCloseTo((angle(1_000) + angle(4_001)) / 2, 3);
+  });
+
   it("近い2つでも、遺伝子の窓の最小(3 kbp)より寄りすぎない", () => {
     const cam = viewForHits(ring, [pos(5000, 5100), pos(5200, 5300)], DESKTOP)!;
     const gene = viewForGene(ring, pos(5000, 5100), DESKTOP);
