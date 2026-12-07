@@ -9,13 +9,24 @@ export interface FetchResult {
   headers: Headers;
 }
 
-/** 失敗したら間をあけて最大4回まで試す */
+/** Retry-After 見出し(秒、または日時)→ 待つミリ秒。読めなければ null。長すぎる値は 120 秒で止める */
+export function retryAfterMs(value: string | null, now = Date.now()): number | null {
+  if (!value) return null;
+  const sec = Number(value.trim());
+  const ms = Number.isFinite(sec) ? sec * 1000 : Date.parse(value) - now;
+  if (!Number.isFinite(ms)) return null;
+  return Math.min(Math.max(ms, 0), 120_000);
+}
+
+/** 失敗したら間をあけて最大4回まで試す。429・5xx は待ってやり直す(Retry-After があれば従う) */
 export async function fetchText(url: string, retries = 4): Promise<FetchResult> {
   let lastError: unknown;
   for (let attempt = 0; attempt < retries; attempt++) {
+    let wait = 1000 * 2 ** attempt;
     try {
       const res = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
       if (res.status === 429 || res.status >= 500) {
+        wait = Math.max(wait, retryAfterMs(res.headers.get("retry-after")) ?? 0);
         throw new Error(`HTTP ${res.status}`);
       }
       if (!res.ok) {
@@ -26,7 +37,7 @@ export async function fetchText(url: string, retries = 4): Promise<FetchResult> 
     } catch (e) {
       if (e instanceof FatalHttpError) throw e;
       lastError = e;
-      await sleep(1000 * 2 ** attempt);
+      if (attempt < retries - 1) await sleep(wait);
     }
   }
   throw new Error(`取得に失敗しました: ${url}: ${String(lastError)}`);

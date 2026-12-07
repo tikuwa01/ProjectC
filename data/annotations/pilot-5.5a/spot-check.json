@@ -1,0 +1,33 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。要約44件から種 20261207 で5件を選び、要約を書いた文脈を持たない別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "ecoli-k12-mg1655/b0832",
+      "verdict": "ok",
+      "note": "「考えられている」で原文の Probably を保っている。それ以外も原文どおり。"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3310",
+      "verdict": "ok",
+      "note": "23S rRNA への結合と、サブユニット間の橋の一部を作ることは原文どおり。B8 に触れないのは省略で問題ない。"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1301",
+      "verdict": "overstated",
+      "fixed": true,
+      "note": "原文は「分解に関わる(Involved in)」とだけ書いていて、酵素だとは言っていない。→「〜に関わるタンパク質」に直した。",
+      "original": "L-グルタミルプトレシンの酸化を通じて、プトレシンの分解に関わる酵素。"
+    },
+    {
+      "key": "synechocystis-pcc6803/slr1994",
+      "verdict": "ok",
+      "note": "還元反応と、大腸菌で共発現させると PHB を作れることは原文どおり。最大12%と炭素源の条件の省略は問題ない。"
+    },
+    {
+      "key": "synechocystis-pcc6803/slr0204",
+      "verdict": "ok",
+      "note": "DHNA-CoA を加水分解して DHNA にすることと、フィロキノン(ビタミン K1)の合成に関わる反応であることは原文どおり。"
+    }
+  ]
+}

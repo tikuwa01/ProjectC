@@ -1,0 +1,36 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "ecoli-k12-mg1655/b3507",
+      "verdict": "ok",
+      "note": "May を『可能性がある』で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3532",
+      "verdict": "ok",
+      "note": "c-di-GMP がセルロース合成酵素の活性化因子であること・結合することが原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3533",
+      "verdict": "ok",
+      "note": "触媒サブユニット、UDP-グルコースの重合、定常期初めの細胞外保護成分を正しく要約"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3541",
+      "verdict": "ok",
+      "note": "(Probable) のエネルギー共役を『考えられる』で保ち、外来受容体発現時のヘム・ALA 輸送の条件も残している"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3568",
+      "verdict": "ok",
+      "note": "Probably を『考えられる』で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3623",
+      "verdict": "ok",
+      "note": "May/Probable を『可能性がある』で保ち、ヘプトース IV のグルコース III への付加を正しく記述"
+    }
+  ]
+}

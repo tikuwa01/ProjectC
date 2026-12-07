@@ -1,0 +1,41 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "ecoli-k12-mg1655/b1176",
+      "verdict": "ok",
+      "note": "極Zリング形成阻止・両極間の往復・FtsZ重合阻害とも原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1186",
+      "verdict": "ok",
+      "note": "3H+/2Na+ の比、リチウム輸送、アルカリ条件でのpH調節必須を正しく反映"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1275",
+      "verdict": "ok",
+      "note": "システインレギュロンの正の調節、誘導物質N-アセチルセリン、自己転写抑制とも原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1283",
+      "verdict": "ok",
+      "note": "May を「かもしれない」で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1297",
+      "verdict": "ok",
+      "note": "ATP依存のγ-グルタミル化と生成物、窒素源・炭素源利用と毒性低減に必須を正しく反映"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1305",
+      "verdict": "ok",
+      "note": "may を「可能性がある」で保ち、PspBの転写調節も原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1335",
+      "verdict": "ok",
+      "note": "O6-MeG/O4-MeT、システインへのメチル基転移、自殺反応による不可逆失活とも原文どおり"
+    }
+  ]
+}

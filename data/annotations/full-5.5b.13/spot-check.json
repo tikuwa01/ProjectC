@@ -1,0 +1,41 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "ecoli-k12-mg1655/b2302",
+      "verdict": "ok",
+      "note": "probably via peroxidase を『考えられる』で保ち、モデル基質・本来の基質不明も正しい"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2316",
+      "verdict": "ok",
+      "note": "probable hairpin を『とみられる』で保ち、BC→BCCP→アセチルCoA の流れも原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2340",
+      "verdict": "ok",
+      "note": "ArcB の HPt ドメインへのホスホヒスチジンホスファターゼ活性を正しく記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2368",
+      "verdict": "ok",
+      "note": "EmrYK-TolC 三者排出系の部品・薬剤耐性を原文どおり記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2411",
+      "verdict": "ok",
+      "note": "NAD 依存、5'-リン酸と3'-OH 間の結合形成、複製と修復に必須を正しく記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2412",
+      "verdict": "ok",
+      "note": "FtsZ 架橋・膜アンカー、下流タンパク質の呼び込み、ClpXP からの保護を正しく記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b2479",
+      "verdict": "ok",
+      "note": "does not seem を『とみられる』、could を『可能性がある』で保っている"
+    }
+  ]
+}

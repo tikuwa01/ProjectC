@@ -966,3 +966,84 @@ body,
   color: #92400e;
   pointer-events: none;
 }
+
+.gene-panel-label-inline {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.gene-panel-reviewed {
+  margin-left: 4px;
+}
+
+/* 出典とライセンス(src/Credits.tsx)。ビルド情報の行は押せないので、このボタンだけ押せるようにする */
+.credits-link {
+  pointer-events: auto;
+  margin-right: 8px;
+  padding: 2px 0;
+  border: none;
+  background: none;
+  color: #6b7280;
+  font-size: 11px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.credits {
+  width: min(640px, calc(100vw - 24px));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+  color: #1f2937;
+  font-size: 14px;
+  line-height: 1.6;
+  pointer-events: auto;
+}
+
+.credits::backdrop {
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.credits-body {
+  padding: 16px 20px;
+}
+
+.credits h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.credits h3 {
+  margin: 16px 0 4px;
+  font-size: 15px;
+}
+
+.credits ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.credits blockquote {
+  margin: 8px 0;
+  padding: 6px 10px;
+  border-left: 3px solid #d1d5db;
+  color: #4b5563;
+  font-size: 13px;
+}
+
+.credits-cite {
+  color: #4b5563;
+  font-size: 13px;
+}
+
+.credits-close {
+  margin-top: 12px;
+  padding: 6px 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #f9fafb;
+  font-size: 14px;
+  cursor: pointer;
+}

@@ -1,0 +1,36 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "ecoli-k12-mg1655/b1630",
+      "verdict": "ok",
+      "note": "Probably を「考えられる」で保っている(複合体の一部は By similarity だが証拠区分のため許容)"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1647",
+      "verdict": "ok",
+      "note": "May を「可能性がある」で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1652",
+      "verdict": "ok",
+      "note": "3'突出のトリミング、未荷電tRNAの末端AMP除去、sRNA分解への寄与を原文どおり記述(tRNA生合成等は省略)"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1697",
+      "verdict": "ok",
+      "note": "May を「可能性がある」で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1710",
+      "verdict": "ok",
+      "note": "還元剤2種、試験管内でチオレドキシンA優先、may を「可能性がある」で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1718",
+      "verdict": "ok",
+      "note": "30S結合と平衡を遊離サブユニット側へ傾ける機構を原文どおり記述"
+    }
+  ]
+}

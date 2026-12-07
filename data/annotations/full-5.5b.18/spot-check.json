@@ -1,0 +1,46 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "ecoli-k12-mg1655/b3291",
+      "verdict": "ok",
+      "note": "張力で開く、約4 nS の非選択的チャネル、破壊直前の圧力で開くを原文どおり記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3315",
+      "verdict": "ok",
+      "note": "seem to be involved(SecM 停止)を『とみられる』で保ち、トンネル周囲の配置も原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3391",
+      "verdict": "ok",
+      "note": "Could be the porin を『可能性がある』で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3413",
+      "verdict": "ok",
+      "note": "Has been suggested を『示唆されている』で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3428",
+      "verdict": "ok",
+      "note": "ホスホリラーゼ一般の説明を原文どおり訳している"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3463",
+      "verdict": "ok",
+      "note": "FtsEX の一部、隔壁リングの組み立て・安定性に重要を原文どおり記述"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3470",
+      "verdict": "ok",
+      "note": "IscS→TusD の硫黄受け渡しを正しく記述し、appears to be involved を『とみられる』で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b3475",
+      "verdict": "ok",
+      "note": "May be involved を『可能性がある』で保ち、高発現時に限る AcpS 代替も原文どおり"
+    }
+  ]
+}

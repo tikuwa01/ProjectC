@@ -1,0 +1,46 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "ecoli-k12-mg1655/b0586",
+      "verdict": "ok",
+      "note": "L-セリン活性化、PCPドメインへの搭載、DHB-S-Ppant-EntBを用いた全アミド・エステル結合の単独形成が原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0593",
+      "verdict": "ok",
+      "note": "コリスミ酸→イソコリスミ酸の可逆変換が原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0597",
+      "verdict": "ok",
+      "note": "EntB誤アシル化を防ぐ校正酵素、広い基質のエステラーゼ活性が原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0678",
+      "verdict": "ok",
+      "note": "GlcN6P→Fru6P+アンモニウムの可逆的異性化・脱アミノ化が原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0679",
+      "verdict": "ok",
+      "note": "PTSの説明・GlcNAc輸送・ストレプトゾトシン、Could を『可能性がある』で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0692",
+      "verdict": "ok",
+      "note": "取り込み(膜電位依存)と排出(プトレシン-オルニチン対向輸送)が原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0710",
+      "verdict": "ok",
+      "note": "3つの May をすべて『可能性がある』『かもしれない』で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0760",
+      "verdict": "ok",
+      "note": "Probably not を『関わらないと考えられる』で保っている"
+    }
+  ]
+}

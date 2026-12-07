@@ -115,3 +115,18 @@ describe("checkDist: 保存先の秘密のキー(P3 タスク5)", () => {
     expect(await checkDist(ok)).toEqual([]);
   });
 });
+
+describe("checkDist: 全遺伝子の詳細(タスク5.5a)", () => {
+  it("annotations.json の原文・要約が配るファイルに混ざっていたら止める", async () => {
+    const doc = JSON.parse(await readFile("data/annotations/pilot-5.5a/annotations.json", "utf8")) as {
+      genes: { fields: { field: string; value: unknown }[] }[];
+    };
+    const fields = doc.genes.flatMap((g) => g.fields);
+    const fn = fields.find((f) => f.field === "function_en")?.value as string;
+    const ja = fields.find((f) => f.field === "summary_ja")?.value as string;
+    const labels = async (content: string) =>
+      (await checkDist(await makeDist({ "assets/app.js": content }))).map((f) => f.label);
+    expect(await labels(`const t=${JSON.stringify(fn)}`)).toContain("全遺伝子の詳細の原文(pilot-5.5a)");
+    expect(await labels(`const t=${JSON.stringify(ja)}`)).toContain("全遺伝子の詳細の要約(pilot-5.5a)");
+  });
+});

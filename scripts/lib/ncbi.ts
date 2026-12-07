@@ -6,6 +6,8 @@ import { join } from "node:path";
 import { RateLimiter, fetchText } from "./http.js";
 
 const EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils";
+/** E-utilities に名乗る名前(docs/DATA_SOURCES.md 5章。email は付けない) */
+export const NCBI_TOOL = "projectc-fetch-genes";
 
 export interface NcbiSummary {
   accession: string; // 版番号つき
@@ -50,7 +52,7 @@ export async function fetchNcbi(
   if (opts.offline) return readCache(base, accessionArg);
 
   const limiter = new RateLimiter(opts.apiKey ? 110 : 350);
-  const key = opts.apiKey ? `&api_key=${encodeURIComponent(opts.apiKey)}` : "";
+  const key = `&tool=${NCBI_TOOL}` + (opts.apiKey ? `&api_key=${encodeURIComponent(opts.apiKey)}` : "");
 
   await limiter.wait();
   const sumRes = await fetchText(
@@ -160,7 +162,7 @@ export async function fetchTaxonLineage(taxonId: number, opts: NcbiOptions): Pro
     });
     return (JSON.parse(text) as { lineage: number[] }).lineage;
   }
-  const key = opts.apiKey ? `&api_key=${encodeURIComponent(opts.apiKey)}` : "";
+  const key = `&tool=${NCBI_TOOL}` + (opts.apiKey ? `&api_key=${encodeURIComponent(opts.apiKey)}` : "");
   await new RateLimiter(opts.apiKey ? 110 : 350).wait();
   const res = await fetchText(`${EUTILS}/efetch.fcgi?db=taxonomy&id=${taxonId}${key}`);
   const lineage = parseLineage(res.body, taxonId);

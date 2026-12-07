@@ -82,6 +82,9 @@ function useAnnotation(load: (() => Promise<unknown[]>) | undefined): Annotation
   return state;
 }
 
+/** 役割タグの対応表で、どれも当たらないときのタグ(data/role-tag-map.json の unknownTag) */
+const UNCLASSIFIED_TAG = "未分類";
+
 function AnnotationSection({ state }: { state: AnnotationState }) {
   if (state === "loading")
     return (
@@ -106,12 +109,33 @@ function AnnotationSection({ state }: { state: AnnotationState }) {
       <p className="gene-panel-chips">
         <span className="gene-panel-badge gene-panel-badge-auto">自動収集</span>
         {state.roleTags.map((t) => (
-          <span key={t} className="gene-panel-chip">
+          <span
+            key={t}
+            className="gene-panel-chip"
+            title={
+              t === UNCLASSIFIED_TAG
+                ? "UniProt に、役割を示すキーワードがありません(働きが分かっていないとは限りません)"
+                : undefined
+            }
+          >
             {t}
           </span>
         ))}
       </p>
-      {state.proteinName && <p className="gene-panel-protein">{state.proteinName}</p>}
+      {state.proteinName ? (
+        <p className="gene-panel-protein">{state.proteinName}</p>
+      ) : (
+        state.productNcbi && (
+          <p className="gene-panel-protein" data-testid="annotation-product">
+            <span className="gene-panel-label-inline">NCBI の産物名:</span> {state.productNcbi}
+          </p>
+        )
+      )}
+      {state.sharedLoci.length > 0 && (
+        <p className="gene-panel-note" data-testid="annotation-shared">
+          このタンパク質の UniProt の項目は、{state.sharedLoci.join("・")} と共通です(同じ配列のコピー)。
+        </p>
+      )}
       {state.summaryJa && (
         <>
           <p className="gene-panel-summary">{state.summaryJa}</p>
@@ -127,6 +151,11 @@ function AnnotationSection({ state }: { state: AnnotationState }) {
       {state.sources.length > 0 && (
         <p className="gene-panel-sources" data-testid="annotation-sources">
           出典: {state.sources.join(" / ")}
+          {state.reviewed !== null && (
+            <span className="gene-panel-reviewed" data-testid="annotation-reviewed">
+              {state.reviewed ? "(UniProt: Swiss-Prot・人が確かめた項目)" : "(UniProt: TrEMBL・機械の注釈)"}
+            </span>
+          )}
         </p>
       )}
     </section>

@@ -1,0 +1,51 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "ecoli-k12-mg1655/b0027",
+      "verdict": "ok",
+      "note": "基質プロリポタンパク質・シグナルペプチド除去・specifically を『特異的に』で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0057",
+      "verdict": "ok",
+      "note": "rsgA(yjeQ)欠損株の遅い生育の多コピー抑圧因子という同定経緯のみで、機能を足していない"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0062",
+      "verdict": "ok",
+      "note": "L-アラビノース→L-リブロースの向きが原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0086",
+      "verdict": "ok",
+      "note": "細胞壁形成と、ムレイン前駆体UDP-MurNAc-ペンタペプチド合成の最終段階が原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0121",
+      "verdict": "ok",
+      "note": "供与体・受容体(プトレシン)・産物スペルミジン・不可逆・代替受容体が原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0160",
+      "verdict": "ok",
+      "note": "dGTPを他の標準NTPより優先して加水分解、で原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0172",
+      "verdict": "ok",
+      "note": "リボソーム解離は断定、効率向上は May を『可能性がある』で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0175",
+      "verdict": "ok",
+      "note": "CDP-DAG合成・リン脂質合成に必須・MPIase合成・CTP/dCTP使用が原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0194",
+      "verdict": "ok",
+      "note": "Pro-AMP経由の2段階反応と、アラニンに対する2つの校正活性(pre/post transfer)が原文どおり"
+    }
+  ]
+}

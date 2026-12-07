@@ -1,0 +1,21 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "synechocystis-pcc6803/slr0118",
+      "verdict": "ok",
+      "note": "基質 AIR・産物 HMP-P・ラジカル SAM 依存を原文どおりに保っている"
+    },
+    {
+      "key": "synechocystis-pcc6803/slr0827",
+      "verdict": "ok",
+      "note": "L/D-アラニンの相互変換と、May を『可能性がある』で保っている"
+    },
+    {
+      "key": "synechocystis-pcc6803/slr0847",
+      "verdict": "ok",
+      "note": "ATP から 4'-ホスホパンテテインへの可逆的なアデニリル基転移と産物 dPCoA・ピロリン酸が一致"
+    }
+  ]
+}

@@ -3,9 +3,12 @@
 // 公開用のキー(だれでも持てるキー)で、読めること・隠した行が見えないこと・書けないことを確かめる。
 // 書く試みは、どれも失敗するはずのもの。万一成功したら、その行を消せないので報告して止まる。
 
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 
+// .env がなければ、公開用の値を入れた .env.production を使う
 if (existsSync(".env")) process.loadEnvFile(".env");
+else if (existsSync(".env.production")) process.loadEnvFile(".env.production");
 const url = (process.env.VITE_SUPABASE_URL ?? "").replace(/\/rest\/v1\/?$/, "");
 const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "";
 if (!url || !key.startsWith("sb_publishable_")) {
@@ -44,6 +47,52 @@ async function main() {
   for (const table of ["visitor_genes", "replicons", "gene_annotations", "gene_annotation_fields"]) {
     const res = await rest(`${table}?select=*&limit=1`);
     record(`${table} を読める`, res.status === 200, `${res.status}`);
+  }
+  // 1c. まとめて流した SQL(5.5b)の manifest があれば、表全体の件数が最後の期待件数と同じ
+  const manifestPath = join("data", "annotations", "sql", "full-5.5b", "manifest.json");
+  if (existsSync(manifestPath)) {
+    const m = JSON.parse(readFileSync(manifestPath, "utf8")) as { totals: { genes: number; fields: number } };
+    const totalOf = async (table: string) => {
+      const res = await rest(`${table}?select=locus_tag`, { headers: { Prefer: "count=exact", Range: "0-0" } });
+      return Number(res.headers.get("content-range")?.split("/")[1] ?? "NaN");
+    };
+    const genes = await totalOf("gene_annotations");
+    const fields = await totalOf("gene_annotation_fields");
+    record(
+      `表全体の件数が manifest と同じ(遺伝子 ${m.totals.genes}、項目 ${m.totals.fields})`,
+      genes === m.totals.genes && fields === m.totals.fields,
+      `遺伝子 ${genes}、項目 ${fields}`,
+    );
+  }
+  // 1b. 入れた全遺伝子の詳細が、公開用のキーで実際に読める(読むルールがないと、エラーなしで0行になるため)
+  const dir = join("data", "annotations");
+  for (const batch of existsSync(dir) ? readdirSync(dir).sort() : []) {
+    const file = join(dir, batch, "annotations.json");
+    if (!existsSync(file)) continue;
+    const doc = JSON.parse(readFileSync(file, "utf8")) as {
+      genes: { strainId: string; locusTag: string; fields: unknown[] }[];
+    };
+    const count = await rest(`gene_annotations?select=locus_tag&batch_id=eq.${encodeURIComponent(batch)}`, {
+      headers: { Prefer: "count=exact", Range: "0-0" },
+    });
+    const total = Number(count.headers.get("content-range")?.split("/")[1] ?? "NaN");
+    record(
+      `バッチ ${batch} の遺伝子 ${doc.genes.length} 件が読める`,
+      total === doc.genes.length,
+      `${count.status} ${total}`,
+    );
+    const g = doc.genes[0];
+    if (g) {
+      const res = await rest(
+        `gene_annotation_fields?select=field&strain_id=eq.${encodeURIComponent(g.strainId)}&locus_tag=eq.${encodeURIComponent(g.locusTag)}`,
+      );
+      const rows = res.status === 200 ? ((await res.json()) as unknown[]) : [];
+      record(
+        `バッチ ${batch} の ${g.locusTag} の項目 ${g.fields.length} 件が読める`,
+        rows.length === g.fields.length,
+        `${res.status} ${rows.length}`,
+      );
+    }
   }
   // 2. 隠した行は見えない
   const hidden = await rest("visitor_genes?select=id&hidden=eq.true");

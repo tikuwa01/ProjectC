@@ -1,0 +1,41 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "ecoli-k12-mg1655/b0993",
+      "verdict": "ok",
+      "note": "TMAO感知、4段階リン酸リレーでTorR活性化、除去時の脱リン酸化(can)が原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1013",
+      "verdict": "ok",
+      "note": "rut・gclの分解抑制、carAB・gadABWXの調節が原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1035",
+      "verdict": "ok",
+      "note": "maybe を『かもしれない』で保ち、スウォーミングへの関与も原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1080",
+      "verdict": "ok",
+      "note": "Lリング形成は断定、せん断力からの保護は probably を『考えられる』で保っている"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1086",
+      "verdict": "ok",
+      "note": "23S rRNAの955・2504・2580位のシュードウリジン化が原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1130",
+      "verdict": "ok",
+      "note": "低Mg(2+)でのPhoQによるリン酸化とPAG発現、MgtA活性化によるMg流入が原文どおり。応答制御因子とする読みは文脈と整合"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b1163",
+      "verdict": "ok",
+      "note": "青色光依存のBluR解除、温度計は suggesting/may を『かもしれない』で保っている"
+    }
+  ]
+}

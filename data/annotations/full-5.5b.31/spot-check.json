@@ -1,0 +1,21 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "synechocystis-pcc6803/sll1414",
+      "verdict": "ok",
+      "note": "May を「可能性がある」で保っている"
+    },
+    {
+      "key": "synechocystis-pcc6803/sll1987",
+      "verdict": "ok",
+      "note": "カタラーゼ・ペルオキシダーゼの二機能と追加の3活性を正しく列挙している"
+    },
+    {
+      "key": "synechocystis-pcc6803/slr1510",
+      "verdict": "ok",
+      "note": "アシル-ACP→アシルリン酸の可逆反応と、アシル-CoA を使わない点を正しく保っている"
+    }
+  ]
+}

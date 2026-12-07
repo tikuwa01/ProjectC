@@ -1,0 +1,21 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "synechocystis-pcc6803/sll0519",
+      "verdict": "ok",
+      "note": "未知の供与体、and/or を『や』で表し、believed を『考えられている』で保っている"
+    },
+    {
+      "key": "synechocystis-pcc6803/sll0521",
+      "verdict": "ok",
+      "note": "NAD(P)H 供与体・呼吸鎖、believed を『考えられている』で保ち、化学量論の省略は軽微"
+    },
+    {
+      "key": "synechocystis-pcc6803/sll1498",
+      "verdict": "ok",
+      "note": "小サブユニットがグルタミンを分解し大サブユニットにアンモニアを供給する点、下流経路(アルギニン/ピリミジン)が一致。尿素の省略は軽微"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "synechocystis-pcc6803/sll1096",
+      "verdict": "ok",
+      "note": "S4・S5 との翻訳正確性、16S rRNA/mRNA との相互作用、probably を「考えられる」で保っている"
+    },
+    {
+      "key": "synechocystis-pcc6803/sll1440",
+      "verdict": "ok",
+      "note": "PNP/PMP の酸化で PLP を作る点が原文どおり"
+    },
+    {
+      "key": "synechocystis-pcc6803/slr1476",
+      "verdict": "ok",
+      "note": "基質・生成物と committed step(決定段階)を正しく述べている"
+    }
+  ]
+}

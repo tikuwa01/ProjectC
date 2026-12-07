@@ -1161,7 +1161,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
     const r = s?.replicons.find((x) => x.id === g.repliconId);
     const secondary =
       g.origin === "neighbor"
-        ? "周辺の遺伝子・詳細なし"
+        ? "周辺の遺伝子"
         : displayMode === "symbol"
           ? g.proteinName
           : labelText(g, displayMode) !== g.symbol

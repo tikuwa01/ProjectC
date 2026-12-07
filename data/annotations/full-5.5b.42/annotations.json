@@ -1,0 +1,5154 @@
+{
+  "meta": {
+    "batch": "full-5.5b.42",
+    "uniprotRelease": "2026_04",
+    "uniprotReleaseDate": "04-November-2026",
+    "uniprotRetrievedAt": "2026-12-06T14:40:51Z",
+    "roleTagMap": "2026-12-06",
+    "script": "scripts/annotations.ts"
+  },
+  "genes": [
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSA",
+      "locusTag": "slr7092",
+      "symbol": "cas1",
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZEA6",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA6",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA6",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "CRISPR-associated endonuclease Cas1",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA6",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "function_en",
+          "value": "CRISPR (clustered regularly interspaced short palindromic repeat), is an adaptive immune system that provides protection against mobile genetic elements (viruses, transposable elements and conjugative plasmids). CRISPR clusters contain spacers, sequences complementary to antecedent mobile elements, and target invading nucleic acids. CRISPR clusters are transcribed and processed into CRISPR RNA (crRNA). Acts as a dsDNA endonuclease. Involved in the integration of spacer DNA into the CRISPR cassette",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA6",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0051",
+              "name": "Antiviral defense",
+              "category": "Biological process"
+            },
+            {
+              "id": "KW-0238",
+              "name": "DNA-binding",
+              "category": "Molecular function"
+            },
+            {
+              "id": "KW-0255",
+              "name": "Endonuclease",
+              "category": "Molecular function"
+            },
+            {
+              "id": "KW-0378",
+              "name": "Hydrolase",
+              "category": "Molecular function"
+            },
+            {
+              "id": "KW-0460",
+              "name": "Magnesium",
+              "category": "Ligand"
+            },
+            {
+              "id": "KW-0464",
+              "name": "Manganese",
+              "category": "Ligand"
+            },
+            {
+              "id": "KW-0479",
+              "name": "Metal-binding",
+              "category": "Ligand"
+            },
+            {
+              "id": "KW-0540",
+              "name": "Nuclease",
+              "category": "Molecular function"
+            },
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA6",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "go_ids",
+          "value": [
+            {
+              "id": "GO:0004519",
+              "term": "F:endonuclease activity"
+            },
+            {
+              "id": "GO:0046872",
+              "term": "F:metal ion binding"
+            },
+            {
+              "id": "GO:0003676",
+              "term": "F:nucleic acid binding"
+            },
+            {
+              "id": "GO:0051607",
+              "term": "P:defense response to virus"
+            },
+            {
+              "id": "GO:0043571",
+              "term": "P:maintenance of CRISPR repeat elements"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA6",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "ec",
+          "value": [
+            "3.1.-.-"
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA6",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "CRISPR-associated endonuclease Cas1, Slr7092 subtype",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005230.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:52Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "防御・制限修飾"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEA6",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        },
+        {
+          "field": "summary_ja",
+          "value": "可動遺伝因子から身を守る適応免疫システム CRISPR の一部。二本鎖 DNA を切るエンドヌクレアーゼとして働き、スペーサー DNA を CRISPR カセットに組み込む過程に関わる。",
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEA6",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "auto_summary",
+          "derivedFrom": "function_en",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSA",
+      "locusTag": "ssr7093",
+      "symbol": "cas2",
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZEA5",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA5",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": true,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA5",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "CRISPR-associated endoribonuclease Cas2 3",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA5",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "function_en",
+          "value": "CRISPR (clustered regularly interspaced short palindromic repeat), is an adaptive immune system that provides protection against mobile genetic elements (viruses, transposable elements and conjugative plasmids). CRISPR clusters contain sequences complementary to antecedent mobile elements and target invading nucleic acids. CRISPR clusters are transcribed and processed into CRISPR RNA (crRNA). Functions as a ssRNA-specific endoribonuclease. Involved in the integration of spacer DNA into the CRISPR cassette",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA5",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0051",
+              "name": "Antiviral defense",
+              "category": "Biological process"
+            },
+            {
+              "id": "KW-0255",
+              "name": "Endonuclease",
+              "category": "Molecular function"
+            },
+            {
+              "id": "KW-0378",
+              "name": "Hydrolase",
+              "category": "Molecular function"
+            },
+            {
+              "id": "KW-0460",
+              "name": "Magnesium",
+              "category": "Ligand"
+            },
+            {
+              "id": "KW-0479",
+              "name": "Metal-binding",
+              "category": "Ligand"
+            },
+            {
+              "id": "KW-0540",
+              "name": "Nuclease",
+              "category": "Molecular function"
+            },
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA5",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "go_ids",
+          "value": [
+            {
+              "id": "GO:0046872",
+              "term": "F:metal ion binding"
+            },
+            {
+              "id": "GO:0004521",
+              "term": "F:RNA endonuclease activity"
+            },
+            {
+              "id": "GO:0051607",
+              "term": "P:defense response to virus"
+            },
+            {
+              "id": "GO:0043571",
+              "term": "P:maintenance of CRISPR repeat elements"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA5",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "ec",
+          "value": [
+            "3.1.-.-"
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA5",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "CRISPR-associated endonuclease Cas2, Ssr7093 family",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005230.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:52Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "防御・制限修飾"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEA5",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        },
+        {
+          "field": "summary_ja",
+          "value": "可動遺伝因子から身を守る適応免疫システム CRISPR の一部。一本鎖 RNA に特異的なエンドリボヌクレアーゼとして働き、スペーサー DNA を CRISPR カセットに組み込む過程に関わる。",
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEA5",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "auto_summary",
+          "derivedFrom": "function_en",
+          "check": "spot_checked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSA",
+      "locusTag": "SGL_RS19390",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "product_ncbi",
+          "value": "hypothetical protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005230.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:52Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSA",
+      "locusTag": "slr7094",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZEA4",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA4",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA4",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Slr7094 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA4",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA4",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "DUF6717 family protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005230.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:52Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEA4",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSA",
+      "locusTag": "slr7095",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZEA3",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA3",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA3",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Slr7095 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA3",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA3",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "AAA family ATPase",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005230.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:52Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEA3",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSA",
+      "locusTag": "slr7096",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZEA2",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA2",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA2",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Slr7096 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA2",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA2",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "hypothetical protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005230.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:52Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEA2",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSA",
+      "locusTag": "slr7097",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZEA1",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA1",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA1",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Slr7097 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA1",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0223",
+              "name": "Dioxygenase",
+              "category": "Molecular function"
+            },
+            {
+              "id": "KW-0227",
+              "name": "DNA damage",
+              "category": "Biological process"
+            },
+            {
+              "id": "KW-0234",
+              "name": "DNA repair",
+              "category": "Biological process"
+            },
+            {
+              "id": "KW-0408",
+              "name": "Iron",
+              "category": "Ligand"
+            },
+            {
+              "id": "KW-0460",
+              "name": "Magnesium",
+              "category": "Ligand"
+            },
+            {
+              "id": "KW-0479",
+              "name": "Metal-binding",
+              "category": "Ligand"
+            },
+            {
+              "id": "KW-0560",
+              "name": "Oxidoreductase",
+              "category": "Molecular function"
+            },
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA1",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "go_ids",
+          "value": [
+            {
+              "id": "GO:0016706",
+              "term": "F:2-oxoglutarate-dependent dioxygenase activity"
+            },
+            {
+              "id": "GO:0140097",
+              "term": "F:catalytic activity, acting on DNA"
+            },
+            {
+              "id": "GO:0032451",
+              "term": "F:demethylase activity"
+            },
+            {
+              "id": "GO:0016787",
+              "term": "F:hydrolase activity"
+            },
+            {
+              "id": "GO:0005506",
+              "term": "F:iron ion binding"
+            },
+            {
+              "id": "GO:0006307",
+              "term": "P:DNA alkylation repair"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA1",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "alpha-ketoglutarate-dependent dioxygenase AlkB family protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005230.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:52Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "DNA修復"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEA1",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSA",
+      "locusTag": "slr7098",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZEA0",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA0",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA0",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Uncharacterized protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA0",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZEA0",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "hypothetical protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005230.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:52Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEA0",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSA",
+      "locusTag": "slr7099",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE99",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE99",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE99",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Uncharacterized protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE99",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE99",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "hypothetical protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005230.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:52Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE99",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSA",
+      "locusTag": "slr7100",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE98",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE98",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE98",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Uncharacterized protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE98",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0175",
+              "name": "Coiled coil",
+              "category": "Domain"
+            },
+            {
+              "id": "KW-0472",
+              "name": "Membrane",
+              "category": "Cellular component"
+            },
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-0812",
+              "name": "Transmembrane",
+              "category": "Domain"
+            },
+            {
+              "id": "KW-1133",
+              "name": "Transmembrane helix",
+              "category": "Domain"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE98",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "hypothetical protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005230.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:52Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE98",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSA",
+      "locusTag": "slr7101",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE97",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE97",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE97",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Uncharacterized protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE97",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE97",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "hypothetical protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005230.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:52Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE97",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSA",
+      "locusTag": "slr7102",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE96",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE96",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE96",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Slr7102 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE96",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0449",
+              "name": "Lipoprotein",
+              "category": "PTM"
+            },
+            {
+              "id": "KW-0564",
+              "name": "Palmitate",
+              "category": "PTM"
+            },
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-0732",
+              "name": "Signal",
+              "category": "Domain"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE96",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "glycoside hydrolase family 10-like protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005230.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:52Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE96",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSA",
+      "locusTag": "sll7103",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE95",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE95",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE95",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Exodeoxyribonuclease V alpha chain",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE95",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0067",
+              "name": "ATP-binding",
+              "category": "Ligand"
+            },
+            {
+              "id": "KW-0547",
+              "name": "Nucleotide-binding",
+              "category": "Ligand"
+            },
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE95",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "ATP-dependent DNA helicase",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005230.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:52Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE95",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSA",
+      "locusTag": "SGL_RS01120",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "product_ncbi",
+          "value": "IS630 family transposase",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005230.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:52Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "sll8001",
+      "symbol": "darG",
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE91",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE91",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE91",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Sll8001 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE91",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE91",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "go_ids",
+          "value": [
+            {
+              "id": "GO:0140293",
+              "term": "F:ADP-ribosylglutamate-[protein] hydrolase activity"
+            },
+            {
+              "id": "GO:0006974",
+              "term": "P:DNA damage response"
+            },
+            {
+              "id": "GO:0042278",
+              "term": "P:purine nucleoside metabolic process"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE91",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "type II toxin-antitoxin system antitoxin DNA ADP-ribosyl glycohydrolase DarG",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE91",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "ssl8003",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE89",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE89",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE89",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Uncharacterized protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE89",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE89",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "hypothetical protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE89",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "sll8004",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE88",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE88",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE88",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Sll8004 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE88",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE88",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "ATPase",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE88",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "ssl8005",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE87",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE87",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE87",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Ssl8005 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE87",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0067",
+              "name": "ATP-binding",
+              "category": "Ligand"
+            },
+            {
+              "id": "KW-0460",
+              "name": "Magnesium",
+              "category": "Ligand"
+            },
+            {
+              "id": "KW-0479",
+              "name": "Metal-binding",
+              "category": "Ligand"
+            },
+            {
+              "id": "KW-0547",
+              "name": "Nucleotide-binding",
+              "category": "Ligand"
+            },
+            {
+              "id": "KW-0548",
+              "name": "Nucleotidyltransferase",
+              "category": "Molecular function"
+            },
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1277",
+              "name": "Toxin-antitoxin system",
+              "category": "Biological process"
+            },
+            {
+              "id": "KW-0808",
+              "name": "Transferase",
+              "category": "Molecular function"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE87",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "go_ids",
+          "value": [
+            {
+              "id": "GO:0016779",
+              "term": "F:nucleotidyltransferase activity"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE87",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "nucleotidyltransferase family protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "毒素-抗毒素"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE87",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "sll8006",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE86",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE86",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE86",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Type I restriction-modification system S subunit",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE86",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0238",
+              "name": "DNA-binding",
+              "category": "Molecular function"
+            },
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-0680",
+              "name": "Restriction system",
+              "category": "Biological process"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE86",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "go_ids",
+          "value": [
+            {
+              "id": "GO:0003677",
+              "term": "F:DNA binding"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE86",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "restriction endonuclease subunit S",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "防御・制限修飾"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE86",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "sll8007",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE85",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE85",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE85",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "DUF5615 domain-containing protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE85",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE85",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "DUF5615 family PIN-like protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE85",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "ssl8008",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE84",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE84",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE84",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Ssl8008 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE84",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE84",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "DUF433 domain-containing protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE84",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "sll8009",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE83",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE83",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE83",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "site-specific DNA-methyltransferase (adenine-specific)",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE83",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0489",
+              "name": "Methyltransferase",
+              "category": "Molecular function"
+            },
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-0680",
+              "name": "Restriction system",
+              "category": "Biological process"
+            },
+            {
+              "id": "KW-0949",
+              "name": "S-adenosyl-L-methionine",
+              "category": "Ligand"
+            },
+            {
+              "id": "KW-0808",
+              "name": "Transferase",
+              "category": "Molecular function"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE83",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "go_ids",
+          "value": [
+            {
+              "id": "GO:0003677",
+              "term": "F:DNA binding"
+            },
+            {
+              "id": "GO:0008170",
+              "term": "F:N-methyltransferase activity"
+            },
+            {
+              "id": "GO:0009007",
+              "term": "F:site-specific DNA-methyltransferase (adenine-specific) activity"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE83",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "ec",
+          "value": [
+            "2.1.1.72"
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE83",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "type I restriction-modification system subunit M",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "防御・制限修飾"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE83",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "sll8011",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE81",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE81",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE81",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "DUF5615 domain-containing protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE81",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE81",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "DUF5615 family PIN-like protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE81",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "sll8012",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE80",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE80",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE80",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Uncharacterized protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE80",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE80",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "hypothetical protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE80",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "ssr8013",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE79",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE79",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE79",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Ssr8013 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE79",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE79",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "DUF2281 domain-containing protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE79",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "slr8014",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE78",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE78",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE78",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Slr8014 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE78",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE78",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "type II toxin-antitoxin system VapC family toxin",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE78",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "slr8015",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE77",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE77",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE77",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "ParA family plasmid partitioning protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE77",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE77",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "go_ids",
+          "value": [
+            {
+              "id": "GO:0009898",
+              "term": "C:cytoplasmic side of plasma membrane"
+            },
+            {
+              "id": "GO:0005829",
+              "term": "C:cytosol"
+            },
+            {
+              "id": "GO:0005524",
+              "term": "F:ATP binding"
+            },
+            {
+              "id": "GO:0016887",
+              "term": "F:ATP hydrolysis activity"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE77",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "nucleotide-binding protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE77",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "slr8016",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE76",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE76",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE76",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Plasmid partitioning protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE76",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE76",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "go_ids",
+          "value": [
+            {
+              "id": "GO:0005694",
+              "term": "C:chromosome"
+            },
+            {
+              "id": "GO:0007059",
+              "term": "P:chromosome segregation"
+            },
+            {
+              "id": "GO:0045881",
+              "term": "P:positive regulation of sporulation resulting in formation of a cellular spore"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE76",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "ParB/RepB/Spo0J family partition protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE76",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "sll8017",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE75",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE75",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE75",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Uncharacterized protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE75",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE75",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "hypothetical protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE75",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "sll8018",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE74",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE74",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE74",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Sll8018 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE74",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE74",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "hypothetical protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE74",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "sll8019",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE73",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE73",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE73",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Sll8019 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE73",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE73",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "hypothetical protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE73",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "sll8020",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE72",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE72",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE72",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Sll8020 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE72",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0238",
+              "name": "DNA-binding",
+              "category": "Molecular function"
+            },
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-0804",
+              "name": "Transcription",
+              "category": "Biological process"
+            },
+            {
+              "id": "KW-0805",
+              "name": "Transcription regulation",
+              "category": "Biological process"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE72",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "go_ids",
+          "value": [
+            {
+              "id": "GO:0003677",
+              "term": "F:DNA binding"
+            },
+            {
+              "id": "GO:0006355",
+              "term": "P:regulation of DNA-templated transcription"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE72",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "Crp/Fnr family transcriptional regulator",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "転写制御"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE72",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "slr8021",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE71",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE71",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE71",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Slr8021 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE71",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE71",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "SAM-dependent methyltransferase",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE71",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "slr8022",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE70",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE70",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE70",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Slr8022 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE70",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE70",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "cupin domain-containing protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE70",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "slr8023",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE69",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE69",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE69",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Carboxylic ester hydrolase",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE69",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0378",
+              "name": "Hydrolase",
+              "category": "Molecular function"
+            },
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE69",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "go_ids",
+          "value": [
+            {
+              "id": "GO:0106435",
+              "term": "F:carboxylesterase activity"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE69",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "ec",
+          "value": [
+            "3.1.1.-"
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE69",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "carboxylesterase/lipase family protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "酵素(その他)"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE69",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "sll8025",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE67",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE67",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE67",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Sll8025 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE67",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0472",
+              "name": "Membrane",
+              "category": "Cellular component"
+            },
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-0812",
+              "name": "Transmembrane",
+              "category": "Domain"
+            },
+            {
+              "id": "KW-1133",
+              "name": "Transmembrane helix",
+              "category": "Domain"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE67",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "hypothetical protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE67",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "slr8026",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE66",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE66",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE66",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "MarR family transcriptional regulatory protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE66",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0238",
+              "name": "DNA-binding",
+              "category": "Molecular function"
+            },
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-0804",
+              "name": "Transcription",
+              "category": "Biological process"
+            },
+            {
+              "id": "KW-0805",
+              "name": "Transcription regulation",
+              "category": "Biological process"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE66",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "go_ids",
+          "value": [
+            {
+              "id": "GO:0003677",
+              "term": "F:DNA binding"
+            },
+            {
+              "id": "GO:0003700",
+              "term": "F:DNA-binding transcription factor activity"
+            },
+            {
+              "id": "GO:0006351",
+              "term": "P:DNA-templated transcription"
+            },
+            {
+              "id": "GO:0006355",
+              "term": "P:regulation of DNA-templated transcription"
+            },
+            {
+              "id": "GO:0006950",
+              "term": "P:response to stress"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE66",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "MarR family winged helix-turn-helix transcriptional regulator",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "転写制御"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE66",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "SGL_RS20225",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "product_ncbi",
+          "value": "TetR/AcrR family transcriptional regulator",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "sll8027",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE65",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE65",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE65",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Sll8027 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE65",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE65",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "putative toxin-antitoxin system toxin component, PIN family",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE65",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "ssl8028",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE64",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE64",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE64",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Ssl8028 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE64",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0238",
+              "name": "DNA-binding",
+              "category": "Molecular function"
+            },
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE64",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "go_ids",
+          "value": [
+            {
+              "id": "GO:0003677",
+              "term": "F:DNA binding"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE64",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "AbrB/MazE/SpoVT family DNA-binding domain-containing protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "DNA・RNA結合(その他)"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE64",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "slr8029",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE63",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE63",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE63",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Resolvase",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE63",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0229",
+              "name": "DNA integration",
+              "category": "Biological process"
+            },
+            {
+              "id": "KW-0233",
+              "name": "DNA recombination",
+              "category": "Biological process"
+            },
+            {
+              "id": "KW-0238",
+              "name": "DNA-binding",
+              "category": "Molecular function"
+            },
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE63",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "go_ids",
+          "value": [
+            {
+              "id": "GO:0003677",
+              "term": "F:DNA binding"
+            },
+            {
+              "id": "GO:0000150",
+              "term": "F:DNA strand exchange activity"
+            },
+            {
+              "id": "GO:0015074",
+              "term": "P:DNA integration"
+            },
+            {
+              "id": "GO:0006310",
+              "term": "P:DNA recombination"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE63",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "recombinase family protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "組換え"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE63",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "slr8030",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE62",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE62",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE62",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Slr8030 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE62",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0472",
+              "name": "Membrane",
+              "category": "Cellular component"
+            },
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-0732",
+              "name": "Signal",
+              "category": "Domain"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE62",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "go_ids",
+          "value": [
+            {
+              "id": "GO:0016020",
+              "term": "C:membrane"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE62",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "PhoX family protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE62",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "SGL_RS01280",
+      "symbol": "nuoB",
+      "fields": [
+        {
+          "field": "product_ncbi",
+          "value": "NADH-quinone oxidoreductase subunit NuoB",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "sll8032",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE60",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE60",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE60",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Sll8032 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE60",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE60",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "YdhR family protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE60",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "sll8033",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE59",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE59",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE59",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Uncharacterized protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE59",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE59",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "hypothetical protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE59",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "sll8034",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE58",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE58",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE58",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "2-nitropropane dioxygenase",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE58",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0223",
+              "name": "Dioxygenase",
+              "category": "Molecular function"
+            },
+            {
+              "id": "KW-0285",
+              "name": "Flavoprotein",
+              "category": "Ligand"
+            },
+            {
+              "id": "KW-0288",
+              "name": "FMN",
+              "category": "Ligand"
+            },
+            {
+              "id": "KW-0560",
+              "name": "Oxidoreductase",
+              "category": "Molecular function"
+            },
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE58",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "go_ids",
+          "value": [
+            {
+              "id": "GO:0018580",
+              "term": "F:nitronate monooxygenase activity"
+            },
+            {
+              "id": "GO:0016491",
+              "term": "F:oxidoreductase activity"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE58",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "NAD(P)H-dependent flavin oxidoreductase",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "酵素(その他)"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE58",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "SGL_RS19695",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "product_ncbi",
+          "value": "GNAT family N-acetyltransferase",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "SGL_RS20230",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "product_ncbi",
+          "value": "GNAT family N-acetyltransferase",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "slr8038",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE54",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE54",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE54",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "WD-repeat protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE54",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-0677",
+              "name": "Repeat",
+              "category": "Domain"
+            },
+            {
+              "id": "KW-0853",
+              "name": "WD repeat",
+              "category": "Domain"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE54",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "NACHT and WD40 repeat domain-containing protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE54",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "SGL_RS19310",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "product_ncbi",
+          "value": "hypothetical protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "sll8040",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE52",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE52",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE52",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "HNH nuclease domain-containing protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE52",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE52",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "HNH endonuclease",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE52",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "SGL_RS19395",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "product_ncbi",
+          "value": "hypothetical protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "SGL_RS18570",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "product_ncbi",
+          "value": "IS630 family transposase",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "slr8044",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE48",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE48",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE48",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Uncharacterized protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE48",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE48",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "hypothetical protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE48",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "SGL_RS18575",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "product_ncbi",
+          "value": "IS630 family transposase",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "sll8048",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE44",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE44",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE44",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Sll8048 protein",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE44",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE44",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "M48 family metallopeptidase",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "未分類"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE44",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "SGL_RS01360",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "product_ncbi",
+          "value": "hypothetical protein",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        }
+      ]
+    },
+    {
+      "strainId": "synechocystis-pcc6803",
+      "repliconId": "synechocystis-pcc6803:pSYSG",
+      "locusTag": "sll8049",
+      "symbol": null,
+      "fields": [
+        {
+          "field": "uniprot_id",
+          "value": "Q6ZE43",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE43",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "uniprot_reviewed",
+          "value": false,
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE43",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "protein_name_en",
+          "value": "Type I site-specific deoxyribonuclease chain R",
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE43",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "keywords",
+          "value": [
+            {
+              "id": "KW-0067",
+              "name": "ATP-binding",
+              "category": "Ligand"
+            },
+            {
+              "id": "KW-0378",
+              "name": "Hydrolase",
+              "category": "Molecular function"
+            },
+            {
+              "id": "KW-0547",
+              "name": "Nucleotide-binding",
+              "category": "Ligand"
+            },
+            {
+              "id": "KW-0614",
+              "name": "Plasmid",
+              "category": "Technical term"
+            },
+            {
+              "id": "KW-1185",
+              "name": "Reference proteome",
+              "category": "Technical term"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE43",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "go_ids",
+          "value": [
+            {
+              "id": "GO:0005524",
+              "term": "F:ATP binding"
+            },
+            {
+              "id": "GO:0003677",
+              "term": "F:DNA binding"
+            },
+            {
+              "id": "GO:0004519",
+              "term": "F:endonuclease activity"
+            },
+            {
+              "id": "GO:0016787",
+              "term": "F:hydrolase activity"
+            },
+            {
+              "id": "GO:0006304",
+              "term": "P:DNA modification"
+            }
+          ],
+          "sourceDb": "uniprot",
+          "sourceId": "Q6ZE43",
+          "sourceRelease": "2026_04",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "product_ncbi",
+          "value": "type I restriction endonuclease subunit R",
+          "sourceDb": "ncbi",
+          "sourceId": "NC_005231.1",
+          "sourceRelease": "2026-01-07",
+          "retrievedAt": "2026-12-04T22:12:57Z",
+          "method": "verbatim",
+          "derivedFrom": null,
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags",
+          "value": [
+            "酵素(その他)"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZE43",
+          "sourceRelease": "role-tag-map 2026-12-06",
+          "retrievedAt": "2026-12-06T14:40:51Z",
+          "method": "mapped",
+          "derivedFrom": "keywords,go_ids",
+          "check": "unchecked"
+        }
+      ]
+    }
+  ]
+}

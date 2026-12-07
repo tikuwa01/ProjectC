@@ -32,6 +32,9 @@ describe("toAnnotation(全遺伝子の詳細の1遺伝子分)", () => {
       summaryJa: "乳糖を分解する。",
       functionEn: "Hydrolyzes lactose.",
       roleTags: ["糖代謝"],
+      productNcbi: null,
+      reviewed: null,
+      sharedLoci: [],
       sources: [
         "Gene Ontology リリース 2026-11-01(取得 2026-12-10)",
         "UniProt P00722 リリース 2026_04(取得 2026-12-10)",
@@ -50,5 +53,31 @@ describe("toAnnotation(全遺伝子の詳細の1遺伝子分)", () => {
 
   it("作り方が分からない行は捨てる", () => {
     expect(toAnnotation([f("protein_name_en", "X", { method: "guess" })])).toBeNull();
+  });
+
+  it("UniProt がない遺伝子は、NCBI の産物名だけでも出す", () => {
+    const a = toAnnotation([
+      f("product_ncbi", "tRNA-Leu", { source_db: "ncbi", source_id: "NC_000913.3", source_release: "2026-09-02" }),
+    ]);
+    expect(a?.productNcbi).toBe("tRNA-Leu");
+    expect(a?.proteinName).toBeNull();
+    expect(a?.reviewed).toBeNull();
+    expect(a?.sources).toEqual(["NCBI RefSeq NC_000913.3 更新 2026-09-02(取得 2026-12-10)"]);
+  });
+
+  it("Swiss-Prot か TrEMBL か、同じ配列のコピーの番号を読む", () => {
+    const a = toAnnotation([
+      f("uniprot_id", "Q6YRR6"),
+      f("uniprot_reviewed", false),
+      f("uniprot_shared_loci", ["slr6029"]),
+    ]);
+    expect(a).toBeNull(); // 名前・要約・タグ・産物名がなければ出すものがない
+    const b = toAnnotation([
+      f("protein_name_en", "X"),
+      f("uniprot_reviewed", true),
+      f("uniprot_shared_loci", ["slr6029", 3]),
+    ]);
+    expect(b?.reviewed).toBe(true);
+    expect(b?.sharedLoci).toEqual(["slr6029"]);
   });
 });

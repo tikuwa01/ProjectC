@@ -127,15 +127,25 @@ export interface ExtractOptions {
   locusTagSource?: LocusTagSource;
 }
 
+/** 産物名を読む RNA の領域の種類 */
+const RNA_KEYS = new Set(["tRNA", "rRNA", "ncRNA", "tmRNA"]);
+
 /** gene の項目を中心に、同じ b番号の CDS の情報を足す */
 export function extractGenes(record: GenBankRecord, opts: ExtractOptions = {}): GeneParseResult {
   const source = opts.locusTagSource ?? "locus_tag";
   const warnings: string[] = [];
   const cdsByTag = new Map<string, Feature[]>();
+  // RNA の遺伝子の産物名(CDS がないとき)。SPEC.md 7章「UniProt がない遺伝子は NCBI の産物名だけ」(2026-12-06)
+  const rnaProductByTag = new Map<string, string>();
   for (const f of record.features) {
-    if (f.key !== "CDS") continue;
     const tag = first(f, "locus_tag");
     if (!tag) continue;
+    if (RNA_KEYS.has(f.key)) {
+      const p = first(f, "product");
+      if (p && !rnaProductByTag.has(tag)) rnaProductByTag.set(tag, p);
+      continue;
+    }
+    if (f.key !== "CDS") continue;
     const list = cdsByTag.get(tag) ?? [];
     list.push(f);
     cdsByTag.set(tag, list);
@@ -189,7 +199,7 @@ export function extractGenes(record: GenBankRecord, opts: ExtractOptions = {}): 
         .filter((s) => s.length > 0),
       position: parseLocation(f.location, record.length),
       pseudo: f.qualifiers.has("pseudo") || f.qualifiers.has("pseudogene"),
-      product: cds ? first(cds, "product") : null,
+      product: cds ? first(cds, "product") : (rnaProductByTag.get(locusTag) ?? null),
       proteinId: proteinRaw,
       uniprotXrefs: xrefs,
     });

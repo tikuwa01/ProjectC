@@ -98,7 +98,7 @@ test.describe("F-08: 名前で探す", () => {
     await settle(page);
     await type(page, "thrA");
     await expect.poll(async () => (await rows(page)).find((r) => r.symbol === "thrA")?.origin).toBe("neighbor");
-    expect((await rows(page)).find((r) => r.symbol === "thrA")!.secondary).toContain("周辺の遺伝子・詳細なし");
+    expect((await rows(page)).find((r) => r.symbol === "thrA")!.secondary).toBe("周辺の遺伝子");
     await pick(page, "thrA");
     await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}&gene=b0002$`));
     await expect(symbol(page)).toHaveText("thrA");

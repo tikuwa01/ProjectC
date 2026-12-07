@@ -1,0 +1,41 @@
+{
+  "note": "抜き取り(SPEC.md 7章)。このバッチの要約から 5%(切り上げ)を種 20261207 で選び、要約を書いた Agent とは別の Claude(Agent)が、原文(function_en)と要約だけを見て読み比べた(2026-12-06)。verdict: ok 原文と合う / overstated 言い過ぎ / wrong 誤り。fixed: true は、指摘を受けて Claude Code(主の作業)が要約を直したもの(直した文は読み比べ直していないので、check は unchecked のまま)",
+  "seed": 20261207,
+  "results": [
+    {
+      "key": "ecoli-k12-mg1655/b0393",
+      "verdict": "ok",
+      "note": "May を『可能性がある』で保ち、遺伝的相互作用による関連づけも原文の強さどおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0407",
+      "verdict": "ok",
+      "note": "HTL超複合体の役割(分泌・膜挿入・複合体組み立て)が原文どおり。『一部』は文脈上の妥当な読み"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0430",
+      "verdict": "ok",
+      "note": "高通気で優勢な好気呼吸鎖の末端酸化酵素、電子あたり2プロトンのくみ出しが原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0443",
+      "verdict": "ok",
+      "note": "could be involved を『可能性がある』で保ち、最良基質も原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0479",
+      "verdict": "ok",
+      "note": "ホスミドマイシン耐性の付与のみで原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0480",
+      "verdict": "ok",
+      "note": "細胞外UDP-グルコース→UMP+グルコース1-リン酸の分解が原文どおり"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b0564",
+      "verdict": "ok",
+      "note": "減速期のAppA等の誘導、2群の転写抑制、RpoS安定化が原文どおり"
+    }
+  ]
+}
