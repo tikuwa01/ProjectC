@@ -139,8 +139,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
   const [tagPanelOpen, setTagPanelOpen] = useState(false);
   /** タグの索引・周辺の遺伝子を読んだら増やす(ヒットと件数を数え直す) */
   const [tagVersion, setTagVersion] = useState(0);
-  /** 今見ている株のタグの索引を読んでいる途中か */
-  const [tagLoading, setTagLoading] = useState(false);
+  /** タグの索引と周辺の遺伝子を読み終えた株 */
+  const [tagReady, setTagReady] = useState<ReadonlySet<string>>(() => new Set());
   /** タグを変えたあと、ヒットに合わせて寄るのを待っているか(URL にタグがあれば、開いたときも) */
   const tagFitPendingRef = useRef(selectedTags.size > 0);
   const tagIndex = useMemo(
@@ -1252,15 +1252,16 @@ export function MapView({ bacteria, strains, genes }: Props) {
       others();
       return;
     }
-    setTagLoading(true);
     void tagDataRef.current(tagStrainId).then(() => {
-      if (alive) setTagLoading(false);
+      if (alive) setTagReady((r) => (r.has(tagStrainId) ? r : new Set([...r, tagStrainId])));
       others();
     });
     return () => {
       alive = false;
     };
   }, [tagsWanted, tagStrainId, strains]);
+  /** 今見ている株のタグの索引を読んでいる途中か */
+  const tagLoading = tagsWanted && tagStrainId !== null && !tagReady.has(tagStrainId);
   const tagList: TagCount[] = viewStrain
     ? buildTagList(
         tagIndex.get(viewStrain.id),
@@ -1280,11 +1281,13 @@ export function MapView({ bacteria, strains, genes }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedTags, strains, genes, tagIndex, tagVersion, searchVersion]);
   useEffect(() => {
-    // 寄るのは、今の株の索引と周辺の遺伝子を読み終えてから(読む途中のヒットで寄らない)
-    const fit = tagFitPendingRef.current && !tagLoading;
+    // 寄るのは、株の視点・遺伝子の視点で、その株の索引と周辺の遺伝子を読み終えてから(読む途中のヒットで寄らない)。
+    // URL の tags で一覧を開いたときは、株へ移って読み終えたときに寄る
+    const ready = tagStrainId !== null && tagReady.has(tagStrainId);
+    const fit = tagFitPendingRef.current && ready;
     if (fit) tagFitPendingRef.current = false;
     filterRef.current(tagHits, fit);
-  }, [tagHits, tagLoading]);
+  }, [tagHits, tagReady, tagStrainId]);
 
   const names = new Map(strains.map((s) => [s.id, s.displayName]));
   /** 探す元: 株の一覧の順・DNA 分子の順・ゲノム上の順(F-08)。周辺の遺伝子は読み終えたら入る */

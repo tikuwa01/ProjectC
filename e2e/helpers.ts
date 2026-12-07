@@ -294,3 +294,42 @@ export async function noReloadHappened(page: Page): Promise<boolean> {
       performance.getEntriesByType("navigation").length === 1,
   );
 }
+
+/** タグの一覧を開いて、タグ(ID)を選ぶ(P5-1b: 株の視点で遺伝子を出す入口)。close なら選んだあと一覧を閉じる */
+export async function chooseTag(page: Page, tagId: string, opts: { close?: boolean } = {}) {
+  const panel = page.getByTestId("tag-panel");
+  if (!(await panel.isVisible())) await page.getByTestId("tag-button").click();
+  const chip = panel.locator(`[data-tag-id="${tagId}"]`);
+  await expect(chip).toBeVisible();
+  await expect(page.getByTestId("tag-loading")).toHaveCount(0);
+  await chip.click();
+  await expect(chip).toHaveAttribute("aria-pressed", "true");
+  if (opts.close ?? true) {
+    // 狭い画面では、選ぶと一覧が閉じることがある(SPEC.md 4章)
+    if (await panel.isVisible()) await page.getByTestId("tag-close").click();
+    await expect(panel).toHaveCount(0);
+  }
+  await settle(page);
+}
+
+/** その遺伝子が出る小さいタグ(P5-1b のテスト用。どれも50個以下なので、名前は重なっても出る) */
+export const SMALL_TAG: Record<string, string> = {
+  // MG1655
+  lacZ: "lactose-catabolism",
+  lacY: "lactose-catabolism",
+  lacI: "lactose-catabolism",
+  araB: "arabinose-metabolism",
+  galK: "galactose-metabolism",
+  gyrA: "dna-topology",
+  dnaA: "dna-replication",
+  katG: "oxidative-stress-response",
+  rpoB: "transcription",
+  // PCC 6803
+  kaiC: "circadian-clock",
+  rpaA: "circadian-clock",
+  recD2: "dna-repair",
+  chrA: "metal-resistance",
+  atpA: "energy-metabolism",
+  psaA: "photosystem-i",
+  darT: "toxin-antitoxin",
+};
