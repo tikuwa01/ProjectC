@@ -286,7 +286,13 @@ function placeLabels(
   // 株の名前は、全文で全部置けるならそのまま。1つでも置けなければ、全株そろえて短い名前にする
   // (1つだけ長い名前が場所を取って、隣の株の名前が消えないように。SPEC.md 4章)
   const fullOnly = names.map((c) => ({ ...c, options: c.options.slice(0, 1) }));
-  const fullOk = resolveLabels(fullOnly, obstacles, viewport).every((p) => p !== null);
+  // 中心が画面の外にある名前(隣の株の、はみ出した名前)は、そろえるかどうかの判定に入れない
+  const onScreen = (c: StrainNameCandidate) => {
+    const b = c.options[0]!.box;
+    const x = b.x + b.width / 2;
+    return x >= 0 && x <= viewport.width;
+  };
+  const fullOk = resolveLabels(fullOnly, obstacles, viewport).every((p, i) => p !== null || !onScreen(names[i]!));
   const chosen = fullOk ? fullOnly : names.map((c) => ({ ...c, options: c.options.slice(-1) }));
   const all: (StrainNameCandidate | GeneLabelCandidate)[] = [...chosen, ...genes];
   const placed = resolveLabels<{ text: string; x: number; y: number } | GeneLabelPlacement>(all, obstacles, viewport);
