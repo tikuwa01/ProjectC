@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { angleOf, l1Alpha, ringOnScreen, visibleAngleRange } from "./semantic";
+import { angleOf, l1Alpha, LIST_TEXT_FADE, listContentAlpha, ringOnScreen, visibleAngleRange } from "./semantic";
 
 describe("l1Alpha", () => {
   it("40px 以下は 0、80px 以上は 1、間は増えていく", () => {
@@ -43,5 +43,24 @@ describe("ringOnScreen", () => {
   it("画面の外の環、画面を囲んで線が画面の外にある環は false", () => {
     expect(ringOnScreen({ x: 3000, y: 300 }, 1000, vp)).toBe(false);
     expect(ringOnScreen({ x: 400, y: 300 }, 5000, vp)).toBe(false);
+  });
+});
+
+describe("listContentAlpha(一覧では株の中身を出さない。P5-1)", () => {
+  it("一覧の倍率では 0、寄ると 1 まで切れ目なく増える", () => {
+    expect(listContentAlpha(2, 2)).toBe(0);
+    expect(listContentAlpha(2 * LIST_TEXT_FADE.from, 2)).toBe(0);
+    expect(listContentAlpha(2 * LIST_TEXT_FADE.to, 2)).toBe(1);
+    expect(listContentAlpha(20, 2)).toBe(1);
+    let prev = 0;
+    for (let r = 1; r <= 2; r += 0.01) {
+      const a = listContentAlpha(2 * r, 2);
+      expect(a).toBeGreaterThanOrEqual(prev);
+      expect(a - prev).toBeLessThan(0.05);
+      prev = a;
+    }
+  });
+  it("一覧の倍率がなければ掛けない", () => {
+    expect(listContentAlpha(1, undefined)).toBe(1);
   });
 });

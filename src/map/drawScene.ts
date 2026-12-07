@@ -16,7 +16,7 @@ import {
 } from "./drawGenes";
 import { boxHitsObstacle, type LabelCandidateBase, type Obstacle, resolveLabels, type ScreenBox } from "./labels";
 import { niceScaleBar, ringBpPerPx, type ScaleBar } from "./scaleBar";
-import { l1Alpha } from "./semantic";
+import { l1Alpha, listContentAlpha } from "./semantic";
 import { type Camera, type Point, type Viewport, worldToScreen } from "./camera";
 import { projectionFor } from "../model/projection";
 import {
@@ -59,6 +59,8 @@ export interface Scene {
   searchActive?: string | null;
   /** 地図の上に重なる画面の部品の矩形(ラベルが避ける。DESIGN.md 4.6.6 の決まり7) */
   avoid?: readonly ScreenBox[];
+  /** 一覧の倍率(一覧では株の中身を出さない。semantic.ts の listContentAlpha) */
+  listK?: number;
 }
 
 /** 描いた結果のうち、画面の外(読み上げ・縮尺バー・テスト)へ伝えるもの */
@@ -225,7 +227,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
   for (const b of scene.bacteria) {
     const chr = b.rings[0];
     if (!chr) continue;
-    const alpha = l1Alpha(chr.r * camera.k);
+    const alpha = l1Alpha(chr.r * camera.k) * listContentAlpha(camera.k, scene.listK);
     if (alpha <= 0) continue;
     drawGenes(ctx, b.rings, scene.genes, camera, viewport, rect, alpha, geneCands, info.notes, obstacles, {
       hoverLabel: scene.hover?.labelKey,

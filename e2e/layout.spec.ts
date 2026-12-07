@@ -2,7 +2,7 @@
 // 画面の大きさはテストで決めるので、パソコンの設定だけで流す。
 
 import { expect, type Page, test } from "@playwright/test";
-import { bodyCenter, focus, labels, MG, open, press, settle } from "./helpers.js";
+import { bodyCenter, bodyRect, focus, labels, markIds, MG, open, press, settle } from "./helpers.js";
 
 const SYN = "synechocystis-pcc6803";
 
@@ -12,6 +12,8 @@ const SIZES = [
   { width: 412, height: 839 },
   { width: 812, height: 375 },
   { width: 500, height: 900 },
+  // スマートフォン横(高さ 360px。P5-1 で、一覧の体が左上の「探す」にかかったため足した)
+  { width: 800, height: 360 },
 ];
 
 /** 見えている固定の部品の矩形 */
@@ -182,6 +184,16 @@ for (const size of SIZES) {
       };
       await open(page);
       await check("一覧");
+      // 一覧: 菌の体は画面の部品にかからない。株の中身(遺伝子のラベル・目盛り)は出さない(P5-1、A案)
+      const ui = await parts(page, CONTROLS);
+      const bodies = [];
+      for (const id of [MG, SYN]) {
+        const [x, y, w, h] = await bodyRect(page, id);
+        bodies.push({ id: `体 ${id}`, x: x!, y: y!, w: w!, h: h! });
+      }
+      expect(overlaps([...bodies, ...ui]).filter((p) => p.startsWith("体"))).toEqual([]);
+      expect(await labels(page)).toEqual([]);
+      expect(await markIds(page)).toEqual([]);
       await open(page, `/?strain=${MG}`);
       await check("MG1655 の株の視点");
       await open(page, `/?strain=${SYN}`);

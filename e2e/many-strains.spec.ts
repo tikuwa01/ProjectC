@@ -14,6 +14,8 @@ const SIZES = [
   { width: 412, height: 839 },
   { width: 812, height: 375 },
   { width: 500, height: 900 },
+  // スマートフォン横(Pixel 7 横に近い、高さ 360px。左上の「探す」が体にかかった。P5-1)
+  { width: 800, height: 360 },
 ];
 
 type Box = { id: string; x: number; y: number; w: number; h: number };
@@ -171,7 +173,12 @@ for (const size of SIZES) {
         expect(n.x).toBeGreaterThanOrEqual(0);
         expect(n.x + n.w).toBeLessThanOrEqual(size.width);
       }
+      // 体は画面の部品(左上のボタンなど)にかからない
+      for (const b of bs) for (const o of ui) if (hit(b, o)) bad.push(`${b.id} と ${o.id}`);
       expect(bad).toEqual([]);
+      // 一覧では株の中身(遺伝子のラベル・目盛り)を出さない(P5-1、A案)
+      expect(await labels(page)).toEqual([]);
+      expect(await markIds(page)).toEqual([]);
       // 名前を1つも出せないほど詰まってはいない
       expect(ns.length).toBeGreaterThan(0);
     });
