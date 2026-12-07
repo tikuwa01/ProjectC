@@ -318,6 +318,9 @@ export function MapView({ bacteria, strains, genes }: Props) {
             neighbors.request(r.repliconId);
       // テストと読み上げ用: カメラと、各細菌の画面上の位置
       canvas.dataset.camera = `${camera.x},${camera.y},${camera.k}`;
+      // テスト用: 描いた目盛りの遺伝子の id(名前は置ける所にしか出ないので、出ていることは目盛りで確かめる)
+      const markIds = info.marks.map((m) => m.geneId).join(",");
+      if (canvas.dataset.marks !== markIds) canvas.dataset.marks = markIds;
       canvas.dataset.fitK = String(fitK);
       publishArcs();
       listRef.current?.querySelectorAll<HTMLLIElement>("li").forEach((li, i) => {

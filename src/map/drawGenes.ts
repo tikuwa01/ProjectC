@@ -298,8 +298,16 @@ function drawCoords(
 /** ラベルを外へ離して試す量(px。DESIGN.md 4.4 の第2段) */
 export const LABEL_OFFSETS_PX = [0, 12, 24, 36, 48, 60] as const;
 
-/** ラベルの大事さ(DESIGN.md 4.4)。大きいほど先に場所を取り、HIT 以上は置けなくても出す */
-export const LABEL_PRIORITY = { neighbor: 0, detailed: 1, hit: 2, active: 3, focused: 4 } as const;
+/**
+ * ラベルの大事さ(DESIGN.md 4.4。2026-12-07 ユーザーが決定)。大きいほど先に場所を取り、hit 以上は置けなくても出す。
+ * 遺伝子の種類(初期データ・周辺・訪問者)では特別扱いしない。初期データは、同じ順位の中でだけ少し先にする(initialBonus)
+ */
+export const LABEL_PRIORITY = { unnamed: 1, named: 2, hit: 4, active: 5, focused: 6, initialBonus: 0.5 } as const;
+
+/** 遺伝子名があるか(名前のない遺伝子は、遺伝子名の代わりに遺伝子の番号が入っている) */
+export function hasGeneName(g: Gene): boolean {
+  return g.symbol !== "" && g.symbol !== g.locusTag;
+}
 
 /** 置き方の1つ: 描く文字と、ラベルの円の上の点(右半分は左寄せ、左半分は右寄せ) */
 export interface GeneLabelPlacement {
@@ -460,9 +468,8 @@ function labelCandidates(
         ? LABEL_PRIORITY.active
         : g.hit
           ? LABEL_PRIORITY.hit
-          : neighborOnly
-            ? LABEL_PRIORITY.neighbor
-            : LABEL_PRIORITY.detailed;
+          : (g.members.some((m) => hasGeneName(m.item)) ? LABEL_PRIORITY.named : LABEL_PRIORITY.unnamed) +
+            (g.members.some((m) => m.item.origin === "initial") ? LABEL_PRIORITY.initialBonus : 0);
     out.push({
       kind: "gene",
       priority,

@@ -4,6 +4,8 @@
 import { expect, type Page, test } from "@playwright/test";
 import { bodyCenter, focus, labels, MG, open, press, settle } from "./helpers.js";
 
+const SYN = "synechocystis-pcc6803";
+
 const SIZES = [
   { width: 1920, height: 1080 },
   { width: 800, height: 445 },
@@ -68,8 +70,8 @@ for (const size of SIZES) {
       await settle(page);
       expect(overlaps(await parts(page, CONTROLS))).toEqual([]);
 
-      // 遺伝子の下見で詳細パネルを出す。左上のボタンの下にかかるラベルは押せないので除く
-      // (ラベルがボタンにかかるのは P4 のラベルの調整で扱う。PROGRESS.md 保留事項)
+      // 遺伝子の下見で詳細パネルを出す。絞り込みのヒットのラベルは、置けなければボタンの下にも出る
+      // (SPEC.md 4章 P4 タスクB)ので、ボタンの下のものは押さない
       const buttons = await parts(page, CONTROLS);
       const l = (await labels(page)).find(
         (x) =>
@@ -143,6 +145,54 @@ for (const size of SIZES) {
       await expect(page.getByTestId("search-too-many")).toBeVisible();
       const withPanel = CONTROLS.filter((c) => c !== "scale-bar" && c !== "build-info");
       expect(overlaps(await parts(page, [...withPanel, "search-clear", "search-too-many", "gene-panel"]))).toEqual([]);
+    });
+
+    test("地図のラベルと株の名前が、部品・詳細パネル・ほかのラベルと重ならない(P4 タスクB)", async ({ page }) => {
+      const check = async (where: string, extra: string[] = []) => {
+        await settle(page);
+        await page.waitForTimeout(300);
+        // 縮尺は L 字の中が空いているので、線だけを見る(ラベルも線と文字だけを避ける)
+        const ui = await parts(page, [
+          ...CONTROLS.filter((c) => c !== "scale-bar"),
+          "scale-bar-vertical",
+          "scale-bar-horizontal",
+          ...extra,
+        ]);
+        const ls = (await labels(page)).filter((l) => !l.focused);
+        const boxes = ls.map((l) => ({ id: `ラベル ${l.text}`, x: l.box.x, y: l.box.y, w: l.box.w, h: l.box.h }));
+        const names = await page.locator('[data-testid="bacteria"] li').evaluateAll((lis: HTMLElement[]) =>
+          lis
+            .filter((li) => li.dataset.nameBox)
+            .map((li) => {
+              const [x, y, w, h] = li.dataset.nameBox!.split(",").map(Number);
+              return { id: `株の名前 ${li.dataset.name}`, x: x!, y: y!, w: w!, h: h! };
+            }),
+        );
+        const all = [...boxes, ...names];
+        // ラベル・名前どうし、ラベル・名前と部品(部品どうしは上のテストで見る)
+        const bad = overlaps([...all, ...ui]).filter(
+          (p) => !ui.some((u) => p.startsWith(u.id) && ui.some((v) => p.endsWith(v.id))),
+        );
+        expect(bad, where).toEqual([]);
+        // 画面からはみ出さない
+        for (const b of all) {
+          expect(b.x, `${where}: ${b.id}`).toBeGreaterThanOrEqual(0);
+          expect(b.x + b.w, `${where}: ${b.id}`).toBeLessThanOrEqual(size.width);
+        }
+      };
+      await open(page);
+      await check("一覧");
+      await open(page, `/?strain=${MG}`);
+      await check("MG1655 の株の視点");
+      await open(page, `/?strain=${SYN}`);
+      await check("PCC 6803 の株の視点");
+      // 下見で詳細パネルを出す(パネルにかかる名前は出さない)
+      const l = (await labels(page)).find((x) => x.symbols.length === 1)!;
+      await press(page, l);
+      await expect(page.getByTestId("gene-panel")).toBeVisible();
+      await check("PCC 6803 の株の視点(詳細パネルつき)", ["gene-panel"]);
+      await open(page, `/?strain=${MG}&gene=b2231`);
+      await check("MG1655 の遺伝子の視点", ["gene-panel"]);
     });
   });
 }

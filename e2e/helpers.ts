@@ -136,6 +136,19 @@ export async function labels(page: Page): Promise<LabelInfo[]> {
   );
 }
 
+/** 描いた目盛りの遺伝子の id(置けなくて名前を出さなかった遺伝子も、目盛りはここに入る) */
+export async function markIds(page: Page): Promise<string[]> {
+  const v = await page.getByTestId("map").getAttribute("data-marks");
+  return v ? v.split(",") : [];
+}
+
+/** 置けなくて地図に出さなかったラベルの遺伝子名(読み上げ用の一覧にだけある) */
+export async function hiddenLabelSymbols(page: Page): Promise<string[]> {
+  return page
+    .locator('[data-testid="gene-labels"] li[data-kind="label-hidden"]')
+    .evaluateAll((lis: HTMLElement[]) => lis.flatMap((li) => (li.dataset.symbols ?? "").split(",")));
+}
+
 /** 条件に合うラベルが描かれるまで待って返す(描き直しは次のコマなので、少し遅れる) */
 export async function waitLabel(page: Page, match: string | ((symbols: string[]) => boolean)) {
   const m = typeof match === "string" ? (s: string[]) => s.length === 1 && s[0] === match : match;

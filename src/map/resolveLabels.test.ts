@@ -88,3 +88,14 @@ describe("resolveLabels", () => {
       }
   });
 });
+
+describe("hasGeneName(ラベルの大事さ。遺伝子名があるか)", () => {
+  it("遺伝子名が遺伝子の番号と同じ・空なら、名前がない", async () => {
+    const { hasGeneName } = await import("./drawGenes");
+    const g = (symbol: string, locusTag: string | null) => ({ symbol, locusTag }) as Parameters<typeof hasGeneName>[0];
+    expect(hasGeneName(g("psbA", "slr1311"))).toBe(true);
+    expect(hasGeneName(g("slr0612", "slr0612"))).toBe(false);
+    expect(hasGeneName(g("", "b0001"))).toBe(false);
+    expect(hasGeneName(g("visA", null))).toBe(true);
+  });
+});
