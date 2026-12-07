@@ -16,6 +16,7 @@ import {
   press,
   pressGene,
   settle,
+  showBySearch,
   waitLabel,
 } from "./helpers.js";
 
@@ -25,15 +26,16 @@ const pixel = (page: Page, p: { x: number; y: number }) => pixelAt(page, p.x, p.
 
 const dark = (rgb: number[]) => rgb[0]! + rgb[1]! + rgb[2]! < 360;
 
-/** 株の視点へ寄る(最初は一覧) */
-async function toStrain(page: Page) {
+/** 株の視点へ寄る(最初は一覧)。gene を渡すと、その名前を「探す」で出す(P5-1b: 株の視点は選ぶまで遺伝子が出ない) */
+async function toStrain(page: Page, gene?: string) {
   await press(page, await body(page));
   await settle(page);
+  if (gene) await showBySearch(page, gene);
 }
 
 test("F-03: 遺伝子の名前を押すと、その遺伝子へ寄り、詳細パネルが出る。遺伝子はパネルに隠れない", async ({ page }) => {
   const { errors } = await open(page);
-  await toStrain(page);
+  await toStrain(page, "gyrA");
   await expect(page.getByTestId("gene-panel")).toHaveCount(0);
   await pressGene(page, await waitLabel(page, "gyrA"));
   await expect(page).toHaveURL(/gene=b2231/);
@@ -71,18 +73,24 @@ test("F-03: 遺伝子の名前を押すと、その遺伝子へ寄り、詳細�
   expect(errors).toEqual([]);
 });
 
-test("周辺の遺伝子: L1 では読まず出さない。L2 では灰色で出て、押すとその遺伝子へ移る(P3 タスク3から)", async ({
+test("周辺の遺伝子: L1 では読まず出さない(探すまで)。L2 では灰色で出て、押すとその遺伝子へ移る(P3 タスク3から)", async ({
   page,
 }) => {
   const { errors, neighborRequests } = await open(page);
   await toStrain(page);
-  // 最初の表示と株の視点では、軽いファイルを取りに行かず、周辺の遺伝子のラベルもない
+  // 最初の表示と株の視点では、軽いファイルを取りに行かず、遺伝子のラベルもない
   expect(neighborRequests).toEqual([]);
-  await expect(page.locator('[data-testid="gene-labels"] li[data-origin="neighbor"]')).toHaveCount(0);
+  await expect(page.locator('[data-testid="gene-labels"] li[data-kind="label"]')).toHaveCount(0);
 
+  // 「探す」で出して寄る(探すときに、軽いファイルを読む。同じファイルは1回だけ)
+  await showBySearch(page, "gyrA");
   await pressGene(page, await waitLabel(page, "gyrA"));
   await settle(page);
-  expect(neighborRequests).toHaveLength(1);
+  expect(neighborRequests.filter((u) => u.endsWith("/neighbors/NC_000913.3.json"))).toHaveLength(1);
+  expect(new Set(neighborRequests).size).toBe(neighborRequests.length);
+  // 探す文字を解除すると(絞り込みがなくなり)、寄った所の遺伝子が全部出る
+  await page.getByTestId("search-clear").click();
+  await settle(page);
   // gyrA のまわりに、初期データにない遺伝子の名前(灰色)が並ぶ
   await expect.poll(async () => (await labels(page)).filter((l) => l.origin === "neighbor").length).toBeGreaterThan(1);
   // 詳細パネル(パソコンは右、スマホは下)と左上の部品に隠れていない名前
@@ -107,7 +115,7 @@ test.describe("パネルの開け閉め", () => {
 
   test("× で閉じてもカメラと URL は変わらない。同じ名前を押すとまた開く。「戻る」で閉じる", async ({ page }) => {
     await open(page);
-    await toStrain(page);
+    await toStrain(page, "gyrA");
     await pressGene(page, await waitLabel(page, "gyrA"));
     await settle(page);
     const panel = page.getByTestId("gene-panel");
