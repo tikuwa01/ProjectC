@@ -126,15 +126,23 @@ async function moveEveryFrame(page: Page, frames = 240) {
 
 const SCENES = [
   { name: "一覧(L0)", url: "/" },
-  { name: "株の視点(L1、初期20遺伝子)", url: `/?strain=${MG}` },
+  { name: "株の視点(L1、絞り込みなし。環と原点の印だけ)", url: `/?strain=${MG}` },
+  // P5-1b: タグは全遺伝子の入口。少ない(番号つき・名前は重なっても出す)、多い(番号なし)、いちばん多い(未分類)
+  { name: "株の視点(L1、MG1655、タグ「DNA複製」42件)", url: `/?strain=${MG}&tags=dna-replication` },
+  { name: "株の視点(L1、MG1655、タグ「輸送」748件)", url: `/?strain=${MG}&tags=transport` },
+  { name: "株の視点(L1、PCC 6803、タグ「未分類」2,339件)", url: "/?strain=synechocystis-pcc6803&tags=unclassified" },
   { name: "遺伝子の視点(L2、周辺の遺伝子あり)", url: `/?strain=${MG}&gene=b0344` },
   { name: "株の視点(L1、PCC 6803、プラスミド4本)", url: "/?strain=synechocystis-pcc6803" },
   {
-    name: "株の視点(L1、PCC 6803、タグ「光合成」で絞り込み中)",
+    name: "株の視点(L1、PCC 6803、タグ「光合成」を一覧から選ぶ)",
     url: "/?strain=synechocystis-pcc6803",
     tags: ["光合成"],
   },
-  { name: "株の視点(L1、MG1655、表示名はタンパク質名)", url: `/?strain=${MG}`, display: "protein" },
+  {
+    name: "株の視点(L1、MG1655、タグ「DNA複製」、表示名はタンパク質名)",
+    url: `/?strain=${MG}&tags=dna-replication`,
+    display: "protein",
+  },
   { name: "株の視点(L1、MG1655、探す文字 dna で絞り込み中)", url: `/?strain=${MG}`, search: "dna" },
   { name: "株の視点(L1、MG1655、探す文字 yd で絞り込み中・約140件)", url: `/?strain=${MG}`, search: "yd" },
   {
@@ -146,8 +154,17 @@ const SCENES = [
   { name: "株の視点(L1、遺伝子 1,000件、テスト専用ページ)", url: MANY },
   // P5-1: 株を増やしたときの一覧(架空の10株、2行に折り返し)
   { name: "細菌一覧(L0、架空の10株、テスト専用ページ)", url: "http://localhost:4175/many-strains.html" },
-  { name: "株の視点(L1、MG1655、遺伝子強調モード)", url: `/?strain=${MG}`, emphasis: true },
-  { name: "株の視点(L1、PCC 6803、遺伝子強調モード)", url: "/?strain=synechocystis-pcc6803", emphasis: true },
+  // 強調モードは、絞り込みがないと対象なし(P5-1b)なので、タグで絞って測る
+  {
+    name: "株の視点(L1、MG1655、遺伝子強調モード、タグ「DNA複製」)",
+    url: `/?strain=${MG}&tags=dna-replication`,
+    emphasis: true,
+  },
+  {
+    name: "株の視点(L1、PCC 6803、遺伝子強調モード、タグ「光合成」)",
+    url: "/?strain=synechocystis-pcc6803&tags=photosynthesis",
+    emphasis: true,
+  },
   { name: "遺伝子の視点(L2、遺伝子強調モード、周辺の遺伝子あり)", url: `/?strain=${MG}&gene=b0344`, emphasis: true },
 ] as {
   name: string;
@@ -176,6 +193,15 @@ for (const [device, cpu, strict] of [
         await expect
           .poll(() => page.locator('[data-testid="gene-labels"] li[data-origin="neighbor"]').count())
           .toBeGreaterThan(0);
+      }
+      if (scene.url.includes("tags=")) {
+        // URL のタグ: 索引と周辺の遺伝子を読み終えて、ヒットの目盛りが出て寄り終えるまで待つ
+        await expect
+          .poll(async () => ((await page.getByTestId("map").getAttribute("data-marks")) ?? "").length, {
+            timeout: 15000,
+          })
+          .toBeGreaterThan(0);
+        await expect(page.getByTestId("map")).not.toHaveAttribute("data-animating", /.*/, { timeout: 5000 });
       }
       if (scene.emphasis) {
         // 遺伝子強調モード(F-10)
