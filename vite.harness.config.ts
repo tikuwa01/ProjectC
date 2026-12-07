@@ -6,6 +6,6 @@ import { defineConfig } from "vite";
 export default defineConfig({
   root: "harness",
   plugins: [react()],
-  define: { __BUILD_INFO__: JSON.stringify("harness") },
+  define: { __BUILD_INFO__: JSON.stringify("harness"), __DEMO_MANY__: "false" },
   server: { fs: { allow: [".."] } },
 });

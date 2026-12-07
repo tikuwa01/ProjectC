@@ -24,6 +24,20 @@ body,
   pointer-events: none;
 }
 
+/* 架空の10株(?demo=many、ブランチのプレビューだけ。P5-1 の確認用・一時的) */
+.demo-banner {
+  position: fixed;
+  right: 8px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #b91c1c;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

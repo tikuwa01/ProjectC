@@ -66,11 +66,22 @@
 ## 作業中
 - なし
 
+## 架空の10株のプレビュー(一時的。2026-12-07)
+- ブランチのプレビューの URL に `?demo=many` を付けると架空の10株になる(DESIGN.md 4.7 の例外、docs/PREVIEW.md 5章)。main のビルドには入らない(check-dist で確かめる)。ユーザーがスマホとパソコンで触って確かめる
+- **外す手順**(確認が終わったら。なるべく main に入れる前に):
+  1. `harness/many-strains-app.tsx` の中身を `harness/many-strains.tsx` に戻す(`opts.demo` の帯・版の表示と、保存先を空で返す差し替えを消す)
+  2. `src/main.tsx` の `__DEMO_MANY__` の分岐を消し、`vite.config.ts`・`vite.harness.config.ts` の `__DEMO_MANY__` と `src/vite-env.d.ts` の宣言を消す
+  3. `scripts/lib/demo.ts` を消し、`scripts/check-dist.ts` の `CheckOptions`・`NO_DEMO_MARKER`・デモの部品を許す分岐を消す(`test-fictional-` はどこにあっても止める形に戻す)。`tests/check-dist.test.ts` の「架空の10株のデモ」の describe を消す
+  4. `e2e/demo-off.spec.ts` と `src/styles.css` の `.demo-banner` を消す
+  5. DESIGN.md 4.7 の「一時的な例外」と docs/PREVIEW.md 5章を消す
+  6. typecheck・lint・test・build・test:e2e を流す
+
 ## 次にやること(優先順)
-1. P5-1 の PR をユーザーが作ってマージする。気づいた2点(一覧に薄く残る株の中身、スマートフォン横で「探す」が菌にかかる)の直し方をユーザーが決める
-2. P5-2: 枯草菌 168 → 黄色ブドウ球菌 NCTC 8325 → S. elongatus PCC 7942 を1株ずつ(2026-12-07 決定)。最初に annotations.ts の直書き外しと `--fields basic`。NCBI の取得の前に、時間帯の目安を添えてユーザーに聞く。実際の株には shortName を必ず付ける
-3. P3 タスク6: 訪問者による追加(Q-07/08/09/23 は決定済み。計画に荒らし対策と、誤りの知らせを読む負担の案を入れる)
-4. Q-24 の実装(承認済み、優先度は低い。SPEC.md 7章・full-5.5b.report.md 9章)。ユーザーの指示で最後にする
+1. ユーザーがプレビューの `?demo=many` で架空の10株を触って確かめる。そのあと P5-1 の PR をユーザーが作ってマージする(デモは外してから)。気づいた2点(一覧に薄く残る株の中身、スマートフォン横で「探す」が菌にかかる)の直し方をユーザーが決める
+2. P5-1b 初期データを特別扱いしない(計画は承認済み。Q-28 の3点が決まってから。PLAN.md)
+3. P5-2: 枯草菌 168 → 黄色ブドウ球菌 NCTC 8325 → S. elongatus PCC 7942 を1株ずつ(2026-12-07 決定)。最初に annotations.ts の直書き外しと `--fields basic`。NCBI の取得の前に、時間帯の目安を添えてユーザーに聞く。実際の株には shortName を必ず付ける
+4. P3 タスク6: 訪問者による追加(Q-07/08/09/23 は決定済み。計画に荒らし対策と、誤りの知らせを読む負担の案を入れる)
+5. Q-24 の実装(承認済み、優先度は低い。SPEC.md 7章・full-5.5b.report.md 9章)。ユーザーの指示で最後にする
 
 ## ブロッカー・要確認
 - この環境から届く NCBI のホストは eutils.ncbi.nlm.nih.gov だけ(www.ncbi.nlm.nih.gov、api.ncbi.nlm.nih.gov は接続不可。2026-12-03 確認)。取得スクリプトは E-utilities だけを使う設計にしてある。

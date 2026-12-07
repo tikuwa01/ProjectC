@@ -4,6 +4,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
+import { DEMO_CHUNK, DEMO_ENTRY_TEXT, isDemoBranch } from "./lib/demo.js";
 import { neighborsProblem } from "./lib/neighbors.js";
 
 export interface Marker {
@@ -31,6 +32,9 @@ export function hasServiceRoleJwt(content: string): boolean {
   return false;
 }
 
+/** 架空のデータの印の名前(デモの部品の中だけ許すときにも使う) */
+const FICTIONAL_LABEL_TEXT = "テスト専用の架空データ";
+
 /** 株によらない印 */
 export const MARKERS: Marker[] = [
   { label: "全遺伝子ファイル(ファイル名)", test: (p) => GENES_FILE_NAME.test(p) },
@@ -40,7 +44,7 @@ export const MARKERS: Marker[] = [
     label: "周辺の遺伝子のファイルに、許していない項目がある",
     test: (p, c) => isNeighbors(p) && neighborsProblem(c) !== null,
   },
-  { label: "テスト専用の架空データ", test: (_p, c) => c.includes("test-fictional-") },
+  { label: FICTIONAL_LABEL_TEXT, test: (_p, c) => c.includes("test-fictional-") },
   // 保存先(Supabase)の秘密のキー。ブラウザに配るとすべてのデータを書き換えられる(SPEC.md 6章、DESIGN.md 5.1)
   // 「sb_secret_」の文字だけ(ライブラリやアプリの確かめる処理の中)は問題にしない。後ろにキーの本体が続くものだけ
   { label: "Supabase の秘密のキー(sb_secret_)", test: (_p, c) => /sb_secret_[A-Za-z0-9_-]{16,}/.test(c) },
@@ -117,13 +121,29 @@ async function listFiles(dir: string): Promise<string[]> {
   return files.flat();
 }
 
-export async function checkDist(dir: string, markers?: Marker[]): Promise<Finding[]> {
+/** デモ(架空の10株)を入れないビルドで見る印: デモの部品のファイルと、入口の分岐の文字 */
+export const NO_DEMO_MARKER: Marker = {
+  label: "架空の10株のデモ(ブランチのプレビュー専用)",
+  test: (p, c) => DEMO_CHUNK.test(p) || c.includes(DEMO_ENTRY_TEXT),
+};
+
+export interface CheckOptions {
+  /**
+   * ブランチのプレビューのビルドで、架空の10株(?demo=many)を入れてよいか(P5-1 の確認用・一時的。DESIGN.md 4.7)。
+   * true なら、架空のデータはデモの部品のファイルの中だけに許す。false(main・手元)なら、デモの部品があれば止める
+   */
+  demo?: boolean;
+}
+
+export async function checkDist(dir: string, markers?: Marker[], opts: CheckOptions = {}): Promise<Finding[]> {
   markers ??= [...MARKERS, ...(await geneMarkers()), ...(await annotationMarkers())];
+  if (!opts.demo) markers = [...markers, NO_DEMO_MARKER];
   const findings: Finding[] = [];
   for (const file of await listFiles(dir)) {
     const rel = relative(dir, file).split("\\").join("/");
     const content = await readFile(file, "latin1");
     for (const m of markers) {
+      if (opts.demo && m.label === FICTIONAL_LABEL_TEXT && DEMO_CHUNK.test(rel)) continue;
       if (m.test(rel, content)) findings.push({ file: rel, label: m.label });
     }
   }
@@ -132,7 +152,10 @@ export async function checkDist(dir: string, markers?: Marker[]): Promise<Findin
 
 async function main(): Promise<number> {
   const dir = process.argv[2] ?? "dist";
-  const findings = await checkDist(dir);
+  // ブランチのプレビュー(claude/…)だけ、架空の10株のデモを許す。main・手元のビルドでは、入っていたら止める
+  const demo = isDemoBranch(process.env.WORKERS_CI_BRANCH);
+  console.error(`配信ファイルの確認: 架空の10株のデモを${demo ? "許す(ブランチのプレビュー)" : "許さない"}`);
+  const findings = await checkDist(dir, undefined, { demo });
   if (findings.length > 0) {
     console.error(`配信ファイルに、入れてはいけないデータが見つかりました(${dir}):`);
     for (const f of findings) console.error(`  - ${f.file}: ${f.label}`);
