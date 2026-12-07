@@ -1,7 +1,7 @@
 // 環と細菌の配置(docs/DESIGN.md 2.6・4.1)。画面を使わない純粋な関数。
 // 寸法は下の定数にまとめる。T3 以降に見た目で調整する。
 
-import type { Replicon, Strain } from "./types";
+import type { CellShape, Replicon, Strain } from "./types";
 import { isPresent } from "./types";
 
 /** 1株の中の配置の寸法(単位: 染色体の半径 = 1) */
@@ -25,6 +25,8 @@ export const LIST_LAYOUT = {
   bodyGap: 80,
   /** 体の縁から、中の環までの余白 */
   bodyPadding: 24,
+  /** 球菌(円)の体の縁から、中の環を収める長方形の角までの余白(円に内接させるので、角の丸みの分は要らない) */
+  coccusPadding: 14,
 } as const;
 
 export interface Box {
@@ -56,8 +58,8 @@ export interface StrainRings {
 export interface BacteriumLayout {
   strainId: string;
   available: boolean;
-  /** 体(角の丸い箱) */
-  body: Box & { cornerRadius: number };
+  /** 体(角の丸い箱)。球菌は幅と高さが同じで、角の丸みが半分なので円になる */
+  body: Box & { cornerRadius: number; shape: CellShape };
   /** ワールド座標の環。準備中の枠は空 */
   rings: RingLayout[];
   /** 株の中の座標(染色体の半径 = 1)からワールドへの倍率 */
@@ -116,20 +118,58 @@ export function layoutStrain(strain: Strain): StrainRings {
   };
 }
 
-/** 細菌一覧の配置。displayOrder の順に横に並べ、全体の中心を (0, 0) にする */
+/** 体の形の型(SPEC.md 4章)。appearance がなければ桿菌 */
+export function shapeOf(strain: Strain): CellShape {
+  return strain.appearance?.shape ?? "rod";
+}
+
+/** 体の幅: 桿菌は bodyWidth、球菌は高さと同じ(円) */
+export function bodyWidthOf(shape: CellShape): number {
+  return shape === "coccus" ? LIST_LAYOUT.bodyHeight : LIST_LAYOUT.bodyWidth;
+}
+
+/** 環の配置(幅 w・高さ h)を体の中に収める倍率 */
+export function innerScale(shape: CellShape, w: number, h: number): number {
+  const { bodyWidth, bodyHeight, bodyPadding, coccusPadding } = LIST_LAYOUT;
+  if (shape === "coccus") {
+    // 円に内接する長方形(縦横の比は環の配置と同じ)に収める: 対角線 = 直径 − 余白
+    return (bodyHeight - coccusPadding * 2) / Math.hypot(w, h);
+  }
+  // 角の丸みの分も考えて、内側の箱は高さの余白を横にも取る
+  const innerW = bodyWidth - bodyPadding * 2 - (bodyHeight - bodyPadding * 2) * 0.3;
+  const innerH = bodyHeight - bodyPadding * 2;
+  return Math.min(innerW / w, innerH / h);
+}
+
+/** 一覧で株が占める枠(体の幅によらず bodyWidth。体はその真ん中)。全体表示の範囲に使う */
+export function slotBox(b: BacteriumLayout): Box {
+  const { bodyWidth } = LIST_LAYOUT;
+  return { x: b.body.x + b.body.width / 2 - bodyWidth / 2, y: b.body.y, width: bodyWidth, height: b.body.height };
+}
+
+/**
+ * 細菌一覧の配置。displayOrder の順に横に並べ、全体の中心を (0, 0) にする。体の高さは全株で同じ。
+ * どの株も同じ幅の枠(bodyWidth)に入れ、体はその真ん中に置く(形が変わっても、並びの位置と一覧の幅は変わらない)
+ */
 export function layoutList(strains: Strain[]): BacteriumLayout[] {
-  const { bodyWidth, bodyHeight, bodyGap, bodyPadding } = LIST_LAYOUT;
+  const { bodyWidth: slot, bodyHeight, bodyGap } = LIST_LAYOUT;
   const ordered = [...strains].sort((a, b) => a.displayOrder - b.displayOrder);
-  const totalWidth = ordered.length * bodyWidth + Math.max(0, ordered.length - 1) * bodyGap;
+  const totalWidth = ordered.length * slot + Math.max(0, ordered.length - 1) * bodyGap;
+  const shapes = ordered.map(shapeOf);
   return ordered.map((s, i) => {
-    const x = -totalWidth / 2 + i * (bodyWidth + bodyGap);
-    const body = { x, y: -bodyHeight / 2, width: bodyWidth, height: bodyHeight, cornerRadius: bodyHeight / 2 };
+    const bodyWidth = bodyWidthOf(shapes[i]!);
+    const x = -totalWidth / 2 + i * (slot + bodyGap) + (slot - bodyWidth) / 2;
+    const body = {
+      x,
+      y: -bodyHeight / 2,
+      width: bodyWidth,
+      height: bodyHeight,
+      cornerRadius: bodyHeight / 2,
+      shape: shapes[i]!,
+    };
     if (!s.available) return { strainId: s.id, available: false, body, rings: [], scale: 0 };
     const inner = layoutStrain(s);
-    // 角の丸みの分も考えて、内側の箱は高さの余白を横にも取る
-    const innerW = bodyWidth - bodyPadding * 2 - (bodyHeight - bodyPadding * 2) * 0.3;
-    const innerH = bodyHeight - bodyPadding * 2;
-    const scale = Math.min(innerW / inner.bounds.width, innerH / inner.bounds.height);
+    const scale = innerScale(shapes[i]!, inner.bounds.width, inner.bounds.height);
     const cx = x + bodyWidth / 2;
     const rings = inner.rings.map((r) => ({ ...r, cx: cx + r.cx * scale, cy: r.cy * scale, r: r.r * scale }));
     return { strainId: s.id, available: true, body, rings, scale };

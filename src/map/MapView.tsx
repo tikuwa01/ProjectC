@@ -19,7 +19,7 @@ import { isHit, placedHits, tagCounts, type TagCount } from "../filter/tagFilter
 import { viewForGene, viewForGroup, viewForHits, viewForList, viewForStrain } from "../focus/viewFor";
 import { type ZoomOutMeasure, zoomOutStep } from "../focus/zoomOut";
 import type { GeneStore } from "../model/geneStore";
-import type { BacteriumLayout } from "../model/layout";
+import { type BacteriumLayout, slotBox } from "../model/layout";
 import { createNeighborLoader, NEIGHBORS_LOAD_BP_PER_PX } from "../model/neighbors";
 import { fetchAnnotationRows, fetchVisitorRows, supabaseConfig } from "../model/supabase";
 import { parseVisitorRows } from "../model/visitor";
@@ -169,7 +169,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const world = unionBoxes(bacteria.map((b) => b.body));
+    const world = unionBoxes(bacteria.map(slotBox));
     const margin = Math.max(world.width, world.height) * 2;
     let camera: Camera = { x: 0, y: 0, k: 1 };
     let fitK = 1;

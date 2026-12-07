@@ -151,15 +151,20 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
   ctx.lineJoin = "round";
 
   const names = new Map(scene.strains.map((s) => [s.id, s.displayName]));
+  const looks = new Map(scene.strains.map((s) => [s.id, s.appearance]));
   for (const b of scene.bacteria) {
     const tl = worldToScreen(camera, { x: b.body.x, y: b.body.y });
     const w = b.body.width * camera.k;
     const h = b.body.height * camera.k;
     const outline = capsuleOutline(tl.x, tl.y, w, h, rect);
-    fillOutline(ctx, outline, rect, b.available ? COLORS.bodyFill : COLORS.placeholderFill);
+    // 体の色は株ごと(SPEC.md 4章。appearance がなければ既定の色)
+    const look = looks.get(b.strainId);
+    const fill = b.available ? (look?.fill ?? COLORS.bodyFill) : COLORS.placeholderFill;
+    const stroke = b.available ? (look?.stroke ?? COLORS.bodyStroke) : COLORS.placeholderStroke;
+    fillOutline(ctx, outline, rect, fill);
     // マウスを乗せた、寄れる菌は縁を太くする
     const hovered = b.available && scene.hover?.strainId === b.strainId;
-    strokeOutline(ctx, outline, rect, b.available ? COLORS.bodyStroke : COLORS.placeholderStroke, hovered ? 3.5 : 2);
+    strokeOutline(ctx, outline, rect, stroke, hovered ? 3.5 : 2);
     for (const ring of b.rings) drawRing(ctx, ring, camera, rect);
 
     // 株名(L0 のラベル)。体の下に出す。体が小さすぎるときと、大きく写って画面外のときは出さない

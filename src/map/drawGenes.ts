@@ -46,7 +46,7 @@ export const L1_STYLE = {
   originFont: "10px system-ui, sans-serif",
 } as const;
 
-const COLORS = {
+export const GENE_COLORS = {
   tickInitial: "#2563eb",
   tickNeighbor: "#9ca3af",
   /** 訪問者の追加(F-09。初期データと見分ける。DESIGN.md 2.5) */
@@ -203,12 +203,12 @@ function drawTicks(
     const r1 = r0 + h;
     const focused = g.id === focusGeneId;
     ctx.fillStyle = focused
-      ? COLORS.tickFocus
+      ? GENE_COLORS.tickFocus
       : g.origin === "neighbor"
-        ? COLORS.tickNeighbor
+        ? GENE_COLORS.tickNeighbor
         : g.origin === "visitor"
-          ? COLORS.tickVisitor
-          : COLORS.tickInitial;
+          ? GENE_COLORS.tickVisitor
+          : GENE_COLORS.tickInitial;
     ctx.strokeStyle = ctx.fillStyle;
     if (arcPx < tickMinWidth) {
       // 実寸が最小幅より小さい: 中心に最小幅の短い線
@@ -277,7 +277,7 @@ function drawCoords(
 ) {
   const r = rPx - L1_STYLE.bandMax - 18;
   ctx.font = L1_STYLE.coordFont;
-  ctx.fillStyle = COLORS.labelFocus;
+  ctx.fillStyle = GENE_COLORS.labelFocus;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   const a = polar(c, r, arc.start);
@@ -383,7 +383,7 @@ function drawLabels(
     );
     const start = polar(c, rPx + outer + 2, g.angle);
     const elbow = polar(c, rPx + L1_STYLE.leaderElbow, g.angle);
-    ctx.strokeStyle = COLORS.leader;
+    ctx.strokeStyle = GENE_COLORS.leader;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(start.x, start.y);
@@ -399,12 +399,12 @@ function drawLabels(
     const active = activeGeneId !== null && geneIds.includes(activeGeneId);
     const hovered = key === hoverKey || active;
     ctx.fillStyle = hovered
-      ? COLORS.labelHover
+      ? GENE_COLORS.labelHover
       : focused
-        ? COLORS.labelFocus
+        ? GENE_COLORS.labelFocus
         : neighborOnly
-          ? COLORS.labelNeighbor
-          : COLORS.label;
+          ? GENE_COLORS.labelNeighbor
+          : GENE_COLORS.label;
     ctx.font = hovered || focused ? `600 ${L1_STYLE.labelFont}` : L1_STYLE.labelFont;
     ctx.textAlign = right ? "left" : "right";
     ctx.fillText(g.text, right ? anchor.x + 3 : anchor.x - 3, anchor.y);
@@ -430,7 +430,7 @@ function drawLabels(
 
 function drawNoPlasmid(ctx: CanvasRenderingContext2D, ring: RingLayout, c: Point, rPx: number, notes: DrawnNote[]) {
   ctx.font = L1_STYLE.noteFont;
-  ctx.fillStyle = COLORS.note;
+  ctx.fillStyle = GENE_COLORS.note;
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
   const y = c.y + rPx + 6;
@@ -457,7 +457,7 @@ function drawPlasmidName(ctx: CanvasRenderingContext2D, ring: RingLayout, c: Poi
   const lines = plasmidNameLines(ring);
   if (!lines || rPx < L1_STYLE.plasmidNameMinRadius) return;
   ctx.font = L1_STYLE.noteFont;
-  ctx.fillStyle = COLORS.note;
+  ctx.fillStyle = GENE_COLORS.note;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(lines[0], c.x, c.y - 8);
@@ -482,7 +482,7 @@ function drawOrigin(
   const p = polar(c, rPx - L1_STYLE.originMark, a);
   const q = polar(c, rPx + L1_STYLE.originMark, a);
   if (!onScreen(p, viewport, 20) && !onScreen(q, viewport, 20)) return;
-  ctx.strokeStyle = COLORS.origin;
+  ctx.strokeStyle = GENE_COLORS.origin;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(p.x, p.y);
@@ -491,7 +491,7 @@ function drawOrigin(
   const t = polar(c, rPx - L1_STYLE.originMark - 8, a);
   if (rPx >= L1_STYLE.originTextMinRadius) {
     ctx.font = L1_STYLE.originFont;
-    ctx.fillStyle = COLORS.origin;
+    ctx.fillStyle = GENE_COLORS.origin;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("1", t.x, t.y);
