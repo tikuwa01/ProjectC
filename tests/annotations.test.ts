@@ -144,9 +144,25 @@ describe("mapRoleTags(役割タグの対応表)", () => {
   it("リポジトリの対応表(data/role-tag-map.json)は形が正しく、承認済みで、未分類を使う", () => {
     const map = JSON.parse(readFileSync("data/role-tag-map.json", "utf8")) as RoleTagMap;
     expect(validateRoleTagMap(map)).toEqual([]);
+    // タグの ID(P5-1b): 全部に付いていて、未分類は unclassified
+    expect(map.tags.every((t) => typeof t.id === "string")).toBe(true);
+    expect(map.unknownTagId).toBe("unclassified");
     expect(map.approved).toBe("2026-12-06");
     expect(map.unknownTag).toBe("未分類");
     expect(map.tags).toHaveLength(46);
+  });
+});
+
+describe("validateRoleTagMap: タグの ID(P5-1b)", () => {
+  const base = { version: "v", approved: "d", unknownTag: "未分類", unknownTagId: "unclassified" };
+  const t = (id: string | undefined, tag: string) => ({ id, tag, keywords: ["KW-0001"], go: [] });
+  it("重複・形の違い・付け忘れを見つける", () => {
+    expect(validateRoleTagMap({ ...base, tags: [t("a-b", "あ"), t("c", "い")] })).toEqual([]);
+    expect(validateRoleTagMap({ ...base, tags: [t("a", "あ"), t("a", "い")] })).toEqual(["ID が重複しています: a"]);
+    expect(validateRoleTagMap({ ...base, tags: [t("A_b", "あ")] })).toEqual(["ID の形が違います: A_b"]);
+    expect(validateRoleTagMap({ ...base, tags: [t(undefined, "あ")] })).toEqual([
+      "ID のないタグがあります(付けるなら全部に付けます)",
+    ]);
   });
 });
 

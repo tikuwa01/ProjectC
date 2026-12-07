@@ -14,6 +14,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.app.json",
     "lint": "eslint . && prettier --check .",
     "fetch-genes": "tsx scripts/fetch-genes.ts",
+    "tags": "tsx scripts/tag-index.ts",
+    "check-tags": "NODE_USE_ENV_PROXY=1 tsx scripts/check-tags.ts",
     "test:rls": "NODE_USE_ENV_PROXY=1 tsx scripts/test-rls.ts",
     "annotations": "NODE_USE_ENV_PROXY=1 tsx scripts/annotations.ts"
   },

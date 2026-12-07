@@ -186,8 +186,12 @@ export interface RoleTagMap {
   /** ユーザーが承認した日。null なら下書き(build はタグを付けない) */
   approved: string | null;
   unknownTag: string;
+  /** 未分類の ID(URL に入る。P5-1b。DESIGN.md 7.11) */
+  unknownTagId?: string;
   /** fallback のタグは、ほかのタグが1つも当たらないときだけ付ける(例「酵素(その他)」) */
   tags: {
+    /** URL に入れる変わりにくい番号(英字と -)。日本語の名前を直しても変えない(P5-1b) */
+    id?: string;
     tag: string;
     keywords: string[];
     go: string[];
@@ -216,6 +220,9 @@ export function mapRoleTags(map: RoleTagMap, keywords: readonly Keyword[], go: r
   return [map.unknownTag];
 }
 
+/** タグの ID の形(英小文字・数字と -) */
+export const TAG_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 /** 表の形の確認(タグの重複、番号の形、unknownTag が一覧にないこと) */
 export function validateRoleTagMap(map: RoleTagMap): string[] {
   const errors: string[] = [];
@@ -231,6 +238,16 @@ export function validateRoleTagMap(map: RoleTagMap): string[] {
     }
   }
   if (seen.has(map.unknownTag)) errors.push(`unknownTag(${map.unknownTag})は一覧に入れません`);
+  // タグの ID(P5-1b): 付けるなら全部に付け、重ならず、英字と - の形
+  if (map.tags.some((t) => t.id !== undefined) || map.unknownTagId !== undefined) {
+    const ids = new Set<string>();
+    for (const id of [...map.tags.map((t) => t.id), map.unknownTagId]) {
+      if (id === undefined) errors.push("ID のないタグがあります(付けるなら全部に付けます)");
+      else if (!TAG_ID.test(id)) errors.push(`ID の形が違います: ${id}`);
+      else if (ids.has(id)) errors.push(`ID が重複しています: ${id}`);
+      if (id !== undefined) ids.add(id);
+    }
+  }
   return errors;
 }
 

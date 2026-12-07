@@ -1,10 +1,12 @@
 {
-  "note": "役割タグの対応表(SPEC.md 7章)。UniProt のキーワード(番号と名前は UniProt 2026_04 のキーワード一覧で照合、2026-12-06。ユーザーも公式一覧と全件照合)→ 日本語のタグ。番号がそのまま一致したものだけを当てる。fallback のタグは、ほかのタグが当たらないときだけ。suppressedBy は、そのタグが当たったときは付けない(unlessKeywords があれば付ける)。どれも当たらなければ unknownTag「未分類」(UniProt に役割を示すキーワードがない、の意味。機能が分かっていないとは限らない)。GO は第1版では使っていない。approved はユーザーが承認した日(null の間は下書きで、build はタグを付けない)。承認 2026-12-06(下書きからの変更: 機能未知→未分類、転写と転写制御の重なりを除く、KW-0159 を細胞分裂へ)",
+  "note": "役割タグの対応表(SPEC.md 7章)。UniProt のキーワード(番号と名前は UniProt 2026_04 のキーワード一覧で照合、2026-12-06。ユーザーも公式一覧と全件照合)→ 日本語のタグ。番号がそのまま一致したものだけを当てる。fallback のタグは、ほかのタグが当たらないときだけ。suppressedBy は、そのタグが当たったときは付けない(unlessKeywords があれば付ける)。どれも当たらなければ unknownTag「未分類」(UniProt に役割を示すキーワードがない、の意味。機能が分かっていないとは限らない)。GO は第1版では使っていない。approved はユーザーが承認した日(null の間は下書きで、build はタグを付けない)。承認 2026-12-06(下書きからの変更: 機能未知→未分類、転写と転写制御の重なりを除く、KW-0159 を細胞分裂へ) 各タグの id は URL に入れる変わりにくい番号(英字と -)。日本語の名前を直しても id は変えない(P5-1b、2026-12-07)。",
   "version": "2026-12-06",
   "approved": "2026-12-06",
   "unknownTag": "未分類",
+  "unknownTagId": "unclassified",
   "tags": [
     {
+      "id": "dna-replication",
       "tag": "DNA複製",
       "keywords": [
         "KW-0235",
@@ -14,6 +16,7 @@
       "go": []
     },
     {
+      "id": "dna-repair",
       "tag": "DNA修復",
       "keywords": [
         "KW-0234",
@@ -25,6 +28,7 @@
       "go": []
     },
     {
+      "id": "recombination",
       "tag": "組換え",
       "keywords": [
         "KW-0233",
@@ -35,6 +39,7 @@
       "go": []
     },
     {
+      "id": "dna-topology",
       "tag": "トポロジー制御",
       "keywords": [
         "KW-0799",
@@ -43,6 +48,7 @@
       "go": []
     },
     {
+      "id": "transcription",
       "tag": "転写",
       "keywords": [
         "KW-0804",
@@ -61,6 +67,7 @@
       }
     },
     {
+      "id": "transcription-regulation",
       "tag": "転写制御",
       "keywords": [
         "KW-0805",
@@ -70,6 +77,7 @@
       "go": []
     },
     {
+      "id": "two-component-system",
       "tag": "二成分制御系",
       "keywords": [
         "KW-0902"
@@ -77,6 +85,7 @@
       "go": []
     },
     {
+      "id": "translation",
       "tag": "翻訳",
       "keywords": [
         "KW-0648",
@@ -88,6 +97,7 @@
       "go": []
     },
     {
+      "id": "ribosome",
       "tag": "リボソーム",
       "keywords": [
         "KW-0689",
@@ -96,6 +106,7 @@
       "go": []
     },
     {
+      "id": "rna-processing",
       "tag": "RNAの加工",
       "keywords": [
         "KW-0698",
@@ -105,6 +116,7 @@
       "go": []
     },
     {
+      "id": "chaperone",
       "tag": "シャペロン",
       "keywords": [
         "KW-0143",
@@ -113,6 +125,7 @@
       "go": []
     },
     {
+      "id": "proteolysis",
       "tag": "タンパク質分解",
       "keywords": [
         "KW-0645"
@@ -120,6 +133,7 @@
       "go": []
     },
     {
+      "id": "stress-response",
       "tag": "ストレス応答",
       "keywords": [
         "KW-0346",
@@ -128,6 +142,7 @@
       "go": []
     },
     {
+      "id": "oxidative-stress-response",
       "tag": "酸化ストレス応答",
       "keywords": [
         "KW-0049",
@@ -137,6 +152,7 @@
       "go": []
     },
     {
+      "id": "metal-resistance",
       "tag": "金属耐性",
       "keywords": [
         "KW-0059",
@@ -148,6 +164,7 @@
       "go": []
     },
     {
+      "id": "antibiotic-resistance",
       "tag": "抗生物質耐性",
       "keywords": [
         "KW-0046",
@@ -156,6 +173,7 @@
       "go": []
     },
     {
+      "id": "toxin-antitoxin",
       "tag": "毒素-抗毒素",
       "keywords": [
         "KW-1277"
@@ -163,6 +181,7 @@
       "go": []
     },
     {
+      "id": "defense-restriction-modification",
       "tag": "防御・制限修飾",
       "keywords": [
         "KW-0051",
@@ -171,6 +190,7 @@
       "go": []
     },
     {
+      "id": "cell-division",
       "tag": "細胞分裂",
       "keywords": [
         "KW-0132",
@@ -181,6 +201,7 @@
       "go": []
     },
     {
+      "id": "cell-wall",
       "tag": "細胞壁",
       "keywords": [
         "KW-0961",
@@ -191,6 +212,7 @@
       "go": []
     },
     {
+      "id": "outer-membrane",
       "tag": "外膜・構造",
       "keywords": [
         "KW-0998",
@@ -202,6 +224,7 @@
       "go": []
     },
     {
+      "id": "motility-flagellum",
       "tag": "運動・鞭毛",
       "keywords": [
         "KW-1005",
@@ -212,6 +235,7 @@
       "go": []
     },
     {
+      "id": "pilus-adhesion",
       "tag": "線毛・付着",
       "keywords": [
         "KW-1029",
@@ -221,6 +245,7 @@
       "go": []
     },
     {
+      "id": "transport",
       "tag": "輸送",
       "keywords": [
         "KW-0813",
@@ -243,6 +268,7 @@
       "go": []
     },
     {
+      "id": "carbohydrate-metabolism",
       "tag": "糖代謝",
       "keywords": [
         "KW-0119",
@@ -257,6 +283,7 @@
       "go": []
     },
     {
+      "id": "arabinose-metabolism",
       "tag": "アラビノース代謝",
       "keywords": [
         "KW-0054"
@@ -264,6 +291,7 @@
       "go": []
     },
     {
+      "id": "galactose-metabolism",
       "tag": "ガラクトース代謝",
       "keywords": [
         "KW-0299"
@@ -271,6 +299,7 @@
       "go": []
     },
     {
+      "id": "lactose-catabolism",
       "tag": "ラクトース分解",
       "keywords": [
         "KW-0423"
@@ -278,6 +307,7 @@
       "go": []
     },
     {
+      "id": "energy-metabolism",
       "tag": "エネルギー代謝",
       "keywords": [
         "KW-0816",
@@ -286,6 +316,7 @@
       "go": []
     },
     {
+      "id": "respiration",
       "tag": "呼吸",
       "keywords": [
         "KW-0679"
@@ -293,6 +324,7 @@
       "go": []
     },
     {
+      "id": "electron-transport",
       "tag": "電子伝達",
       "keywords": [
         "KW-0249"
@@ -300,6 +332,7 @@
       "go": []
     },
     {
+      "id": "atp-synthesis",
       "tag": "ATP合成",
       "keywords": [
         "KW-0066"
@@ -307,6 +340,7 @@
       "go": []
     },
     {
+      "id": "photosynthesis",
       "tag": "光合成",
       "keywords": [
         "KW-0602",
@@ -317,6 +351,7 @@
       "go": []
     },
     {
+      "id": "photosystem-i",
       "tag": "光化学系I",
       "keywords": [
         "KW-0603"
@@ -324,6 +359,7 @@
       "go": []
     },
     {
+      "id": "photosystem-ii",
       "tag": "光化学系II",
       "keywords": [
         "KW-0604"
@@ -331,6 +367,7 @@
       "go": []
     },
     {
+      "id": "light-harvesting",
       "tag": "光捕集・色素",
       "keywords": [
         "KW-0605",
@@ -341,6 +378,7 @@
       "go": []
     },
     {
+      "id": "carbon-concentration",
       "tag": "炭素濃縮",
       "keywords": [
         "KW-1282"
@@ -348,6 +386,7 @@
       "go": []
     },
     {
+      "id": "circadian-clock",
       "tag": "概日時計",
       "keywords": [
         "KW-0090"
@@ -355,6 +394,7 @@
       "go": []
     },
     {
+      "id": "nitrogen-metabolism",
       "tag": "窒素代謝",
       "keywords": [
         "KW-0534",
@@ -364,6 +404,7 @@
       "go": []
     },
     {
+      "id": "amino-acid-biosynthesis",
       "tag": "アミノ酸合成",
       "keywords": [
         "KW-0028",
@@ -388,6 +429,7 @@
       "go": []
     },
     {
+      "id": "lipid-metabolism",
       "tag": "脂質代謝",
       "keywords": [
         "KW-0443",
@@ -402,6 +444,7 @@
       "go": []
     },
     {
+      "id": "nucleotide-biosynthesis",
       "tag": "ヌクレオチド合成",
       "keywords": [
         "KW-0545",
@@ -416,6 +459,7 @@
       "go": []
     },
     {
+      "id": "cofactor-vitamin-biosynthesis",
       "tag": "補酵素・ビタミン合成",
       "keywords": [
         "KW-0093",
@@ -437,6 +481,7 @@
       "go": []
     },
     {
+      "id": "other-metabolism",
       "tag": "その他の代謝",
       "keywords": [
         "KW-0620",
@@ -448,6 +493,7 @@
       "go": []
     },
     {
+      "id": "enzyme-other",
       "tag": "酵素(その他)",
       "keywords": [
         "KW-0808",
@@ -466,6 +512,7 @@
       "fallback": true
     },
     {
+      "id": "nucleic-acid-binding",
       "tag": "DNA・RNA結合(その他)",
       "keywords": [
         "KW-0238",
