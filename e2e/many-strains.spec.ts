@@ -75,6 +75,19 @@ test.describe("架空の10株(P5-1)", () => {
     expect(opened.errors).toEqual([]);
   });
 
+  test("1行目の名前の下端と、2行目の体の上端の間が 8px 以上ある(どの画面でも。スマートフォン縦がいちばん狭い)", async ({
+    page,
+  }) => {
+    await open(page, MANY_STRAINS);
+    await settle(page);
+    const bs = await bodies(page);
+    const row2Top = Math.min(...bs.slice(5).map((b) => b.y));
+    // 1行目の株の名前(出ているもの。2行目の体より上にあるもの)
+    const row1 = (await names(page)).filter((n) => n.y < row2Top);
+    expect(row1.length, "1行目の名前が1つ以上出ている").toBeGreaterThan(0);
+    for (const n of row1) expect(row2Top - (n.y + n.h), n.id).toBeGreaterThanOrEqual(8);
+  });
+
   test("株の切り替えで s01 → s09 を順に回れる(準備中の s10 は飛ばす)。2行目の株にも寄る", async ({ page }) => {
     await open(page, `${MANY_STRAINS}?strain=${S(1)}`);
     await settle(page);
