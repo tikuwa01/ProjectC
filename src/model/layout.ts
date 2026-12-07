@@ -74,7 +74,8 @@ export function plasmidRadius(plasmidLength: number, chromosomeLength: number): 
 
 /**
  * 1株の中の環の配置。染色体(最初の present な chromosome)を左に半径 1 で置き、
- * ほかの DNA 分子(プラスミドと present: false の枠)を右に縦に並べる。全体の中心が原点。
+ * ほかの DNA 分子(プラスミドと present: false の枠)を右に縦に並べる(列が染色体の直径より高くなるなら、
+ * 右へ折り返して2列以上にする)。全体の中心が原点。
  */
 export function layoutStrain(strain: Strain): StrainRings {
   const main = strain.replicons.find((r) => r.kind === "chromosome" && isPresent(r));
@@ -83,9 +84,23 @@ export function layoutStrain(strain: Strain): StrainRings {
   const { absentFrameRadius, columnGap, ringGap } = STRAIN_LAYOUT;
 
   const radii = others.map((r) => (isPresent(r) ? plasmidRadius(r.length, main.length) : absentFrameRadius));
-  const columnWidth = Math.max(0, ...radii.map((r) => r * 2));
-  const columnHeight = radii.reduce((h, r) => h + r * 2, 0) + ringGap * Math.max(0, radii.length - 1);
-  const columnX = 1 + columnGap + columnWidth / 2;
+  // 列に分ける: 列の高さが染色体の直径(2)を超えるところで、次の列(右)へ折り返す(P4 タスクB)
+  const columns: number[][] = [];
+  let colHeight = 0;
+  radii.forEach((r, i) => {
+    const cur = columns[columns.length - 1];
+    const h = colHeight + (cur && cur.length > 0 ? ringGap : 0) + r * 2;
+    if (cur && cur.length > 0 && h > 2) {
+      columns.push([i]);
+      colHeight = r * 2;
+    } else if (cur) {
+      cur.push(i);
+      colHeight = h;
+    } else {
+      columns.push([i]);
+      colHeight = r * 2;
+    }
+  });
 
   const ring = (r: Replicon, cx: number, cy: number, radius: number): RingLayout => ({
     repliconId: r.id,
@@ -98,12 +113,19 @@ export function layoutStrain(strain: Strain): StrainRings {
     r: radius,
   });
   const rings: RingLayout[] = [ring(main, 0, 0, 1)];
-  let y = -columnHeight / 2;
-  others.forEach((r, i) => {
-    const radius = radii[i]!;
-    rings.push(ring(r, columnX, y + radius, radius));
-    y += radius * 2 + ringGap;
-  });
+  let left = 1 + columnGap;
+  for (const col of columns) {
+    const width = Math.max(...col.map((i) => radii[i]! * 2));
+    const height = col.reduce((h, i) => h + radii[i]! * 2, 0) + ringGap * (col.length - 1);
+    const x = left + width / 2;
+    let y = -height / 2;
+    for (const i of col) {
+      const radius = radii[i]!;
+      rings.push(ring(others[i]!, x, y + radius, radius));
+      y += radius * 2 + ringGap;
+    }
+    left += width + columnGap / 2;
+  }
 
   // 囲む枠を出し、中心が原点になるようにずらす
   const minX = Math.min(...rings.map((r) => r.cx - r.r));

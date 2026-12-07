@@ -49,6 +49,31 @@ describe("layoutStrain", () => {
     }
   });
 
+  it("プラスミドが多いと、列の高さが染色体の直径(2)を超えないように右へ折り返す(P4 タスクB)", () => {
+    const base = fictionalData().strain;
+    const plasmid = base.replicons.find((r) => r.kind === "plasmid")!;
+    const many = {
+      ...base,
+      replicons: [
+        ...base.replicons,
+        ...Array.from({ length: 8 }, (_, i) => ({ ...plasmid, id: `${plasmid.id}-${i}`, name: `q${i}` })),
+      ],
+    };
+    const { rings, bounds } = layoutStrain(many);
+    const others = rings.slice(1);
+    const xs = [...new Set(others.map((r) => Math.round(r.cx * 1000)))];
+    expect(xs.length).toBeGreaterThanOrEqual(2);
+    for (const x of xs) {
+      const col = others.filter((r) => Math.round(r.cx * 1000) === x);
+      const top = Math.min(...col.map((r) => r.cy - r.r));
+      const bottom = Math.max(...col.map((r) => r.cy + r.r));
+      expect(bottom - top).toBeLessThanOrEqual(2 + 1e-9);
+    }
+    expect(noOverlap(rings)).toBe(true);
+    // 全体の高さは染色体の直径のまま
+    expect(bounds.height).toBeCloseTo(2);
+  });
+
   it("present な染色体がない株はエラー", () => {
     const placeholder = realData().strains[2]!;
     expect(() => layoutStrain(placeholder)).toThrow(/染色体がありません/);

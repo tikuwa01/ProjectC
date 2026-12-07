@@ -154,7 +154,7 @@ export function SearchBox({
     <div className="search" ref={wrapRef}>
       {kept ? (
         // 絞り込みの札(F-08): 文字を押すとその文字のまま窓が開き、× で解除する
-        <span className="search-chip" data-testid="search-chip">
+        <span className="search-chip" data-testid="search-chip" data-map-avoid>
           <button
             type="button"
             className="search-button search-button-active"
@@ -188,6 +188,7 @@ export function SearchBox({
           type="button"
           className="search-button"
           data-testid="search-button"
+          data-map-avoid
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-label="遺伝子を名前で探す"

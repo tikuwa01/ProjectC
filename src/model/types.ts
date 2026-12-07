@@ -41,6 +41,8 @@ export interface Strain {
   scientificName: string | null;
   strainName: string | null;
   displayName: string;
+  /** 短い名前(一覧で名前が重なるとき。例「MG1655」。SPEC.md 4章、P4 タスクB)。なければ短くしない */
+  shortName: string | null;
   displayOrder: number;
   /** false なら準備中の枠(Q-11) */
   available: boolean;

@@ -31,6 +31,7 @@ export function TagFilter({ tags, selected, hitCount, open, onOpenChange, onChan
         type="button"
         className={`tag-button${active ? " tag-button-active" : ""}`}
         data-testid="tag-button"
+        data-map-avoid
         aria-expanded={open}
         aria-controls={TAG_PANEL_ID}
         onClick={() => onOpenChange(!open)}
@@ -38,7 +39,13 @@ export function TagFilter({ tags, selected, hitCount, open, onOpenChange, onChan
         {active ? `タグ ${selected.size}・ヒット ${hitCount}` : "タグ"}
       </button>
       {open && (
-        <section id={TAG_PANEL_ID} className="tag-panel" data-testid="tag-panel" aria-label="役割タグで絞り込む">
+        <section
+          id={TAG_PANEL_ID}
+          className="tag-panel"
+          data-testid="tag-panel"
+          data-map-avoid
+          aria-label="役割タグで絞り込む"
+        >
           <div className="tag-panel-head">
             <span className="tag-panel-count" data-testid="tag-hit-count" aria-live="polite">
               {active ? `ヒット ${hitCount} 個` : "タグを選ぶと絞り込みます(どれかを持つ遺伝子)"}

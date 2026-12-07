@@ -178,7 +178,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
     let fitted = false;
     let firstDrawn = false;
     let drawCount = 0;
-    let info: SceneInfo = { labels: [], marks: [], notes: [], scaleBar: null };
+    let info: SceneInfo = { labels: [], hiddenLabels: [], strainNames: [], marks: [], notes: [], scaleBar: null };
     /** 探して寄ったときの輪(F-08): 寄り終えるのを待っている遺伝子と、輪を描き始めた時刻 */
     let pulseWaiting: string | null = null;
     let pulse: { geneId: string; t0: number } | null = null;
@@ -264,6 +264,20 @@ export function MapView({ bacteria, strains, genes }: Props) {
         .finally(() => visitorsLoaded());
     };
 
+    /**
+     * 地図の上に重なる画面の部品(data-map-avoid)の矩形。キャンバスの座標で(DESIGN.md 4.6.6 の決まり7)。
+     * 詳細パネルが滑って出る間も追えるように、毎コマ測る(配置が変わっていなければ測るのは軽い)
+     */
+    const avoidRects = () => {
+      const c = canvas.getBoundingClientRect();
+      const out: { x: number; y: number; width: number; height: number }[] = [];
+      document.querySelectorAll<HTMLElement>("[data-map-avoid]").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) return;
+        out.push({ x: r.left - c.left, y: r.top - c.top, width: r.width, height: r.height });
+      });
+      return out;
+    };
     const draw = () => {
       frame = 0;
       const ctx = canvas.getContext("2d");
@@ -276,7 +290,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
       const t0 = performance.now();
       info = drawScene(
         ctx,
-        { bacteria, strains, genes, hover, focusGeneId, filter, display, search, searchActive },
+        { bacteria, strains, genes, hover, focusGeneId, filter, display, search, searchActive, avoid: avoidRects() },
         camera,
         size,
       );
@@ -311,6 +325,10 @@ export function MapView({ bacteria, strains, genes }: Props) {
         if (!b) return;
         const tl = worldToScreen(camera, { x: b.body.x, y: b.body.y });
         li.dataset.body = [tl.x, tl.y, b.body.width * camera.k, b.body.height * camera.k].join(",");
+        // 地図に出した株の名前と矩形(出さなかったときは空。SPEC.md 4章)
+        const nm = info.strainNames.find((n) => n.strainId === b.strainId);
+        li.dataset.name = nm?.text ?? "";
+        li.dataset.nameBox = nm?.box ? [nm.box.x, nm.box.y, nm.box.width, nm.box.height].join(",") : "";
         const chr = b.rings[0];
         if (chr) {
           const c = worldToScreen(camera, { x: chr.cx, y: chr.cy });
@@ -367,6 +385,18 @@ export function MapView({ bacteria, strains, genes }: Props) {
               origin: l.neighborOnly ? "neighbor" : "detailed",
               ...(l.focused ? { focused: "true" } : {}),
               ...(l.active ? { active: "true" } : {}),
+            },
+          })),
+          // 置けなくて地図に出さなかったラベル(読み上げ用には残す。押せない)
+          ...info.hiddenLabels.map((l) => ({
+            text: l.names.join("、"),
+            data: {
+              kind: "label-hidden",
+              text: l.text,
+              replicon: l.repliconId,
+              symbols: l.symbols.join(","),
+              starts: l.starts.join(","),
+              origin: l.neighborOnly ? "neighbor" : "detailed",
             },
           })),
           ...info.notes.map((n) => ({
@@ -1193,7 +1223,13 @@ export function MapView({ bacteria, strains, genes }: Props) {
       <EmphasisToggle emphasized={emphasized} onChange={changeEmphasis} />
       <div className={`top-row${strainNav ? " top-row-with-nav" : ""}`}>
         {focusUi.kind !== "list" && (
-          <button type="button" className="back-button" data-testid="back" onClick={() => backRef.current()}>
+          <button
+            type="button"
+            className="back-button"
+            data-testid="back"
+            data-map-avoid
+            onClick={() => backRef.current()}
+          >
             ‹ {backLabel}
           </button>
         )}
@@ -1217,7 +1253,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
         />
       </div>
       {strainNav && (
-        <nav className="strain-nav" aria-label="隣の菌へ" data-testid="strain-nav">
+        <nav className="strain-nav" aria-label="隣の菌へ" data-testid="strain-nav" data-map-avoid>
           {strainNav.map(({ dir, to }) => (
             <button
               key={dir}
@@ -1262,11 +1298,12 @@ export function MapView({ bacteria, strains, genes }: Props) {
         ))}
       </ul>
       <ul ref={labelsRef} className="sr-only" aria-label="地図の上の遺伝子" data-testid="gene-labels" />
+      {/* 縮尺は L 字の中が空いているので、線と文字だけをラベルが避ける */}
       <div ref={scaleRef} className="scale-bar" data-testid="scale-bar" hidden>
-        <div className="scale-bar-vline" data-testid="scale-bar-vertical" />
-        <div className="scale-bar-line" data-testid="scale-bar-horizontal" />
-        <div className="scale-bar-text" />
-        <div className="scale-bar-note" data-testid="emphasis-note" hidden />
+        <div className="scale-bar-vline" data-testid="scale-bar-vertical" data-map-avoid />
+        <div className="scale-bar-line" data-testid="scale-bar-horizontal" data-map-avoid />
+        <div className="scale-bar-text" data-map-avoid />
+        <div className="scale-bar-note" data-testid="emphasis-note" data-map-avoid hidden />
       </div>
       {panelGene && (
         <GenePanel
@@ -1280,7 +1317,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
         />
       )}
       {searchTooMany && !searchOpen && (
-        <div className="search-notice" data-testid="search-too-many" role="status">
+        <div className="search-notice" data-testid="search-too-many" data-map-avoid role="status">
           <span>{tooManyText(searchTotal)}</span>
           <button type="button" data-testid="search-force-map" onClick={() => setSearchForced(searchQuery)}>
             それでも表示する
@@ -1288,7 +1325,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
         </div>
       )}
       {visitorStatus === "error" && (
-        <div className="visitor-status" data-testid="visitor-status" role="status">
+        <div className="visitor-status" data-testid="visitor-status" data-map-avoid role="status">
           訪問者の追加を読めませんでした
         </div>
       )}

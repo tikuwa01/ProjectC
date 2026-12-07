@@ -112,6 +112,7 @@ function parseStrain(v: unknown, where: string): Strain {
     scientificName: optStr(o, "scientificName", w),
     strainName: optStr(o, "strainName", w),
     displayName: str(o, "displayName", w),
+    shortName: optStr(o, "shortName", w),
     displayOrder: int(o.displayOrder, `${w}.displayOrder`),
     available,
     locusTagLabel: optStr(o, "locusTagLabel", w),

@@ -147,3 +147,117 @@ export function layoutLabelAngles(angles: number[], boxes: LabelBox[], radiusPx:
   order.forEach((orig, k) => (out[orig] = normAngle(p[k]!)));
   return out;
 }
+
+// ---- 第2段: 画面の上でまとめて置く(DESIGN.md 4.4、P4 タスクB) ----
+
+/** 画面座標の矩形 */
+export interface ScreenBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * ラベルが重なってはいけないもの。rect は矩形(画面の部品・注記の文字など)、
+ * ring は中心 (cx, cy) の円環 r0〜r1(r0 = 0 なら円盤。環の線・プラスミドの環)
+ */
+export type Obstacle =
+  ({ kind: "rect" } & ScreenBox) | { kind: "ring"; cx: number; cy: number; r0: number; r1: number };
+
+/** 候補の置き方の1つ(箱と、それを選んだときに描くための値) */
+export interface Placement<T> {
+  box: ScreenBox;
+  value: T;
+  /**
+   * 試す段(0 から。省略は 0)。同じ大事さの候補は、まず全員が段 0 の置き方だけで場所を取り、
+   * 残った候補が段 1、段 2 … と進む(元の位置に置けるラベルが、外へ離したラベルに場所を取られないように)
+   */
+  tier?: number;
+}
+
+export interface LabelCandidateBase<T> {
+  /** 大事さ(大きいほど先に場所を取る) */
+  priority: number;
+  /** 同じ大事さでの順番(小さいほど先) */
+  order: number;
+  /** 試す順の置き方。最初に重ならなかったものを採る */
+  options: Placement<T>[];
+  /** どれも置けないときも出すか(注目中・ヒットなど)。出すときは options[0] */
+  must: boolean;
+}
+
+/** ラベルを画面の端から離す分(px) */
+export const SCREEN_EDGE_PX = 8;
+
+const boxesOverlap = (a: ScreenBox, b: ScreenBox) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+/** 矩形と円環が重なるか: 中心から矩形までの最小の距離 ≤ r1 かつ 最大の距離 ≥ r0 */
+export function boxHitsRing(b: ScreenBox, o: { cx: number; cy: number; r0: number; r1: number }): boolean {
+  const nx = Math.max(b.x, Math.min(o.cx, b.x + b.width)) - o.cx;
+  const ny = Math.max(b.y, Math.min(o.cy, b.y + b.height)) - o.cy;
+  if (nx * nx + ny * ny > o.r1 * o.r1) return false;
+  if (o.r0 <= 0) return true;
+  const fx = Math.max(Math.abs(b.x - o.cx), Math.abs(b.x + b.width - o.cx));
+  const fy = Math.max(Math.abs(b.y - o.cy), Math.abs(b.y + b.height - o.cy));
+  return fx * fx + fy * fy >= o.r0 * o.r0;
+}
+
+export function boxHitsObstacle(b: ScreenBox, o: Obstacle): boolean {
+  return o.kind === "rect" ? boxesOverlap(b, o) : boxHitsRing(b, o);
+}
+
+/**
+ * 大事な順に1つずつ場所を取る(貪欲法)。各候補は options を順に試し、画面の中(左右は端から
+ * SCREEN_EDGE_PX)に入り、障害物にも先に置いたラベルにも重ならない最初の置き方を採る。
+ * どれも置けなければ、must の候補は options[0] で(重なっても)出し、それ以外は出さない(null)。
+ * @returns 候補と同じ順の、採った置き方(出さないものは null)
+ */
+export function resolveLabels<T>(
+  candidates: readonly LabelCandidateBase<T>[],
+  obstacles: readonly Obstacle[],
+  viewport: { width: number; height: number },
+): (Placement<T> | null)[] {
+  const order = candidates.map((_, i) => i);
+  order.sort((a, b) => {
+    const p = candidates[b]!.priority - candidates[a]!.priority;
+    return p !== 0 ? p : candidates[a]!.order - candidates[b]!.order;
+  });
+  const placed: ScreenBox[] = [];
+  const out: (Placement<T> | null)[] = candidates.map(() => null);
+  const inside = (b: ScreenBox) =>
+    b.x >= SCREEN_EDGE_PX &&
+    b.x + b.width <= viewport.width - SCREEN_EDGE_PX &&
+    b.y >= 0 &&
+    b.y + b.height <= viewport.height;
+  const fits = (opt: Placement<T>) =>
+    inside(opt.box) &&
+    !obstacles.some((o) => boxHitsObstacle(opt.box, o)) &&
+    !placed.some((p) => boxesOverlap(opt.box, p));
+  // 大事さごとに、段 0 から順に場所を取る
+  for (let start = 0; start < order.length;) {
+    let end = start;
+    while (end < order.length && candidates[order[end]!]!.priority === candidates[order[start]!]!.priority) end++;
+    const level = order.slice(start, end);
+    const maxTier = Math.max(0, ...level.flatMap((i) => candidates[i]!.options.map((o) => o.tier ?? 0)));
+    for (let tier = 0; tier <= maxTier; tier++) {
+      for (const i of level) {
+        if (out[i]) continue;
+        const ok = candidates[i]!.options.find((opt) => (opt.tier ?? 0) === tier && fits(opt));
+        if (!ok) continue;
+        out[i] = ok;
+        placed.push(ok.box);
+      }
+    }
+    // どれも置けなかった大事な候補は、最初の置き方で(重なっても)出す
+    for (const i of level) {
+      const c = candidates[i]!;
+      if (out[i] || !c.must || !c.options[0]) continue;
+      out[i] = c.options[0];
+      placed.push(c.options[0].box);
+    }
+    start = end;
+  }
+  return out;
+}
