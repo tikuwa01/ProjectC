@@ -19,6 +19,7 @@ import {
   press,
   pressGene,
   settle,
+  showBySearch,
   waitLabel,
   zoomAt,
 } from "./helpers.js";
@@ -89,6 +90,8 @@ test.describe("ボタンで隣の菌へ(動きを減らす設定)", () => {
 
     // F-01・F-03: プラスミドの遺伝子の名前を押すと遺伝子へ寄り、詳細が出る。ボタンは消える
     await zoomAt(page, mid, 1 / 1.5);
+    // 株の視点は「探す」かタグで選ぶまで遺伝子が出ない(P5-1b)
+    await showBySearch(page, "chrA");
     await pressGene(page, await waitLabel(page, "chrA"));
     await expect(page).toHaveURL(new RegExp(`\\?strain=${SYN}&gene=slr5038$`));
     await settle(page);
@@ -99,10 +102,9 @@ test.describe("ボタンで隣の菌へ(動きを減らす設定)", () => {
     const chrA = (await labels(page)).find((l) => l.symbols.includes("chrA"))!;
     expect(chrA.x).toBeLessThan(a.width);
     expect(chrA.y).toBeLessThan(a.height);
-    // 周辺の遺伝子は、移った先の株のファイルだけを読む
+    // 周辺の遺伝子のファイル(「探す」は全株のファイルを読む)に、移った先の株のプラスミドの分がある
     await expect.poll(() => opened.neighborRequests.length).toBeGreaterThan(0);
-    expect(opened.neighborRequests.every((u) => PCC_ACCESSIONS.some((acc) => u.includes(acc)))).toBe(true);
-    expect(opened.neighborRequests.some((u) => u.includes("NC_005229.1"))).toBe(true);
+    expect(PCC_ACCESSIONS.every((acc) => opened.neighborRequests.some((u) => u.includes(acc)))).toBe(true);
 
     expect(await noReloadHappened(page)).toBe(true);
     expect(opened.errors).toEqual([]);
@@ -115,6 +117,7 @@ test.describe("ボタンで隣の菌へ(動きを減らす設定)", () => {
     await expectAt(page, MG);
     await settle(page);
     await expect(notesOf(page, MG).filter({ hasText: "この株にはプラスミドなし" })).toHaveCount(1);
+    await showBySearch(page, "gyrA");
     await pressGene(page, await waitLabel(page, "gyrA"));
     await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}&gene=b2231$`));
     await settle(page);
@@ -225,6 +228,7 @@ test.describe("キーボードの ← →(パソコン)", () => {
     await page.keyboard.up("ArrowLeft");
 
     // 遺伝子の視点では効かない
+    await showBySearch(page, "chrA");
     await pressGene(page, await waitLabel(page, "chrA"));
     await expect.poll(() => focus(page)).toMatch(/^gene:/);
     await page.keyboard.press("ArrowLeft");
