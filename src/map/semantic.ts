@@ -11,6 +11,19 @@ export function l1Alpha(ringRadiusPx: number): number {
   return t * t * (3 - 2 * t);
 }
 
+/**
+ * 一覧では株の中の文字・目盛りを出さない(P5-1、2026-12-07 ユーザーが A案に決定)。
+ * 一覧の倍率(listK)からの拡大率がこの範囲で 0 → 1。一覧の倍率では 0 で、株へ寄る途中でなめらかに出る
+ */
+export const LIST_TEXT_FADE = { from: 1.1, to: 1.6 } as const;
+
+/** 一覧の倍率 listK に対する、株の中身の濃さの掛け率(0〜1、smoothstep)。listK がなければ 1 */
+export function listContentAlpha(k: number, listK: number | undefined): number {
+  if (!listK || listK <= 0) return 1;
+  const t = Math.min(1, Math.max(0, (k / listK - LIST_TEXT_FADE.from) / (LIST_TEXT_FADE.to - LIST_TEXT_FADE.from)));
+  return t * t * (3 - 2 * t);
+}
+
 /** 角度(0 が真上、時計回り)を [0, 2π) に */
 export function normAngle(a: number): number {
   const t = a % (Math.PI * 2);

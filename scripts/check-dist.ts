@@ -40,7 +40,7 @@ export const MARKERS: Marker[] = [
     label: "周辺の遺伝子のファイルに、許していない項目がある",
     test: (p, c) => isNeighbors(p) && neighborsProblem(c) !== null,
   },
-  { label: "テスト専用の架空データ", test: (_p, c) => c.includes("test-fictional-plasmid-strain") },
+  { label: "テスト専用の架空データ", test: (_p, c) => c.includes("test-fictional-") },
   // 保存先(Supabase)の秘密のキー。ブラウザに配るとすべてのデータを書き換えられる(SPEC.md 6章、DESIGN.md 5.1)
   // 「sb_secret_」の文字だけ(ライブラリやアプリの確かめる処理の中)は問題にしない。後ろにキーの本体が続くものだけ
   { label: "Supabase の秘密のキー(sb_secret_)", test: (_p, c) => /sb_secret_[A-Za-z0-9_-]{16,}/.test(c) },

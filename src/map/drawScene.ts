@@ -14,9 +14,9 @@ import {
   type GeneLabelCandidate,
   type GeneLabelPlacement,
 } from "./drawGenes";
-import { type LabelCandidateBase, type Obstacle, resolveLabels, type ScreenBox } from "./labels";
+import { boxHitsObstacle, type LabelCandidateBase, type Obstacle, resolveLabels, type ScreenBox } from "./labels";
 import { niceScaleBar, ringBpPerPx, type ScaleBar } from "./scaleBar";
-import { l1Alpha } from "./semantic";
+import { l1Alpha, listContentAlpha } from "./semantic";
 import { type Camera, type Point, type Viewport, worldToScreen } from "./camera";
 import { projectionFor } from "../model/projection";
 import {
@@ -59,6 +59,8 @@ export interface Scene {
   searchActive?: string | null;
   /** 地図の上に重なる画面の部品の矩形(ラベルが避ける。DESIGN.md 4.6.6 の決まり7) */
   avoid?: readonly ScreenBox[];
+  /** 一覧の倍率(一覧では株の中身を出さない。semantic.ts の listContentAlpha) */
+  listK?: number;
 }
 
 /** 描いた結果のうち、画面の外(読み上げ・縮尺バー・テスト)へ伝えるもの */
@@ -168,12 +170,15 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
 
   const strainOf = new Map(scene.strains.map((s) => [s.id, s]));
   const nameCands: StrainNameCandidate[] = [];
+  /** 菌の体の画面の上の箱。株の名前は、ほかの菌の体にかからないように置く(一覧の折り返し。P5-1) */
+  const bodyBoxes: Obstacle[] = [];
   const looks = new Map(scene.strains.map((s) => [s.id, s.appearance]));
   for (const b of scene.bacteria) {
     const tl = worldToScreen(camera, { x: b.body.x, y: b.body.y });
     const w = b.body.width * camera.k;
     const h = b.body.height * camera.k;
     const outline = capsuleOutline(tl.x, tl.y, w, h, rect);
+    bodyBoxes.push({ kind: "rect", x: tl.x, y: tl.y, width: w, height: h });
     // 体の色は株ごと(SPEC.md 4章。appearance がなければ既定の色)
     const look = looks.get(b.strainId);
     const fill = b.available ? (look?.fill ?? COLORS.bodyFill) : COLORS.placeholderFill;
@@ -222,7 +227,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
   for (const b of scene.bacteria) {
     const chr = b.rings[0];
     if (!chr) continue;
-    const alpha = l1Alpha(chr.r * camera.k);
+    const alpha = l1Alpha(chr.r * camera.k) * listContentAlpha(camera.k, scene.listK);
     if (alpha <= 0) continue;
     drawGenes(ctx, b.rings, scene.genes, camera, viewport, rect, alpha, geneCands, info.notes, obstacles, {
       hoverLabel: scene.hover?.labelKey,
@@ -244,7 +249,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
         viewing = { ring, dist, rPx, alpha };
     }
   }
-  placeLabels(ctx, nameCands, geneCands, obstacles, viewport, info);
+  placeLabels(ctx, nameCands, geneCands, obstacles, bodyBoxes, viewport, info);
 
   if (viewing && viewing.ring.length !== null) {
     info.scaleBar = {
@@ -280,12 +285,21 @@ function placeLabels(
   names: StrainNameCandidate[],
   genes: GeneLabelCandidate[],
   obstacles: Obstacle[],
+  bodies: Obstacle[],
   viewport: Viewport,
   info: SceneInfo,
 ): void {
+  // 株の名前は、菌の体(自分の体も、下の行の体も)にかかる置き方を採らない。
+  // 体は遺伝子のラベルの障害物にはしない(株の視点では、ラベルは体の上に出るため)
+  const offBody = (o: { box: ScreenBox }) => !bodies.some((b) => boxHitsObstacle(o.box, b));
+  /** 全文(options[0])と短い名前(最後)のそれぞれ、体にかからなければその1つだけ。かかれば置き方なし */
+  const only = (c: StrainNameCandidate, opt: StrainNameCandidate["options"][number]) => ({
+    ...c,
+    options: offBody(opt) ? [opt] : [],
+  });
   // 株の名前は、全文で全部置けるならそのまま。1つでも置けなければ、全株そろえて短い名前にする
   // (1つだけ長い名前が場所を取って、隣の株の名前が消えないように。SPEC.md 4章)
-  const fullOnly = names.map((c) => ({ ...c, options: c.options.slice(0, 1) }));
+  const fullOnly = names.map((c) => only(c, c.options[0]!));
   // 中心が画面の外にある名前(隣の株の、はみ出した名前)は、そろえるかどうかの判定に入れない
   const onScreen = (c: StrainNameCandidate) => {
     const b = c.options[0]!.box;
@@ -293,7 +307,7 @@ function placeLabels(
     return x >= 0 && x <= viewport.width;
   };
   const fullOk = resolveLabels(fullOnly, obstacles, viewport).every((p, i) => p !== null || !onScreen(names[i]!));
-  const chosen = fullOk ? fullOnly : names.map((c) => ({ ...c, options: c.options.slice(-1) }));
+  const chosen = fullOk ? fullOnly : names.map((c) => only(c, c.options[c.options.length - 1]!));
   const all: (StrainNameCandidate | GeneLabelCandidate)[] = [...chosen, ...genes];
   const placed = resolveLabels<{ text: string; x: number; y: number } | GeneLabelPlacement>(all, obstacles, viewport);
   all.forEach((c, i) => {

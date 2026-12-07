@@ -27,7 +27,21 @@ export const LIST_LAYOUT = {
   bodyPadding: 24,
   /** 球菌(円)の体の縁から、中の環を収める長方形の角までの余白(円に内接させるので、角の丸みの分は要らない) */
   coccusPadding: 14,
+  /** 1行に並べる株の最大数(P5-1。これを超えたら折り返す) */
+  maxPerRow: 5,
+  /** 行どうしの縦の隙間(体の下に株の名前が入る分) */
+  rowGap: 240,
 } as const;
+
+/** n 株を何行に分け、各行に何株置くか。上の行から詰める(6 → 3+3、7 → 4+3、10 → 5+5、11 → 4+4+3) */
+export function listRows(n: number, maxPerRow: number = LIST_LAYOUT.maxPerRow): number[] {
+  if (n <= 0) return [];
+  const rows = Math.ceil(n / maxPerRow);
+  const perRow = Math.ceil(n / rows);
+  const out: number[] = [];
+  for (let left = n; left > 0; left -= perRow) out.push(Math.min(perRow, left));
+  return out;
+}
 
 export interface Box {
   x: number;
@@ -170,20 +184,27 @@ export function slotBox(b: BacteriumLayout): Box {
 }
 
 /**
- * 細菌一覧の配置。displayOrder の順に横に並べ、全体の中心を (0, 0) にする。体の高さは全株で同じ。
+ * 細菌一覧の配置。displayOrder の順に横に並べ、1行に maxPerRow を超えたら折り返す(listRows。P5-1)。
+ * 各行は中央にそろえ、全体の中心を (0, 0) にする。体の高さは全株で同じ。世界の座標は画面の大きさによらない。
  * どの株も同じ幅の枠(bodyWidth)に入れ、体はその真ん中に置く(形が変わっても、並びの位置と一覧の幅は変わらない)
  */
 export function layoutList(strains: Strain[]): BacteriumLayout[] {
-  const { bodyWidth: slot, bodyHeight, bodyGap } = LIST_LAYOUT;
+  const { bodyWidth: slot, bodyHeight, bodyGap, rowGap } = LIST_LAYOUT;
   const ordered = [...strains].sort((a, b) => a.displayOrder - b.displayOrder);
-  const totalWidth = ordered.length * slot + Math.max(0, ordered.length - 1) * bodyGap;
+  const rows = listRows(ordered.length);
+  const totalHeight = rows.length * bodyHeight + Math.max(0, rows.length - 1) * rowGap;
+  /** i 番目の株の行と、行の中の位置 */
+  const cells = rows.flatMap((count, row) => Array.from({ length: count }, (_, col) => ({ row, col, count })));
   const shapes = ordered.map(shapeOf);
   return ordered.map((s, i) => {
     const bodyWidth = bodyWidthOf(shapes[i]!);
-    const x = -totalWidth / 2 + i * (slot + bodyGap) + (slot - bodyWidth) / 2;
+    const { row, col, count } = cells[i]!;
+    const rowWidth = count * slot + Math.max(0, count - 1) * bodyGap;
+    const x = -rowWidth / 2 + col * (slot + bodyGap) + (slot - bodyWidth) / 2;
+    const top = -totalHeight / 2 + row * (bodyHeight + rowGap);
     const body = {
       x,
-      y: -bodyHeight / 2,
+      y: top,
       width: bodyWidth,
       height: bodyHeight,
       cornerRadius: bodyHeight / 2,
@@ -193,7 +214,8 @@ export function layoutList(strains: Strain[]): BacteriumLayout[] {
     const inner = layoutStrain(s);
     const scale = innerScale(shapes[i]!, inner.bounds.width, inner.bounds.height);
     const cx = x + bodyWidth / 2;
-    const rings = inner.rings.map((r) => ({ ...r, cx: cx + r.cx * scale, cy: r.cy * scale, r: r.r * scale }));
+    const cy = top + bodyHeight / 2;
+    const rings = inner.rings.map((r) => ({ ...r, cx: cx + r.cx * scale, cy: cy + r.cy * scale, r: r.r * scale }));
     return { strainId: s.id, available: true, body, rings, scale };
   });
 }

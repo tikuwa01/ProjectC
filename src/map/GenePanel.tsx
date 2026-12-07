@@ -136,11 +136,16 @@ function AnnotationSection({ state }: { state: AnnotationState }) {
           このタンパク質の UniProt の項目は、{state.sharedLoci.join("・")} と共通です(同じ配列のコピー)。
         </p>
       )}
-      {state.summaryJa && (
+      {state.summaryJa ? (
         <>
           <p className="gene-panel-summary">{state.summaryJa}</p>
           <p className="gene-panel-auto-note">自動で作った要約(未確認)</p>
         </>
+      ) : (
+        // 要約がない詳細(「名前と UniProt だけ」の株など。SPEC.md 7章)
+        <p className="gene-panel-note" data-testid="annotation-no-summary">
+          詳細はまだありません。
+        </p>
       )}
       {state.functionEn && (
         <details className="gene-panel-original">
@@ -176,7 +181,8 @@ export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus, loa
     ["追加日時", createdText(visitor?.createdAt)],
     ["出典", visitor?.sourceNote ?? null],
   ];
-  const uniprotId = detailed?.uniprotId ?? null;
+  // 周辺の遺伝子は、全遺伝子の詳細の UniProt の番号を使う(F-07。SPEC.md 4章)
+  const uniprotId = detailed?.uniprotId ?? (annotation && typeof annotation === "object" ? annotation.uniprotId : null);
   return (
     <aside className="gene-panel" data-testid="gene-panel" data-map-avoid aria-label={`遺伝子 ${gene.symbol} の詳細`}>
       <div className="gene-panel-head">

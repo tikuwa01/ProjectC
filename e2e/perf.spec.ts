@@ -144,6 +144,8 @@ const SCENES = [
     force: true,
   },
   { name: "株の視点(L1、遺伝子 1,000件、テスト専用ページ)", url: MANY },
+  // P5-1: 株を増やしたときの一覧(架空の10株、2行に折り返し)
+  { name: "細菌一覧(L0、架空の10株、テスト専用ページ)", url: "http://localhost:4175/many-strains.html" },
   { name: "株の視点(L1、MG1655、遺伝子強調モード)", url: `/?strain=${MG}`, emphasis: true },
   { name: "株の視点(L1、PCC 6803、遺伝子強調モード)", url: "/?strain=synechocystis-pcc6803", emphasis: true },
   { name: "遺伝子の視点(L2、遺伝子強調モード、周辺の遺伝子あり)", url: `/?strain=${MG}&gene=b0344`, emphasis: true },

@@ -6,6 +6,8 @@ import { type CDPSession, expect, type Page, test } from "@playwright/test";
 export const MG = "ecoli-k12-mg1655";
 export const MG_LENGTH = 4_641_652;
 export const HARNESS = "http://localhost:4175/plasmids.html";
+/** 架空の10株のテスト専用ページ(P5-1。DESIGN.md 4.7) */
+export const MANY_STRAINS = "http://localhost:4175/many-strains.html";
 
 /** タッチ操作の端末(スマートフォン)か。page は呼び出しをそろえるためだけに受け取る */
 export function isMobile(page?: Page): boolean {

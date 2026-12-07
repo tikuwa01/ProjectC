@@ -22,8 +22,30 @@ export const VIEW = {
   groupSplitPx: 16,
 } as const;
 
-export function viewForList(world: Box, viewport: Viewport): Camera {
-  return fitBounds(world, viewport, VIEW.listPadding);
+export function viewForList(world: Box, viewport: Viewport, avoid: readonly Box[] = []): Camera {
+  const cam = fitBounds(world, viewport, VIEW.listPadding);
+  // 画面の上の部品(左上のボタンなど)に、一覧(体と余白)がかかるときだけ、その部品の下に収める。
+  // かからない画面(パソコンなど)では今までどおり画面の真ん中に置く(P5-1、スマートフォン横で「探す」が体にかかった)
+  const pad = VIEW.listPadding;
+  const screen = {
+    x: cam.x + world.x * cam.k - pad,
+    y: cam.y + world.y * cam.k - pad,
+    width: world.width * cam.k + pad * 2,
+    height: world.height * cam.k + pad * 2,
+  };
+  const hits = avoid.filter(
+    (r) =>
+      r.y < viewport.height / 2 &&
+      r.x < screen.x + screen.width &&
+      screen.x < r.x + r.width &&
+      r.y < screen.y + screen.height &&
+      screen.y < r.y + r.height,
+  );
+  if (hits.length === 0) return cam;
+  const top = Math.max(...hits.map((r) => r.y + r.height));
+  const area = freeArea(viewport, { top });
+  const fit = fitBounds(world, area, pad);
+  return { k: fit.k, x: fit.x + area.left, y: fit.y + area.top };
 }
 
 /** 株の環すべて(プラスミドの枠を含む)を囲む箱 */

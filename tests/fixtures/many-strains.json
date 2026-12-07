@@ -1,0 +1,3324 @@
+{
+  "note": "架空。照合の対象外。テスト専用(docs/DESIGN.md 4.7、P5-1)。株を増やしたときの一覧の折り返し(6株目から2行目)・初期データ0件の株・プラスミドの多い株を確かめる。実在の株名・遺伝子名・UniProt ID は使っていない。画面に出さず、配信ファイルにも入れない。neighbors は周辺の遺伝子のファイルの中身で、画面のテストが通信を差し替えて返す。",
+  "strains": [
+    {
+      "id": "test-fictional-s01",
+      "scientificName": "Fictobacter",
+      "strainName": "TEST-0001",
+      "displayName": "Fictobacter longissimus TEST-0001 長い名前の株",
+      "displayOrder": 1,
+      "available": true,
+      "locusTagLabel": "テストの番号",
+      "appearance": {
+        "shape": "rod",
+        "shapeSource": "架空(テスト専用)",
+        "shapeCheck": "unchecked",
+        "fill": "#fbf1dc",
+        "stroke": "#a16207"
+      },
+      "replicons": [
+        {
+          "id": "test-fictional-s01:chr",
+          "kind": "chromosome",
+          "name": "染色体",
+          "length": 1010000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0100.1"
+        },
+        {
+          "id": "test-fictional-s01:plasmid",
+          "kind": "plasmid",
+          "name": "プラスミド",
+          "length": null,
+          "circular": true,
+          "present": false,
+          "refSeqAccession": null
+        }
+      ],
+      "shortName": "T-0001"
+    },
+    {
+      "id": "test-fictional-s02",
+      "scientificName": "Fictococcus",
+      "strainName": "TEST-0002",
+      "displayName": "Fictococcus B",
+      "displayOrder": 2,
+      "available": true,
+      "locusTagLabel": "テストの番号",
+      "appearance": {
+        "shape": "coccus",
+        "shapeSource": "架空(テスト専用)",
+        "shapeCheck": "unchecked",
+        "fill": "#d9f3ef",
+        "stroke": "#0f766e"
+      },
+      "replicons": [
+        {
+          "id": "test-fictional-s02:chr",
+          "kind": "chromosome",
+          "name": "染色体",
+          "length": 1020000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0200.1"
+        },
+        {
+          "id": "test-fictional-s02:p1",
+          "kind": "plasmid",
+          "name": "pT2a",
+          "length": 80000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0201.1"
+        }
+      ]
+    },
+    {
+      "id": "test-fictional-s03",
+      "scientificName": "Fictobacter",
+      "strainName": "TEST-0003",
+      "displayName": "Fictobacter quintus TEST-0003",
+      "displayOrder": 3,
+      "available": true,
+      "locusTagLabel": "テストの番号",
+      "appearance": {
+        "shape": "rod",
+        "shapeSource": "架空(テスト専用)",
+        "shapeCheck": "unchecked",
+        "fill": "#fbf1dc",
+        "stroke": "#a16207"
+      },
+      "replicons": [
+        {
+          "id": "test-fictional-s03:chr",
+          "kind": "chromosome",
+          "name": "染色体",
+          "length": 1030000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0300.1"
+        },
+        {
+          "id": "test-fictional-s03:p1",
+          "kind": "plasmid",
+          "name": "pT3a",
+          "length": 150000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0301.1"
+        },
+        {
+          "id": "test-fictional-s03:p2",
+          "kind": "plasmid",
+          "name": "pT3b",
+          "length": 90000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0302.1"
+        },
+        {
+          "id": "test-fictional-s03:p3",
+          "kind": "plasmid",
+          "name": "pT3c",
+          "length": 60000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0303.1"
+        },
+        {
+          "id": "test-fictional-s03:p4",
+          "kind": "plasmid",
+          "name": "pT3d",
+          "length": 30000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0304.1"
+        },
+        {
+          "id": "test-fictional-s03:p5",
+          "kind": "plasmid",
+          "name": "pT3e",
+          "length": 12000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0305.1"
+        }
+      ],
+      "shortName": "T-0003"
+    },
+    {
+      "id": "test-fictional-s04",
+      "scientificName": "Fictococcus",
+      "strainName": "TEST-0004",
+      "displayName": "Fictococcus nullus TEST-0004",
+      "displayOrder": 4,
+      "available": true,
+      "locusTagLabel": "テストの番号",
+      "appearance": {
+        "shape": "coccus",
+        "shapeSource": "架空(テスト専用)",
+        "shapeCheck": "unchecked",
+        "fill": "#d9f3ef",
+        "stroke": "#0f766e"
+      },
+      "replicons": [
+        {
+          "id": "test-fictional-s04:chr",
+          "kind": "chromosome",
+          "name": "染色体",
+          "length": 1040000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0400.1"
+        },
+        {
+          "id": "test-fictional-s04:plasmid",
+          "kind": "plasmid",
+          "name": "プラスミド",
+          "length": null,
+          "circular": true,
+          "present": false,
+          "refSeqAccession": null
+        }
+      ],
+      "shortName": "T-0004"
+    },
+    {
+      "id": "test-fictional-s05",
+      "scientificName": "Fictobacter",
+      "strainName": "TEST-0005",
+      "displayName": "Fictobacter E",
+      "displayOrder": 5,
+      "available": true,
+      "locusTagLabel": "テストの番号",
+      "appearance": {
+        "shape": "rod",
+        "shapeSource": "架空(テスト専用)",
+        "shapeCheck": "unchecked",
+        "fill": "#fbf1dc",
+        "stroke": "#a16207"
+      },
+      "replicons": [
+        {
+          "id": "test-fictional-s05:chr",
+          "kind": "chromosome",
+          "name": "染色体",
+          "length": 1050000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0500.1"
+        },
+        {
+          "id": "test-fictional-s05:p1",
+          "kind": "plasmid",
+          "name": "pT5a",
+          "length": 120000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0501.1"
+        },
+        {
+          "id": "test-fictional-s05:p2",
+          "kind": "plasmid",
+          "name": "pT5b",
+          "length": 40000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0502.1"
+        }
+      ]
+    },
+    {
+      "id": "test-fictional-s06",
+      "scientificName": "Fictococcus",
+      "strainName": "TEST-0006",
+      "displayName": "Fictococcus sextus TEST-0006",
+      "displayOrder": 6,
+      "available": true,
+      "locusTagLabel": "テストの番号",
+      "appearance": {
+        "shape": "coccus",
+        "shapeSource": "架空(テスト専用)",
+        "shapeCheck": "unchecked",
+        "fill": "#d9f3ef",
+        "stroke": "#0f766e"
+      },
+      "replicons": [
+        {
+          "id": "test-fictional-s06:chr",
+          "kind": "chromosome",
+          "name": "染色体",
+          "length": 1060000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0600.1"
+        },
+        {
+          "id": "test-fictional-s06:p1",
+          "kind": "plasmid",
+          "name": "pT6a",
+          "length": 70000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0601.1"
+        }
+      ],
+      "shortName": "T-0006"
+    },
+    {
+      "id": "test-fictional-s07",
+      "scientificName": "Fictobacter",
+      "strainName": "TEST-0007",
+      "displayName": "Fictobacter septimus TEST-0007",
+      "displayOrder": 7,
+      "available": true,
+      "locusTagLabel": "テストの番号",
+      "appearance": {
+        "shape": "rod",
+        "shapeSource": "架空(テスト専用)",
+        "shapeCheck": "unchecked",
+        "fill": "#fbf1dc",
+        "stroke": "#a16207"
+      },
+      "replicons": [
+        {
+          "id": "test-fictional-s07:chr",
+          "kind": "chromosome",
+          "name": "染色体",
+          "length": 1070000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0700.1"
+        },
+        {
+          "id": "test-fictional-s07:plasmid",
+          "kind": "plasmid",
+          "name": "プラスミド",
+          "length": null,
+          "circular": true,
+          "present": false,
+          "refSeqAccession": null
+        }
+      ],
+      "shortName": "T-0007"
+    },
+    {
+      "id": "test-fictional-s08",
+      "scientificName": "Fictococcus",
+      "strainName": "TEST-0008",
+      "displayName": "Fictococcus octavus TEST-0008",
+      "displayOrder": 8,
+      "available": true,
+      "locusTagLabel": "テストの番号",
+      "appearance": {
+        "shape": "coccus",
+        "shapeSource": "架空(テスト専用)",
+        "shapeCheck": "unchecked",
+        "fill": "#d9f3ef",
+        "stroke": "#0f766e"
+      },
+      "replicons": [
+        {
+          "id": "test-fictional-s08:chr",
+          "kind": "chromosome",
+          "name": "染色体",
+          "length": 1080000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0800.1"
+        },
+        {
+          "id": "test-fictional-s08:p1",
+          "kind": "plasmid",
+          "name": "pT8a",
+          "length": 110000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0801.1"
+        },
+        {
+          "id": "test-fictional-s08:p2",
+          "kind": "plasmid",
+          "name": "pT8b",
+          "length": 70000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0802.1"
+        },
+        {
+          "id": "test-fictional-s08:p3",
+          "kind": "plasmid",
+          "name": "pT8c",
+          "length": 50000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0803.1"
+        },
+        {
+          "id": "test-fictional-s08:p4",
+          "kind": "plasmid",
+          "name": "pT8d",
+          "length": 20000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0804.1"
+        },
+        {
+          "id": "test-fictional-s08:p5",
+          "kind": "plasmid",
+          "name": "pT8e",
+          "length": 8000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0805.1"
+        }
+      ],
+      "shortName": "T-0008"
+    },
+    {
+      "id": "test-fictional-s09",
+      "scientificName": "Fictobacter",
+      "strainName": "TEST-0009",
+      "displayName": "Fictobacter nonus TEST-0009",
+      "displayOrder": 9,
+      "available": true,
+      "locusTagLabel": "テストの番号",
+      "appearance": {
+        "shape": "rod",
+        "shapeSource": "架空(テスト専用)",
+        "shapeCheck": "unchecked",
+        "fill": "#fbf1dc",
+        "stroke": "#a16207"
+      },
+      "replicons": [
+        {
+          "id": "test-fictional-s09:chr",
+          "kind": "chromosome",
+          "name": "染色体",
+          "length": 1090000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0900.1"
+        },
+        {
+          "id": "test-fictional-s09:p1",
+          "kind": "plasmid",
+          "name": "pT9a",
+          "length": 100000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0901.1"
+        },
+        {
+          "id": "test-fictional-s09:p2",
+          "kind": "plasmid",
+          "name": "pT9b",
+          "length": 45000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_0902.1"
+        }
+      ],
+      "shortName": "T-0009"
+    },
+    {
+      "id": "test-fictional-s10",
+      "scientificName": null,
+      "strainName": null,
+      "displayName": "準備中",
+      "displayOrder": 10,
+      "available": false,
+      "replicons": []
+    }
+  ],
+  "genes": [
+    {
+      "symbol": "fx1A",
+      "repliconId": "test-fictional-s01:chr",
+      "locusTag": "TS01_I01",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 50000,
+        "end": 51200,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "fx1B",
+      "repliconId": "test-fictional-s01:chr",
+      "locusTag": "TS01_I02",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 230000,
+        "end": 231200,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "fx1C",
+      "repliconId": "test-fictional-s01:chr",
+      "locusTag": "TS01_I03",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 410000,
+        "end": 411200,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "fx1D",
+      "repliconId": "test-fictional-s01:chr",
+      "locusTag": "TS01_I04",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 590000,
+        "end": 591200,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "fx2A",
+      "repliconId": "test-fictional-s02:chr",
+      "locusTag": "TS02_I01",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 50000,
+        "end": 51200,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "fx2B",
+      "repliconId": "test-fictional-s02:chr",
+      "locusTag": "TS02_I02",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 230000,
+        "end": 231200,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "fx2C",
+      "repliconId": "test-fictional-s02:chr",
+      "locusTag": "TS02_I03",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 410000,
+        "end": 411200,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "fx3A",
+      "repliconId": "test-fictional-s03:chr",
+      "locusTag": "TS03_I01",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 50000,
+        "end": 51200,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "fx3B",
+      "repliconId": "test-fictional-s03:chr",
+      "locusTag": "TS03_I02",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 230000,
+        "end": 231200,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "fx3C",
+      "repliconId": "test-fictional-s03:chr",
+      "locusTag": "TS03_I03",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 410000,
+        "end": 411200,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "fx3D",
+      "repliconId": "test-fictional-s03:chr",
+      "locusTag": "TS03_I04",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 590000,
+        "end": 591200,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "fx3E",
+      "repliconId": "test-fictional-s03:chr",
+      "locusTag": "TS03_I05",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 770000,
+        "end": 771200,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "fx5A",
+      "repliconId": "test-fictional-s05:chr",
+      "locusTag": "TS05_I01",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 50000,
+        "end": 51200,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "fx5B",
+      "repliconId": "test-fictional-s05:chr",
+      "locusTag": "TS05_I02",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 230000,
+        "end": 231200,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "fx5C",
+      "repliconId": "test-fictional-s05:chr",
+      "locusTag": "TS05_I03",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 410000,
+        "end": 411200,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "fx7A",
+      "repliconId": "test-fictional-s07:chr",
+      "locusTag": "TS07_I01",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 50000,
+        "end": 51200,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "fx7B",
+      "repliconId": "test-fictional-s07:chr",
+      "locusTag": "TS07_I02",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 230000,
+        "end": 231200,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "fx7C",
+      "repliconId": "test-fictional-s07:chr",
+      "locusTag": "TS07_I03",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 410000,
+        "end": 411200,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "fx8A",
+      "repliconId": "test-fictional-s08:chr",
+      "locusTag": "TS08_I01",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 50000,
+        "end": 51200,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "fx8B",
+      "repliconId": "test-fictional-s08:chr",
+      "locusTag": "TS08_I02",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 230000,
+        "end": 231200,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    }
+  ],
+  "neighbors": {
+    "TEST_0100.1": {
+      "meta": {
+        "accession": "TEST_0100.1",
+        "length": 1010000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0100_001",
+          "nb1chra",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0100_002",
+          "nb1chrb",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0100_003",
+          "nb1chrc",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0100_004",
+          "nb1chrd",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0100_005",
+          "nb1chre",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0100_006",
+          "nb1chrf",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0100_007",
+          "nb1chrg",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0100_008",
+          "nb1chrh",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0100_009",
+          "nb1chri",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0100_010",
+          "nb1chrj",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0100_011",
+          "nb1chrk",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0100_012",
+          "nb1chrl",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0200.1": {
+      "meta": {
+        "accession": "TEST_0200.1",
+        "length": 1020000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0200_001",
+          "nb2chra",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0200_002",
+          "nb2chrb",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0200_003",
+          "nb2chrc",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0200_004",
+          "nb2chrd",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0200_005",
+          "nb2chre",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0200_006",
+          "nb2chrf",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0200_007",
+          "nb2chrg",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0200_008",
+          "nb2chrh",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0200_009",
+          "nb2chri",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0200_010",
+          "nb2chrj",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0200_011",
+          "nb2chrk",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0200_012",
+          "nb2chrl",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0201.1": {
+      "meta": {
+        "accession": "TEST_0201.1",
+        "length": 80000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0201_001",
+          "nb2p1a",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0201_002",
+          "nb2p1b",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0201_003",
+          "nb2p1c",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0201_004",
+          "nb2p1d",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0201_005",
+          "nb2p1e",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0201_006",
+          "nb2p1f",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0201_007",
+          "nb2p1g",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0201_008",
+          "nb2p1h",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0201_009",
+          "nb2p1i",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0201_010",
+          "nb2p1j",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0201_011",
+          "nb2p1k",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0201_012",
+          "nb2p1l",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0300.1": {
+      "meta": {
+        "accession": "TEST_0300.1",
+        "length": 1030000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0300_001",
+          "nb3chra",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0300_002",
+          "nb3chrb",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0300_003",
+          "nb3chrc",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0300_004",
+          "nb3chrd",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0300_005",
+          "nb3chre",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0300_006",
+          "nb3chrf",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0300_007",
+          "nb3chrg",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0300_008",
+          "nb3chrh",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0300_009",
+          "nb3chri",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0300_010",
+          "nb3chrj",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0300_011",
+          "nb3chrk",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0300_012",
+          "nb3chrl",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0301.1": {
+      "meta": {
+        "accession": "TEST_0301.1",
+        "length": 150000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0301_001",
+          "nb3p1a",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0301_002",
+          "nb3p1b",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0301_003",
+          "nb3p1c",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0301_004",
+          "nb3p1d",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0301_005",
+          "nb3p1e",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0301_006",
+          "nb3p1f",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0301_007",
+          "nb3p1g",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0301_008",
+          "nb3p1h",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0301_009",
+          "nb3p1i",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0301_010",
+          "nb3p1j",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0301_011",
+          "nb3p1k",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0301_012",
+          "nb3p1l",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0302.1": {
+      "meta": {
+        "accession": "TEST_0302.1",
+        "length": 90000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0302_001",
+          "nb3p2a",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0302_002",
+          "nb3p2b",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0302_003",
+          "nb3p2c",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0302_004",
+          "nb3p2d",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0302_005",
+          "nb3p2e",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0302_006",
+          "nb3p2f",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0302_007",
+          "nb3p2g",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0302_008",
+          "nb3p2h",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0302_009",
+          "nb3p2i",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0302_010",
+          "nb3p2j",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0302_011",
+          "nb3p2k",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0302_012",
+          "nb3p2l",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0303.1": {
+      "meta": {
+        "accession": "TEST_0303.1",
+        "length": 60000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0303_001",
+          "nb3p3a",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0303_002",
+          "nb3p3b",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0303_003",
+          "nb3p3c",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0303_004",
+          "nb3p3d",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0303_005",
+          "nb3p3e",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0303_006",
+          "nb3p3f",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0303_007",
+          "nb3p3g",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0303_008",
+          "nb3p3h",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0303_009",
+          "nb3p3i",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0303_010",
+          "nb3p3j",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0303_011",
+          "nb3p3k",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0303_012",
+          "nb3p3l",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0304.1": {
+      "meta": {
+        "accession": "TEST_0304.1",
+        "length": 30000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0304_001",
+          "nb3p4a",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0304_002",
+          "nb3p4b",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0304_003",
+          "nb3p4c",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0304_004",
+          "nb3p4d",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0304_005",
+          "nb3p4e",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0304_006",
+          "nb3p4f",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0304_007",
+          "nb3p4g",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0304_008",
+          "nb3p4h",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0304_009",
+          "nb3p4i",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0304_010",
+          "nb3p4j",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0304_011",
+          "nb3p4k",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0304_012",
+          "nb3p4l",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0305.1": {
+      "meta": {
+        "accession": "TEST_0305.1",
+        "length": 12000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0305_001",
+          "nb3p5a",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0305_002",
+          "nb3p5b",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0305_003",
+          "nb3p5c",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0305_004",
+          "nb3p5d",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0305_005",
+          "nb3p5e",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0305_006",
+          "nb3p5f",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0305_007",
+          "nb3p5g",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0305_008",
+          "nb3p5h",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0305_009",
+          "nb3p5i",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0305_010",
+          "nb3p5j",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0305_011",
+          "nb3p5k",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0305_012",
+          "nb3p5l",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0400.1": {
+      "meta": {
+        "accession": "TEST_0400.1",
+        "length": 1040000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0400_001",
+          "nb4chra",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0400_002",
+          "nb4chrb",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0400_003",
+          "nb4chrc",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0400_004",
+          "nb4chrd",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0400_005",
+          "nb4chre",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0400_006",
+          "nb4chrf",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0400_007",
+          "nb4chrg",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0400_008",
+          "nb4chrh",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0400_009",
+          "nb4chri",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0400_010",
+          "nb4chrj",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0400_011",
+          "nb4chrk",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0400_012",
+          "nb4chrl",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0500.1": {
+      "meta": {
+        "accession": "TEST_0500.1",
+        "length": 1050000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0500_001",
+          "nb5chra",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0500_002",
+          "nb5chrb",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0500_003",
+          "nb5chrc",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0500_004",
+          "nb5chrd",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0500_005",
+          "nb5chre",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0500_006",
+          "nb5chrf",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0500_007",
+          "nb5chrg",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0500_008",
+          "nb5chrh",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0500_009",
+          "nb5chri",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0500_010",
+          "nb5chrj",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0500_011",
+          "nb5chrk",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0500_012",
+          "nb5chrl",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0501.1": {
+      "meta": {
+        "accession": "TEST_0501.1",
+        "length": 120000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0501_001",
+          "nb5p1a",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0501_002",
+          "nb5p1b",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0501_003",
+          "nb5p1c",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0501_004",
+          "nb5p1d",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0501_005",
+          "nb5p1e",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0501_006",
+          "nb5p1f",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0501_007",
+          "nb5p1g",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0501_008",
+          "nb5p1h",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0501_009",
+          "nb5p1i",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0501_010",
+          "nb5p1j",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0501_011",
+          "nb5p1k",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0501_012",
+          "nb5p1l",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0502.1": {
+      "meta": {
+        "accession": "TEST_0502.1",
+        "length": 40000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0502_001",
+          "nb5p2a",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0502_002",
+          "nb5p2b",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0502_003",
+          "nb5p2c",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0502_004",
+          "nb5p2d",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0502_005",
+          "nb5p2e",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0502_006",
+          "nb5p2f",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0502_007",
+          "nb5p2g",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0502_008",
+          "nb5p2h",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0502_009",
+          "nb5p2i",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0502_010",
+          "nb5p2j",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0502_011",
+          "nb5p2k",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0502_012",
+          "nb5p2l",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0600.1": {
+      "meta": {
+        "accession": "TEST_0600.1",
+        "length": 1060000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0600_001",
+          "nb6chra",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0600_002",
+          "nb6chrb",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0600_003",
+          "nb6chrc",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0600_004",
+          "nb6chrd",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0600_005",
+          "nb6chre",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0600_006",
+          "nb6chrf",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0600_007",
+          "nb6chrg",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0600_008",
+          "nb6chrh",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0600_009",
+          "nb6chri",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0600_010",
+          "nb6chrj",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0600_011",
+          "nb6chrk",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0600_012",
+          "nb6chrl",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0601.1": {
+      "meta": {
+        "accession": "TEST_0601.1",
+        "length": 70000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0601_001",
+          "nb6p1a",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0601_002",
+          "nb6p1b",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0601_003",
+          "nb6p1c",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0601_004",
+          "nb6p1d",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0601_005",
+          "nb6p1e",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0601_006",
+          "nb6p1f",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0601_007",
+          "nb6p1g",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0601_008",
+          "nb6p1h",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0601_009",
+          "nb6p1i",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0601_010",
+          "nb6p1j",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0601_011",
+          "nb6p1k",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0601_012",
+          "nb6p1l",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0700.1": {
+      "meta": {
+        "accession": "TEST_0700.1",
+        "length": 1070000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0700_001",
+          "nb7chra",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0700_002",
+          "nb7chrb",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0700_003",
+          "nb7chrc",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0700_004",
+          "nb7chrd",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0700_005",
+          "nb7chre",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0700_006",
+          "nb7chrf",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0700_007",
+          "nb7chrg",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0700_008",
+          "nb7chrh",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0700_009",
+          "nb7chri",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0700_010",
+          "nb7chrj",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0700_011",
+          "nb7chrk",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0700_012",
+          "nb7chrl",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0800.1": {
+      "meta": {
+        "accession": "TEST_0800.1",
+        "length": 1080000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0800_001",
+          "nb8chra",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0800_002",
+          "nb8chrb",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0800_003",
+          "nb8chrc",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0800_004",
+          "nb8chrd",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0800_005",
+          "nb8chre",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0800_006",
+          "nb8chrf",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0800_007",
+          "nb8chrg",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0800_008",
+          "nb8chrh",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0800_009",
+          "nb8chri",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0800_010",
+          "nb8chrj",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0800_011",
+          "nb8chrk",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0800_012",
+          "nb8chrl",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0801.1": {
+      "meta": {
+        "accession": "TEST_0801.1",
+        "length": 110000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0801_001",
+          "nb8p1a",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0801_002",
+          "nb8p1b",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0801_003",
+          "nb8p1c",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0801_004",
+          "nb8p1d",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0801_005",
+          "nb8p1e",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0801_006",
+          "nb8p1f",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0801_007",
+          "nb8p1g",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0801_008",
+          "nb8p1h",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0801_009",
+          "nb8p1i",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0801_010",
+          "nb8p1j",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0801_011",
+          "nb8p1k",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0801_012",
+          "nb8p1l",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0802.1": {
+      "meta": {
+        "accession": "TEST_0802.1",
+        "length": 70000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0802_001",
+          "nb8p2a",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0802_002",
+          "nb8p2b",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0802_003",
+          "nb8p2c",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0802_004",
+          "nb8p2d",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0802_005",
+          "nb8p2e",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0802_006",
+          "nb8p2f",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0802_007",
+          "nb8p2g",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0802_008",
+          "nb8p2h",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0802_009",
+          "nb8p2i",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0802_010",
+          "nb8p2j",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0802_011",
+          "nb8p2k",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0802_012",
+          "nb8p2l",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0803.1": {
+      "meta": {
+        "accession": "TEST_0803.1",
+        "length": 50000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0803_001",
+          "nb8p3a",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0803_002",
+          "nb8p3b",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0803_003",
+          "nb8p3c",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0803_004",
+          "nb8p3d",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0803_005",
+          "nb8p3e",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0803_006",
+          "nb8p3f",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0803_007",
+          "nb8p3g",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0803_008",
+          "nb8p3h",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0803_009",
+          "nb8p3i",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0803_010",
+          "nb8p3j",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0803_011",
+          "nb8p3k",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0803_012",
+          "nb8p3l",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0804.1": {
+      "meta": {
+        "accession": "TEST_0804.1",
+        "length": 20000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0804_001",
+          "nb8p4a",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0804_002",
+          "nb8p4b",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0804_003",
+          "nb8p4c",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0804_004",
+          "nb8p4d",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0804_005",
+          "nb8p4e",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0804_006",
+          "nb8p4f",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0804_007",
+          "nb8p4g",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0804_008",
+          "nb8p4h",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0804_009",
+          "nb8p4i",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0804_010",
+          "nb8p4j",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0804_011",
+          "nb8p4k",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0804_012",
+          "nb8p4l",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0805.1": {
+      "meta": {
+        "accession": "TEST_0805.1",
+        "length": 8000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0805_001",
+          "nb8p5a",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0805_002",
+          "nb8p5b",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0805_003",
+          "nb8p5c",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0805_004",
+          "nb8p5d",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0805_005",
+          "nb8p5e",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0805_006",
+          "nb8p5f",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0805_007",
+          "nb8p5g",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0805_008",
+          "nb8p5h",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0805_009",
+          "nb8p5i",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0805_010",
+          "nb8p5j",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0805_011",
+          "nb8p5k",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0805_012",
+          "nb8p5l",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0900.1": {
+      "meta": {
+        "accession": "TEST_0900.1",
+        "length": 1090000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0900_001",
+          "nb9chra",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0900_002",
+          "nb9chrb",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0900_003",
+          "nb9chrc",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0900_004",
+          "nb9chrd",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0900_005",
+          "nb9chre",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0900_006",
+          "nb9chrf",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0900_007",
+          "nb9chrg",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0900_008",
+          "nb9chrh",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0900_009",
+          "nb9chri",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0900_010",
+          "nb9chrj",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0900_011",
+          "nb9chrk",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0900_012",
+          "nb9chrl",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0901.1": {
+      "meta": {
+        "accession": "TEST_0901.1",
+        "length": 100000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0901_001",
+          "nb9p1a",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0901_002",
+          "nb9p1b",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0901_003",
+          "nb9p1c",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0901_004",
+          "nb9p1d",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0901_005",
+          "nb9p1e",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0901_006",
+          "nb9p1f",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0901_007",
+          "nb9p1g",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0901_008",
+          "nb9p1h",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0901_009",
+          "nb9p1i",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0901_010",
+          "nb9p1j",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0901_011",
+          "nb9p1k",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0901_012",
+          "nb9p1l",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    },
+    "TEST_0902.1": {
+      "meta": {
+        "accession": "TEST_0902.1",
+        "length": 45000,
+        "source": "架空(テスト専用)",
+        "fields": [
+          "locusTag",
+          "symbol",
+          "start",
+          "end",
+          "strand"
+        ],
+        "note": "架空。照合の対象外"
+      },
+      "genes": [
+        [
+          "TEST_0902_001",
+          "nb9p2a",
+          1000,
+          1700,
+          "-"
+        ],
+        [
+          "TEST_0902_002",
+          "nb9p2b",
+          1900,
+          2600,
+          "+"
+        ],
+        [
+          "TEST_0902_003",
+          "nb9p2c",
+          2800,
+          3500,
+          "+"
+        ],
+        [
+          "TEST_0902_004",
+          "nb9p2d",
+          3700,
+          4400,
+          "-"
+        ],
+        [
+          "TEST_0902_005",
+          "nb9p2e",
+          4600,
+          5300,
+          "+"
+        ],
+        [
+          "TEST_0902_006",
+          "nb9p2f",
+          5500,
+          6200,
+          "+"
+        ],
+        [
+          "TEST_0902_007",
+          "nb9p2g",
+          6400,
+          7100,
+          "-"
+        ],
+        [
+          "TEST_0902_008",
+          "nb9p2h",
+          7300,
+          8000,
+          "+"
+        ],
+        [
+          "TEST_0902_009",
+          "nb9p2i",
+          8200,
+          8900,
+          "+"
+        ],
+        [
+          "TEST_0902_010",
+          "nb9p2j",
+          9100,
+          9800,
+          "-"
+        ],
+        [
+          "TEST_0902_011",
+          "nb9p2k",
+          10000,
+          10700,
+          "+"
+        ],
+        [
+          "TEST_0902_012",
+          "nb9p2l",
+          10900,
+          11600,
+          "+"
+        ]
+      ]
+    }
+  }
+}

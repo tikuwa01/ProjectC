@@ -12,6 +12,7 @@ import {
   viewForGene,
   viewForGroup,
   viewForHits,
+  viewForList,
   viewForStrain,
   VIEW,
 } from "./viewFor";
@@ -237,5 +238,24 @@ describe("見える範囲(タグの一覧を避ける。F-05 の修正)", () => 
 
   it("覆う分がなければ、今までと同じ", () => {
     expect(viewForStrain(mg, DESKTOP, {})).toEqual(viewForStrain(mg, DESKTOP));
+  });
+});
+
+describe("viewForList: 左上の部品を避ける(P5-1、スマートフォン横)", () => {
+  const world = { x: -500, y: -150, width: 1000, height: 300 };
+  it("部品にかからなければ、画面の真ん中に置く(今までどおり)", () => {
+    const vp = { width: 1280, height: 800 };
+    const plain = viewForList(world, vp);
+    expect(viewForList(world, vp, [{ x: 16, y: 16, width: 180, height: 90 }])).toEqual(plain);
+  });
+  it("かかるときは、部品の下に収める", () => {
+    const vp = { width: 800, height: 360 };
+    const avoid = [{ x: 8, y: 8, width: 150, height: 90 }];
+    const cam = viewForList(world, vp, avoid);
+    const top = worldToScreen(cam, { x: world.x, y: world.y }).y;
+    const bottom = worldToScreen(cam, { x: world.x, y: world.y + world.height }).y;
+    expect(top).toBeGreaterThanOrEqual(98 + 32 - 1e-6);
+    expect(bottom).toBeLessThanOrEqual(360 - 32 + 1e-6);
+    expect(cam.k).toBeLessThan(viewForList(world, vp).k);
   });
 });

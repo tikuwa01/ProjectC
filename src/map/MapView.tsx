@@ -278,6 +278,22 @@ export function MapView({ bacteria, strains, genes }: Props) {
       });
       return out;
     };
+    /**
+     * 一覧の視点: 左上の部品(0段目・「探す」)に一覧がかかる画面(スマートフォン横など)では、その下に収める。
+     * どの視点でも同じ位置にある部品だけを見る(一覧の倍率が、今の視点で変わらないように)
+     */
+    const listView = () => {
+      const c = canvas.getBoundingClientRect();
+      const avoid: { x: number; y: number; width: number; height: number }[] = [];
+      document
+        .querySelectorAll<HTMLElement>('[data-testid="emphasis-toggle"], [data-testid="search-button"]')
+        .forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0)
+            avoid.push({ x: r.left - c.left, y: r.top - c.top, width: r.width, height: r.height });
+        });
+      return viewForList(world, size, avoid);
+    };
     const draw = () => {
       frame = 0;
       const ctx = canvas.getContext("2d");
@@ -290,7 +306,20 @@ export function MapView({ bacteria, strains, genes }: Props) {
       const t0 = performance.now();
       info = drawScene(
         ctx,
-        { bacteria, strains, genes, hover, focusGeneId, filter, display, search, searchActive, avoid: avoidRects() },
+        {
+          bacteria,
+          strains,
+          genes,
+          hover,
+          focusGeneId,
+          filter,
+          display,
+          search,
+          searchActive,
+          avoid: avoidRects(),
+          // 一覧では株の中身を出さない(2株以上のとき。1株だけの一覧は、株の視点とほぼ同じ倍率になるため)
+          listK: bacteria.length >= 2 ? fitK : undefined,
+        },
         camera,
         size,
       );
@@ -611,7 +640,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
       canvas.height = Math.round(height * dpr);
       const prevCenter = size.width ? screenToWorld(camera, { x: size.width / 2, y: size.height / 2 }) : null;
       size = { width, height };
-      fitK = viewForList(world, size).k;
+      fitK = listView().k;
       behavior
         .scaleExtent([fitK * ZOOM_RANGE.min, fitK * ZOOM_RANGE.max])
         // 一覧の外に大きく迷い出ないように。余白は一覧の幅の2倍を上下左右に同じだけ足す
@@ -622,7 +651,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
         ]);
       if (!fitted || !prevCenter) {
         fitted = true;
-        setCamera(viewForList(world, size));
+        setCamera(listView());
         // URL から開いたとき: 一覧から目的の視点へ短いアニメーションで寄る(SPEC.md 4章)
         if (focus.kind !== "list") animateTo(viewFor(focus));
         if (initial.geneNotFound) resolveMissingGene();
@@ -651,7 +680,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
         }
         if (b) return viewForStrain(b, size);
       }
-      return viewForList(world, size);
+      return listView();
     };
     // 倍率をズームの範囲に収める(画面の中心に来る場所は変えない)
     const clampCamera = (c: Camera): Camera => {

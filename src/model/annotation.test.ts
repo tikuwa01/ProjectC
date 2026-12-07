@@ -29,6 +29,7 @@ describe("toAnnotation(全遺伝子の詳細の1遺伝子分)", () => {
     ]);
     expect(a).toEqual({
       proteinName: "Beta-galactosidase",
+      uniprotId: null,
       summaryJa: "乳糖を分解する。",
       functionEn: "Hydrolyzes lactose.",
       roleTags: ["糖代謝"],
@@ -71,7 +72,10 @@ describe("toAnnotation(全遺伝子の詳細の1遺伝子分)", () => {
       f("uniprot_reviewed", false),
       f("uniprot_shared_loci", ["slr6029"]),
     ]);
-    expect(a).toBeNull(); // 名前・要約・タグ・産物名がなければ出すものがない
+    // UniProt の番号があれば、名前がなくてもリンクを出すので null にしない(P5-1)
+    expect(a?.uniprotId).toBe("Q6YRR6");
+    expect(a?.reviewed).toBe(false);
+    expect(a?.proteinName).toBeNull();
     const b = toAnnotation([
       f("protein_name_en", "X"),
       f("uniprot_reviewed", true),
@@ -79,5 +83,19 @@ describe("toAnnotation(全遺伝子の詳細の1遺伝子分)", () => {
     ]);
     expect(b?.reviewed).toBe(true);
     expect(b?.sharedLoci).toEqual(["slr6029"]);
+  });
+
+  it("名前と UniProt だけの詳細(P5): 名前と番号があり、要約はない。flagged の番号は出さない", () => {
+    const a = toAnnotation([
+      f("uniprot_id", "P05648"),
+      f("uniprot_reviewed", true),
+      f("protein_name_en", "Chromosomal replication initiator protein DnaA"),
+    ]);
+    expect(a).toMatchObject({ uniprotId: "P05648", proteinName: "Chromosomal replication initiator protein DnaA" });
+    expect(a?.summaryJa).toBeNull();
+    expect(a?.roleTags).toEqual([]);
+    const flagged = toAnnotation([f("uniprot_id", "P05648", { check: "flagged" }), f("protein_name_en", "X")]);
+    expect(flagged?.uniprotId).toBeNull();
+    expect(toAnnotation([f("uniprot_id", "P05648", { check: "flagged" })])).toBeNull();
   });
 });
