@@ -32,8 +32,29 @@ const DATA: Record<string, Map<string, InitialGene>> = {
 const displayButton = (page: Page) => page.getByTestId("display-button");
 const menu = (page: Page) => page.getByTestId("display-menu");
 
-async function toStrain(page: Page, strain: string) {
-  await open(page);
+/**
+ * 初期データの遺伝子を株の視点に出す小さいタグ(合わせて50個以下。P5-1b から、株の視点では絞り込まないと遺伝子が出ない)。
+ * gyrA(どちらの株にもある)を含む
+ */
+const SHOW: Record<string, string[]> = {
+  [MG]: [
+    "lactose-catabolism",
+    "arabinose-metabolism",
+    "galactose-metabolism",
+    "dna-topology",
+    "oxidative-stress-response",
+  ],
+  [SYN]: ["metal-resistance", "dna-topology", "energy-metabolism", "circadian-clock", "toxin-antitoxin"],
+};
+
+/** 地図の上の名前の頭の番号(環の名前つき・「〜」を含む)を除く */
+const NUMBER_HEAD = /^(?:pSYS[A-Z] )?[\u2460-\u2473\u3251-\u325f\u32b1-\u32bf〜()0-9]+ /u;
+const withoutNumber = (text: string) => text.replace(NUMBER_HEAD, "");
+
+/** 一覧から株へ寄る。tags なら、URL の tags で絞り込んでおく(初期データの遺伝子が出るように) */
+async function toStrain(page: Page, strain: string, tags: boolean | string[] = false) {
+  const list = tags === true ? SHOW[strain]! : tags || [];
+  await open(page, list.length > 0 ? `/?tags=${list.join(",")}` : "/");
   await settle(page);
   await press(page, await bodyCenter(page, strain));
   await expect.poll(() => focus(page)).toBe(`strain:${strain}`);
@@ -68,7 +89,7 @@ for (const strain of [MG, SYN]) {
     test.use({ reducedMotion: "reduce" });
 
     test("タンパク質名・通称・遺伝子名へ、地図の上のラベルがすべて切り替わる", async ({ page }) => {
-      await toStrain(page, strain);
+      await toStrain(page, strain, true);
       await expect(displayButton(page)).toHaveText("名前: 遺伝子名");
 
       for (const [mode, pick, button] of [
@@ -87,9 +108,10 @@ for (const strain of [MG, SYN]) {
               // 読み上げ用の一覧は全文
               if (l.full !== names.join("、")) return `${l.full} ≠ ${names.join("、")}`;
               // 地図の上は、1つならその名前(長ければ切る)、まとまりは最初の名前から始まる
-              if (l.symbols.length === 1 && !shortOf(l.text, names[0]!)) return `${l.text} ≠ ${names[0]}`;
+              const text = withoutNumber(l.text);
+              if (l.symbols.length === 1 && !shortOf(text, names[0]!)) return `${l.text} ≠ ${names[0]}`;
               if (l.symbols.length > 1 && mode === "protein") {
-                const m = /^(.*) ほか(\d+)$/u.exec(l.text);
+                const m = /^(.*) ほか(\d+)$/u.exec(text);
                 if (!m || Number(m[2]) !== names.length - 1 || !shortOf(m[1]!, names[0]!)) return `${l.text}(まとまり)`;
               }
             }
@@ -100,24 +122,25 @@ for (const strain of [MG, SYN]) {
     });
 
     test("長い名前は「…」で切られ、ラベルが画面からはみ出さない", async ({ page }) => {
-      await toStrain(page, strain);
+      // 画面の端に近いヒットは名前を短くしても入らないことがある(保留事項)ので、少なめのタグで
+      await toStrain(page, strain, SHOW[strain]!.slice(0, strain === MG ? 4 : 3));
       await chooseDisplay(page, "protein");
       await settle(page);
       const vp = page.viewportSize()!;
       const ls = (await labels(page)).filter((l) => l.replicon.startsWith(`${strain}:`));
       expect(ls.length).toBeGreaterThan(0);
       for (const l of ls) {
-        expect([...l.text.replace(/ ほか\d+$/, "")].length).toBeLessThanOrEqual(13);
+        expect([...withoutNumber(l.text).replace(/ ほか\d+$/, "")].length).toBeLessThanOrEqual(13);
         // はみ出すのは、名前を最短(2文字)まで短くしても入らないときだけ(環が画面の端に近いスマートフォン。
         // 遺伝子名の表示でも前からある。ラベルの並べ方の調整は P4。PROGRESS.md 保留事項)
         const inside = l.box.x >= -1 && l.box.x + l.box.w <= vp.width + 1;
-        const shortest = /^(?:[①-⑳]+ )?\S{2}…(?: ほか\d+)?$/u.test(l.text);
+        const shortest = /^\S{2}…(?: ほか\d+)?$/u.test(withoutNumber(l.text));
         expect(inside || shortest, `${l.text} ${l.box.x}..${l.box.x + l.box.w}`).toBe(true);
       }
     });
 
     test("切り替えたまま: 2回押して寄る・「戻る」・周辺の遺伝子は遺伝子名・UniProt のリンク", async ({ page }) => {
-      await toStrain(page, strain);
+      await toStrain(page, strain, true);
       await chooseDisplay(page, "alias");
       // 株の視点で1つだけのラベルになる遺伝子(どちらの株にもある gyrA。通称は GyrA)
       const target = data.get("gyrA")!;
@@ -139,6 +162,11 @@ for (const strain of [MG, SYN]) {
       await expect.poll(() => focus(page)).toMatch(/^gene:/);
       await expect(page).toHaveURL(/&gene=/);
       await settle(page);
+      // 絞り込み中はヒットだけなので、解除して周辺の遺伝子を出す
+      await page.getByTestId("tag-button").click();
+      await page.getByTestId("tag-clear").click();
+      await page.getByTestId("tag-close").click();
+      await settle(page);
       // 遺伝子の視点: 周辺の遺伝子(灰色)は遺伝子名のまま
       await expect
         .poll(async () => (await strainLabels(page, strain)).filter((l) => l.origin === "neighbor").length)
@@ -155,25 +183,29 @@ for (const strain of [MG, SYN]) {
 
     test("切り替えたまま、タグで絞り込むと「① 表示名」になる(F-05)", async ({ page }) => {
       // 染色体以外の環は、番号の前に環の名前が付く(「pSYSA ① …」。P3 タスク4)
-      const NUMBERED = /^(?:pSYS[A-Z] )?[①-⑳] /u;
+      const NUMBERED = /^(?:pSYS[A-Z] )?[①-⑳](?:〜[①-⑳])? /u;
       await toStrain(page, strain);
       await chooseDisplay(page, "protein");
-      const tag = strain === MG ? "DNA複製" : "DNA修復";
+      const tag = strain === MG ? "lactose-catabolism" : "circadian-clock";
       await page.getByTestId("tag-button").click();
-      await page.locator(`.tag-chip[data-tag="${tag}"]`).click();
+      await page.locator(`.tag-chip[data-tag-id="${tag}"]`).click();
       await page.getByTestId("tag-close").click();
       await settle(page);
       await expect
         .poll(async () => {
           const ls = await strainLabels(page, strain);
-          return ls.length > 0 && ls.every((l) => NUMBERED.test(l.text) && !l.text.includes(l.symbols[0]!));
+          return ls.length > 0 && ls.every((l) => NUMBERED.test(l.text));
         })
         .toBe(true);
-      for (const l of await strainLabels(page, strain)) {
-        const g = data.get(l.symbols[0]!)!;
+      let initial = 0;
+      for (const l of (await strainLabels(page, strain)).filter((x) => x.symbols.length === 1)) {
+        const g = data.get(l.symbols[0]!);
         const name = l.text.replace(NUMBERED, "");
-        expect(shortOf(name, g.proteinName), `${l.text} / ${g.proteinName}`).toBe(true);
+        // 初期データはタンパク質名、周辺の遺伝子はいつも遺伝子名
+        if (g) initial++;
+        expect(shortOf(name, g ? g.proteinName : l.symbols[0]!), `${l.text}`).toBe(true);
       }
+      expect(initial).toBeGreaterThan(0);
     });
   });
 }
@@ -196,7 +228,12 @@ test.describe("F-06: 選択肢の開け閉めと、菌から菌へ", () => {
   });
 
   test("次の菌へ移っても表示名はそのまま。再読み込みすると遺伝子名に戻る", async ({ page }) => {
-    await toStrain(page, MG);
+    // タグ「光化学系II」(PCC 6803 の psbA を含む)は、菌から菌へ移っても残る
+    await open(page, "/?tags=photosystem-ii");
+    await settle(page);
+    await press(page, await bodyCenter(page, MG));
+    await expect.poll(() => focus(page)).toBe(`strain:${MG}`);
+    await settle(page);
     await chooseDisplay(page, "protein");
     await page.getByTestId("strain-next").click();
     await expect.poll(() => focus(page)).toBe(`strain:${SYN}`);

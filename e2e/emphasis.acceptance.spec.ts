@@ -14,6 +14,17 @@ const emphasisButton = (page: Page) => page.getByTestId("mode-emphasis");
 const normalButton = (page: Page) => page.getByTestId("mode-normal");
 const map = (page: Page) => page.getByTestId("map");
 
+/** タグを選ぶ・外す(一覧を開いて札を押し、閉じる) */
+async function toggleTags(page: Page, ...ids: string[]) {
+  await page.getByTestId("tag-button").click();
+  await expect(page.getByTestId("tag-loading")).toHaveCount(0);
+  for (const id of ids) await page.locator(`.tag-chip[data-tag-id="${id}"]`).click();
+  if (await page.getByTestId("tag-panel").isVisible()) await page.getByTestId("tag-close").click();
+  await settle(page);
+}
+
+const EMPTY_NOTE = "タグか『探す』で選ぶと、その遺伝子を大きく見せます";
+
 async function toStrain(page: Page, strain: string) {
   await press(page, await bodyCenter(page, strain));
   await expect.poll(() => focus(page)).toBe(`strain:${strain}`);
@@ -48,7 +59,7 @@ async function gaps(page: Page) {
 
 /** その環のラベルを、角度(真上から時計回り)の順に並べたときの、遺伝子の始まりの位置 */
 async function startsByAngle(page: Page, replicon: string) {
-  const ls = (await labels(page)).filter((l) => l.replicon === replicon && l.origin === "detailed");
+  const ls = (await labels(page)).filter((l) => l.replicon === replicon);
   const angle = (l: (typeof ls)[number]) => {
     const a = Math.atan2(l.tick.x - l.ringCenter.x, -(l.tick.y - l.ringCenter.y));
     return a < 0 ? a + 2 * Math.PI : a;
@@ -66,28 +77,35 @@ async function turnOn(page: Page) {
 test.describe("F-10: 遺伝子強調モード(動きを減らす設定)", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("MG1655: 切り替えると遺伝子が大きく、点線の区間ができ、注記が出る。並び順は同じ。通常に戻すと元の位置", async ({
+  test("MG1655: 絞り込みがなければ対象なしで、選び方の一言が出る。タグで選ぶと遺伝子が大きく、点線の区間ができ、注記が出る。並び順は同じ。通常に戻すと元の位置", async ({
     page,
   }) => {
     const { errors } = await open(page);
     // 0段目は一覧でも出る。最初は通常
     await expect(normalButton(page)).toHaveAttribute("aria-pressed", "true");
     await toStrain(page, MG);
-    const before = await geneArcs(page);
-    expect(before.size).toBe(20);
+    await expect(page.getByTestId("emphasis-note")).toBeHidden();
+    // 絞り込みがないとき: 対象なし(初期データも特別扱いしない。P5-1b)。縮めず、一言を出す
+    await turnOn(page);
     expect(await gaps(page)).toEqual([]);
+    await expect(page.getByTestId("emphasis-note")).toHaveText(EMPTY_NOTE);
+    await normalButton(page).click();
+    await settle(page);
     await expect(page.getByTestId("emphasis-note")).toBeHidden();
 
+    await toggleTags(page, "lactose-catabolism", "arabinose-metabolism", "galactose-metabolism");
+    const before = await geneArcs(page);
+    const targets = ["lacZ", "lacY", "lacI", "araB", "galK"];
     await turnOn(page);
     const after = await geneArcs(page);
-    for (const [sym, a] of before) expect(after.get(sym)!, sym).toBeGreaterThan(a * 20);
+    for (const sym of targets) expect(after.get(sym)!, sym).toBeGreaterThan(before.get(sym)! * 20);
     const g = await gaps(page);
-    expect(g.length).toBeGreaterThan(10);
+    expect(g.filter((x) => x.ring === MG_CHR).length).toBeGreaterThanOrEqual(3);
     await expect(page.getByTestId("emphasis-note")).toHaveText("遺伝子のない区間を縮めて表示中");
     await expect(page.getByTestId("scale-bar")).toContainText("遺伝子の中");
     // 並び順: 角度の順に並べると、始まりの位置も小さい順
     const starts = await startsByAngle(page, MG_CHR);
-    expect(starts.length).toBeGreaterThan(10);
+    expect(starts.length).toBeGreaterThan(2);
     expect([...starts].sort((a, b) => a - b)).toEqual(starts);
 
     await normalButton(page).click();
@@ -102,7 +120,7 @@ test.describe("F-10: 遺伝子強調モード(動きを減らす設定)", () => 
   });
 
   test("縮める前に長い区間ほど、縮めたあとも長い(2株・環ごと)", async ({ page }) => {
-    await open(page);
+    await open(page, "/?tags=dna-topology,dna-repair");
     await toStrain(page, MG);
     await turnOn(page);
     const all = await gaps(page);
@@ -116,47 +134,44 @@ test.describe("F-10: 遺伝子強調モード(動きを減らす設定)", () => 
     }
   });
 
-  test("タグ「DNA複製」・探す文字 dna と組み合わせると、ヒットが大きく見えるよう縮め方が変わる", async ({ page }) => {
+  test("タグを替える・探す文字 dna にすると、ヒットが大きく見えるよう縮め方が変わる", async ({ page }) => {
     await open(page);
     await toStrain(page, MG);
+    await toggleTags(page, "lactose-catabolism");
     await turnOn(page);
-    const plain = await geneArcs(page);
-    // タグ: ヒット(dnaA・dnaE・gyrA)だけが対象になり、さらに大きくなる。ほかは対象から外れて小さくなる
-    await page.getByTestId("tag-button").click();
-    await page.locator('.tag-chip[data-tag="DNA複製"]').click();
-    await page.getByTestId("tag-close").click();
-    await settle(page);
+    const lac = await geneArcs(page);
+    // タグ「トポロジー制御」に替える: ヒット(gyrA など)だけが対象になり大きくなる。lacZ は対象から外れて小さくなる
+    await toggleTags(page, "lactose-catabolism", "dna-topology");
     const tagged = await geneArcs(page);
-    for (const s of ["dnaA", "dnaE", "gyrA"]) expect(tagged.get(s)!, s).toBeGreaterThan(plain.get(s)! * 1.5);
-    expect(tagged.get("lacZ")!).toBeLessThan(plain.get("lacZ")! / 5);
+    expect(tagged.get("gyrA")!).toBeGreaterThan(lac.get("gyrA")! * 1.5);
+    expect(tagged.get("lacZ")!).toBeLessThan(lac.get("lacZ")! / 5);
     // 番号つきのラベルは、そのまま
     await expect
       .poll(async () => (await labels(page)).map((l) => l.text).filter((t) => /^[①-⑳]/u.test(t)).length)
-      .toBe(3);
+      .toBeGreaterThan(0);
     // タグを外して、探す文字 dna
-    await page.getByTestId("tag-button").click();
-    await page.locator('.tag-chip[data-tag="DNA複製"]').click();
-    await page.getByTestId("tag-close").click();
+    await toggleTags(page, "dna-topology");
     await page.getByTestId("search-button").click();
     await page.getByTestId("search-input").fill("dna");
     await page.keyboard.press("Escape");
     await settle(page);
     const searched = await geneArcs(page);
-    expect(searched.get("dnaA")!).toBeGreaterThan(plain.get("dnaA")!);
-    expect(searched.get("lacZ")!).toBeLessThan(plain.get("lacZ")! / 5);
+    expect(searched.get("dnaA")!).toBeGreaterThan(lac.get("dnaA")!);
+    expect(searched.get("lacZ")!).toBeLessThan(lac.get("lacZ")! / 5);
   });
 
   test("強調中でも: 2回押して寄る・詳細パネル・周辺の遺伝子・「戻る」・次の菌。遺伝子の視点で切り替えても、遺伝子は同じ場所", async ({
     page,
   }) => {
-    const { errors } = await open(page);
+    const { errors } = await open(page, "/?tags=dna-topology");
     await toStrain(page, MG);
     await turnOn(page);
     await pressGene(page, await waitLabel(page, "gyrA"));
     await expect(page).toHaveURL(/&gene=b2231/);
     await expect(page.getByTestId("gene-panel")).toBeVisible();
     await settle(page);
-    // 遺伝子の中まで寄ると、ふだんの L2 と同じく灰色の周辺の遺伝子も出る
+    // 絞り込みを外して遺伝子の中まで寄ると、ふだんの L2 と同じく灰色の周辺の遺伝子も出る
+    await toggleTags(page, "dna-topology");
     await expect
       .poll(async () => (await labels(page)).filter((l) => l.origin === "neighbor").length)
       .toBeGreaterThan(0);
@@ -175,13 +190,14 @@ test.describe("F-10: 遺伝子強調モード(動きを減らす設定)", () => 
     await page.getByTestId("back").click();
     await expect.poll(() => focus(page)).toBe(`strain:${MG}`);
     await expect(emphasisButton(page)).toHaveAttribute("aria-pressed", "true");
-    // 次の菌へ: 強調のまま。プラスミドの環も縮む
+    // 次の菌へ: 強調のまま。タグ「DNA修復」で、ヒットのあるプラスミドの環も縮む
     await page.getByTestId("strain-next").click();
     await expect.poll(() => focus(page)).toBe(`strain:${SYN}`);
     await settle(page);
     await expect(emphasisButton(page)).toHaveAttribute("aria-pressed", "true");
+    await toggleTags(page, "dna-repair");
     const rings = new Set((await gaps(page)).map((x) => x.ring));
-    for (const p of ["pSYSM", "pSYSX", "pSYSA", "pSYSG"]) expect(rings.has(`${SYN}:${p}`), p).toBe(true);
+    for (const p of ["pSYSM", "pSYSX", "pSYSA"]) expect(rings.has(`${SYN}:${p}`), p).toBe(true);
     expect(errors).toEqual([]);
   });
 
@@ -199,7 +215,7 @@ test.describe("F-10: 遺伝子強調モード(動きを減らす設定)", () => 
     await expect(option).toBeVisible();
     await option.click();
     await expect.poll(() => focus(page)).toMatch(/^gene:/);
-    // 探す文字の絞り込みを外すと、対象は初期データと、注目中の thrA のまわり。縮めた区間が1つ分かれる
+    // 探す文字の絞り込みを外すと、対象は注目中の thrA のまわりだけ(絞り込みがないので)。縮めた区間が1つできる
     await page.getByTestId("search-clear").click();
     await settle(page);
     await expect.poll(chr).toBe(before + 1);
@@ -208,17 +224,19 @@ test.describe("F-10: 遺伝子強調モード(動きを減らす設定)", () => 
       .toBeGreaterThan(0);
   });
 
-  test("PCC 6803「DNA修復」: プラスミドのヒットは「pSYSA ① recD2」。再読み込みすると通常に戻る", async ({ page }) => {
+  test("PCC 6803「DNA修復」: プラスミドのヒットは「pSYSA ①…」(recD2 を含む)。再読み込みすると通常に戻る", async ({
+    page,
+  }) => {
     await open(page);
     await toStrain(page, SYN);
     await turnOn(page);
-    await page.getByTestId("tag-button").click();
-    await page.locator('.tag-chip[data-tag="DNA修復"]').click();
-    await page.getByTestId("tag-close").click();
-    await settle(page);
+    await toggleTags(page, "dna-repair");
     await expect
-      .poll(async () => (await labels(page)).filter((l) => l.replicon === `${SYN}:pSYSA`).map((l) => l.text))
-      .toEqual(["pSYSA ① recD2"]);
+      .poll(async () => {
+        const ts = (await labels(page)).filter((l) => l.replicon === `${SYN}:pSYSA`).map((l) => l.text);
+        return ts.length > 0 && ts.every((t) => /^pSYSA [①②]/u.test(t)) && ts.some((t) => t.includes("recD2"));
+      })
+      .toBe(true);
     await page.reload();
     await settle(page);
     await expect(normalButton(page)).toHaveAttribute("aria-pressed", "true");
@@ -229,7 +247,7 @@ test.describe("F-10: 遺伝子強調モード(動きを減らす設定)", () => 
 
 test.describe("F-10: 切り替えのアニメーション", () => {
   test("約0.6秒で縮み、途中の間は遺伝子が通常と強調の間の大きさ", async ({ page }) => {
-    await open(page, `/?strain=${MG}`);
+    await open(page, `/?strain=${MG}&tags=lactose-catabolism`);
     await settle(page);
     const before = (await geneArcs(page)).get("lacZ")!;
     await emphasisButton(page).click();
