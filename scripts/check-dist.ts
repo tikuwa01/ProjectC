@@ -5,6 +5,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { neighborsProblem } from "./lib/neighbors.js";
+import { tagIndexProblem } from "./lib/tagIndex.js";
 
 export interface Marker {
   /** 何を見つけたら問題か(報告に使う) */
@@ -14,6 +15,8 @@ export interface Marker {
 
 /** 周辺の遺伝子の軽いファイル(Q-13。遺伝子の番号を含んでよい。そのかわり許した項目だけ) */
 const isNeighbors = (p: string) => p.startsWith("neighbors/");
+/** タグの索引(P5-1b。DESIGN.md 7.11。遺伝子の番号とタグの ID だけ) */
+const isTagIndex = (p: string) => p.startsWith("tags/");
 
 /** 全遺伝子のファイルの名前の形(例 NC_000913.3.genes、NC_000911.1.genes-abc.json)。株によらない(Q-18) */
 export const GENES_FILE_NAME = /[A-Z]{1,2}_?\d+\.\d+\.genes/;
@@ -39,6 +42,10 @@ export const MARKERS: Marker[] = [
   {
     label: "周辺の遺伝子のファイルに、許していない項目がある",
     test: (p, c) => isNeighbors(p) && neighborsProblem(c) !== null,
+  },
+  {
+    label: "タグの索引のファイルに、許していない項目がある",
+    test: (p, c) => isTagIndex(p) && tagIndexProblem(c) !== null,
   },
   { label: "テスト専用の架空データ", test: (_p, c) => c.includes("test-fictional-") },
   // 保存先(Supabase)の秘密のキー。ブラウザに配るとすべてのデータを書き換えられる(SPEC.md 6章、DESIGN.md 5.1)
@@ -67,7 +74,10 @@ export async function geneMarkers(generatedDir = "data/generated", dataDir = "da
     const tag = doc.genes.map((g) => g.locusTag).find((t) => !initialText.includes(t));
     if (!tag) throw new Error(`${name}: 初期データに出てこない遺伝子の番号が見つかりません`);
     const quoted = `"${tag}"`;
-    markers.push({ label: `全遺伝子ファイルの中身(${tag})`, test: (p, c) => !isNeighbors(p) && c.includes(quoted) });
+    markers.push({
+      label: `全遺伝子ファイルの中身(${tag})`,
+      test: (p, c) => !isNeighbors(p) && !isTagIndex(p) && c.includes(quoted),
+    });
   }
   return markers;
 }

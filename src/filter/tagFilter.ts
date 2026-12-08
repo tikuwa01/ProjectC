@@ -1,46 +1,43 @@
-// 役割タグの絞り込み(F-05。SPEC.md 4章、docs/DESIGN.md 4.6.3・4.6.4)。画面を使わない純粋な関数。
-// タグの一覧と件数、ヒット、DNA 分子ごとの並び・通し番号・
+// 役割タグの絞り込み(F-05。SPEC.md 4章、docs/DESIGN.md 4.6.3・4.6.4・7.11)。画面を使わない純粋な関数。
+// 絞り込みは「当てはまる遺伝子の id の集合」で表す(タグも探す文字(F-08)も同じ形。null は絞り込みなし)。
 
-import type { DetailedGene, Gene, PlacedGene } from "../model/types";
+import type { Gene, PlacedGene } from "../model/types";
 import { isPlaced } from "../model/types";
 
-export interface TagCount {
-  tag: string;
-  count: number;
+/** 番号を付けるのは、今見ている株のヒットがこの数以下のときだけ(P5-1b。㊿まで) */
+export const HIT_NUMBER_LIMIT = 50;
+
+/**
+ * ヒットの名前を重ねて出す上限(SPEC.md 4章「地図の上のラベル」): 画面の短い辺 ÷ 18 を四捨五入し、10〜50 に収める。
+ * 小さい画面では名前が端で切れたり注記にかかったりするため(P5-1b の確認でユーザーが依頼)
+ */
+export function hitMustLimit(viewport: { width: number; height: number }): number {
+  return Math.min(HIT_NUMBER_LIMIT, Math.max(10, Math.round(Math.min(viewport.width, viewport.height) / 18)));
 }
 
-/** 詳細のある遺伝子(初期データ・訪問者の追加)か。周辺の遺伝子はタグを持たない */
-export function isDetailed(g: Gene): g is DetailedGene {
-  return g.origin !== "neighbor";
-}
-
-/** 遺伝子たちのタグと件数。件数の多い順、同じ件数は名前順 */
-export function tagCounts(genes: readonly Gene[]): TagCount[] {
-  const counts = new Map<string, number>();
-  for (const g of genes) {
-    if (!isDetailed(g)) continue;
-    for (const t of new Set(g.roleTags)) counts.set(t, (counts.get(t) ?? 0) + 1);
-  }
-  return [...counts]
-    .map(([tag, count]) => ({ tag, count }))
-    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, "ja"));
+/** 選んだタグ(ID)のどれかを持つ遺伝子の id(または)。tagsOf は遺伝子のタグの ID */
+export function tagHitIds(
+  genes: Iterable<Gene>,
+  selected: ReadonlySet<string>,
+  tagsOf: (g: Gene) => readonly string[],
+): Set<string> {
+  const out = new Set<string>();
+  if (selected.size === 0) return out;
+  for (const g of genes) if (tagsOf(g).some((t) => selected.has(t))) out.add(g.id);
+  return out;
 }
 
 /**
- * ヒットか。タグは「選んだタグのどれかを持つ」(または)、探す文字(F-08)は「当てはまる遺伝子の id に入っている」。
- * 両方あれば両方に当てはまるもの(かつ)。どちらもなければ絞り込みなし = すべて true。
- * 探す文字だけのときは、周辺の遺伝子もヒットになれる(タグは詳細のある遺伝子だけが持つ)
+ * ヒットか。タグも探す文字も「当てはまる id に入っている」。両方あれば両方に当てはまるもの(かつ)。
+ * どちらもなければ絞り込みなし = すべて true
  */
-export function isHit(g: Gene, selected: ReadonlySet<string>, search: ReadonlySet<string> | null = null): boolean {
-  if (search && !search.has(g.id)) return false;
-  if (selected.size === 0) return true;
-  return isDetailed(g) && g.roleTags.some((t) => selected.has(t));
+export function isHit(g: Gene, tags: ReadonlySet<string> | null, search: ReadonlySet<string> | null = null): boolean {
+  return (!tags || tags.has(g.id)) && (!search || search.has(g.id));
 }
 
-/** ヒットに数えるか(番号・件数)。絞り込みがなければ詳細のある遺伝子だけ、探す文字があれば周辺の遺伝子も */
-function counts(g: Gene, selected: ReadonlySet<string>, search: ReadonlySet<string> | null): boolean {
-  return isHit(g, selected, search) && (search !== null || isDetailed(g));
-}
+/** 絞り込み中か */
+export const filtering = (tags: ReadonlySet<string> | null, search: ReadonlySet<string> | null) =>
+  tags !== null || search !== null;
 
 export interface RingHits {
   repliconId: string;
@@ -49,16 +46,15 @@ export interface RingHits {
   hits: PlacedGene[];
 }
 
-/** 1本の環のヒットの並び。genes はその環の位置のある遺伝子(start の順) */
+/** 1本の環のヒットの並び。genes はその環の位置のある遺伝子(start の順)。絞り込みがなければ空 */
 export function ringHits(
   repliconId: string,
   length: number,
   genes: readonly PlacedGene[],
-  selected: ReadonlySet<string>,
+  tags: ReadonlySet<string> | null,
   search: ReadonlySet<string> | null = null,
 ): RingHits {
-  const hits = genes.filter((g) => counts(g, selected, search));
-  return { repliconId, length, hits };
+  return { repliconId, length, hits: placedHits(genes, tags, search) };
 }
 
 /** ヒットの通し番号の文字: ①〜⑳、㉑〜㊿、それより後は (51) */
@@ -69,11 +65,12 @@ export function hitNumber(n: number): string {
   return `(${n})`;
 }
 
-/** ヒットの位置のある遺伝子(絞り込み中のヒットの数を数えるため) */
+/** ヒットの位置のある遺伝子。絞り込みがなければ空 */
 export function placedHits(
   genes: readonly Gene[],
-  selected: ReadonlySet<string>,
+  tags: ReadonlySet<string> | null,
   search: ReadonlySet<string> | null = null,
 ): PlacedGene[] {
-  return genes.filter((g): g is PlacedGene => isPlaced(g) && counts(g, selected, search));
+  if (!filtering(tags, search)) return [];
+  return genes.filter((g): g is PlacedGene => isPlaced(g) && isHit(g, tags, search));
 }

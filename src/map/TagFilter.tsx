@@ -1,14 +1,16 @@
 // 役割タグの絞り込み(F-05。SPEC.md 4章、DESIGN.md 4.6.4 C)の操作部分。
 // 左上の「戻る」の下の「タグ」ボタンと、タグの一覧(パソコンは左の小窓、スマートフォンは下から出るシート)。
 
-import type { TagCount } from "../filter/tagFilter";
+import { TAG_VOCABULARY, type TagCount, UNCLASSIFIED_NOTE } from "../model/tagIndex";
 
 /** タグの一覧の要素の id(地図が、一覧の覆う分を測るため) */
 export const TAG_PANEL_ID = "tag-panel";
 
 interface Props {
-  /** 今見ている株のタグと件数(選んでいてこの株にないタグは件数 0) */
+  /** 今見ている株のタグと件数(選んでいてこの株にないタグは件数 0。未分類は最後) */
   tags: TagCount[];
+  /** タグの索引を読んでいる途中か */
+  loading: boolean;
   selected: ReadonlySet<string>;
   /** 今見ている株のヒットの数 */
   hitCount: number;
@@ -17,7 +19,7 @@ interface Props {
   onChange: (next: ReadonlySet<string>) => void;
 }
 
-export function TagFilter({ tags, selected, hitCount, open, onOpenChange, onChange }: Props) {
+export function TagFilter({ tags, loading, selected, hitCount, open, onOpenChange, onChange }: Props) {
   const active = selected.size > 0;
   const toggle = (tag: string) => {
     const next = new Set(selected);
@@ -69,21 +71,32 @@ export function TagFilter({ tags, selected, hitCount, open, onOpenChange, onChan
               ×
             </button>
           </div>
+          {loading && (
+            <p className="tag-panel-note" data-testid="tag-loading" role="status">
+              読み込み中…
+            </p>
+          )}
           <ul className="tag-list">
             {tags.map((t) => (
-              <li key={t.tag}>
+              <li key={t.id}>
                 <button
                   type="button"
                   className="tag-chip"
-                  data-tag={t.tag}
-                  aria-pressed={selected.has(t.tag)}
-                  onClick={() => toggle(t.tag)}
+                  data-tag={t.name}
+                  data-tag-id={t.id}
+                  aria-pressed={selected.has(t.id)}
+                  onClick={() => toggle(t.id)}
                 >
-                  {t.tag} <span className="tag-chip-count">{t.count}</span>
+                  {t.name} <span className="tag-chip-count">{t.count}</span>
                 </button>
               </li>
             ))}
           </ul>
+          {tags.some((t) => t.id === TAG_VOCABULARY.unclassifiedId) && (
+            <p className="tag-panel-note" data-testid="tag-unclassified-note">
+              {UNCLASSIFIED_NOTE}
+            </p>
+          )}
         </section>
       )}
     </>

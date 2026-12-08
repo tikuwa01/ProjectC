@@ -3,24 +3,27 @@
 
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
-import { bodyCenter, focus, isMobile, type LabelInfo, labels, MG, open, press, settle } from "./helpers.js";
+import { focus, isMobile, type LabelInfo, labels, MG, open, press, settle } from "./helpers.js";
 
+/** 遺伝子名 → 鎖(周辺の遺伝子の軽いファイルから。初期データも含む全遺伝子) */
 const STRAND = new Map(
-  (
-    JSON.parse(readFileSync("data/genes_initial.json", "utf8")).genes as {
-      symbol: string;
-      position: { strand: string };
-    }[]
-  ).map((g) => [g.symbol, g.position.strand] as const),
+  (JSON.parse(readFileSync("public/neighbors/NC_000913.3.json", "utf8")).genes as string[][]).map(
+    ([, sym, , , strand]) => [sym!, strand!] as const,
+  ),
 );
 const panel = (page: Page) => page.getByTestId("gene-panel");
 const symbol = (page: Page) => page.locator(".gene-panel-symbol");
 
+/**
+ * 株の視点を、タグで遺伝子を出した形で開く(P5-1b: 株の視点は選ぶまで遺伝子が出ない)。
+ * DNA複製(ゲノムのあちこち)とラクトース分解(lac ×3)。合わせて50個以下なので、名前は重なっても出る。
+ * タグの一覧を開いて選ぶと、一覧を避けた位置に寄り、菌の体を押すと株の視点の位置へ戻る(今どおり)ので、
+ * 外へ離れた所を押すテストのために URL で開く
+ */
 async function toStrain(page: Page) {
-  await open(page);
-  await settle(page);
-  await press(page, await bodyCenter(page, MG));
+  await open(page, `/?strain=${MG}&tags=dna-replication,lactose-catabolism`);
   await expect.poll(() => focus(page)).toBe(`strain:${MG}`);
+  await expect.poll(async () => (await labels(page)).length).toBeGreaterThan(10);
   await settle(page);
 }
 

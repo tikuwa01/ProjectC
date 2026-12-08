@@ -57,14 +57,14 @@ describe("searchGenes(F-08)", () => {
     expect(symbols("b0344")[0]).toBe("lacZ");
   });
 
-  it("周辺の遺伝子は名前と番号で見つかり、同じ順位なら初期データの後", () => {
+  it("周辺の遺伝子は名前と番号で見つかり、同じ順位なら渡した順(初期データを先にしない。P5-1b)", () => {
     const thrA = neighbor("thrA", "b0002");
     expect(symbols("thrA", [thrA])).toEqual(["thrA"]);
     expect(symbols("b0002", [thrA])).toEqual(["thrA"]);
-    // 「gyr」: 初期データの gyrA(遺伝子名の頭)が、同じ順位の周辺の gyrB より先
+    // 「gyr」: 同じ順位(遺伝子名の頭)なら、先に渡した周辺の gyrB が初期データの gyrA より先
     const gyrB = neighbor("gyrB", "b3699");
-    const r = symbols("gyr", [gyrB]);
-    expect(r.indexOf("gyrA")).toBeLessThan(r.indexOf("gyrB"));
+    const r = searchGenes([gyrB, ...all()], "gyr").hits.map((h) => h.gene.symbol);
+    expect(r.indexOf("gyrB")).toBeLessThan(r.indexOf("gyrA"));
   });
 
   it("20件で打ち切り、合計は数える。空の入力は何も出さない", () => {

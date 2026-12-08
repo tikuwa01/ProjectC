@@ -183,8 +183,14 @@ export interface LabelCandidateBase<T> {
   order: number;
   /** 試す順の置き方。最初に重ならなかったものを採る */
   options: Placement<T>[];
-  /** どれも置けないときも出すか(注目中・ヒットなど)。出すときは options[0] */
+  /** どれも置けないときも出すか(注目中・ヒットなど)。出すときは fallback の決まりで */
   must: boolean;
+  /**
+   * must の候補が置けなかったときの出し方。"force"(既定): options[0] で、何に重なっても出す(注目中など)。
+   * "clear": 画面の中に入り、矩形の障害物(画面の部品・注記の文字)にかからない最初の置き方で出す
+   * (ほかのラベル・環の線とは重なってよい)。それもなければ出さない(ヒット。P5-1b の確認で変更)
+   */
+  fallback?: "force" | "clear";
 }
 
 /** ラベルを画面の端から離す分(px) */
@@ -250,12 +256,19 @@ export function resolveLabels<T>(
         placed.push(ok.box);
       }
     }
-    // どれも置けなかった大事な候補は、最初の置き方で(重なっても)出す
+    // どれも置けなかった大事な候補は、重なっても出す("clear" は画面の外・部品・注記の文字にかからない形だけ)
     for (const i of level) {
       const c = candidates[i]!;
       if (out[i] || !c.must || !c.options[0]) continue;
-      out[i] = c.options[0];
-      placed.push(c.options[0].box);
+      const opt =
+        c.fallback === "clear"
+          ? c.options.find(
+              (o) => inside(o.box) && !obstacles.some((ob) => ob.kind === "rect" && boxHitsObstacle(o.box, ob)),
+            )
+          : c.options[0];
+      if (!opt) continue;
+      out[i] = opt;
+      placed.push(opt.box);
     }
     start = end;
   }

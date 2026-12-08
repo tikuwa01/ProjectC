@@ -154,8 +154,15 @@ export async function hiddenLabelSymbols(page: Page): Promise<string[]> {
 /** 条件に合うラベルが描かれるまで待って返す(描き直しは次のコマなので、少し遅れる) */
 export async function waitLabel(page: Page, match: string | ((symbols: string[]) => boolean)) {
   const m = typeof match === "string" ? (s: string[]) => s.length === 1 && s[0] === match : match;
-  await expect.poll(async () => (await labels(page)).some((l) => m(l.symbols))).toBe(true);
-  return (await labels(page)).find((l) => m(l.symbols))!;
+  // 見つけたその時のラベルを返す(探し直すと、描き直しの合間で一瞬いないことがある)
+  let found: LabelInfo | undefined;
+  await expect
+    .poll(async () => {
+      found = (await labels(page)).find((l) => m(l.symbols));
+      return found !== undefined;
+    })
+    .toBe(true);
+  return found!;
 }
 
 /** 押す(スマートフォンはタップ) */
@@ -293,4 +300,61 @@ export async function noReloadHappened(page: Page): Promise<boolean> {
       (window as unknown as { __noReload?: boolean }).__noReload === true &&
       performance.getEntriesByType("navigation").length === 1,
   );
+}
+
+/** タグの一覧を開いて、タグ(ID)を選ぶ(P5-1b: 株の視点で遺伝子を出す入口)。close なら選んだあと一覧を閉じる */
+export async function chooseTag(page: Page, tagId: string, opts: { close?: boolean } = {}) {
+  const panel = page.getByTestId("tag-panel");
+  if (!(await panel.isVisible())) await page.getByTestId("tag-button").click();
+  const chip = panel.locator(`[data-tag-id="${tagId}"]`);
+  await expect(chip).toBeVisible();
+  await expect(page.getByTestId("tag-loading")).toHaveCount(0);
+  await chip.click();
+  await expect(chip).toHaveAttribute("aria-pressed", "true");
+  if (opts.close ?? true) {
+    // 狭い画面では、選ぶと一覧が閉じることがある(SPEC.md 4章)
+    if (await panel.isVisible()) await page.getByTestId("tag-close").click();
+    await expect(panel).toHaveCount(0);
+  }
+  await settle(page);
+}
+
+/** その遺伝子が出る小さいタグ(P5-1b のテスト用。どれも50個以下なので、名前は重なっても出る) */
+export const SMALL_TAG: Record<string, string> = {
+  // MG1655
+  lacZ: "lactose-catabolism",
+  lacY: "lactose-catabolism",
+  lacI: "lactose-catabolism",
+  araB: "arabinose-metabolism",
+  galK: "galactose-metabolism",
+  gyrA: "dna-topology",
+  dnaA: "dna-replication",
+  katG: "oxidative-stress-response",
+  rpoB: "transcription",
+  // PCC 6803
+  kaiC: "circadian-clock",
+  rpaA: "circadian-clock",
+  recD2: "dna-repair",
+  chrA: "metal-resistance",
+  atpA: "energy-metabolism",
+  psaA: "photosystem-i",
+  darT: "toxin-antitoxin",
+};
+
+/**
+ * 「探す」に文字を入れて閉じ、その文字の絞り込みで遺伝子を出す(P5-1b。探す文字は URL に入らないので、
+ * URL を確かめるテストで使う)。閉じると、ヒットに合わせて寄る
+ */
+export async function showBySearch(page: Page, query: string) {
+  await page.getByTestId("search-button").click();
+  await page.getByTestId("search-input").fill(query);
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("search-input")).toHaveCount(0);
+  await settle(page);
+}
+
+/** 株の視点の手がかりの一言が出ているか(狭い画面は「タグ」の段の短い文) */
+export async function hintVisible(page: Page): Promise<boolean> {
+  const narrow = page.viewportSize()!.width <= 560;
+  return page.getByTestId(narrow ? "gene-hint-narrow" : "gene-hint").isVisible();
 }

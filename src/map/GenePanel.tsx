@@ -27,8 +27,10 @@ export function uniprotStructureUrl(id: string): string {
   return `https://www.uniprot.org/uniprotkb/${encodeURIComponent(id)}/entry#structure`;
 }
 
-const ORIGIN_TEXT: Record<Gene["origin"], string> = {
-  initial: "初期データ",
+/** 詳細パネルの札: 中身の出どころ(SPEC.md 7章。開発の用語は出さない) */
+export const ORIGIN_TEXT: Record<Gene["origin"], string> = {
+  // 初期データ(手書きの説明つきの見本)。特別扱いに見えないよう、「自動収集」と同じ灰色(P5-1b)
+  initial: "手書きの説明",
   visitor: "訪問者の追加・未確認",
   neighbor: "周辺の遺伝子",
 };
@@ -214,7 +216,7 @@ export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus, loa
       {annotation && <AnnotationSection state={annotation} />}
       <div className="gene-panel-chips">
         <span
-          className={`gene-panel-badge${visitor ? " gene-panel-badge-visitor" : ""}`}
+          className={`gene-panel-badge${visitor ? " gene-panel-badge-visitor" : gene.origin === "initial" ? " gene-panel-badge-auto" : ""}`}
           data-testid="gene-panel-origin"
         >
           {ORIGIN_TEXT[gene.origin]}

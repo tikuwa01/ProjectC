@@ -2,7 +2,20 @@
 // 寄っても進めない・パンでは変えない・カメラは動かさない。パソコン、スマートフォン縦・横の3通りで流す。
 
 import { expect, type Page, test } from "@playwright/test";
-import { bodyCenter, camera, drag, focus, MG, open, press, pressGene, settle, waitLabel, zoomAt } from "./helpers.js";
+import {
+  bodyCenter,
+  camera,
+  drag,
+  focus,
+  MG,
+  open,
+  press,
+  pressGene,
+  settle,
+  showBySearch,
+  waitLabel,
+  zoomAt,
+} from "./helpers.js";
 
 const panel = (page: Page) => page.getByTestId("gene-panel");
 /** 地図の見えている部分の真ん中(縦長はパネルの上、パソコンはパネルの左) */
@@ -25,6 +38,8 @@ async function toGeneByClicks(page: Page) {
   await press(page, await bodyCenter(page, MG));
   await expect.poll(() => focus(page)).toBe(`strain:${MG}`);
   await settle(page);
+  // 株の視点は「探す」かタグで選ぶまで遺伝子が出ない(P5-1b)。探す文字は URL に入らない
+  await showBySearch(page, "gyrA");
   await pressGene(page, await waitLabel(page, "gyrA"));
   await settle(page);
   await expect(panel(page)).toBeVisible();

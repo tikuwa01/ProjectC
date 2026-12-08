@@ -59,7 +59,7 @@ export function rankGene(g: Gene, q: string): SearchHit | null {
 
 /**
  * 探す。genes は並べたい順(株の一覧の順・DNA 分子の順・ゲノム上の順)で渡す。
- * 並びは、順位 → 初期データ・訪問者の追加を周辺の遺伝子より先 → 渡した順。同じ遺伝子は1回だけ
+ * 並びは、順位 → 渡した順(遺伝子の種類では分けない。P5-1b)。同じ遺伝子は1回だけ
  */
 export function searchGenes(genes: Iterable<Gene>, query: string, limit = SEARCH_LIMIT): SearchResult {
   const q = normalize(query);
@@ -74,8 +74,7 @@ export function searchGenes(genes: Iterable<Gene>, query: string, limit = SEARCH
     const hit = rankGene(g, q);
     if (hit) found.push({ hit, order });
   }
-  const neighbor = (g: Gene) => (g.origin === "neighbor" ? 1 : 0);
-  found.sort((a, b) => a.hit.rank - b.hit.rank || neighbor(a.hit.gene) - neighbor(b.hit.gene) || a.order - b.order);
+  found.sort((a, b) => a.hit.rank - b.hit.rank || a.order - b.order);
   return { hits: found.slice(0, limit).map((f) => f.hit), total: found.length };
 }
 

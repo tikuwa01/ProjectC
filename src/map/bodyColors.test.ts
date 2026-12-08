@@ -29,7 +29,7 @@ describe("体の色(data/strains.json の appearance)", () => {
     it(`${s.id}: 文字 4.5 以上、環の線・初期データの目盛り・縁 3 以上`, () => {
       expect(contrast(GENE_COLORS.label, fill)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(COLORS.ring, fill)).toBeGreaterThanOrEqual(3);
-      expect(contrast(GENE_COLORS.tickInitial, fill)).toBeGreaterThanOrEqual(3);
+      expect(contrast(GENE_COLORS.tickHit, fill)).toBeGreaterThanOrEqual(3);
       expect(contrast(GENE_COLORS.tickFocus, fill)).toBeGreaterThanOrEqual(3);
       // 体の縁は、背景の上で見える
       expect(contrast(stroke, COLORS.background)).toBeGreaterThanOrEqual(3);

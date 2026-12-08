@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
 import type { Gene, Replicon } from "../model/types";
-import { panelInsets, positionText } from "./GenePanel";
+import { ORIGIN_TEXT, panelInsets, positionText } from "./GenePanel";
 
 describe("詳細パネル", () => {
   it("パソコンは右 360px、スマートフォンは下(高さの 45%、最大 360px)を覆う", () => {
     expect(panelInsets({ width: 1280, height: 800 })).toEqual({ right: 360, bottom: 0 });
     expect(panelInsets({ width: 412, height: 600 })).toEqual({ right: 0, bottom: 270 });
     expect(panelInsets({ width: 412, height: 915 })).toEqual({ right: 0, bottom: 360 });
+  });
+
+  it("札は中身の出どころを表す言葉(開発の用語「初期データ」は出さない。P5-1b)", () => {
+    expect(ORIGIN_TEXT.initial).toBe("手書きの説明");
+    expect(Object.values(ORIGIN_TEXT).some((t) => t.includes("初期データ"))).toBe(false);
   });
 
   it("位置・鎖・長さの書き方(原点をまたぐ遺伝子も)", () => {

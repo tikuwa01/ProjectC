@@ -17,34 +17,33 @@ const neighbor: Gene = {
 } as Gene;
 const ring = [...mg, neighbor];
 const byId = (id: string) => ring.find((g) => g.id === id)!;
-const none = { filter: new Set<string>(), search: null, tooMany: false, focusGeneId: null };
+const none = { filter: null, search: null, tooMany: false, focusGeneId: null };
+/** タグの絞り込み: 当てはまる遺伝子の id(アプリは索引から求める。ここでは初期データの手書きのタグで) */
+const tagged = (tag: string) =>
+  new Set(mg.filter((g) => g.origin !== "neighbor" && g.roleTags.includes(tag)).map((g) => g.id));
 
 describe("強調の対象", () => {
-  it("絞り込みがなければ、詳細のある遺伝子(初期データ)だけ。周辺の遺伝子は入れない", () => {
-    const t = emphasisTargets(ring, L, none);
-    expect(t).toHaveLength(20);
-    expect(t).not.toContainEqual(neighbor.position);
+  it("絞り込みがなければ、対象なし(初期データも特別扱いしない。P5-1b)", () => {
+    expect(emphasisTargets(ring, L, none)).toEqual([]);
   });
 
   it("タグで絞り込み中は、そのヒットだけ", () => {
-    const t = emphasisTargets(ring, L, { ...none, filter: new Set(["DNA複製"]) });
-    const hits = mg.filter((g) => g.origin !== "neighbor" && "roleTags" in g && g.roleTags.includes("DNA複製"));
-    expect(t).toHaveLength(hits.length);
-    expect(hits.length).toBeGreaterThan(0);
+    const filter = tagged("DNA複製");
+    expect(filter.size).toBeGreaterThan(0);
+    expect(emphasisTargets(ring, L, { ...none, filter })).toHaveLength(filter.size);
   });
 
   it("探す文字のヒット(周辺の遺伝子も)。多すぎて地図に出していないときは、絞り込みなしと同じ", () => {
     const search = new Set([neighbor.id]);
     expect(emphasisTargets(ring, L, { ...none, search })).toEqual([neighbor.position]);
-    expect(emphasisTargets(ring, L, { ...none, search: new Set(), tooMany: true })).toHaveLength(20);
+    expect(emphasisTargets(ring, L, { ...none, search: new Set(), tooMany: true })).toEqual([]);
   });
 
   it("注目中の遺伝子は、周辺の遺伝子でも、遺伝子の視点の窓ごと入る", () => {
     const t = emphasisTargets(ring, L, { ...none, focusGeneId: neighbor.id });
-    expect(t).toHaveLength(21);
-    expect(t[20]).toEqual(focusWindow(neighbor.position!, L));
+    expect(t).toEqual([focusWindow(neighbor.position!, L)]);
     // 絞り込み中でも入る
-    const f = emphasisTargets(ring, L, { ...none, filter: new Set(["DNA複製"]), focusGeneId: byId(mg[0]!.id).id });
+    const f = emphasisTargets(ring, L, { ...none, filter: tagged("DNA複製"), focusGeneId: byId(mg[0]!.id).id });
     expect(f.at(-1)).toEqual(focusWindow(mg[0]!.position!, L));
   });
 });

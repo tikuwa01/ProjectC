@@ -2,7 +2,7 @@
 // パソコン、スマートフォン縦・横の3通りで流す(playwright.config.ts)。
 
 import { expect, type Page, test } from "@playwright/test";
-import { bodyCenter, camera, focus, isMobile, labels, MG, open, press, settle } from "./helpers.js";
+import { bodyCenter, camera, focus, hiddenLabelSymbols, isMobile, labels, MG, open, press, settle } from "./helpers.js";
 
 const SYN = "synechocystis-pcc6803";
 const button = (page: Page) => page.getByTestId("search-button");
@@ -202,7 +202,14 @@ test.describe("F-08: 名前で探す", () => {
 });
 
 /** 地図の上のラベルに出ている遺伝子名(まとまりは中の全部) */
-const mapSymbols = async (page: Page) => (await labels(page)).flatMap((l) => l.symbols);
+/**
+ * 地図に描いたヒットの遺伝子名: 置いた名前と、置けなくて出さなかった名前(読み上げ用の一覧)。小さい画面では
+ * ヒットが多いと名前の一部を出さない(P5-1b。SPEC.md 4章「地図の上のラベル」)ので、両方を見る
+ */
+const mapSymbols = async (page: Page) => [
+  ...(await labels(page)).flatMap((l) => l.symbols),
+  ...(await hiddenLabelSymbols(page)),
+];
 const NUMBERED = /[①-⑳]/;
 
 test.describe("F-08: 探す文字は、タグと並ぶ残る絞り込み", () => {

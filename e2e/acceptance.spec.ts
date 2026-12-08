@@ -7,6 +7,8 @@ import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import {
   bodyCenter,
+  chooseTag,
+  SMALL_TAG,
   bodyRect,
   camera,
   chromosome,
@@ -25,7 +27,6 @@ import {
   pressGene,
   settle,
   waitLabel,
-  hiddenLabelSymbols,
   markIds,
   zoomAt,
 } from "./helpers.js";
@@ -67,7 +68,7 @@ const center = (page: Page) => {
 };
 
 test.describe("F-01: 細菌一覧から MG1655 を選び、ズームインを続ける → 画面遷移なしで 環状DNA → 遺伝子フォーカス まで到達できる", () => {
-  test("(a) 押していく道: 一覧 → 株(環とラベル)→ 遺伝子(詳細パネル)", async ({ page }) => {
+  test("(a) 押していく道: 一覧 → 株(環と手がかり)→ タグで遺伝子を出す → 遺伝子(詳細パネル)", async ({ page }) => {
     const { errors } = await open(page);
     await markNoReload(page);
     expect(await focus(page)).toBe("list");
@@ -75,10 +76,16 @@ test.describe("F-01: 細菌一覧から MG1655 を選び、ズームインを続
     await toStrain(page);
     await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}$`));
     expect((await chromosome(page)).r).toBeGreaterThanOrEqual(80);
-    await waitLabel(page, (s) => s.length > 0);
+    // P5-1b: 株の視点は環と原点の印だけ。遺伝子の出し方の手がかりが出る
+    expect(await markIds(page)).toEqual([]);
+    const narrow = page.viewportSize()!.width <= 560;
+    await expect(page.getByTestId(narrow ? "gene-hint-narrow" : "gene-hint")).toBeVisible();
 
+    await chooseTag(page, SMALL_TAG.gyrA!);
+    await expect(page.getByTestId("gene-hint")).toBeHidden();
+    await expect(page.getByTestId("gene-hint-narrow")).toBeHidden();
     await pressGene(page, await waitLabel(page, "gyrA"));
-    await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}&gene=b2231$`));
+    await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}&gene=b2231&tags=${SMALL_TAG.gyrA}$`));
     await settle(page);
     expect(await focus(page)).toMatch(/^gene:/);
     await expect(page.getByTestId("gene-panel")).toContainText("gyrA");
@@ -105,8 +112,8 @@ test.describe("F-01: 細菌一覧から MG1655 を選び、ズームインを続
       await zoomAt(page, at, 2);
       await page.waitForTimeout(60);
       const ls = await labels(page);
-      // L1: 初期データの名前が出ていて、周辺の遺伝子(灰色)はまだ出ていない
-      if (ls.length > 0 && ls.every((l) => l.origin !== "neighbor")) sawL1 = true;
+      // L1: 遺伝子はまだ出ない(環と原点の印だけ。P5-1b)
+      if (ls.length === 0 && (await markIds(page)).length === 0) sawL1 = true;
       // L2: lacZ が1つの名前になり、まわりに周辺の遺伝子が並ぶ
       reachedL2 =
         ls.some((l) => l.symbols.length === 1 && l.symbols[0] === "lacZ") && ls.some((l) => l.origin === "neighbor");
@@ -159,6 +166,7 @@ test.describe("F-02: キャンバスをドラッグ/ズームする → 手順�
 
     await open(page);
     await toStrain(page);
+    await chooseTag(page, SMALL_TAG.gyrA!);
     await pressGene(page, await waitLabel(page, "gyrA"));
     await settle(page);
     await expect(page.getByTestId("gene-panel")).toBeVisible();
@@ -219,6 +227,9 @@ test.describe("F-03: 遺伝子名をクリックする → その遺伝子領域
   test("gyrA と、「lac ×3」を分けた後の lacZ を押す", async ({ page }) => {
     const { errors } = await open(page);
     await toStrain(page);
+    // タグ「DNAトポロジー」と「ラクトース分解」で出す(または)
+    await chooseTag(page, SMALL_TAG.gyrA!);
+    await chooseTag(page, SMALL_TAG.lacZ!);
     for (const symbol of ["gyrA", "lacZ"]) {
       const g = INITIAL.find((x) => x.symbol === symbol)!;
       if (symbol === "lacZ") {
@@ -233,7 +244,7 @@ test.describe("F-03: 遺伝子名をクリックする → その遺伝子領域
         }
       }
       await pressGene(page, await waitLabel(page, symbol));
-      await expect(page).toHaveURL(new RegExp(`gene=${g.locusTag}$`));
+      await expect(page).toHaveURL(new RegExp(`gene=${g.locusTag}&tags=`));
       await settle(page);
       const panel = page.getByTestId("gene-panel");
       await expect(panel).toContainText(g.symbol);
@@ -314,16 +325,18 @@ test.describe("F-04: MG1655 のプラスミド表示を開く → 「この株�
 });
 
 test.describe("P2 の完了の定義: 初期20遺伝子がマップ上に表示される", () => {
-  // 2026-12-07 の読み替え(SPEC.md 7章・PLAN.md): 目盛りは20個とも出る。名前は置ける所に出て、
-  // 置けない分も読み上げ用の一覧にある(初期データは試しの標本で、特別扱いしない)
-  test("株の視点で、初期20遺伝子の目盛りがすべて出て、名前は地図か読み上げ用の一覧にある", async ({ page }) => {
-    await open(page);
-    await toStrain(page);
+  // 2026-12-07 P5-1b の読み替え(PLAN.md): 株の視点で最初から出すことはしない。寄るか、タグ・探す・URL で出せる。
+  // ここでは、初期20遺伝子が持つタグをすべて選ぶと、20個とも目盛りが出ることを確かめる(URL の tags で開く)
+  test("初期20遺伝子のタグをすべて選ぶと、20個とも目盛りが出る(株の視点)", async ({ page }) => {
+    const index = JSON.parse(readFileSync(`public/tags/${MG}.json`, "utf8")) as { tags: Record<string, string[]> };
+    const tags = Object.entries(index.tags)
+      .filter(([, loci]) => INITIAL.some((g) => loci.includes(g.locusTag)))
+      .map(([id]) => id);
+    await open(page, `/?strain=${MG}&tags=${tags.join(",")}`);
+    await settle(page);
     await expect.poll(async () => (await markIds(page)).filter((id) => /^init:[^:]+$/.test(id)).length).toBe(20);
     const marks = new Set(await markIds(page));
     for (const g of INITIAL) expect(marks.has(`init:${g.symbol}`), g.symbol).toBe(true);
-    const symbols = new Set([...(await labels(page)).flatMap((l) => l.symbols), ...(await hiddenLabelSymbols(page))]);
-    for (const g of INITIAL) expect(symbols.has(g.symbol), g.symbol).toBe(true);
   });
 });
 

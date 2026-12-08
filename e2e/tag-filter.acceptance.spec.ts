@@ -5,16 +5,34 @@
 
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
-import { bodyCenter, camera, focus, labels, MG, open, press, pressGene, settle, waitLabel } from "./helpers.js";
+import {
+  bodyCenter,
+  camera,
+  focus,
+  labels,
+  markIds,
+  MG,
+  open,
+  pixel,
+  press,
+  pressGene,
+  settle,
+  waitLabel,
+} from "./helpers.js";
 
 const SYN = "synechocystis-pcc6803";
 const MG_CHR = `${MG}:chr`;
 
 const tagButton = (page: Page) => page.getByTestId("tag-button");
 const panel = (page: Page) => page.getByTestId("tag-panel");
-const chip = (page: Page, tag: string) => page.locator(`.tag-chip[data-tag="${tag}"]`);
+/** タグの札(タグの ID で。P5-1b) */
+const chip = (page: Page, id: string) => page.locator(`.tag-chip[data-tag-id="${id}"]`);
 const notes = (page: Page, kind: string, replicon: string) =>
   page.locator(`[data-testid="gene-labels"] li[data-kind="${kind}"][data-replicon="${replicon}"]`);
+
+/** タグの索引(public/tags。件数の正本) */
+const INDEX = (strain: string) =>
+  (JSON.parse(readFileSync(`public/tags/${strain}.json`, "utf8")) as { tags: Record<string, string[]> }).tags;
 
 /** 一覧を開いて、株へ寄る */
 async function toStrain(page: Page, strain: string) {
@@ -26,8 +44,9 @@ async function toStrain(page: Page, strain: string) {
 /** タグを選んで、一覧を閉じる */
 async function choose(page: Page, ...tags: string[]) {
   if (!(await panel(page).isVisible())) await tagButton(page).click();
+  await expect(page.getByTestId("tag-loading")).toHaveCount(0);
   for (const t of tags) await chip(page, t).click();
-  await page.getByTestId("tag-close").click();
+  if (await panel(page).isVisible()) await page.getByTestId("tag-close").click();
   await expect(panel(page)).toHaveCount(0);
   await settle(page);
 }
@@ -36,88 +55,158 @@ async function choose(page: Page, ...tags: string[]) {
 async function labelTexts(page: Page, replicon: string) {
   return (await labels(page)).filter((l) => l.replicon === replicon).map((l) => l.text);
 }
+/** その環のラベルの文字(置けなくて出さなかった名前も。小さい画面ではヒットが多いと一部を出さない。P5-1b) */
+async function allLabelTexts(page: Page, replicon: string) {
+  const hidden = await page
+    .locator(`[data-testid="gene-labels"] li[data-kind="label-hidden"][data-replicon="${replicon}"]`)
+    .evaluateAll((lis: HTMLElement[]) => lis.map((li) => li.dataset.text ?? ""));
+  return [...(await labelTexts(page, replicon)), ...hidden];
+}
+
+/** 番号(①〜㊿・(51))で始まるラベル */
+const NUMBERED = /^(?:\S+ )?[\u2460-\u2473\u3251-\u325f\u32b1-\u32bf(]/u;
 
 test.describe("F-05: 役割タグで絞り込む(動きを減らす設定)", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("一覧ではタグを出さない。株の視点ではタグが件数つきで、件数の多い順に並ぶ", async ({ page }) => {
+  test("一覧ではタグを出さない。株の視点では全遺伝子のタグが件数つきで、件数の多い順・未分類は最後に一言つきで並ぶ", async ({
+    page,
+  }) => {
     const { errors } = await open(page);
     await expect(tagButton(page)).toHaveCount(0);
     await toStrain(page, MG);
     await expect(tagButton(page)).toHaveText("タグ");
     await tagButton(page).click();
     await expect(panel(page)).toBeVisible();
-    const counts = await page.locator(".tag-chip .tag-chip-count").allTextContents();
-    expect(counts.length).toBeGreaterThan(10);
-    const nums = counts.map(Number);
+    await expect(page.getByTestId("tag-loading")).toHaveCount(0);
+    const ids = await page.locator(".tag-chip").evaluateAll((els) => els.map((e) => e.getAttribute("data-tag-id")));
+    const index = INDEX(MG);
+    // 索引のタグが全部あり、件数は索引と同じ
+    expect([...ids].sort()).toEqual(Object.keys(index).sort());
+    for (const id of ["lactose-catabolism", "transport", "unclassified"])
+      await expect(chip(page, id).locator(".tag-chip-count")).toHaveText(String(index[id]!.length));
+    // 未分類はいつも最後。ほかは件数の多い順
+    expect(ids.at(-1)).toBe("unclassified");
+    const nums = (await page.locator(".tag-chip .tag-chip-count").allTextContents()).slice(0, -1).map(Number);
     expect([...nums].sort((a, b) => b - a)).toEqual(nums);
-    await expect(chip(page, "ラクトース分解")).toContainText("3");
+    await expect(page.getByTestId("tag-unclassified-note")).toHaveText(
+      "未分類: UniProt に役割のキーワードがない遺伝子(機能が分からないとは限りません)",
+    );
     // 原点の印は、絞り込みに関係なくいつも出る
     await expect(notes(page, "origin", MG_CHR)).toHaveCount(1);
     expect(errors).toEqual([]);
   });
 
-  test("MG1655「ラクトース分解」: ヒット3個だけが並び順の番号つきで残り、そこへ寄る。注目点と URL は変わらない", async ({
+  test("MG1655「ラクトース分解」: ヒット3個だけが並び順の番号つき・青い目盛りで残り、そこへ寄る。注目点は変わらず、URL にタグが入る", async ({
     page,
   }) => {
     const { errors } = await open(page);
     await toStrain(page, MG);
     const before = await camera(page);
-    await choose(page, "ラクトース分解");
+    await choose(page, "lactose-catabolism");
     await expect(tagButton(page)).toHaveText("タグ 1・ヒット 3");
     expect(await labelTexts(page, MG_CHR)).toEqual(["① lacY", "② lacZ", "③ lacI"]);
-    // 周辺の遺伝子(灰色)は出さない
-    expect((await labels(page)).filter((l) => l.origin === "neighbor")).toEqual([]);
     expect((await camera(page)).k).toBeGreaterThan(before.k * 50);
     expect(await focus(page)).toBe(`strain:${MG}`);
-    await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}$`));
+    await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}&tags=lactose-catabolism$`));
+    // 目盛りは青(ヒット。P5-1b): 目盛りの帯の中(環から少し内側。lacZ は −鎖)の色
+    const lacZ = (await labels(page)).find((l) => l.symbols[0] === "lacZ")!;
+    const dx = lacZ.ringCenter.x - lacZ.tick.x;
+    const dy = lacZ.ringCenter.y - lacZ.tick.y;
+    const d = Math.hypot(dx, dy);
+    const [r, , b] = await pixel(page, lacZ.tick.x + (dx / d) * 3, lacZ.tick.y + (dy / d) * 3);
+    expect(b! - r!).toBeGreaterThan(80);
 
-    // 解除すると元に戻る(株の視点へ。一覧が開いているので、一覧に隠れない範囲の株の視点)
+    // 解除すると元に戻る(株の視点へ。一覧が開いているので、一覧に隠れない範囲の株の視点)。URL からも消える
     await tagButton(page).click();
     await page.getByTestId("tag-clear").click();
     await page.getByTestId("tag-close").click();
     await settle(page);
     expect((await camera(page)).k).toBeLessThanOrEqual(before.k * 1.01);
     expect((await camera(page)).k).toBeGreaterThan(before.k * 0.4);
-    expect(await labelTexts(page, MG_CHR)).not.toContain("① lacY");
+    expect(await markIds(page)).toEqual([]);
     await expect(tagButton(page)).toHaveText("タグ");
+    await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}$`));
     expect(errors).toEqual([]);
   });
 
-  test("「DNA複製」の3個に番号が付き、ヒットの間の距離は出さない(2026-12-05 ユーザーの依頼)。2つ選ぶと「または」", async ({
-    page,
-  }) => {
+  test("50個以下なら全部のヒットに並び順の番号。2つ選ぶと「または」", async ({ page }) => {
     await open(page);
     await toStrain(page, MG);
-    await choose(page, "DNA複製");
-    expect(await labelTexts(page, MG_CHR)).toEqual(["① dnaE", "② gyrA", "③ dnaA"]);
-    const d = notes(page, "distance", MG_CHR);
-    await expect(d).toHaveCount(0);
+    await choose(page, "galactose-metabolism");
+    await expect(tagButton(page)).toHaveText("タグ 1・ヒット 4");
+    const texts = await labelTexts(page, MG_CHR);
+    expect(texts.length).toBeGreaterThan(0);
+    for (const t of texts) expect(t).toMatch(NUMBERED);
+    await expect(notes(page, "distance", MG_CHR)).toHaveCount(0);
 
-    await choose(page, "ラクトース分解");
-    await expect(tagButton(page)).toHaveText("タグ 2・ヒット 6");
+    await choose(page, "lactose-catabolism");
+    await expect(tagButton(page)).toHaveText("タグ 2・ヒット 7");
     await tagButton(page).click();
-    await expect(page.getByTestId("tag-hit-count")).toHaveText("ヒット 6 個");
+    await expect(page.getByTestId("tag-hit-count")).toHaveText("ヒット 7 個");
+    // URL は対応表の並び
+    await expect(page).toHaveURL(/tags=galactose-metabolism,lactose-catabolism$/);
   });
 
-  test("PCC 6803: 「光合成」は染色体の5個(広いので株の視点)、「DNA修復」は染色体とプラスミドにまたがるので株の視点", async ({
+  test("50個を超えると(「輸送」748個)、目盛りは全部出て、番号は付けず、名前は重ならない所だけ", async ({ page }) => {
+    const { errors } = await open(page);
+    await toStrain(page, MG);
+    await choose(page, "transport");
+    const n = INDEX(MG).transport!.length;
+    expect(n).toBeGreaterThan(50);
+    await expect(tagButton(page)).toHaveText(`タグ 1・ヒット ${n}`);
+    // MG1655 の目盛り(隣の PCC 6803 の分は除く。周辺の遺伝子の id は ncbi:b…、初期データは init:<名前>)
+    const mgMarks = async () => (await markIds(page)).filter((id) => /^(ncbi:b|init:[^:]+$)/.test(id)).length;
+    await expect.poll(mgMarks).toBe(n);
+    const ls = (await labels(page)).filter((l) => l.replicon === MG_CHR);
+    expect(ls.length).toBeGreaterThan(0);
+    for (const l of ls) expect(l.text).not.toMatch(NUMBERED);
+    for (let i = 0; i < ls.length; i++)
+      for (let j = i + 1; j < ls.length; j++) {
+        const a = ls[i]!.box;
+        const b = ls[j]!.box;
+        const hit = a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+        expect(hit, `${ls[i]!.text} と ${ls[j]!.text}`).toBe(false);
+      }
+    expect(errors).toEqual([]);
+  });
+
+  test("「未分類」も選べ、件数は索引と同じ", async ({ page }) => {
+    await open(page);
+    await toStrain(page, SYN);
+    await choose(page, "unclassified");
+    await expect(tagButton(page)).toHaveText(`タグ 1・ヒット ${INDEX(SYN).unclassified!.length}`);
+  });
+
+  test("URL の tags で開くと、そのタグで絞り込んだ状態になる。知らない ID は無視して URL から外す", async ({
+    page,
+  }) => {
+    const { errors } = await open(page, `/?strain=${MG}&tags=lactose-catabolism,no-such-tag`);
+    await settle(page);
+    await expect(tagButton(page)).toHaveText("タグ 1・ヒット 3");
+    await expect.poll(async () => (await labelTexts(page, MG_CHR)).join(" ")).toBe("① lacY ② lacZ ③ lacI");
+    await expect(page).toHaveURL(new RegExp(`\\?strain=${MG}&tags=lactose-catabolism$`));
+    expect(errors).toEqual([]);
+  });
+
+  test("PCC 6803: 「概日時計」は染色体だけ、「DNA修復」は染色体とプラスミドにまたがるので株の視点", async ({
     page,
   }) => {
     const { errors } = await open(page);
     await toStrain(page, SYN);
     const strainView = await camera(page);
-    await choose(page, "光合成");
-    await expect(tagButton(page)).toHaveText("タグ 1・ヒット 5");
-    const texts = await labelTexts(page, `${SYN}:chr`);
-    expect(texts.join(" ")).toMatch(/①.*②.*③.*④.*⑤/);
-    expect(Math.abs((await camera(page)).k / strainView.k - 1)).toBeLessThan(0.01);
+    await choose(page, "circadian-clock");
+    await expect(tagButton(page)).toHaveText("タグ 1・ヒット 7");
+    for (const t of await labelTexts(page, `${SYN}:chr`)) expect(t).toMatch(NUMBERED);
 
     await tagButton(page).click();
-    await chip(page, "光合成").click();
-    await choose(page, "DNA修復");
-    expect(await labelTexts(page, `${SYN}:chr`)).toEqual(["① recA"]);
+    await chip(page, "circadian-clock").click();
+    await choose(page, "dna-repair");
+    await expect(tagButton(page)).toHaveText(`タグ 1・ヒット ${INDEX(SYN)["dna-repair"]!.length}`);
     // 染色体以外の環は、番号の前に環の名前(P3 タスク4。どの環の①かが分かるように)
-    expect(await labelTexts(page, `${SYN}:pSYSA`)).toEqual(["pSYSA ① recD2"]);
+    const pSYSA = await allLabelTexts(page, `${SYN}:pSYSA`);
+    expect(pSYSA.length).toBeGreaterThan(0);
+    for (const t of pSYSA) expect(t).toMatch(/^pSYSA [①②]/);
     expect(Math.abs((await camera(page)).k / strainView.k - 1)).toBeLessThan(0.01);
     expect(errors).toEqual([]);
   });
@@ -127,18 +216,18 @@ test.describe("F-05: 役割タグで絞り込む(動きを減らす設定)", () 
   }) => {
     await open(page);
     await toStrain(page, MG);
-    await choose(page, "DNA複製");
+    await choose(page, "dna-topology");
     await expect(notes(page, "note", `${MG}:plasmid`)).toHaveText(["この株にはプラスミドなし"]);
     await pressGene(page, await waitLabel(page, (s) => s.length === 1 && s[0] === "gyrA"));
-    await expect(page).toHaveURL(/gene=b2231$/);
+    await expect(page).toHaveURL(/gene=b2231&tags=dna-topology$/);
     await settle(page);
     await expect(page.getByTestId("gene-panel")).toContainText("gyrA");
 
     // 遺伝子の視点でタグを変えても、カメラは動かず、見ている遺伝子は残る(番号なし)
     const k = (await camera(page)).k;
     await tagButton(page).click();
-    await chip(page, "DNA複製").click();
-    await chip(page, "ラクトース分解").click();
+    await chip(page, "dna-topology").click();
+    await chip(page, "lactose-catabolism").click();
     await page.getByTestId("tag-close").click();
     await settle(page);
     expect((await camera(page)).k).toBe(k);
@@ -157,18 +246,21 @@ test.describe("F-05: 役割タグで絞り込む(動きを減らす設定)", () 
     await expect.poll(() => focus(page)).toBe("list");
   });
 
-  test("絞り込みは、菌から菌へ移っても「戻る」でも残る。ヒットのない株では「該当なし」", async ({ page }) => {
+  test("絞り込みは、菌から菌へ移っても「戻る」でも残る(URL にも残る)。ヒットのない株では「該当なし」", async ({
+    page,
+  }) => {
     await open(page);
     await toStrain(page, MG);
-    await choose(page, "ラクトース分解");
+    await choose(page, "lactose-catabolism");
     await page.getByTestId("strain-next").click();
     await expect.poll(() => focus(page)).toBe(`strain:${SYN}`);
     await expect(page.getByRole("status")).toContainText("該当なし");
     await expect(tagButton(page)).toHaveText("タグ 1・ヒット 0");
+    await expect(page).toHaveURL(new RegExp(`\\?strain=${SYN}&tags=lactose-catabolism$`));
     // 選んだタグは、移った先の一覧にも件数 0 で残り、外せる
     await tagButton(page).click();
-    await expect(chip(page, "ラクトース分解")).toContainText("0");
-    await expect(chip(page, "ラクトース分解")).toHaveAttribute("aria-pressed", "true");
+    await expect(chip(page, "lactose-catabolism")).toContainText("0");
+    await expect(chip(page, "lactose-catabolism")).toHaveAttribute("aria-pressed", "true");
     await page.getByTestId("tag-close").click();
 
     await page.getByTestId("strain-prev").click();
@@ -178,6 +270,7 @@ test.describe("F-05: 役割タグで絞り込む(動きを減らす設定)", () 
     expect(await labelTexts(page, MG_CHR)).toEqual(["①〜③ lac ×3"]);
     await page.getByTestId("back").click();
     await expect.poll(() => focus(page)).toBe("list");
+    await expect(page).toHaveURL(/\?tags=lactose-catabolism$/);
     await settle(page);
     await toStrain(page, MG);
     await expect(tagButton(page)).toHaveText("タグ 1・ヒット 3");
@@ -252,10 +345,10 @@ const SIZES = [
   { name: "縦に細長い窓", width: 500, height: 900 },
 ];
 const CASES = [
-  { strain: MG, tag: "DNA複製" },
-  { strain: MG, tag: "ラクトース分解" },
-  { strain: SYN, tag: "光合成" },
-  { strain: SYN, tag: "DNA修復" },
+  { strain: MG, tag: "galactose-metabolism", name: "ガラクトース代謝" },
+  { strain: MG, tag: "lactose-catabolism", name: "ラクトース分解" },
+  { strain: SYN, tag: "circadian-clock", name: "概日時計" },
+  { strain: SYN, tag: "metal-resistance", name: "金属耐性" },
 ];
 
 for (const size of SIZES) {
@@ -264,11 +357,12 @@ for (const size of SIZES) {
     test.beforeEach(desktopOnly);
 
     for (const c of CASES) {
-      test(`${c.strain === MG ? "MG1655" : "PCC 6803"}「${c.tag}」を、一覧を開いたまま選ぶ`, async ({ page }) => {
+      test(`${c.strain === MG ? "MG1655" : "PCC 6803"}「${c.name}」を、一覧を開いたまま選ぶ`, async ({ page }) => {
         const { errors } = await open(page, `/?strain=${c.strain}`);
         await settle(page);
         await tagButton(page).click();
         await expect(panel(page)).toBeVisible();
+        await expect(page.getByTestId("tag-loading")).toHaveCount(0);
         // 一覧を開いただけでは、カメラは動かない
         const before = await camera(page);
         await settle(page);
@@ -291,7 +385,7 @@ test.describe("F-05: とても小さい縦長の窓(360×400)では、タグを�
     await open(page, `/?strain=${MG}`);
     await settle(page);
     await tagButton(page).click();
-    await chip(page, "DNA複製").click();
+    await chip(page, "lactose-catabolism").click();
     await expect(panel(page)).toHaveCount(0);
     await settle(page);
     await expect(tagButton(page)).toHaveText("タグ 1・ヒット 3");
@@ -320,3 +414,81 @@ for (const [width, height] of [
     });
   });
 }
+
+/**
+ * スマートフォン縦(390×844)で、ヒットが多めのとき(DNA複製 42個)と、上限(22個)以下で重ねて出すとき
+ * (防御・制限修飾 20個)の名前(P5-1b の確認でユーザーが依頼。SPEC.md 4章「地図の上のラベル」)。
+ * 名前は画面の外・ボタンなどの部品・「この株にはプラスミドなし」の文字に重ならない。出せない名前は読み上げ用の一覧に残る
+ */
+test.describe("P5-1b: スマートフォン縦で、ヒットの名前が画面の外・部品・注記の文字に重ならない", () => {
+  test.use({ reducedMotion: "reduce", viewport: { width: 390, height: 844 } });
+  test.beforeEach(() => {
+    test.skip(test.info().project.name !== "mobile", "スマートフォン縦の設定だけで流す");
+  });
+
+  const PARTS = [
+    "emphasis-toggle",
+    "back",
+    "search-button",
+    "tag-button",
+    "display-button",
+    "strain-prev",
+    "strain-next",
+    "scale-bar-vertical",
+    "scale-bar-horizontal",
+    "build-info",
+    "gene-hint-narrow",
+    "tag-panel",
+  ];
+  async function problems(page: Page): Promise<string[]> {
+    const vp = page.viewportSize()!;
+    const boxes: { id: string; x: number; y: number; w: number; h: number }[] = [];
+    for (const id of PARTS) {
+      const loc = page.getByTestId(id);
+      if ((await loc.count()) === 0 || !(await loc.isVisible())) continue;
+      const b = (await loc.boundingBox())!;
+      boxes.push({ id, x: b.x, y: b.y, w: b.width, h: b.height });
+    }
+    // 「この株にはプラスミドなし」(2行。data-pos は1行目の文字の中ほど)の文字の範囲
+    const [nx, ny] = ((await notes(page, "note", `${MG}:plasmid`).getAttribute("data-pos")) ?? "")
+      .split(",")
+      .map(Number);
+    boxes.push({ id: "プラスミドなし", x: nx! - 45, y: ny! - 12, w: 90, h: 36 });
+    const out: string[] = [];
+    for (const l of await labels(page)) {
+      const b = { x: l.box.x, y: l.box.y, w: l.box.w, h: l.box.h };
+      if (b.x < 0 || b.y < 0 || b.x + b.w > vp.width || b.y + b.h > vp.height) out.push(`${l.text} が画面の外`);
+      for (const p of boxes) if (overlaps(b, p)) out.push(`${l.text} が ${p.id} に重なる`);
+    }
+    return out;
+  }
+
+  for (const [tag, n, numbered] of [
+    ["dna-replication", 42, true],
+    ["defense-restriction-modification", 20, true],
+  ] as const) {
+    test(`${tag}(${n}個): 株の視点でも、タグの一覧を開いたままでも重ならない`, async ({ page }) => {
+      const { errors } = await open(page, `/?strain=${MG}&tags=${tag}`);
+      await expect.poll(async () => (await labels(page)).length).toBeGreaterThan(0);
+      await settle(page);
+      expect(INDEX(MG)[tag]).toHaveLength(n);
+      expect(await problems(page)).toEqual([]);
+      const ls = await labels(page);
+      if (numbered) expect(ls.every((l) => NUMBERED.test(l.text))).toBe(true);
+      // 置いた名前と、出せなかった名前(読み上げ用の一覧)で、ヒットの遺伝子名がそろう
+      const symbols = new Set([
+        ...ls.flatMap((l) => l.symbols),
+        ...(await page
+          .locator('[data-testid="gene-labels"] li[data-kind="label-hidden"]')
+          .evaluateAll((lis: HTMLElement[]) => lis.flatMap((li) => (li.dataset.symbols ?? "").split(",")))),
+      ]);
+      expect(symbols.size).toBeGreaterThanOrEqual(n - 2);
+      // タグの一覧(下のシート)を開いても
+      await tagButton(page).click();
+      await expect(panel(page)).toBeVisible();
+      await settle(page);
+      expect(await problems(page)).toEqual([]);
+      expect(errors).toEqual([]);
+    });
+  }
+});

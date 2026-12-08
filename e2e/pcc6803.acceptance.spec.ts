@@ -19,6 +19,7 @@ import {
   press,
   pressGene,
   settle,
+  showBySearch,
   waitLabel,
   zoomAt,
 } from "./helpers.js";
@@ -89,6 +90,8 @@ test.describe("F-01(PCC 6803): 一覧から選び、ズームインを続ける 
     expect((await rings(page)).size).toBe(5);
 
     const chrA = gene("chrA");
+    // 株の視点は「探す」かタグで選ぶまで遺伝子が出ない(P5-1b)。探す文字は URL に入らない
+    await showBySearch(page, "chrA");
     await pressGene(page, await waitLabel(page, "chrA"));
     await expect(page).toHaveURL(new RegExp(`\\?strain=${SYN}&gene=${chrA.locusTag}$`));
     await settle(page);
@@ -245,6 +248,7 @@ test.describe("URL と「戻る」(PCC 6803)", () => {
   }) => {
     const { errors } = await open(page);
     await toStrain(page);
+    await showBySearch(page, "chrA");
     await pressGene(page, await waitLabel(page, "chrA"));
     await expect(page).toHaveURL(new RegExp(`gene=${gene("chrA").locusTag}$`));
     await settle(page);

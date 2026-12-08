@@ -180,12 +180,16 @@ export function viewForHits(
   if (hits.length === 1) return viewForGene(ring, hits[0]!, viewport, insets);
   const proj = projectionFor(ring);
   const arcs = hits.map((h) => proj.arcOf(h));
-  // いちばん長い間(前の終わり → 次の始まり)を探す。最後 → 最初は原点をまたぐ間
+  // いちばん長い間(前の終わり → 次の始まり)を探す。最後 → 最初は原点をまたぐ間。
+  // 重なり合う遺伝子(次の始まりが前の終わりより手前)の間は 0(ほぼ一周と数えない。P5-1b で全遺伝子が出て見つかった)
+  const mod = (x: number) => ((x % TAU) + TAU) % TAU;
   let longest = -1;
   let after = 0;
   for (let i = 0; i < arcs.length; i++) {
     const next = (i + 1) % arcs.length;
-    const gap = (((arcs[next]!.start - arcs[i]!.end) % TAU) + TAU) % TAU;
+    // 始まりの差(最後 → 最初で差が 0 なら一周)から、前の遺伝子の長さを引く
+    const step = mod(arcs[next]!.start - arcs[i]!.start) || (next === 0 ? TAU : 0);
+    const gap = Math.max(0, step - mod(arcs[i]!.end - arcs[i]!.start));
     if (gap > longest) {
       longest = gap;
       after = next;

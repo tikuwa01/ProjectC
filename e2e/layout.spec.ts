@@ -49,6 +49,9 @@ const CONTROLS = [
   "strain-next",
   "scale-bar",
   "build-info",
+  // 株の視点の手がかりの一言(P5-1b。狭い画面は「タグ」の段)
+  "gene-hint",
+  "gene-hint-narrow",
 ];
 
 for (const size of SIZES) {
@@ -101,7 +104,16 @@ for (const size of SIZES) {
       await expect(page.getByTestId("emphasis-note")).toBeVisible();
       expect(overlaps(await parts(page, CONTROLS))).toEqual([]);
       // 遺伝子の視点(パネルつき)
-      const l = (await labels(page)).find((x) => x.symbols.length === 1 && /^[①-⑳]/u.test(x.text))!;
+      // 部品にかからない所の名前(ヒットの名前は重なっても出るので、左上の部品の下にあることがある)
+      const l = (await labels(page)).find(
+        (x) =>
+          x.symbols.length === 1 &&
+          /^[①-⑳]/u.test(x.text) &&
+          x.box.y > 180 &&
+          x.box.y + x.box.h < size.height - 60 &&
+          x.box.x > 10 &&
+          x.box.x + x.box.w < size.width - 10,
+      )!;
       await press(page, l);
       await page.getByTestId("gene-panel-focus").click();
       await expect.poll(() => focus(page)).toMatch(/^gene:/);
@@ -194,10 +206,16 @@ for (const size of SIZES) {
       expect(overlaps([...bodies, ...ui]).filter((p) => p.startsWith("体"))).toEqual([]);
       expect(await labels(page)).toEqual([]);
       expect(await markIds(page)).toEqual([]);
+      // 株の視点(絞り込みなし): 遺伝子は出ず、手がかりの一言が部品と重ならない
       await open(page, `/?strain=${MG}`);
-      await check("MG1655 の株の視点");
-      await open(page, `/?strain=${SYN}`);
-      await check("PCC 6803 の株の視点");
+      await check("MG1655 の株の視点(絞り込みなし)");
+      expect(await labels(page)).toEqual([]);
+      // タグで出したヒットの名前(P5-1b)。ヒットが50個以下だと、ヒットの名前は置けなくても重ねて出す決まり
+      // (SPEC.md 4章)なので、ここでは50個を超えるタグ(輸送)で、置き場所の決まりを確かめる
+      await open(page, `/?strain=${MG}&tags=transport`);
+      await check("MG1655 の株の視点(タグ「輸送」)");
+      await open(page, `/?strain=${SYN}&tags=transport`);
+      await check("PCC 6803 の株の視点(タグ「輸送」)");
       // 下見で詳細パネルを出す(パネルにかかる名前は出さない)
       const l = (await labels(page)).find((x) => x.symbols.length === 1)!;
       await press(page, l);
