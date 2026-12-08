@@ -1,0 +1,13 @@
+{
+  "note": "UniProt の照合に失敗して、全遺伝子の詳細から外す遺伝子(scripts/annotations.ts が読む。DESIGN.md 7.12)。理由は取得の報告書(data/generated/*.report.md)から写した",
+  "genes": [
+    {
+      "key": "ecoli-k12-mg1655/b0282",
+      "reason": "yagP: UniProt P75684 の Ordered locus names に b0282 がない(b4695, JW0276)。NC_000913.3.report.md"
+    },
+    {
+      "key": "ecoli-k12-mg1655/b4583",
+      "reason": "phnE1: UniProt P0DP69 の Ordered locus names に b4583 がない(b4104, JW4065)。NC_000913.3.report.md"
+    }
+  ]
+}

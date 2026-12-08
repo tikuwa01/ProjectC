@@ -257,15 +257,16 @@ P5-1 を先にする(今は株の名前が data.ts・annotations.ts に直書き
 - 直す所: drawGenes の `shouldDraw`・色・ラベルの灰色・`initialBonus`、探すの「同じ順位では初期データを先に」、タグと強調モードの既定(Q-28)、全体表示の手がかりの一言。単体テストと e2e(株の視点で初期データが出る前提のもの)を書き換える。perf を測り直す
 - 文書: SPEC 1章・4章(F-05・F-06・F-08・F-10・ラベル)・7章・Q-27、PLAN の P2 の完了基準の読み替え、DESIGN 2.5・4.4・4.6、PREVIEW・PERFORMANCE
 
-### P5-2 1株を足す手順(要点。詳しくは P5-2 の最初に docs/ADDING_STRAINS.md に書く)
-0. 最初に: scripts/annotations.ts の直書きを外す(初期データのファイルと strainId を strains.json とファイル名から決める)。名前と UniProt だけを組み立てる形(`--fields basic`: `uniprot_id`・`uniprot_reviewed`・`protein_name_en`・`product_ncbi`・`uniprot_shared_loci`)を足す。5.5b の正本は変えない(`check` で確かめる)。取得スクリプトの番号の形を株ごと(`locusTagPattern`)にする
+### P5-2 1株を足す手順(要点。詳しくは docs/ADDING_STRAINS.md)
+**作業中(2026-12-08 計画承認)**: 1株目は枯草菌 168(id `bsubtilis-168`、shortName「Bsu 168」、初期データなし)。basic は役割タグとその材料(キーワード・GO)まで入れる(ユーザーの決定)。形は 168 CA(BacDive 136501)の rod-shaped で「近縁株で確認」(`related_strain`)。色は3株分の表を作り、枯草菌の分だけ写真で選ぶ。「準備中」は3株が入るまで最後に残す
+0. **済み(2026-12-08)** 最初に: scripts/annotations.ts の直書きを外す(初期データのファイルと strainId を strains.json とファイル名から決める)。名前と UniProt だけを組み立てる形(`--fields basic`: `uniprot_id`・`uniprot_reviewed`・`protein_name_en`・`product_ncbi`・`uniprot_shared_loci`)を足す。5.5b の正本は変えない(`check` で確かめる)。取得スクリプトの番号の形を株ごと(`locusTagPattern`)にする
 1. 株を選ぶ(ユーザー)
 2. 形の照合(BacDive か文献。`shapeSource`・`shapeCheck`)。今の型に合わない株は、型を足すと決めるまで入れない
 3. 色: SPEC.md 4章の決め方で2〜3組の候補を作り、画面写真でユーザーが選ぶ
 4. strains.json: 株・DNA 分子(RefSeq の番号・長さ・環状)・`shortName`・`locusTagSource`。**実際の株には `shortName` を必ず付ける**(一覧で名前が隠れにくくするため。2026-12-07 ユーザー)。番号の形の決まりは株ごとに `locusTagPattern` で持つ(今は Kazusa 専用。B. subtilis は NCBI の `BSU_00010` と UniProt の `BSU00010` のように書き方が違う)
 5. NCBI の取得(`npm run fetch-genes -- --strain <id>`): 実行の前にユーザーの OK と時間帯をもらう(メールアドレスは送らない)。長さ・環状・完全ゲノムかを要約で確かめる
 6. UniProt の照合: 報告書で照合の失敗と生物の食い違いを見る。項目が少ない株はここで止めて報告する
-7. 詳細(名前と UniProt だけ): `--fields basic` で組み立て、SQL の部品を作る。ユーザーが SQL Editor で流し、`npm run test:rls` で確かめる
+7. 詳細(名前・UniProt・役割タグ。2026-12-08 にタグを足すと決定): `plan-basic --strain <id>` のバッチで組み立て、SQL の部品を作る。ユーザーが SQL Editor で流し、`npm run test:rls` で確かめる
 8. 初期データはなしで始める(Q-27)
 9. 確かめ: typecheck・lint・test・build・e2e(実データの株を加えて)・perf、画面写真(パソコン・スマホ縦)、ユーザーの実機確認
 10. 文書: SPEC.md 7章、docs/DATA_SOURCES.md、PROGRESS.md(崩れた所は保留事項へ)

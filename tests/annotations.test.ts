@@ -286,6 +286,27 @@ describe("buildGeneAnnotation(項目の組み立て)", () => {
     expect(a.fields.map((f) => f.field)).toEqual(["product_ncbi"]);
   });
 
+  it("basic(新しい株): 名前・UniProt・キーワード・GO・タグ。原文と要約は入れない(SPEC.md 7章、P5-2)", () => {
+    const a = buildGeneAnnotation(
+      sel,
+      entry({ keywords: kw("KW-0235") }),
+      { text: "DNA に結合する。" },
+      {
+        ...CTX,
+        basic: true,
+      },
+    );
+    expect(a.fields.map((f) => f.field)).toEqual([
+      "uniprot_id",
+      "uniprot_reviewed",
+      "protein_name_en",
+      "keywords",
+      "product_ncbi",
+      "role_tags",
+    ]);
+    expect(a.fields.find((f) => f.field === "role_tags")!.value).toEqual(["DNA複製"]);
+  });
+
   it("対応表が未承認(null)ならタグを付けない", () => {
     const a = buildGeneAnnotation(sel, entry(), null, { ...CTX, roleTags: null });
     expect(a.fields.some((f) => f.field === "role_tags")).toBe(false);

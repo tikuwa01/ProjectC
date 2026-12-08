@@ -97,7 +97,8 @@ function parseAppearance(v: unknown, where: string): Appearance | null {
     return c;
   };
   str(o, "shapeSource", where);
-  check(o, "shapeCheck", where);
+  // verified(その株の項目で確認)・related_strain(近縁の株の項目で確認。2026-12-08)・unchecked
+  if (o.shapeCheck !== "related_strain") check(o, "shapeCheck", where);
   return { shape, fill: color("fill"), stroke: color("stroke") };
 }
 

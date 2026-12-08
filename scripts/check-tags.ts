@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { RoleTagMap } from "./lib/annotations.js";
 import { tagIdsByName } from "./lib/tagIndex.js";
+import { initialFileName } from "./lib/strains.js";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 else if (existsSync(".env.production")) process.loadEnvFile(".env.production");
@@ -37,8 +38,7 @@ async function roleTags(strainId: string): Promise<Map<string, string[]>> {
 }
 
 function initialLoci(strainId: string): Set<string> {
-  const name = strainId === "ecoli-k12-mg1655" ? "genes_initial.json" : `genes_initial.${strainId}.json`;
-  const file = join("data", name);
+  const file = join("data", initialFileName(strainId));
   if (!existsSync(file)) return new Set();
   const doc = JSON.parse(readFileSync(file, "utf8")) as { genes: { locusTag?: string }[] };
   return new Set(doc.genes.flatMap((g) => (g.locusTag ? [g.locusTag] : [])));

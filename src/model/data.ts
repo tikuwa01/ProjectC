@@ -16,6 +16,13 @@ const LEGACY_STRAIN = "ecoli-k12-mg1655";
 /** data/ の初期データ。株ごとに `genes_initial.<株の id>.json`。ない株もある(P5、SPEC.md 7章) */
 const INITIAL_MODULES = import.meta.glob("../../data/genes_initial*.json", { eager: true, import: "default" });
 
+/** 初期データのファイル名 → 株の id(scripts/lib/strains.ts の initialFileStrainId と同じ決まり。tests/strains-lib.test.ts) */
+export function initialFileStrainId(file: string): string | null {
+  const m = /^genes_initial(?:\.(.+))?\.json$/.exec(file);
+  if (!m) return null;
+  return m[1] ?? LEGACY_STRAIN;
+}
+
 export interface AppData {
   strains: Strain[];
   genes: GeneStore;
@@ -31,9 +38,8 @@ export function initialGenes(modules: Record<string, unknown>, strains: Strain[]
   const out: Gene[] = [];
   for (const path of Object.keys(modules).sort()) {
     const file = path.split("/").pop()!;
-    const m = /^genes_initial(?:\.(.+))?\.json$/.exec(file);
-    if (!m) throw new DataError(`初期データのファイル名が読めません: ${file}`);
-    const strainId = m[1] ?? LEGACY_STRAIN;
+    const strainId = initialFileStrainId(file);
+    if (!strainId) throw new DataError(`初期データのファイル名が読めません: ${file}`);
     const strain = strains.find((s) => s.id === strainId);
     if (!strain) throw new DataError(`${file}: data/strains.json にない株です(${strainId})`);
     const chromosome = strain.replicons.find((r) => r.kind === "chromosome");

@@ -50,6 +50,7 @@
       "available": true,
       "locusTagLabel": "遺伝子番号(Kazusa)",
       "locusTagSource": "old_locus_tag",
+      "locusTagPattern": "^s[slm][lr]\\d{4}$",
       "uniprotOrganismId": 1111708,
       "appearance": {
         "shape": "coccus",
