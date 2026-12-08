@@ -84,6 +84,11 @@ export function requiredGapPx(a: LabelBox, b: LabelBox, angle: number): number {
   return Math.min(byHeight, byWidth) + LABEL_PAD_PX;
 }
 
+/** ラベルの向き: 法線の関数がなければ(円)位置そのもの */
+function orient(a: number, normalAngle: ((a: number) => number) | undefined): number {
+  return normalAngle ? normalAngle(a) : a;
+}
+
 /** 単調(広義増加)回帰: 2乗誤差が最小で、順番が逆転しない値(Pool Adjacent Violators) */
 export function isotonic(values: number[]): number[] {
   const blocks: { sum: number; n: number }[] = [];
@@ -111,7 +116,7 @@ export function layoutLabelAngles(
   angles: number[],
   boxes: LabelBox[],
   radiusPx: number,
-  normalAngle: (a: number) => number = (a) => a,
+  normalAngle?: (a: number) => number,
 ): number[] {
   const n = angles.length;
   if (n <= 1) return angles.map(normAngle);
@@ -135,11 +140,11 @@ export function layoutLabelAngles(
     // 間隔はラベルの今の位置の向きで決める
     const d = Array.from(
       { length: n - 1 },
-      (_, i) => requiredGapPx(bx[i]!, bx[i + 1]!, normalAngle((p[i]! + p[i + 1]!) / 2)) / radiusPx,
+      (_, i) => requiredGapPx(bx[i]!, bx[i + 1]!, orient((p[i]! + p[i + 1]!) / 2, normalAngle)) / radiusPx,
     );
     const total = d.reduce((s, x) => s + x, 0);
     // 一周に収まらないほど多いときは、間隔を縮める(重なりは残る。P4 で調整)
-    const wrapGap = requiredGapPx(bx[n - 1]!, bx[0]!, normalAngle(p[n - 1]!)) / radiusPx;
+    const wrapGap = requiredGapPx(bx[n - 1]!, bx[0]!, orient(p[n - 1]!, normalAngle)) / radiusPx;
     if (total + wrapGap > TAU) {
       const f = TAU / (total + wrapGap);
       for (let i = 0; i < d.length; i++) d[i]! *= f;
@@ -304,7 +309,9 @@ export function boxHitsBand(b: ScreenBox, o: BandObstacle): boolean {
 }
 
 export function boxHitsObstacle(b: ScreenBox, o: Obstacle): boolean {
-  return o.kind === "rect" ? boxesOverlap(b, o) : o.kind === "ring" ? boxHitsRing(b, o) : boxHitsBand(b, o);
+  if (o.kind === "rect") return boxesOverlap(b, o);
+  if (o.kind === "ring") return boxHitsRing(b, o);
+  return boxHitsBand(b, o);
 }
 
 /**

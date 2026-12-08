@@ -259,7 +259,8 @@ function drawTicks(
         a1: arc.mid + half,
         // 周辺の遺伝子も押せる(P3 タスク3。SPEC.md 7章)
         clickable: true,
-        track: t,
+        // 円は center の円で足りる(印のオブジェクトを今までと同じ形に保つ。性能)
+        ...(t.kind === "circle" ? {} : { track: t }),
       });
     }
     if (focused && arcPx >= L1_STYLE.coordsFromPx) drawCoords(ctx, g, arc, t);

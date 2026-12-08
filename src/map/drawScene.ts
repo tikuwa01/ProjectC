@@ -346,5 +346,12 @@ function placeLabels(
 /** 環(と、その外側に置く帯・ラベル・注記の余白)が画面にかかるか */
 export const OFFSCREEN_MARGIN_PX = 400;
 export function ringNearViewport(ring: RingLayout, camera: Camera, viewport: Viewport): boolean {
+  // 円は今までの式のまま(毎コマ全部の環で呼ぶので、トラックを作らない)
+  if (!ring.path) {
+    const cx = ring.cx * camera.k + camera.x;
+    const cy = ring.cy * camera.k + camera.y;
+    const reach = ring.r * camera.k + OFFSCREEN_MARGIN_PX;
+    return cx + reach >= 0 && cx - reach <= viewport.width && cy + reach >= 0 && cy - reach <= viewport.height;
+  }
   return screenTrack(ring, camera).near(viewport, OFFSCREEN_MARGIN_PX);
 }
