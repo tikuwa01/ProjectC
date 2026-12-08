@@ -99,7 +99,16 @@ function parseAppearance(v: unknown, where: string): Appearance | null {
   str(o, "shapeSource", where);
   // verified(その株の項目で確認)・related_strain(近縁の株の項目で確認。2026-12-08)・unchecked
   if (o.shapeCheck !== "related_strain") check(o, "shapeCheck", where);
-  return { shape, fill: color("fill"), stroke: color("stroke") };
+  // BacDive の cell shape の語(任意。[] は BacDive に記録なし。Q-32、SPEC.md 7章)
+  const terms = o.bacdiveCellShape;
+  if (terms !== undefined && (!Array.isArray(terms) || !terms.every((t) => typeof t === "string" && t !== "")))
+    throw new DataError(`${where}.bacdiveCellShape: 文字の配列が必要です`);
+  return {
+    shape,
+    fill: color("fill"),
+    stroke: color("stroke"),
+    ...(terms !== undefined ? { bacdiveCellShape: terms as string[] } : {}),
+  };
 }
 
 function parseStrain(v: unknown, where: string): Strain {

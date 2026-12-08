@@ -16,6 +16,9 @@
         "shape": "rod",
         "shapeSource": "BacDive 139472(E. coli K-12 MG1655: rod-shaped)・172479(MG1655 の派生株: cell shape rod-shaped)",
         "shapeCheck": "verified",
+        "bacdiveCellShape": [
+          "rod-shaped"
+        ],
         "fill": "#fbf1dc",
         "stroke": "#a16207"
       },
@@ -123,6 +126,9 @@
         "shape": "rod",
         "shapeSource": "168 CA(BacDive 136501、CIP 106309、Ref. #35922: rod-shaped)。168 そのものの項目(BacDive 1156)は未照合。ほかの B. subtilis の株の項目も rod-shaped(2026-12-08 ユーザーが検索で確認)",
         "shapeCheck": "related_strain",
+        "bacdiveCellShape": [
+          "rod-shaped"
+        ],
         "fill": "#fcecf2",
         "stroke": "#be185d"
       },
@@ -163,6 +169,9 @@
         "shape": "coccus",
         "shapeSource": "BacDive 14451(SA113。保存株番号に NCTC 8325 を含む)の cell shape。NCTC 8325 そのものの項目は未照合",
         "shapeCheck": "related_strain",
+        "bacdiveCellShape": [
+          "coccus-shaped"
+        ],
         "fill": "#fef9c3",
         "stroke": "#713f12"
       },
@@ -204,6 +213,7 @@
         "shape": "rod",
         "shapeSource": "mBio 2021;12(4):e02696-20(PMC8406218)の本文「the rod-shaped cyanobacterium Synechococcus elongatus PCC 7942」と、Goclaw-Binder et al. 2012。BacDive の PCC 7942 の項目(ID 175151・176854、DSM 115314)には cell shape の記録がない(2026-12-08 ユーザーが確認)",
         "shapeCheck": "verified",
+        "bacdiveCellShape": [],
         "fill": "#e8f5dc",
         "stroke": "#3f6212"
       },
