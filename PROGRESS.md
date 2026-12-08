@@ -86,7 +86,11 @@
   - SQL: data/annotations/sql/retag-2026-12-08/(2本、001 は 656 遺伝子 199 KB、002 は 478 遺伝子 195 KB。`npm run annotations -- sql-retag --base c06b326`)。期待件数 12,876 / 90,709 → 12,876 / 91,186。手元の Postgres 16 で、migration → full-5.5b → 枯草菌 001〜040 → retag 001・002 を2回流し、件数が manifest と一致、全 91,186 行が annotations.json と一致
   - 古い部品(full-5.5b・basic-bsubtilis-168)の `check` は、retag の base(c06b326)の時点の annotations.json で作り直して比べる形にした(流した部品はそのまま残す)
   - 流す前の報告: docs/Q24_PRE_SQL_REPORT.md(未分類の数、足す/置き換え、タグごとの例、気になる点)
-  - ■ 次: ユーザーが報告を見て SQL を流す → `npm run test:rls`・`npm run check-tags`
+  - 決定(2026-12-08 ユーザー): 受け皿のタグは置き換えのまま(88件)。GO の気になるヒット(sll0252 の胞子形成・発芽、YdgJ・YhhX・slr0378 の抗菌物質の合成、YcaI のコンピテンス)は「GO から」の印付きで残す(goExcluded に入れない)
+  - 2026-12-08 ユーザーが retag の SQL を流した(001 のあと 12,876 / 90,709、002 のあと 12,876 / 91,186、manifest と一致。role_tags_go 756行・role_tags 11,397行)。`npm run test:rls` 145件すべて合格(表全体 12,876 / 91,186)。`npm run check-tags` は replicons と3株すべて OK(role_tags・role_tags_go を正本と全遺伝子で照合し、索引と一致。タグの種類は枯草菌 44・大腸菌 43・PCC 6803 48)
+  - 画面のテスト 453件合格(省略106件)。perf 49場面すべて合格(docs/PERFORMANCE.md)
+  - 写真(パソコン・スマートフォン縦、本番の表から): PCC 6803 のタグの一覧 48個(折り返し・下の端の未分類の一言まで崩れなし)、枯草菌 glmM(細胞壁・糖代謝が「GO から」)と PCC 6803 sll0252(胞子形成・発芽が「GO から」)の詳細
+  - ■ 次: PR → ユーザーの確認・マージ → 実機確認
 - **P5-2 枯草菌 168 は完了(2026-12-08、PR #20 マージ・main 0827a22、本番で dnaA の詳細まで確認、スマートフォンの実機確認も問題なし)**。以下は記録。色は候補2「ばら」に決定(2026-12-08 ユーザー)。
   - 2026-12-08 ユーザーが SQL を流した(replicons の migration → 001〜040、毎回 manifest と一致、最後 12,876 / 90,430)。`npm run test:rls` 145件すべて合格(表全体の件数を、full-5.5b の manifest ではなくコミット済みの全バッチの合計と比べるように直した)。`npm run check-tags` は replicons と3株すべて OK(枯草菌 4,536 遺伝子、保存先の role_tags 4,155 行、タグ 40 種の件数が一致)
   - perf: 3株にしたら PCC 6803「未分類」がパソコンで p95 8.6〜9.6 ms(目安 8 ms 超え)。画面の外の株も毎コマ描いていたのが原因で、描かないようにして p95 5.3 ms(docs/PERFORMANCE.md)。49場面すべて合格。スマートフォン相当の「未分類」(PCC 6803 p95 23.4・枯草菌 22.8 ms)は記録のみの目安 16 ms を今までどおり超える(下の保留事項)
