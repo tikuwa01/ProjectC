@@ -28,7 +28,7 @@ describe("本物のデータ", () => {
       ["ecoli-k12-mg1655", true],
       ["synechocystis-pcc6803", true],
       ["bsubtilis-168", true],
-      ["saureus-nctc8325", false],
+      ["saureus-nctc8325", true],
       ["placeholder-2", false],
     ]);
     expect(strains[0]!.locusTagLabel).toBe("b番号");

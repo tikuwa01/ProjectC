@@ -115,6 +115,28 @@ test.describe("全遺伝子の詳細の見せ方(タスク5.5a)", () => {
     await expect(page.getByTestId("annotation").locator(".gene-panel-chip", { hasText: "未分類" })).toHaveCount(0);
   });
 
+  test("UniProt から取った名前(Q-30): 黄色ブドウ球菌の spa は出どころの一言と「病原性・毒素」。NCBI の名前(dnaA)には一言を出さない", async ({
+    page,
+  }) => {
+    await serveFields(page, [
+      f("uniprot_id", "P02976"),
+      f("uniprot_reviewed", true),
+      f("protein_name_en", "Immunoglobulin G-binding protein A"),
+      f("role_tags", ["病原性・毒素"], { source_db: "derived", method: "mapped", derived_from: "keywords" }),
+    ]);
+    await open(page, "/?strain=saureus-nctc8325&gene=SAOUHSC_00069", { supabase: "own" });
+    await expect(page.getByTestId("gene-panel")).toContainText("spa");
+    await expect(page.getByTestId("gene-panel-symbol-source")).toHaveText(
+      "名前は UniProt から(NCBI に遺伝子名がないため)",
+    );
+    await expect(page.getByTestId("annotation").locator(".gene-panel-chip", { hasText: "病原性・毒素" })).toHaveCount(
+      1,
+    );
+    await open(page, "/?strain=saureus-nctc8325&gene=SAOUHSC_00001", { supabase: "own" });
+    await expect(page.getByTestId("gene-panel")).toContainText("dnaA");
+    await expect(page.getByTestId("gene-panel-symbol-source")).toHaveCount(0);
+  });
+
   test("Swiss-Prot の印", async ({ page }) => {
     await serveFields(page, [f("protein_name_en", "X"), f("uniprot_reviewed", true)]);
     await open(page, `/?strain=${MG}&gene=b0002`, { supabase: "own" });

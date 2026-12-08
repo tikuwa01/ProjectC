@@ -213,6 +213,29 @@ test.describe("F-05: 役割タグで絞り込む(動きを減らす設定)", () 
     expect(errors).toEqual([]);
   });
 
+  test("黄色ブドウ球菌の新しいタグ(Q-31): 「病原性・毒素」が件数つきで出て、選ぶとヒットが索引と同じ。色素は新しい名前", async ({
+    page,
+  }) => {
+    const SAU = "saureus-nctc8325";
+    const ids = INDEX(SAU).virulence!;
+    expect(ids.length).toBe(89);
+    const { errors } = await open(page);
+    await toStrain(page, SAU);
+    await tagButton(page).click();
+    await expect(page.getByTestId("tag-loading")).toHaveCount(0);
+    await expect(chip(page, "virulence")).toContainText("病原性・毒素");
+    await expect(chip(page, "virulence").locator(".tag-chip-count")).toHaveText(String(ids.length));
+    await expect(chip(page, "light-harvesting")).toContainText("色素(光捕集など)");
+    await page.getByTestId("tag-close").click();
+    await choose(page, "virulence");
+    await expect(tagButton(page)).toHaveText(`タグ 1・ヒット ${ids.length}`);
+    const want = new Set(ids);
+    await expect
+      .poll(async () => (await markIds(page)).filter((id) => want.has(id.split(":").pop()!)).length)
+      .toBe(ids.length);
+    expect(errors).toEqual([]);
+  });
+
   test("URL の tags で開くと、そのタグで絞り込んだ状態になる。知らない ID は無視して URL から外す", async ({
     page,
   }) => {

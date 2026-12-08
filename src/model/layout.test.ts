@@ -105,7 +105,7 @@ describe("layoutList", () => {
       ["ecoli-k12-mg1655", true],
       ["synechocystis-pcc6803", true],
       ["bsubtilis-168", true],
-      ["saureus-nctc8325", false],
+      ["saureus-nctc8325", true],
       ["placeholder-2", false],
     ]);
     // どの株も同じ幅の枠に入り、体は枠の真ん中(中心どうしの間隔が一定)

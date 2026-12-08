@@ -154,7 +154,7 @@
       "displayName": "S. aureus NCTC 8325",
       "shortName": "Sau 8325",
       "displayOrder": 4,
-      "available": false,
+      "available": true,
       "locusTagLabel": "遺伝子番号(SAOUHSC)",
       "locusTagSource": "locus_tag",
       "uniprotOrganismId": 93061,

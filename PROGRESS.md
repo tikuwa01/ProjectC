@@ -88,7 +88,11 @@
   - 手元の Postgres 16 で migration → 5.5b → 枯草菌 → retag 第2版 → retag 第3版を2回 → 黄色ブドウ球菌 001〜027 を2回。件数が manifest と一致、全 110,722 行が annotations.json と一致
   - 流す前の報告: docs/SAUREUS_PRE_SQL_REPORT.md。SAOUHSC_01953(Lantibiotic)は (b) に決定(決定ログ)。部品 018〜027 と manifest を作り直した(最後 15,748 / 110,721)。手元の Postgres で作り直した部品を流し、全 110,721 行が一致
   - 2026-12-08 ユーザーが replicons の migration と retag-2026-12-08-v3/001.sql を流した(12,876 / 91,186、role_tags 11,397行・role_tags_go 756行の版が 2026-12-08-v3)
-  - ■ 次: ユーザーが部品 001〜027 を流す → test:rls・check-tags → available: true → e2e・perf・写真・DATA_SOURCES
+  - 2026-12-08 ユーザーが部品 001〜027 を流した(毎回 manifest と一致、最後 15,748 / 110,721。黄色ブドウ球菌 2,872 / 19,535)。`npm run test:rls` 175件すべて合格(表全体 15,748 / 110,721)。`npm run check-tags` は replicons 8行と4株すべて OK(黄色ブドウ球菌 2,872 遺伝子、role_tags 2,771 行・role_tags_go 167 行、タグ 44 種の件数が一致。ほかの3株も一致)
+  - `available: true` にした(色は山吹)。e2e に4株目を足した(隣の菌の端、「病原性・毒素」89件、UniProt から取った名前の一言、recA が4株)。画面のテスト 456件合格(省略106件)。perf 53場面すべて合格(docs/PERFORMANCE.md)
+  - 写真(パソコン・スマートフォン縦、本番の表から): 一覧、「病原性・毒素」で絞った黄色ブドウ球菌、spa の詳細(「名前は UniProt から」の一言と「病原性・毒素」「細胞壁」のタグ)。スマートフォン縦の一覧で PCC 6803 と黄色ブドウ球菌の名前が出ないのは既知(別の作業)
+  - docs/DATA_SOURCES.md 7章に取得の記録
+  - ■ 次: PR → ユーザーの確認・マージ → 実機確認。そのあと、スマートフォン縦の一覧の株の名前(別の計画・別の PR)
 - **Q-24(未分類を減らす)の実装は完了(2026-12-08、PR #21 マージ)**: docs/Q24_PLAN.md の案 C(SPEC.md Q-29)。進め方は計画の6章
   - 済み: 対応表 第2版(49タグ、GO とタグの組 192。data/keyword-go.json は UniProt 2026_04)、retag(66バッチ。role_tags の値が変わる 378、role_tags_go が付く 756、計 1,134 遺伝子)、索引(未分類 5,643 → 4,992)、詳細パネルの「GO から」の印、check-tags の項目ごとの照合
   - SQL: data/annotations/sql/retag-2026-12-08/(2本、001 は 656 遺伝子 199 KB、002 は 478 遺伝子 195 KB。`npm run annotations -- sql-retag --base c06b326`)。期待件数 12,876 / 90,709 → 12,876 / 91,186。手元の Postgres 16 で、migration → full-5.5b → 枯草菌 001〜040 → retag 001・002 を2回流し、件数が manifest と一致、全 91,186 行が annotations.json と一致
