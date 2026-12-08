@@ -8,3 +8,6 @@ playwright-report/
 .wrangler/
 !.env.example
 !.env.production
+
+# 画素の比較の画像(scripts/compare-screens.ts)
+compare-screens-out/
