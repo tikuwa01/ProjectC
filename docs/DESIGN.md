@@ -56,7 +56,7 @@ Strain(株) 1 ── * Replicon(環状DNA / プラスミド) 1 ── * Gene(遺
 | locusTagSource | `"locus_tag"` \| `"old_locus_tag"` \| null | available が true なら必須 | 取得スクリプトが、GenBank のどの項目を locusTag にするか。MG1655 は `locus_tag`(b番号)、PCC 6803 は `old_locus_tag`(Kazusa の番号。RefSeq の `locus_tag` は SGL_RS… の形で、よく使われる番号ではない) |
 | locusTagPattern | string \| null | `locusTagSource` が `old_locus_tag` なら必須 | `old_locus_tag` のうち主な番号にするものの形(正規表現)。PCC 6803 は `^s[slm][lr]\d{4}$`(Kazusa)、枯草菌 168 は `^BSU\d{5}$`。合わなければ RefSeq の番号を使う(P5-2、2026-12-08。前は Kazusa の形を直書きしていた) |
 | uniprotOrganismId | integer \| null | 任意 | CDS に UniProt の番号がない株で、UniProt を生物ごとに引くときの番号(7.10 の道B) |
-| uniprotSymbolFallback | boolean | 任意(既定 false) | NCBI に遺伝子名がない遺伝子で、UniProt と照合済みなら UniProt の主な遺伝子名を symbol にする(SPEC.md Q-30。2026-12-08、黄色ブドウ球菌 NCTC 8325 だけ true)。そうした遺伝子は全遺伝子のファイルで `symbolSource: "uniprot"`、周辺の遺伝子のファイルで行の6つ目が `"uniprot"`(7.5) |
+| uniprotSymbolFallback | boolean | 任意(既定 false) | NCBI に遺伝子名がない遺伝子で、UniProt と照合済みなら UniProt の主な遺伝子名を symbol にする(SPEC.md Q-30。2026-12-08、黄色ブドウ球菌 NCTC 8325 と S. elongatus PCC 7942 が true)。そうした遺伝子は全遺伝子のファイルで `symbolSource: "uniprot"`、周辺の遺伝子のファイルで行の6つ目が `"uniprot"`(7.5) |
 | available | boolean | 必須 | データがあり、ズームインできるか。false の株は灰色のシルエットで描き、クリックしてもズームせず、触れると「この細菌のデータは準備中です」と出す(Q-11 で決定: MG1655 + 名前のない準備中の枠2つ。SPEC.md 4章) |
 
 ### 2.3 Replicon(環状DNA / プラスミド)

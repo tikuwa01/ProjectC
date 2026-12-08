@@ -100,24 +100,32 @@ describe("layoutList", () => {
     return Math.hypot(ring.cx - nearestX, ring.cy - cy) + ring.r <= rad + 1e-9;
   }
 
-  it("MG1655、PCC 6803、B. subtilis 168、S. aureus NCTC 8325、準備中1つが順に横に並び、重ならず、全体の中心が (0, 0)", () => {
+  it("MG1655、PCC 6803、B. subtilis 168、S. aureus NCTC 8325、S. elongatus PCC 7942、準備中1つが順に3株ずつ2行に並び、重ならず、全体の中心が (0, 0)", () => {
     const list = layoutList(realData().strains);
     expect(list.map((b) => [b.strainId, b.available])).toEqual([
       ["ecoli-k12-mg1655", true],
       ["synechocystis-pcc6803", true],
       ["bsubtilis-168", true],
       ["saureus-nctc8325", true],
+      ["synechococcus-pcc7942", false],
       ["placeholder-2", false],
     ]);
     // どの株も同じ幅の枠に入り、体は枠の真ん中(中心どうしの間隔が一定)
-    const centers = list.map((b) => b.body.x + b.body.width / 2);
-    for (let i = 1; i < list.length; i++) {
-      expect(centers[i]! - centers[i - 1]!).toBeCloseTo(LIST_LAYOUT.bodyWidth + LIST_LAYOUT.bodyGap);
-      expect(list[i]!.body.x).toBeGreaterThan(list[i - 1]!.body.x + list[i - 1]!.body.width);
+    // 6つは 3 + 3 の2行(1行に最大5株。listRows)
+    const rows = [list.slice(0, 3), list.slice(3)];
+    for (const row of rows) {
+      const centers = row.map((b) => b.body.x + b.body.width / 2);
+      for (let i = 1; i < row.length; i++) {
+        expect(centers[i]! - centers[i - 1]!).toBeCloseTo(LIST_LAYOUT.bodyWidth + LIST_LAYOUT.bodyGap);
+        expect(row[i]!.body.x).toBeGreaterThan(row[i - 1]!.body.x + row[i - 1]!.body.width);
+        expect(row[i]!.body.y).toBe(row[0]!.body.y);
+      }
+      expect((centers[0]! + centers[centers.length - 1]!) / 2).toBeCloseTo(0);
     }
-    const first = list[0]!.body;
-    expect((centers[0]! + centers[centers.length - 1]!) / 2).toBeCloseTo(0);
-    expect(first.y + first.height / 2).toBeCloseTo(0);
+    const top = rows[0]![0]!.body;
+    const bottom = rows[1]![0]!.body;
+    expect(bottom.y).toBeGreaterThan(top.y + top.height);
+    expect((top.y + bottom.y + bottom.height) / 2).toBeCloseTo(0);
   });
 
   it("MG1655 と PCC 6803 の環は体の内側に収まり、準備中の枠には環がない", () => {
