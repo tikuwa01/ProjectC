@@ -148,11 +148,51 @@
       ]
     },
     {
+      "id": "saureus-nctc8325",
+      "scientificName": "Staphylococcus aureus subsp. aureus",
+      "strainName": "NCTC 8325",
+      "displayName": "S. aureus NCTC 8325",
+      "shortName": "Sau 8325",
+      "displayOrder": 4,
+      "available": false,
+      "locusTagLabel": "遺伝子番号(SAOUHSC)",
+      "locusTagSource": "locus_tag",
+      "uniprotOrganismId": 93061,
+      "uniprotSymbolFallback": true,
+      "appearance": {
+        "shape": "coccus",
+        "shapeSource": "BacDive 14451(SA113。保存株番号に NCTC 8325 を含む)の cell shape。NCTC 8325 そのものの項目は未照合",
+        "shapeCheck": "related_strain",
+        "fill": "#fef9c3",
+        "stroke": "#713f12"
+      },
+      "replicons": [
+        {
+          "id": "saureus-nctc8325:chr",
+          "kind": "chromosome",
+          "name": "染色体",
+          "length": 2821361,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "NC_007795.1"
+        },
+        {
+          "id": "saureus-nctc8325:plasmid",
+          "kind": "plasmid",
+          "name": "プラスミド",
+          "length": null,
+          "circular": true,
+          "present": false,
+          "refSeqAccession": null
+        }
+      ]
+    },
+    {
       "id": "placeholder-2",
       "scientificName": null,
       "strainName": null,
       "displayName": "準備中",
-      "displayOrder": 4,
+      "displayOrder": 5,
       "available": false,
       "replicons": []
     }

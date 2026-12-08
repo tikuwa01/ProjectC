@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Gene, Replicon } from "../model/types";
-import { ORIGIN_TEXT, panelInsets, positionText } from "./GenePanel";
+import { ORIGIN_TEXT, panelInsets, positionText, symbolSourceNote } from "./GenePanel";
 
 describe("詳細パネル", () => {
   it("パソコンは右 360px、スマートフォンは下(高さの 45%、最大 360px)を覆う", () => {
@@ -23,5 +23,10 @@ describe("詳細パネル", () => {
     );
     expect(positionText(g(990, 10, "+"), r)).toBe("990–10 / +鎖 / 21 bp");
     expect(positionText({ position: null } as Gene, r)).toBeNull();
+  });
+
+  it("名前を UniProt から取った遺伝子だけ、出どころを書く(Q-30)", () => {
+    expect(symbolSourceNote({ symbolSource: "uniprot" })).toBe("名前は UniProt から(NCBI に遺伝子名がないため)");
+    expect(symbolSourceNote({})).toBeNull();
   });
 });

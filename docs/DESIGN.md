@@ -56,6 +56,7 @@ Strain(株) 1 ── * Replicon(環状DNA / プラスミド) 1 ── * Gene(遺
 | locusTagSource | `"locus_tag"` \| `"old_locus_tag"` \| null | available が true なら必須 | 取得スクリプトが、GenBank のどの項目を locusTag にするか。MG1655 は `locus_tag`(b番号)、PCC 6803 は `old_locus_tag`(Kazusa の番号。RefSeq の `locus_tag` は SGL_RS… の形で、よく使われる番号ではない) |
 | locusTagPattern | string \| null | `locusTagSource` が `old_locus_tag` なら必須 | `old_locus_tag` のうち主な番号にするものの形(正規表現)。PCC 6803 は `^s[slm][lr]\d{4}$`(Kazusa)、枯草菌 168 は `^BSU\d{5}$`。合わなければ RefSeq の番号を使う(P5-2、2026-12-08。前は Kazusa の形を直書きしていた) |
 | uniprotOrganismId | integer \| null | 任意 | CDS に UniProt の番号がない株で、UniProt を生物ごとに引くときの番号(7.10 の道B) |
+| uniprotSymbolFallback | boolean | 任意(既定 false) | NCBI に遺伝子名がない遺伝子で、UniProt と照合済みなら UniProt の主な遺伝子名を symbol にする(SPEC.md Q-30。2026-12-08、黄色ブドウ球菌 NCTC 8325 だけ true)。そうした遺伝子は全遺伝子のファイルで `symbolSource: "uniprot"`、周辺の遺伝子のファイルで行の6つ目が `"uniprot"`(7.5) |
 | available | boolean | 必須 | データがあり、ズームインできるか。false の株は灰色のシルエットで描き、クリックしてもズームせず、触れると「この細菌のデータは準備中です」と出す(Q-11 で決定: MG1655 + 名前のない準備中の枠2つ。SPEC.md 4章) |
 
 ### 2.3 Replicon(環状DNA / プラスミド)
@@ -562,6 +563,7 @@ npm run fetch-genes -- NC_000913.3
   - **例外: 周辺の遺伝子の軽いファイル(Q-13 で決定、2026-12-04)**。取得スクリプトが全遺伝子のファイルと一緒に `public/neighbors/<アクセッション番号>.json` を作る。中身は b番号・名前・位置(start・end)・鎖だけ(全 4,651 件、約 157 KB、gzip 約 62 KB)。説明・タンパク質名・UniProt ID・照合のメモは入れない。アプリは、どこかの環で 1px あたりの塩基数が 200 以下になったら1回だけ読み、`origin: "neighbor"` の遺伝子として足す(初期データと同じ b番号は足さない)。1px あたり 50 bp 以下のときだけ灰色で描く。P2 では押せなかった。P3 タスク3(2026-12-05)から、押せる・名前で探せる・URL(`gene=<番号>`)で開ける(詳細パネルは小さい形。SPEC.md 7章)。名前で探す(F-08)を初めて開いたときは、2株・全部の DNA 分子のファイルをまとめて読む(`ensureAll`)。URL の番号が初期データになければ、その株のファイルを読んで(`ensure`)から探し直す。どの読み方でも、同じファイルを2回は読まない。読めなかったときは初期データだけの表示のまま。
   - P3 で追加フォームの補完に使うことにした場合は、**フォームを開いたときに初めて**取りに行く(遅延読み込み)。その場合も、名前・b番号・座標・UniProt ID だけの軽い版を別に作ることを検討する。使うかどうか、どう配るかは P3 で決める。
   - 確かめ方: P2 で、ビルド結果に全遺伝子のファイルが含まれていないことをテスト(またはビルド後の確認)で確かめる。T6 からは、`neighbors/` の軽いファイルだけは b番号を含んでよく、そのかわり許した項目以外(`product`・`uniprotId` など)が入っていたら失敗する。
+- **名前の出どころ(Q-30、2026-12-08)**: `uniprotSymbolFallback` の株で、名前を UniProt から取った遺伝子は、全遺伝子のファイルに `"symbolSource": "uniprot"` を足す(NCBI の名前のときは書かない)。周辺の遺伝子のファイルでは、そういう遺伝子の行だけ6つ目に `"uniprot"` を置き、meta の `fields` を `["locusTag","symbol","start","end","strand","symbolSource"]` にする。そういう遺伝子がない株のファイルは、今までどおり5つの形のまま(ほかの3株のファイルは変わらない)。アプリはどちらの形も読み、詳細パネルに「名前は UniProt から(NCBI に遺伝子名がないため)」と出す。
 - 遺伝子は `start` の順に並べ、同じ入力からは必ず同じファイルができるようにする(差分をレビューしやすくするため)。
 
 **(2) 人が書いたデータへの書き込み**: `--curated data/genes_initial.json` を付けたとき

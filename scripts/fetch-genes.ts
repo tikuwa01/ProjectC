@@ -36,6 +36,8 @@ interface FetchPlan {
   locusTagPattern?: RegExp;
   /** 道 B の UniProt の生物。null なら道 A(NCBI の CDS の番号) */
   uniprotOrganismId: number | null;
+  /** NCBI に名前がないとき UniProt の名前を使う(SPEC.md Q-30) */
+  uniprotSymbolFallback?: boolean;
 }
 
 interface AccessionResult {
@@ -79,7 +81,9 @@ async function processAccession(
     const xrefs = genes.flatMap((g) => g.uniprotXrefs);
     const uniprot = await fetchUniProt(xrefs, { cacheDir: CACHE_DIR, offline, cacheKey: record.accession });
     uniprotRelease = uniprot.release;
-    verified = genes.map((g) => verifyGene(g, uniprot.entries, lineage));
+    verified = genes.map((g) =>
+      verifyGene(g, uniprot.entries, lineage, { uniprotSymbolFallback: plan.uniprotSymbolFallback ?? false }),
+    );
   } else {
     // 道 B: UniProt の、その生物の項目を遺伝子の番号で引く(DESIGN.md 7.10)
     const organism = plan.uniprotOrganismId;
@@ -103,6 +107,7 @@ async function processAccession(
       verifyGene({ ...g, uniprotXrefs: xrefs.get(g.locusTag) ?? [] }, uniprot.entries, taxonOk, {
         source: "uniprot-oln",
         ambiguous: ambiguous.has(g.locusTag),
+        uniprotSymbolFallback: plan.uniprotSymbolFallback ?? false,
       }),
     );
   }
@@ -175,6 +180,7 @@ interface StrainJson {
   locusTagSource?: LocusTagSource | null;
   locusTagPattern?: string | null;
   uniprotOrganismId?: number | null;
+  uniprotSymbolFallback?: boolean;
   replicons: { id: string; present: boolean; refSeqAccession: string | null }[];
 }
 
@@ -227,6 +233,7 @@ async function main(): Promise<number> {
     const plan: FetchPlan = {
       locusTagSource: strain.locusTagSource ?? "locus_tag",
       uniprotOrganismId: strain.uniprotOrganismId ?? null,
+      uniprotSymbolFallback: strain.uniprotSymbolFallback ?? false,
     };
     const pattern = locusTagRegExp({ ...strain, locusTagSource: plan.locusTagSource });
     if (pattern) plan.locusTagPattern = pattern;

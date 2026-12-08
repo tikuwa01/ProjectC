@@ -57,6 +57,8 @@ interface GeneBase {
   id: string;
   repliconId: string;
   symbol: string;
+  /** 名前を UniProt から取ったときだけ "uniprot"(NCBI に遺伝子名がない。SPEC.md Q-30) */
+  symbolSource?: "uniprot";
   /** その株でよく使う遺伝子の番号(MG1655 は b番号、PCC 6803 は Kazusa の番号)。URL に使う */
   locusTag: string | null;
   /** NCBI RefSeq の locus_tag(locusTag と違う株だけ。URL で開くときの別名) */

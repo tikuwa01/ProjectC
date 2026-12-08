@@ -74,6 +74,34 @@ describe("parseNeighbors", () => {
   });
 });
 
+describe("parseNeighbors: 名前の出どころ(Q-30)", () => {
+  const SIX = ["locusTag", "symbol", "start", "end", "strand", "symbolSource"];
+  it("6つの形では、6つ目が uniprot の行だけ symbolSource を付ける(5つの行も混ざってよい)", () => {
+    const out = parseNeighbors(
+      doc(
+        [
+          ["SA1", "dnaA", 10, 20, "+", "uniprot"],
+          ["SA2", "SA2", 30, 40, "-"],
+        ],
+        { fields: SIX },
+      ),
+      chr,
+      createGeneStore([chr]),
+    );
+    expect(out?.map((g) => [g.locusTag, g.symbol, g.symbolSource])).toEqual([
+      ["SA1", "dnaA", "uniprot"],
+      ["SA2", "SA2", undefined],
+    ]);
+    expect(out?.[1]).not.toHaveProperty("symbolSource");
+  });
+
+  it("5つの形の fields で6つの行、6つ目が uniprot 以外なら null", () => {
+    const store = createGeneStore([chr]);
+    expect(parseNeighbors(doc([["SA1", "dnaA", 10, 20, "+", "uniprot"]]), chr, store)).toBeNull();
+    expect(parseNeighbors(doc([["SA1", "dnaA", 10, 20, "+", "ncbi"]], { fields: SIX }), chr, store)).toBeNull();
+  });
+});
+
 describe("createNeighborLoader", () => {
   it("1回だけ取りに行き、足したら知らせる", async () => {
     const store = createGeneStore([chr]);

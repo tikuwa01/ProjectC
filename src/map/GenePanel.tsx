@@ -183,6 +183,11 @@ function AnnotationSection({ state }: { state: AnnotationState }) {
   );
 }
 
+/** 名前の出どころの注記(UniProt から取った名前だけ。SPEC.md Q-30) */
+export function symbolSourceNote(gene: Pick<Gene, "symbolSource">): string | null {
+  return gene.symbolSource === "uniprot" ? "名前は UniProt から(NCBI に遺伝子名がないため)" : null;
+}
+
 export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus, loadAnnotation }: Props) {
   const detailed = gene.origin !== "neighbor" ? gene : null;
   const visitor = gene.origin === "visitor" ? gene : null;
@@ -206,6 +211,11 @@ export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus, loa
           <h2 className="gene-panel-symbol">{gene.symbol}</h2>
           {detailed?.proteinName && <p className="gene-panel-protein">{detailed.proteinName}</p>}
           {detailed?.alias && <p className="gene-panel-alias">通称 {detailed.alias}</p>}
+          {symbolSourceNote(gene) && (
+            <p className="gene-panel-symbol-source" data-testid="gene-panel-symbol-source">
+              {symbolSourceNote(gene)}
+            </p>
+          )}
         </div>
         <button
           type="button"

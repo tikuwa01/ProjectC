@@ -99,12 +99,13 @@ describe("layoutList", () => {
     return Math.hypot(ring.cx - nearestX, ring.cy - cy) + ring.r <= rad + 1e-9;
   }
 
-  it("MG1655、PCC 6803、B. subtilis 168、準備中1つが順に横に並び、重ならず、全体の中心が (0, 0)", () => {
+  it("MG1655、PCC 6803、B. subtilis 168、S. aureus NCTC 8325、準備中1つが順に横に並び、重ならず、全体の中心が (0, 0)", () => {
     const list = layoutList(realData().strains);
     expect(list.map((b) => [b.strainId, b.available])).toEqual([
       ["ecoli-k12-mg1655", true],
       ["synechocystis-pcc6803", true],
       ["bsubtilis-168", true],
+      ["saureus-nctc8325", false],
       ["placeholder-2", false],
     ]);
     // どの株も同じ幅の枠に入り、体は枠の真ん中(中心どうしの間隔が一定)
@@ -119,7 +120,9 @@ describe("layoutList", () => {
   });
 
   it("MG1655 と PCC 6803 の環は体の内側に収まり、準備中の枠には環がない", () => {
-    const [mg, syn, , p2] = layoutList(realData().strains);
+    const list = layoutList(realData().strains);
+    const [mg, syn] = list;
+    const p2 = list.find((b) => b.strainId === "placeholder-2");
     expect(mg!.rings).toHaveLength(2);
     expect(mg!.scale).toBeGreaterThan(0);
     for (const r of mg!.rings) expect(insideCapsule(r, mg!.body)).toBe(true);
@@ -143,11 +146,15 @@ describe("layoutList", () => {
   });
 
   it("体の形は株ごと(SPEC.md 4章): MG1655 は桿菌(300×180)、PCC 6803 は球菌(直径 180 の円)、準備中は桿菌。高さは全株で同じ", () => {
-    const [mg, syn, , p2] = layoutList(realData().strains);
+    const list = layoutList(realData().strains);
+    const [mg, syn] = list;
+    const p2 = list.find((b) => b.strainId === "placeholder-2");
     expect([mg!.body.shape, syn!.body.shape, p2!.body.shape]).toEqual(["rod", "coccus", "rod"]);
     expect([mg!.body.width, mg!.body.height]).toEqual([300, 180]);
     expect([syn!.body.width, syn!.body.height, syn!.body.cornerRadius]).toEqual([180, 180, 90]);
     expect(p2!.body.height).toBe(180);
+    // 黄色ブドウ球菌は球菌(BacDive 14451。SPEC.md 4章)
+    expect(list.find((b) => b.strainId === "saureus-nctc8325")!.body.shape).toBe("coccus");
   });
 
   it("球菌の体: プラスミドの多い架空の株も円の内側に収まる", () => {
