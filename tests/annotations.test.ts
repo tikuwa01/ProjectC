@@ -226,7 +226,9 @@ describe("mapGoTags(GO の穴埋め。Q-24・Q-29)", () => {
     expect(byId.get("cell-wall")?.keywords).toContain("KW-0777");
     expect(byId.get("light-harvesting")?.tag).toBe("色素(光捕集など)");
     expect(map.tags.flatMap((t) => t.goManual ?? [])).toHaveLength(24);
-    expect(map.goExcluded).toHaveLength(5);
+    // 第3版で GO:0031640 → 病原性・毒素 を足した(2026-12-08 ユーザー)
+    expect(map.goExcluded).toHaveLength(6);
+    expect(byId.get("virulence")?.go).toEqual(["GO:0090729"]);
     expect(map.tags.flatMap((t) => t.goManual ?? []).some((g) => g.go === "GO:0006950")).toBe(false);
   });
 

@@ -288,5 +288,5 @@ insert into public.gene_annotation_fields (strain_id, locus_tag, field, value, s
   ('saureus-nctc8325', 'SAOUHSC_03055', 'go_ids', '[{"id":"GO:0005840","term":"C:ribosome"},{"id":"GO:0003735","term":"F:structural constituent of ribosome"},{"id":"GO:0006412","term":"P:translation"}]'::jsonb, 'uniprot', 'Q2FUQ0', '2026_04', '2026-12-08T06:26:33Z', 'verbatim', null, 'unchecked'),
   ('saureus-nctc8325', 'SAOUHSC_03055', 'product_ncbi', '"50S ribosomal protein L34"'::jsonb, 'ncbi', 'NC_007795.1', '2016-08-03', '2026-12-08T06:17:30Z', 'verbatim', null, 'unchecked'),
   ('saureus-nctc8325', 'SAOUHSC_03055', 'role_tags', '["リボソーム"]'::jsonb, 'derived', 'Q2FUQ0', 'role-tag-map 2026-12-08-v3', '2026-12-08T06:26:33Z', 'mapped', 'keywords', 'unchecked');
--- 確かめ(このファイルまで流したら 遺伝子の累計 15748、項目の累計 110722)
+-- 確かめ(このファイルまで流したら 遺伝子の累計 15748、項目の累計 110721)
 select (select count(*) from public.gene_annotations) as 遺伝子の累計, (select count(*) from public.gene_annotation_fields) as 項目の累計;

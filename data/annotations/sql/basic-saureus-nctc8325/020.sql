@@ -863,5 +863,5 @@ insert into public.gene_annotation_fields (strain_id, locus_tag, field, value, s
   ('saureus-nctc8325', 'SAOUHSC_02315', 'go_ids', '[{"id":"GO:0005829","term":"C:cytosol"},{"id":"GO:0032993","term":"C:protein-DNA complex"},{"id":"GO:0000156","term":"F:phosphorelay response regulator activity"},{"id":"GO:0000976","term":"F:transcription cis-regulatory region binding"},{"id":"GO:0006355","term":"P:regulation of DNA-templated transcription"}]'::jsonb, 'uniprot', 'Q2FWH6', '2026_04', '2026-12-08T06:26:23Z', 'verbatim', null, 'unchecked'),
   ('saureus-nctc8325', 'SAOUHSC_02315', 'product_ncbi', '"DNA-binding response regulator"'::jsonb, 'ncbi', 'NC_007795.1', '2016-08-03', '2026-12-08T06:17:30Z', 'verbatim', null, 'unchecked'),
   ('saureus-nctc8325', 'SAOUHSC_02315', 'role_tags', '["転写制御","二成分制御系"]'::jsonb, 'derived', 'Q2FWH6', 'role-tag-map 2026-12-08-v3', '2026-12-08T06:26:23Z', 'mapped', 'keywords', 'unchecked');
--- 確かめ(このファイルまで流したら 遺伝子の累計 15076、項目の累計 106011)
+-- 確かめ(このファイルまで流したら 遺伝子の累計 15076、項目の累計 106010)
 select (select count(*) from public.gene_annotations) as 遺伝子の累計, (select count(*) from public.gene_annotation_fields) as 項目の累計;

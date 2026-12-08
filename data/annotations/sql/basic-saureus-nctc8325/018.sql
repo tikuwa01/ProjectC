@@ -304,7 +304,6 @@ insert into public.gene_annotation_fields (strain_id, locus_tag, field, value, s
   ('saureus-nctc8325', 'SAOUHSC_01953', 'go_ids', '[{"id":"GO:0005576","term":"C:extracellular region"},{"id":"GO:0042742","term":"P:defense response to bacterium"},{"id":"GO:0031640","term":"P:killing of cells of another organism"}]'::jsonb, 'uniprot', 'Q2FXB2', '2026_04', '2026-12-08T06:26:21Z', 'verbatim', null, 'unchecked'),
   ('saureus-nctc8325', 'SAOUHSC_01953', 'product_ncbi', '"gallidermin superfamily epiA protein"'::jsonb, 'ncbi', 'NC_007795.1', '2016-08-03', '2026-12-08T06:17:30Z', 'verbatim', null, 'unchecked'),
   ('saureus-nctc8325', 'SAOUHSC_01953', 'role_tags', '["未分類"]'::jsonb, 'derived', 'Q2FXB2', 'role-tag-map 2026-12-08-v3', '2026-12-08T06:26:21Z', 'mapped', 'keywords', 'unchecked'),
-  ('saureus-nctc8325', 'SAOUHSC_01953', 'role_tags_go', '["病原性・毒素"]'::jsonb, 'derived', 'Q2FXB2', 'role-tag-map 2026-12-08-v3', '2026-12-08T06:26:21Z', 'mapped', 'go_ids', 'unchecked'),
   ('saureus-nctc8325', 'SAOUHSC_01954', 'uniprot_id', '"Q2FXB1"'::jsonb, 'uniprot', 'Q2FXB1', '2026_04', '2026-12-08T06:26:21Z', 'verbatim', null, 'unchecked'),
   ('saureus-nctc8325', 'SAOUHSC_01954', 'uniprot_reviewed', 'true'::jsonb, 'uniprot', 'Q2FXB1', '2026_04', '2026-12-08T06:26:21Z', 'verbatim', null, 'unchecked'),
   ('saureus-nctc8325', 'SAOUHSC_01954', 'protein_name_en', '"Leucotoxin LukDv"'::jsonb, 'uniprot', 'Q2FXB1', '2026_04', '2026-12-08T06:26:21Z', 'verbatim', null, 'unchecked'),
@@ -955,5 +954,5 @@ insert into public.gene_annotation_fields (strain_id, locus_tag, field, value, s
   ('saureus-nctc8325', 'SAOUHSC_02055', 'keywords', '[{"id":"KW-1185","name":"Reference proteome","category":"Technical term"}]'::jsonb, 'uniprot', 'Q2FX45', '2026_04', '2026-12-08T06:26:21Z', 'verbatim', null, 'unchecked'),
   ('saureus-nctc8325', 'SAOUHSC_02055', 'product_ncbi', '"hypothetical protein"'::jsonb, 'ncbi', 'NC_007795.1', '2016-08-03', '2026-12-08T06:17:30Z', 'verbatim', null, 'unchecked'),
   ('saureus-nctc8325', 'SAOUHSC_02055', 'role_tags', '["未分類"]'::jsonb, 'derived', 'Q2FX45', 'role-tag-map 2026-12-08-v3', '2026-12-08T06:26:21Z', 'mapped', 'keywords', 'unchecked');
--- 確かめ(このファイルまで流したら 遺伝子の累計 14876、項目の累計 104416)
+-- 確かめ(このファイルまで流したら 遺伝子の累計 14876、項目の累計 104415)
 select (select count(*) from public.gene_annotations) as 遺伝子の累計, (select count(*) from public.gene_annotation_fields) as 項目の累計;

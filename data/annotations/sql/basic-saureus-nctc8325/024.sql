@@ -898,5 +898,5 @@ insert into public.gene_annotations (strain_id, locus_tag, replicon_id, tier, ba
   ('saureus-nctc8325', 'SAOUHSC_02975', 'saureus-nctc8325:chr', 'auto', 'basic-saureus-nctc8325.14'),
   ('saureus-nctc8325', 'SAOUHSC_02976', 'saureus-nctc8325:chr', 'auto', 'basic-saureus-nctc8325.14')
 on conflict (strain_id, locus_tag) do update set replicon_id = excluded.replicon_id, tier = excluded.tier, batch_id = excluded.batch_id, updated_at = now();
--- 確かめ(このファイルまで流したら 遺伝子の累計 15676、項目の累計 108836)
+-- 確かめ(このファイルまで流したら 遺伝子の累計 15676、項目の累計 108835)
 select (select count(*) from public.gene_annotations) as 遺伝子の累計, (select count(*) from public.gene_annotation_fields) as 項目の累計;

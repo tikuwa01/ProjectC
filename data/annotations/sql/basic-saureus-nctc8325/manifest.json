@@ -65,9 +65,9 @@
     },
     {
       "batch": "basic-saureus-nctc8325.10",
-      "annotationsSha256": "b479980328ac71fda53fce5121322bb69075aadb6e2775ceee8fe8af4e2b3dcf",
+      "annotationsSha256": "d110cca784233f89ad8f7e1e5190f5dde0f40bb5503cf0d76df546ce70cfc7e5",
       "genes": 200,
-      "fields": 1114
+      "fields": 1113
     },
     {
       "batch": "basic-saureus-nctc8325.11",
@@ -334,11 +334,11 @@
       "batches": [
         "basic-saureus-nctc8325.10"
       ],
-      "bytes": 198209,
-      "sha256": "73bbb9859d143fa6853d536586233c304c1441c6977fe9ebad93b1c7b567690a",
+      "bytes": 198011,
+      "sha256": "b50d2c9b0fd53e55ce72e5d425c24daf49a8752a145939c5039d43d5424ea2d3",
       "expected": {
         "genes": 14876,
-        "fields": 104416
+        "fields": 104415
       }
     },
     {
@@ -349,10 +349,10 @@
         "basic-saureus-nctc8325.11"
       ],
       "bytes": 198752,
-      "sha256": "a9f833db3d8ce025a7a768001956f945e2c3ab02e9576dd2898eb48b5c03bdf4",
+      "sha256": "c76e4b3d93faa0ae01b5e280717c6e1151827bf8b2ada3313237d1e5694f2984",
       "expected": {
         "genes": 15076,
-        "fields": 105150
+        "fields": 105149
       }
     },
     {
@@ -362,10 +362,10 @@
         "basic-saureus-nctc8325.11"
       ],
       "bytes": 197037,
-      "sha256": "73f05e5a740ced5840ca3f878a98613942bb04228a5e68d368a207fca21b440a",
+      "sha256": "2f06e11a51e263632985ec541fe5280d16ce8943037bfd6bd90eeaa58138a173",
       "expected": {
         "genes": 15076,
-        "fields": 106011
+        "fields": 106010
       }
     },
     {
@@ -376,10 +376,10 @@
         "basic-saureus-nctc8325.12"
       ],
       "bytes": 197919,
-      "sha256": "114f6e64e307b6b574037d37ffb90105792c02d1b3e63797c559c6f2ab6ee10f",
+      "sha256": "53a70d5b456e9dfbd7fcd21b5dcf51b8c0cfeb76fdf0020f471bce2b3c10c5cc",
       "expected": {
         "genes": 15276,
-        "fields": 106686
+        "fields": 106685
       }
     },
     {
@@ -389,10 +389,10 @@
         "basic-saureus-nctc8325.12"
       ],
       "bytes": 187547,
-      "sha256": "33b953ea2d142f92ab26a6457353c263f41b3df1959da34836aa403e918f0188",
+      "sha256": "7b3aab16329f0e0cb305c7f1f29e67a464d0f4a3e393cda0790b876de7bae526",
       "expected": {
         "genes": 15276,
-        "fields": 107442
+        "fields": 107441
       }
     },
     {
@@ -402,10 +402,10 @@
         "basic-saureus-nctc8325.13"
       ],
       "bytes": 198813,
-      "sha256": "0ba3ed35073b5ef47cf31c6540f2f01bc5259312cc1d08408ba28fc85fbecbc9",
+      "sha256": "1d430fd695a826564cc77295b44b4622b44cc0b7dd2ea8b67d6c571e0c483eaf",
       "expected": {
         "genes": 15476,
-        "fields": 108143
+        "fields": 108142
       }
     },
     {
@@ -416,10 +416,10 @@
         "basic-saureus-nctc8325.14"
       ],
       "bytes": 198276,
-      "sha256": "d9e75eec0c20d9ffd3547c017f9653a89d8a7cd08d701fdeed11254415740bf1",
+      "sha256": "b49fe70b538b2a7a6308050ccb99e92490efc49ca8e5b4fcc5838e1af7b95465",
       "expected": {
         "genes": 15676,
-        "fields": 108836
+        "fields": 108835
       }
     },
     {
@@ -429,10 +429,10 @@
         "basic-saureus-nctc8325.14"
       ],
       "bytes": 198612,
-      "sha256": "814a3aa433d7a25ca98d39c330feffd76bf22450b6584e5e1934173cc9399d72",
+      "sha256": "b67e34484279854324c34dca456591bab1bcd616087f6fb05687c3f16d4020da",
       "expected": {
         "genes": 15676,
-        "fields": 109661
+        "fields": 109660
       }
     },
     {
@@ -443,10 +443,10 @@
         "basic-saureus-nctc8325.15"
       ],
       "bytes": 197659,
-      "sha256": "c28759c134d7f7fcbb48e0b328a6fa0e573e0d52274fc568e15bff614db0792c",
+      "sha256": "e4553d292fbfd12ddc4192defc36bf1e2f6e26ba9f0d8740205c861c118b9f57",
       "expected": {
         "genes": 15748,
-        "fields": 110436
+        "fields": 110435
       }
     },
     {
@@ -456,17 +456,17 @@
         "basic-saureus-nctc8325.15"
       ],
       "bytes": 69799,
-      "sha256": "692a2f4cfe977f13f715b0d722ae245745c230a7032288bb60b249e8efa05928",
+      "sha256": "31703dac4c5e7d2aebfb625f506393269be1dba75e658e2fc5b8f99478593d29",
       "expected": {
         "genes": 15748,
-        "fields": 110722
+        "fields": 110721
       }
     }
   ],
   "totals": {
     "files": 27,
-    "bytes": 5163459,
+    "bytes": 5163261,
     "genes": 15748,
-    "fields": 110722
+    "fields": 110721
   }
 }

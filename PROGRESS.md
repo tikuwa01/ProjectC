@@ -86,8 +86,9 @@
   - 済み: 対応表 第3版(2026-12-08-v3。病原性・毒素、KW-0777 → 細胞壁、「色素(光捕集など)」)、全バッチの retag。ほかの3株で変わるのは 66 遺伝子(retag-2026-12-08-v3、1本 18 KB。role_tags_go は版を update で直すようにした)
   - 済み: 黄色ブドウ球菌の basic の詳細(15 バッチ、UniProt 2,771 件)・SQL の部品 27 本(5.16 MB、12,876 / 91,186 → 15,748 / 110,722)・タグの索引(44 タグ、未分類 1,186)
   - 手元の Postgres 16 で migration → 5.5b → 枯草菌 → retag 第2版 → retag 第3版を2回 → 黄色ブドウ球菌 001〜027 を2回。件数が manifest と一致、全 110,722 行が annotations.json と一致
-  - 流す前の報告: docs/SAUREUS_PRE_SQL_REPORT.md。■ ユーザーが決める: SAOUHSC_01953(Lantibiotic)の GO からの「病原性・毒素」を残すか(おすすめは GO:0031640 を外す)
-  - ■ 次: ユーザーが migration → retag の SQL → 部品 001〜027 を流す → test:rls・check-tags → available: true → e2e・perf・写真・DATA_SOURCES
+  - 流す前の報告: docs/SAUREUS_PRE_SQL_REPORT.md。SAOUHSC_01953(Lantibiotic)は (b) に決定(決定ログ)。部品 018〜027 と manifest を作り直した(最後 15,748 / 110,721)。手元の Postgres で作り直した部品を流し、全 110,721 行が一致
+  - 2026-12-08 ユーザーが replicons の migration と retag-2026-12-08-v3/001.sql を流した(12,876 / 91,186、role_tags 11,397行・role_tags_go 756行の版が 2026-12-08-v3)
+  - ■ 次: ユーザーが部品 001〜027 を流す → test:rls・check-tags → available: true → e2e・perf・写真・DATA_SOURCES
 - **Q-24(未分類を減らす)の実装は完了(2026-12-08、PR #21 マージ)**: docs/Q24_PLAN.md の案 C(SPEC.md Q-29)。進め方は計画の6章
   - 済み: 対応表 第2版(49タグ、GO とタグの組 192。data/keyword-go.json は UniProt 2026_04)、retag(66バッチ。role_tags の値が変わる 378、role_tags_go が付く 756、計 1,134 遺伝子)、索引(未分類 5,643 → 4,992)、詳細パネルの「GO から」の印、check-tags の項目ごとの照合
   - SQL: data/annotations/sql/retag-2026-12-08/(2本、001 は 656 遺伝子 199 KB、002 は 478 遺伝子 195 KB。`npm run annotations -- sql-retag --base c06b326`)。期待件数 12,876 / 90,709 → 12,876 / 91,186。手元の Postgres 16 で、migration → full-5.5b → 枯草菌 001〜040 → retag 001・002 を2回流し、件数が manifest と一致、全 91,186 行が annotations.json と一致
@@ -244,6 +245,7 @@
 | 2026-12-08 | Q-31: 「病原性・毒素」(virulence)を足す、KW-0777 を「細胞壁」に、「光捕集・色素」→「色素(光捕集など)」(id は同じ)。ほかの3株の変わる遺伝子は小さい SQL で | 黄色ブドウ球菌の Virulence 84 遺伝子がタグにならない。色素のタグに staphyloxanthin の酵素が付く | 不要 |
 | 2026-12-08 | NCBI に email は付けない(2026-12-06 の決定のまま) | ユーザー | 不要 |
 | 2026-12-08 | スマートフォン縦の一覧で株の名前が出ない件は、黄色ブドウ球菌とは別の小さい作業(別のコミット・別の PR)。重なるときは shortName を出す案 | ユーザー | 不要 |
+| 2026-12-08 | GO:0031640 killing of cells of another organism を「病原性・毒素」の GO から外す(goExcluded)。黄色ブドウ球菌の SAOUHSC_01953(Lantibiotic)は未分類に戻り、病原性・毒素は 89 件(すべてキーワードから)。対応表の版は 2026-12-08-v3 のまま(ほかの3株のタグは変わらず、retag-2026-12-08-v3 の SQL も同じ) | ほかの細菌を殺すのは、宿主への病原性ではない | ユーザー | 済み(docs/SAUREUS_PRE_SQL_REPORT.md 6章) |
 
 ## 動作確認の状況
 - テスト・lint・型チェックのコマンド: 設定済み(CLAUDE.md)。2026-12-04 の時点で `npm test`(183件)。性能は `npm run perf`(docs/PERFORMANCE.md)、`npm run typecheck`、`npm run lint` がすべて通る

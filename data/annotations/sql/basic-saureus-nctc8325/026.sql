@@ -854,5 +854,5 @@ insert into public.gene_annotation_fields (strain_id, locus_tag, field, value, s
   ('saureus-nctc8325', 'SAOUHSC_03009', 'ec', '["5.3.1.16"]'::jsonb, 'uniprot', 'Q2FUU2', '2026_04', '2026-12-08T06:26:33Z', 'verbatim', null, 'unchecked'),
   ('saureus-nctc8325', 'SAOUHSC_03009', 'product_ncbi', '"1-(5-phosphoribosyl)-5-[(5- phosphoribosylamino)methylideneamino] imidazole-4-carboxamide isomerase"'::jsonb, 'ncbi', 'NC_007795.1', '2016-08-03', '2026-12-08T06:17:30Z', 'verbatim', null, 'unchecked'),
   ('saureus-nctc8325', 'SAOUHSC_03009', 'role_tags', '["アミノ酸合成"]'::jsonb, 'derived', 'Q2FUU2', 'role-tag-map 2026-12-08-v3', '2026-12-08T06:26:33Z', 'mapped', 'keywords', 'unchecked');
--- 確かめ(このファイルまで流したら 遺伝子の累計 15748、項目の累計 110436)
+-- 確かめ(このファイルまで流したら 遺伝子の累計 15748、項目の累計 110435)
 select (select count(*) from public.gene_annotations) as 遺伝子の累計, (select count(*) from public.gene_annotation_fields) as 項目の累計;

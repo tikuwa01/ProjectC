@@ -1670,19 +1670,6 @@
           "method": "mapped",
           "derivedFrom": "keywords",
           "check": "unchecked"
-        },
-        {
-          "field": "role_tags_go",
-          "value": [
-            "病原性・毒素"
-          ],
-          "sourceDb": "derived",
-          "sourceId": "Q2FXB2",
-          "sourceRelease": "role-tag-map 2026-12-08-v3",
-          "retrievedAt": "2026-12-08T06:26:21Z",
-          "method": "mapped",
-          "derivedFrom": "go_ids",
-          "check": "unchecked"
         }
       ]
     },

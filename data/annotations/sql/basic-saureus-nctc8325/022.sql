@@ -758,5 +758,5 @@ insert into public.gene_annotation_fields (strain_id, locus_tag, field, value, s
   ('saureus-nctc8325', 'SAOUHSC_02540', 'ec', '["2.8.1.12"]'::jsonb, 'uniprot', 'Q2FVY2', '2026_04', '2026-12-08T06:26:26Z', 'verbatim', null, 'unchecked'),
   ('saureus-nctc8325', 'SAOUHSC_02540', 'product_ncbi', '"molybdopterin converting factor moa"'::jsonb, 'ncbi', 'NC_007795.1', '2016-08-03', '2026-12-08T06:17:30Z', 'verbatim', null, 'unchecked'),
   ('saureus-nctc8325', 'SAOUHSC_02540', 'role_tags', '["補酵素・ビタミン合成"]'::jsonb, 'derived', 'Q2FVY2', 'role-tag-map 2026-12-08-v3', '2026-12-08T06:26:26Z', 'mapped', 'keywords', 'unchecked');
--- 確かめ(このファイルまで流したら 遺伝子の累計 15276、項目の累計 107442)
+-- 確かめ(このファイルまで流したら 遺伝子の累計 15276、項目の累計 107441)
 select (select count(*) from public.gene_annotations) as 遺伝子の累計, (select count(*) from public.gene_annotation_fields) as 項目の累計;

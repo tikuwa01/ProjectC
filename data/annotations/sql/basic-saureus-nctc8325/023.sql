@@ -906,5 +906,5 @@ insert into public.gene_annotation_fields (strain_id, locus_tag, field, value, s
   ('saureus-nctc8325', 'SAOUHSC_02653', 'go_ids', '[{"id":"GO:0008080","term":"F:N-acetyltransferase activity"}]'::jsonb, 'uniprot', 'Q2FVP9', '2026_04', '2026-12-08T06:26:28Z', 'verbatim', null, 'unchecked'),
   ('saureus-nctc8325', 'SAOUHSC_02653', 'product_ncbi', '"hypothetical protein"'::jsonb, 'ncbi', 'NC_007795.1', '2016-08-03', '2026-12-08T06:17:30Z', 'verbatim', null, 'unchecked'),
   ('saureus-nctc8325', 'SAOUHSC_02653', 'role_tags', '["酵素(その他)"]'::jsonb, 'derived', 'Q2FVP9', 'role-tag-map 2026-12-08-v3', '2026-12-08T06:26:28Z', 'mapped', 'keywords', 'unchecked');
--- 確かめ(このファイルまで流したら 遺伝子の累計 15476、項目の累計 108143)
+-- 確かめ(このファイルまで流したら 遺伝子の累計 15476、項目の累計 108142)
 select (select count(*) from public.gene_annotations) as 遺伝子の累計, (select count(*) from public.gene_annotation_fields) as 項目の累計;
