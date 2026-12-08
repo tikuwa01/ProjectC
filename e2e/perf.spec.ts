@@ -131,6 +131,9 @@ const SCENES = [
   { name: "株の視点(L1、MG1655、タグ「DNA複製」42件)", url: `/?strain=${MG}&tags=dna-replication` },
   { name: "株の視点(L1、MG1655、タグ「輸送」748件)", url: `/?strain=${MG}&tags=transport` },
   { name: "株の視点(L1、PCC 6803、タグ「未分類」2,339件)", url: "/?strain=synechocystis-pcc6803&tags=unclassified" },
+  // P5-2(2026-12-08): 実際の株の1株目。未分類がいちばん多い株の1つ
+  { name: "株の視点(L1、B. subtilis 168、タグ「未分類」1,892件)", url: "/?strain=bsubtilis-168&tags=unclassified" },
+  { name: "株の視点(L1、B. subtilis 168、タグ「輸送」543件)", url: "/?strain=bsubtilis-168&tags=transport" },
   { name: "遺伝子の視点(L2、周辺の遺伝子あり)", url: `/?strain=${MG}&gene=b0344` },
   { name: "株の視点(L1、PCC 6803、プラスミド4本)", url: "/?strain=synechocystis-pcc6803" },
   {
@@ -144,7 +147,8 @@ const SCENES = [
     display: "protein",
   },
   { name: "株の視点(L1、MG1655、探す文字 dna で絞り込み中)", url: `/?strain=${MG}`, search: "dna" },
-  { name: "株の視点(L1、MG1655、探す文字 yd で絞り込み中・約140件)", url: `/?strain=${MG}`, search: "yd" },
+  // P5-2: yd は枯草菌にも多く(3株で約290件)上限 200 を超えるため yg に(3株で約120件、ほとんど MG1655)
+  { name: "株の視点(L1、MG1655、探す文字 yg で絞り込み中・約120件)", url: `/?strain=${MG}`, search: "yg" },
   {
     name: "株の視点(L1、MG1655、探す文字 b を「それでも表示」・約2,400件)",
     url: `/?strain=${MG}`,
