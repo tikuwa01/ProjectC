@@ -52,7 +52,8 @@ async function frameChromosome(page: Page, strain: string, fraction: number) {
   await page.mouse.move(vp.width / 2, vp.height / 2, { steps: 5 });
   await page.mouse.up();
   const target = Math.min(vp.width, vp.height) * fraction;
-  for (let i = 0; i < 80; i++) {
+  // 株が増えると一覧の環が小さくなり、寄るのに回数が要る(P5-2 で3株に)
+  for (let i = 0; i < 200; i++) {
     [chr] = await rings(page, strain);
     if (Math.abs(chr!.r / target - 1) < 0.08) break;
     await page.mouse.move(Math.round(chr!.cx), Math.round(chr!.cy));

@@ -57,7 +57,7 @@ export async function buildAll(root = "."): Promise<Map<string, string>> {
 
   const out = new Map<string, string>();
   for (const s of strains) {
-    if (!s.available) continue;
+    // 準備中(available: false)の株も、周辺の遺伝子のファイルがあれば作る(株を足す途中で確かめるため。地図は公開中の株しか読まない)
     const locusTags: string[] = [];
     for (const r of s.replicons) {
       if (!r.refSeqAccession) continue;

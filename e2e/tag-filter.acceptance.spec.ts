@@ -178,6 +178,22 @@ test.describe("F-05: 役割タグで絞り込む(動きを減らす設定)", () 
     await expect(tagButton(page)).toHaveText(`タグ 1・ヒット ${INDEX(SYN).unclassified!.length}`);
   });
 
+  test("初期データのない実際の株(B. subtilis 168、P5-2): タグで全遺伝子のヒットが出て、件数と目盛りの数が索引と同じ", async ({
+    page,
+  }) => {
+    const BSU = "bsubtilis-168";
+    const { errors } = await open(page, `/?strain=${BSU}&tags=dna-replication`);
+    await settle(page);
+    const ids = INDEX(BSU)["dna-replication"]!;
+    expect(ids.length).toBeGreaterThan(0);
+    await expect(tagButton(page)).toHaveText(`タグ 1・ヒット ${ids.length}`);
+    const want = new Set(ids);
+    await expect
+      .poll(async () => (await markIds(page)).filter((id) => want.has(id.split(":").pop()!)).length)
+      .toBe(ids.length);
+    expect(errors).toEqual([]);
+  });
+
   test("URL の tags で開くと、そのタグで絞り込んだ状態になる。知らない ID は無視して URL から外す", async ({
     page,
   }) => {

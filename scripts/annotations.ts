@@ -660,6 +660,14 @@ function annotationsAt(ref: string, batch: string): AnnotationsDoc | null {
   }
 }
 
+/** 全遺伝子の詳細のバッチのうち、names にないもの(保存先にもう入っている前提のもの) */
+async function otherBatches(names: readonly string[]): Promise<string[]> {
+  const all = (await readdir(join("data", "annotations")).catch(() => [] as string[])).filter(
+    (n) => /^(pilot|full|basic)-/.test(n) && (n === PILOT_BATCH || /\.\d+$/.test(n)),
+  );
+  return all.filter((n) => !names.includes(n)).sort();
+}
+
 async function makeBundle(prefix: string, maxBytes: number, beforeRef: string | null) {
   const { names, title } = await bundleBatches(prefix);
   const batches: { batchId: string; genes: GeneAnnotation[]; text: string }[] = [];
@@ -675,6 +683,13 @@ async function makeBundle(prefix: string, maxBytes: number, beforeRef: string | 
         return d ? [{ batchId: b, genes: d.genes }] : [];
       })
     : [];
+  // basic の株: 表にはほかのバッチ(試行・5.5b・先に入れた株)がもう入っている。それも流す前の中身として数える
+  // (確かめの問い合わせは表全体の件数のため)。ほかのバッチは、コミット済みの annotations.json のとおり本番にある前提
+  const others = prefix === FULL_PREFIX ? [] : await otherBatches(names);
+  for (const b of others) {
+    const d = await readJson<AnnotationsDoc>(join(batchDir(b), "annotations.json"));
+    beforeDocs.unshift({ batchId: b, genes: d.genes });
+  }
   const before = stateOf(beforeDocs);
   const files = toSqlBundle(batches, { maxBytes, title, before });
   const width = Math.max(3, String(files.length).length);
@@ -689,9 +704,15 @@ async function makeBundle(prefix: string, maxBytes: number, beforeRef: string | 
     before: {
       ref: beforeRef,
       ...beforeTotals,
-      note: beforeRef
-        ? `流す前の本番の表の中身として、コミット ${beforeRef} の時点の annotations.json を使った(本番の値と一致を確かめたもの)。expected はここから順に流した場合の値`
-        : "流す前の表は空とした",
+      note:
+        (others.length > 0
+          ? `流す前の本番の表には、ほかのバッチ(${others[0]} 〜 ${others[others.length - 1]}、${others.length} 個)がコミット済みの annotations.json のとおり入っているとした。`
+          : "") +
+        (beforeRef
+          ? `流す前の本番の表の中身として、コミット ${beforeRef} の時点の annotations.json を使った(本番の値と一致を確かめたもの)。expected はここから順に流した場合の値`
+          : others.length > 0
+            ? "このバッチの分は、流す前は表にないとした。expected はここから順に流した場合の値"
+            : "流す前の表は空とした"),
     },
     sources: batches.map((b) => ({
       batch: b.batchId,

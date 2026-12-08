@@ -88,6 +88,14 @@ EMBL-EBI の利用条件(Terms of Use、最終改訂 2026-10-14。ユーザー�
 ## 6. 5.5a の前の確認
 2026-12-06 に済んだ(1章の表)。残る未確認は、EMBL-EBI の利用条件が rest.uniprot.org にそのまま当てはまるか、だけ。控えめに使う方針(4章)で進める。
 
+## 7. 株ごとの取得の記録(P5-2 から)
+| 株 | NCBI RefSeq | NCBI の更新日 | 取得日 | UniProt の版 | 報告 |
+|---|---|---|---|---|---|
+| B. subtilis 168(`bsubtilis-168`) | NC_000964.3(4,215,606 bp、環状、完全ゲノム) | 2021-02-12 | 2026-12-08 | 2026_04 | data/generated/bsubtilis-168.report.md、data/annotations/basic-bsubtilis-168.NN/report.md |
+
+- 枯草菌 168 の UniProt の照合は、RefSeq の CDS にある UniProt の番号で行った(道A。生物で引く道Bは使っていない)。照合済み 4,155、UniProt の対応なし 363(RNA の遺伝子など)、照合に失敗 18(data/annotations/excluded.json に理由つきで記録し、詳細から外した)。
+- 形は BacDive 136501(168 の派生株 168 CA、CIP 106309、Ref. #35922)の rod-shaped で確かめた(近縁株で確認。168 そのものの BacDive 1156 は未照合。この作業環境から bacdive.dsmz.de に接続できず、ユーザーが検索で確認した)。
+
 ## 検索で読んだページ(2026-12-05)
 - UniProt の README(写し): https://ddbj.nig.ac.jp/public/mirror_database/uniprot/knowledgebase/complete/LICENSE 、https://ddbj.nig.ac.jp/public/mirror_database/uniprot/README
 - NCBI: https://ncbi.nlm.nih.gov/home/about/policies

@@ -33,8 +33,11 @@ npm run annotations -- plan-basic --strain <株の id>
 npm run annotations -- fetch --batch basic-<株の id>.01   # バッチごと。UniProt に1秒1回
 npm run annotations -- build --batch basic-<株の id>.01
 npm run annotations -- check --batch basic-<株の id>.01
-npm run annotations -- bundle --batches basic-<株の id>.01,... --before-ref <コミット>
+npm run annotations -- sql --batch basic-<株の id> --max-bytes 200000
+npm run annotations -- check --batch basic-<株の id>
 ```
+- `sql --batch basic-<株の id>` は、その株の全バッチをまとめて data/annotations/sql/basic-<株の id>/ に部品と manifest.json を作る。流す前の表の中身は、ほかのバッチ(試行・5.5b・先に入れた株)がコミット済みの annotations.json のとおり入っている、として数える。
+- 照合に失敗した遺伝子があると plan-basic が止まる。data/annotations/excluded.json に理由つきで足す(取得の報告書から写す)。
 - 正本は `data/annotations/basic-<株の id>.NN/`。SQL の部品と manifest(部品ごとの SHA-256・バイト数・期待件数)を push する。
 - ■ ユーザーが SQL Editor で、部品を1つ目から順に流す(秘密のキーは Claude Code の環境に置かない)。
 - 流したあと: `npm run test:rls`、`npm run check-tags`(公開用のキーで読むだけ)。

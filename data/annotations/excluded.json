@@ -8,6 +8,78 @@
     {
       "key": "ecoli-k12-mg1655/b4583",
       "reason": "phnE1: UniProt P0DP69 の Ordered locus names に b4583 がない(b4104, JW4065)。NC_000913.3.report.md"
+    },
+    {
+      "key": "bsubtilis-168/BSU04536",
+      "reason": "fbpA: (b) UniProt L8ECQ9 の Ordered locus names に BSU04536 がありません(なし)。bsubtilis-168.report.md"
+    },
+    {
+      "key": "bsubtilis-168/BSU06812",
+      "reason": "yeeF: (b) UniProt O31506 の Ordered locus names に BSU06812 がありません(BSU06810)。bsubtilis-168.report.md"
+    },
+    {
+      "key": "bsubtilis-168/BSU07735",
+      "reason": "yflB: (b) UniProt O34887 の Ordered locus names に BSU07735 がありません(BSU07740)。bsubtilis-168.report.md"
+    },
+    {
+      "key": "bsubtilis-168/BSU09959",
+      "reason": "sscB: (b) UniProt L8EBJ6 の Ordered locus names に BSU09959 がありません(BSU_09959)。bsubtilis-168.report.md"
+    },
+    {
+      "key": "bsubtilis-168/BSU12671",
+      "reason": "xkdN: (b) UniProt P54333 の Ordered locus names に BSU12671 がありません(BSU12670)。bsubtilis-168.report.md"
+    },
+    {
+      "key": "bsubtilis-168/BSU14568",
+      "reason": "(d) 遺伝子名が UniProt と一致しません(UniProt: なし) / (b) UniProt L8E9Z2 の Ordered locus names に BSU14568 がありません(なし)。bsubtilis-168.report.md"
+    },
+    {
+      "key": "bsubtilis-168/BSU18596",
+      "reason": "(d) 遺伝子名が UniProt と一致しません(UniProt: なし) / (b) UniProt L8E9J0 の Ordered locus names に BSU18596 がありません(なし)。bsubtilis-168.report.md"
+    },
+    {
+      "key": "bsubtilis-168/BSU21546",
+      "reason": "bsrG: (b) UniProt L8EAY0 の Ordered locus names に BSU21546 がありません(なし)。bsubtilis-168.report.md"
+    },
+    {
+      "key": "bsubtilis-168/BSU22036",
+      "reason": "fbpC: (b) UniProt L8ECR0 の Ordered locus names に BSU22036 がありません(なし)。bsubtilis-168.report.md"
+    },
+    {
+      "key": "bsubtilis-168/BSU23616",
+      "reason": "mciZ: (b) UniProt L8EBJ9 の Ordered locus names に BSU23616 がありません(BSU_23616)。bsubtilis-168.report.md"
+    },
+    {
+      "key": "bsubtilis-168/BSU26075",
+      "reason": "yqbK: (b) UniProt P45927 の Ordered locus names に BSU26075 がありません(BSU26080)。bsubtilis-168.report.md"
+    },
+    {
+      "key": "bsubtilis-168/BSU26826",
+      "reason": "yrpDX: (b) UniProt L8E9J8 の Ordered locus names に BSU26826 がありません(なし)。bsubtilis-168.report.md"
+    },
+    {
+      "key": "bsubtilis-168/BSU27009",
+      "reason": "yrzP: (b) UniProt C0H460 の Ordered locus names に BSU27009 がありません(なし)。bsubtilis-168.report.md"
+    },
+    {
+      "key": "bsubtilis-168/BSU27786",
+      "reason": "(d) 遺伝子名が UniProt と一致しません(UniProt: なし) / (b) UniProt L8EAY3 の Ordered locus names に BSU27786 がありません(なし)。bsubtilis-168.report.md"
+    },
+    {
+      "key": "bsubtilis-168/BSU30466",
+      "reason": "(d) 遺伝子名が UniProt と一致しません(UniProt: なし) / (b) UniProt L8ECR1 の Ordered locus names に BSU30466 がありません(なし)。bsubtilis-168.report.md"
+    },
+    {
+      "key": "bsubtilis-168/BSU33221",
+      "reason": "yvrH: (b) UniProt P94504 の Ordered locus names に BSU33221 がありません(BSU33220)。bsubtilis-168.report.md"
+    },
+    {
+      "key": "bsubtilis-168/BSU37089",
+      "reason": "(d) 遺伝子名が UniProt と一致しません(UniProt: なし) / (b) UniProt L8EA05 の Ordered locus names に BSU37089 がありません(なし)。bsubtilis-168.report.md"
+    },
+    {
+      "key": "bsubtilis-168/BSU40022",
+      "reason": "yxaC: (b) UniProt P42102 の Ordered locus names に BSU40022 がありません(BSU40020)。bsubtilis-168.report.md"
     }
   ]
 }

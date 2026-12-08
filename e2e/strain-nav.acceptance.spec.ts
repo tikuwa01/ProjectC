@@ -27,6 +27,8 @@ import {
 const SYN = "synechocystis-pcc6803";
 const PCC_NAME = "Synechocystis sp. PCC 6803";
 const MG_NAME = "E. coli K-12 MG1655";
+const BSU = "bsubtilis-168";
+const BSU_NAME = "B. subtilis 168";
 const PCC_ACCESSIONS = ["NC_000911.1", "NC_005229.1", "NC_005232.1", "NC_005230.1", "NC_005231.1"];
 
 const prev = (page: Page) => page.getByTestId("strain-prev");
@@ -50,7 +52,17 @@ const historyLength = (page: Page) => page.evaluate(() => window.history.length)
 test.describe("ボタンで隣の菌へ(動きを減らす設定)", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("MG1655 → 次の菌 → PCC 6803。端では押せず、準備中には移らない。移った先で F-01〜F-04", async ({ page }) => {
+  test("最後の菌(B. subtilis 168)では「次の菌」を押せず、準備中の枠へは移らない", async ({ page }) => {
+    await open(page, `/?strain=${BSU}`);
+    await settle(page);
+    await expect(next(page)).toBeDisabled();
+    await expect(page.getByRole("button", { name: `前の菌: ${PCC_NAME}` })).toBeVisible();
+    // 端で押しても(押せない形なので)何も起きない
+    await next(page).click({ force: true });
+    await expectAt(page, BSU);
+  });
+
+  test("MG1655 → 次の菌 → PCC 6803。最初の菌では「前の菌」を押せない。移った先で F-01〜F-04", async ({ page }) => {
     const opened = await open(page);
     await markNoReload(page);
     // 一覧ではボタンを出さない
@@ -65,12 +77,9 @@ test.describe("ボタンで隣の菌へ(動きを減らす設定)", () => {
     // 動きを減らす設定では、アニメーションの印が付かない
     await expect(page.getByTestId("map")).not.toHaveAttribute("data-animating", /.*/);
     await settle(page);
-    await expect(next(page)).toBeDisabled();
     await expect(prev(page)).toBeEnabled();
     await expect(page.getByRole("button", { name: `前の菌: ${MG_NAME}` })).toBeVisible();
-    // 端で押しても(押せない形なので)何も起きない。準備中の枠へは移らない
-    await next(page).click({ force: true });
-    await expectAt(page, SYN);
+    await expect(page.getByRole("button", { name: `次の菌: ${BSU_NAME}` })).toBeVisible();
 
     // F-04: プラスミドの名前が出て、「プラスミドなし」は出ない
     const notes = notesOf(page, SYN);
