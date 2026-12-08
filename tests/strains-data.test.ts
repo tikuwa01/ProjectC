@@ -7,6 +7,7 @@ const strains = JSON.parse(readFileSync("data/strains.json", "utf8")) as {
   strains: {
     id: string;
     available: boolean;
+    scientificName?: string | null;
     replicons: { id: string; length: number | null; present: boolean; refSeqAccession?: string | null }[];
   }[];
 };
@@ -27,7 +28,8 @@ describe("data/strains.json", () => {
   it("MG1655 のプラスミドは枠だけ(present: false)、準備中の枠は1つで DNA 分子なし", () => {
     const mg = strains.strains.find((s) => s.id === "ecoli-k12-mg1655")!;
     expect(mg.replicons.filter((r) => !r.present)).toHaveLength(1);
-    const placeholders = strains.strains.filter((s) => !s.available);
+    // 準備中の枠(名前のない株)。データを足している途中の株(available: false)は除く
+    const placeholders = strains.strains.filter((s) => !s.available && s.scientificName === null);
     expect(placeholders).toHaveLength(1);
     expect(placeholders.every((s) => s.replicons.length === 0)).toBe(true);
   });

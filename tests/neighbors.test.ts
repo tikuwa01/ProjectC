@@ -48,6 +48,24 @@ describe("周辺の遺伝子の軽いファイル", () => {
     expect(neighborsProblem(JSON.stringify({ ...ok, genes: [{ locusTag: "b1" }] }))).not.toBeNull();
   });
 
+  it("UniProt から取った名前の行だけ6つ目に uniprot を置き、fields を6つにする(Q-30)", () => {
+    const genes = [gene("b1", 100), gene("b2", 500, { symbol: "dnaA", symbolSource: "uniprot" })];
+    expect(toNeighborRows(genes)).toEqual([
+      ["b1", "sb1", 100, 199, "-"],
+      ["b2", "dnaA", 500, 599, "-", "uniprot"],
+    ]);
+    const text = formatNeighbors(META, genes);
+    const doc = JSON.parse(text);
+    expect(doc.meta.fields).toEqual(["locusTag", "symbol", "start", "end", "strand", "symbolSource"]);
+    expect(neighborsProblem(text)).toBeNull();
+    // UniProt の名前がない株は5つの形のまま
+    expect(JSON.parse(formatNeighbors(META, [gene("b1", 100)])).meta.fields).toHaveLength(5);
+    // 6つ目に uniprot 以外、または5つの形の fields で6つの行は許さない
+    expect(neighborsProblem(JSON.stringify({ ...doc, genes: [["b1", "x", 1, 2, "+", "x"]] }))).not.toBeNull();
+    const five = JSON.parse(formatNeighbors(META, [gene("b1", 100)]));
+    expect(neighborsProblem(JSON.stringify({ ...five, genes: [["b1", "x", 1, 2, "+", "uniprot"]] }))).not.toBeNull();
+  });
+
   it("コミットしてあるファイルは決まりどおりの形", async () => {
     const content = await readFile("public/neighbors/NC_000913.3.json", "utf8");
     expect(neighborsProblem(content)).toBeNull();

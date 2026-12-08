@@ -65,11 +65,11 @@ test.describe("F-08: 名前で探す", () => {
     await expect.poll(() => focus(page)).toBe("list");
   });
 
-  test("3株にある recA は3行。PCC 6803 の方を選ぶと、その株の遺伝子へ寄る", async ({ page }) => {
+  test("4株にある recA は4行。PCC 6803 の方を選ぶと、その株の遺伝子へ寄る", async ({ page }) => {
     await open(page, `/?strain=${MG}`);
     await settle(page);
     await type(page, "recA");
-    await expect.poll(async () => (await rows(page)).filter((r) => r.symbol === "recA").length).toBe(3);
+    await expect.poll(async () => (await rows(page)).filter((r) => r.symbol === "recA").length).toBe(4);
     await pick(page, "recA", /PCC 6803/);
     await expect.poll(() => focus(page)).toMatch(/^gene:/);
     await expect(page).toHaveURL(new RegExp(`\\?strain=${SYN}&gene=`));

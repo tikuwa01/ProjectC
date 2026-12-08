@@ -11,6 +11,8 @@ export const NEIGHBORS_LOAD_BP_PER_PX = 200;
 export const NEIGHBORS_SHOW_BP_PER_PX = 50;
 
 const FIELDS = ["locusTag", "symbol", "start", "end", "strand"];
+/** 名前を UniProt から取った遺伝子がある株の形(その行だけ6つ目が "uniprot"。SPEC.md Q-30) */
+const FIELDS_WITH_SOURCE = [...FIELDS, "symbolSource"];
 
 export function neighborsUrl(base: string, accession: string): string {
   return `${base.endsWith("/") ? base : base + "/"}neighbors/${encodeURIComponent(accession)}.json`;
@@ -26,11 +28,14 @@ export function parseNeighbors(doc: unknown, replicon: PresentReplicon, store: G
   if (typeof doc !== "object" || doc === null) return null;
   const { meta, genes } = doc as { meta?: Record<string, unknown>; genes?: unknown };
   if (!meta || meta.accession !== replicon.refSeqAccession || meta.length !== replicon.length) return null;
-  if (JSON.stringify(meta.fields) !== JSON.stringify(FIELDS) || !Array.isArray(genes)) return null;
+  const fields = JSON.stringify(meta.fields);
+  const withSource = fields === JSON.stringify(FIELDS_WITH_SOURCE);
+  if ((fields !== JSON.stringify(FIELDS) && !withSource) || !Array.isArray(genes)) return null;
   const out: NeighborGene[] = [];
   const seen = new Set<string>();
   for (const r of genes as unknown[]) {
-    if (!Array.isArray(r) || r.length !== 5) return null;
+    if (!Array.isArray(r)) return null;
+    if (r.length !== 5 && !(withSource && r.length === 6 && r[5] === "uniprot")) return null;
     const [locusTag, symbol, start, end, strand] = r as unknown[];
     if (typeof locusTag !== "string" || typeof symbol !== "string") return null;
     if (!Number.isInteger(start) || !Number.isInteger(end) || (strand !== "+" && strand !== "-")) return null;
@@ -43,6 +48,7 @@ export function parseNeighbors(doc: unknown, replicon: PresentReplicon, store: G
       id: neighborId(locusTag),
       repliconId: replicon.id,
       symbol,
+      ...(r.length === 6 ? { symbolSource: "uniprot" as const } : {}),
       locusTag,
       synonyms: [],
       position: { start: s, end: e, strand },

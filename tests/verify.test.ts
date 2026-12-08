@@ -77,3 +77,59 @@ describe("verifyGene", () => {
     expect(v.gene.checkNotes).toEqual([NOTE_NO_UNIPROT]);
   });
 });
+
+describe("verifyGene: NCBI に名前がないとき UniProt の名前(Q-30)", () => {
+  const sa = (over: Partial<ParsedGene> = {}) =>
+    gene({ locusTag: "SAOUHSC_00001", symbol: null, synonyms: [], uniprotXrefs: ["Q2G2X1"], ...over });
+  const saEntry = (over: Partial<UniProtEntry> = {}) =>
+    entry({
+      accession: "Q2G2X1",
+      geneNames: ["dnaA"],
+      geneSynonyms: [],
+      orderedLocusNames: ["SAOUHSC_00001"],
+      ...over,
+    });
+  const go = (g: ParsedGene, e: UniProtEntry, fallback: boolean) =>
+    verifyGene(g, new Map([[e.accession, e]]), lineage, { uniprotSymbolFallback: fallback });
+
+  it("株の設定があり、照合済みなら UniProt の主な名前を symbol にし、出どころを残す", () => {
+    const v = go(sa(), saEntry(), true);
+    expect(v.status).toBe("verified");
+    expect(v.gene.symbol).toBe("dnaA");
+    expect(v.gene.symbolSource).toBe("uniprot");
+    // 「名前が一致しない」の注意ではなく、出どころのメモにする
+    expect(v.nameMismatch).toBe(false);
+    expect(v.gene.checkNotes).toEqual(["名前は UniProt から(NCBI に遺伝子名がないため。UniProt: dnaA)"]);
+  });
+
+  it("NCBI に名前があれば NCBI の名前のまま(出どころは書かない)", () => {
+    const v = go(sa({ symbol: "dnaA1" }), saEntry(), true);
+    expect(v.gene.symbol).toBe("dnaA1");
+    expect(v.gene).not.toHaveProperty("symbolSource");
+  });
+
+  it("株の設定がなければ今までどおり(名前なし)", () => {
+    const v = go(sa(), saEntry(), false);
+    expect(v.gene.symbol).toBeNull();
+    expect(v.gene).not.toHaveProperty("symbolSource");
+  });
+
+  it("照合に失敗したら UniProt の名前は使わない", () => {
+    const v = go(sa(), saEntry({ orderedLocusNames: ["SAOUHSC_09999"] }), true);
+    expect(v.status).toBe("failed");
+    expect(v.gene.symbol).toBeNull();
+    expect(v.gene).not.toHaveProperty("symbolSource");
+  });
+
+  it("UniProt にも名前がなければ名前なし(地図では番号)", () => {
+    const v = go(sa(), saEntry({ geneNames: [] }), true);
+    expect(v.gene.symbol).toBeNull();
+    expect(v.gene).not.toHaveProperty("symbolSource");
+  });
+
+  it("UniProt の項目がない遺伝子は名前なし", () => {
+    const v = verifyGene(sa({ uniprotXrefs: [] }), new Map(), lineage, { uniprotSymbolFallback: true });
+    expect(v.status).toBe("no-uniprot");
+    expect(v.gene.symbol).toBeNull();
+  });
+});

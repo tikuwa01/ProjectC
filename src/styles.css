@@ -511,6 +511,12 @@ body,
   font-size: 13px;
 }
 
+.gene-panel-symbol-source {
+  margin: 2px 0 0;
+  color: #6b7280;
+  font-size: 12px;
+}
+
 .gene-panel-close {
   flex: none;
   width: 40px;

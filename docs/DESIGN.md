@@ -56,6 +56,7 @@ Strain(株) 1 ── * Replicon(環状DNA / プラスミド) 1 ── * Gene(遺
 | locusTagSource | `"locus_tag"` \| `"old_locus_tag"` \| null | available が true なら必須 | 取得スクリプトが、GenBank のどの項目を locusTag にするか。MG1655 は `locus_tag`(b番号)、PCC 6803 は `old_locus_tag`(Kazusa の番号。RefSeq の `locus_tag` は SGL_RS… の形で、よく使われる番号ではない) |
 | locusTagPattern | string \| null | `locusTagSource` が `old_locus_tag` なら必須 | `old_locus_tag` のうち主な番号にするものの形(正規表現)。PCC 6803 は `^s[slm][lr]\d{4}$`(Kazusa)、枯草菌 168 は `^BSU\d{5}$`。合わなければ RefSeq の番号を使う(P5-2、2026-12-08。前は Kazusa の形を直書きしていた) |
 | uniprotOrganismId | integer \| null | 任意 | CDS に UniProt の番号がない株で、UniProt を生物ごとに引くときの番号(7.10 の道B) |
+| uniprotSymbolFallback | boolean | 任意(既定 false) | NCBI に遺伝子名がない遺伝子で、UniProt と照合済みなら UniProt の主な遺伝子名を symbol にする(SPEC.md Q-30。2026-12-08、黄色ブドウ球菌 NCTC 8325 だけ true)。そうした遺伝子は全遺伝子のファイルで `symbolSource: "uniprot"`、周辺の遺伝子のファイルで行の6つ目が `"uniprot"`(7.5) |
 | available | boolean | 必須 | データがあり、ズームインできるか。false の株は灰色のシルエットで描き、クリックしてもズームせず、触れると「この細菌のデータは準備中です」と出す(Q-11 で決定: MG1655 + 名前のない準備中の枠2つ。SPEC.md 4章) |
 
 ### 2.3 Replicon(環状DNA / プラスミド)
@@ -562,6 +563,7 @@ npm run fetch-genes -- NC_000913.3
   - **例外: 周辺の遺伝子の軽いファイル(Q-13 で決定、2026-12-04)**。取得スクリプトが全遺伝子のファイルと一緒に `public/neighbors/<アクセッション番号>.json` を作る。中身は b番号・名前・位置(start・end)・鎖だけ(全 4,651 件、約 157 KB、gzip 約 62 KB)。説明・タンパク質名・UniProt ID・照合のメモは入れない。アプリは、どこかの環で 1px あたりの塩基数が 200 以下になったら1回だけ読み、`origin: "neighbor"` の遺伝子として足す(初期データと同じ b番号は足さない)。1px あたり 50 bp 以下のときだけ灰色で描く。P2 では押せなかった。P3 タスク3(2026-12-05)から、押せる・名前で探せる・URL(`gene=<番号>`)で開ける(詳細パネルは小さい形。SPEC.md 7章)。名前で探す(F-08)を初めて開いたときは、2株・全部の DNA 分子のファイルをまとめて読む(`ensureAll`)。URL の番号が初期データになければ、その株のファイルを読んで(`ensure`)から探し直す。どの読み方でも、同じファイルを2回は読まない。読めなかったときは初期データだけの表示のまま。
   - P3 で追加フォームの補完に使うことにした場合は、**フォームを開いたときに初めて**取りに行く(遅延読み込み)。その場合も、名前・b番号・座標・UniProt ID だけの軽い版を別に作ることを検討する。使うかどうか、どう配るかは P3 で決める。
   - 確かめ方: P2 で、ビルド結果に全遺伝子のファイルが含まれていないことをテスト(またはビルド後の確認)で確かめる。T6 からは、`neighbors/` の軽いファイルだけは b番号を含んでよく、そのかわり許した項目以外(`product`・`uniprotId` など)が入っていたら失敗する。
+- **名前の出どころ(Q-30、2026-12-08)**: `uniprotSymbolFallback` の株で、名前を UniProt から取った遺伝子は、全遺伝子のファイルに `"symbolSource": "uniprot"` を足す(NCBI の名前のときは書かない)。周辺の遺伝子のファイルでは、そういう遺伝子の行だけ6つ目に `"uniprot"` を置き、meta の `fields` を `["locusTag","symbol","start","end","strand","symbolSource"]` にする。そういう遺伝子がない株のファイルは、今までどおり5つの形のまま(ほかの3株のファイルは変わらない)。アプリはどちらの形も読み、詳細パネルに「名前は UniProt から(NCBI に遺伝子名がないため)」と出す。
 - 遺伝子は `start` の順に並べ、同じ入力からは必ず同じファイルができるようにする(差分をレビューしやすくするため)。
 
 **(2) 人が書いたデータへの書き込み**: `--curated data/genes_initial.json` を付けたとき
@@ -624,8 +626,8 @@ npm run fetch-genes -- NC_000913.3
 - **GO の穴埋め(Q-24・Q-29、2026-12-08)**: 遺伝子のタグは `role_tags`(キーワードだけ)と `role_tags_go`(GO の穴埋め)の和。両方とも空なら未分類。`role_tags_go` は、`role_tags` が未分類か予備のタグだけのときにだけ作り、各タグの `go`(対応表の第2版)に当たる GO から付ける(予備だけの遺伝子には予備でないタグだけ)。当たらなければ項目を作らない。
   - 対応表の `go` は作り物: `npm run role-tag-go` が data/keyword-go.json(UniProt のキーワードの項目にある GO。取得日つき。`npm run role-tag-go -- --fetch` で取り直す)から B1 を作り、`goExcluded`(外す組)を除き、各タグの `goManual`(手で選んだ GO、B2)を足して書く。`npm run role-tag-go -- --check` は書いたものと作り直した結果が同じかを確かめる(単体テストも同じ)。
   - 作り直し: `npm run annotations -- retag --batch <バッチ>` が `role_tags` と `role_tags_go` を作り直す(通信なし)。`npm run tags` は和で索引を作る。`npm run check-tags` は保存先の両方の項目を読み、和が索引と同じかを全遺伝子で照合する。
-  - 本番へ: `npm run annotations -- sql-retag --base <コミット>` が、<コミット> の annotations.json と比べて値が変わった遺伝子の `role_tags`・`role_tags_go` だけを消して入れ直す部品と manifest を data/annotations/sql/retag-<版>/ に作る。ほかの遺伝子の `role_tags` は、出典の版と derived_from を1つの update で直す。
-  - 流し終えた古い部品(full-5.5b・basic-<株>)は書き換えない。`check` は、部品の元の annotations.json が今と違えば、retag の部品の base の時点の annotations.json で作り直して比べる。retag の部品は `check --batch retag-<版>` で確かめる
+  - 本番へ: `npm run annotations -- sql-retag --base <コミット>` が、<コミット> の annotations.json と比べて値が変わった遺伝子の `role_tags`・`role_tags_go` だけを消して入れ直す部品と manifest を data/annotations/sql/retag-<版>/ に作る。ほかの遺伝子の `role_tags` は出典の版と derived_from を、`role_tags_go` は出典の版を、1つ目のファイルの最初の update で直す(第3版から。値の変わらない遺伝子は入れ直さない)。対象は base の時点にあるバッチだけ(base のあとに足した株は、その株の部品が今の対応表で入れる)。
+  - 流し終えた古い部品(full-5.5b・basic-<株>)は書き換えない。`check` は、部品の元の annotations.json が今と違えば、retag の部品の base の時点の annotations.json で作り直して比べる。retag の部品は `check --batch retag-<版>` で確かめる(今の対応表の版の部品は作り直して比べ、前の版の部品は manifest の SHA-256・バイト数とだけ比べる。古い部品を確かめるときの「ほかのバッチ」は、その時点にあったバッチだけ)
   - パネル: `role_tags_go` のタグは右肩に「GO から」(ツールチップ「UniProt の GO から付けたタグ(キーワードからではない)」)。GO のタグがあるときだけ、タグの並びの下に1行の説明。
 
 ### 7.12 1株を足す(P5-2、2026-12-08)

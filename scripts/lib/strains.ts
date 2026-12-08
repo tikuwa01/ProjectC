@@ -19,6 +19,8 @@ export interface StrainEntry {
   /** old_locus_tag のうち主な番号にするものの形(正規表現の文字列) */
   locusTagPattern?: string | null;
   uniprotOrganismId?: number | null;
+  /** NCBI に遺伝子名がないとき、照合済みの UniProt の名前を使う(SPEC.md Q-30) */
+  uniprotSymbolFallback?: boolean;
   replicons: StrainReplicon[];
 }
 

@@ -11,6 +11,8 @@ export interface GeneratedGene {
   /** NCBI の /locus_tag。locusTag と違う株だけ(DESIGN.md 7.10) */
   refSeqLocusTag?: string;
   symbol: string | null;
+  /** 名前を UniProt から取ったときだけ "uniprot"(SPEC.md Q-30。株の uniprotSymbolFallback) */
+  symbolSource?: "uniprot";
   synonyms: string[];
   start: number;
   end: number;
@@ -88,6 +90,11 @@ export interface VerifyOptions {
   source?: XrefSource;
   /** 道 B で、reviewed の候補が2つ以上あった */
   ambiguous?: boolean;
+  /**
+   * NCBI に遺伝子名がなく、UniProt と照合済みなら、UniProt の主な遺伝子名を symbol にする
+   * (SPEC.md Q-30。株の uniprotSymbolFallback)
+   */
+  uniprotSymbolFallback?: boolean;
 }
 
 /**
@@ -159,10 +166,24 @@ export function verifyGene(
     }
   }
 
+  // NCBI に名前がないときだけ、照合済みの UniProt の主な遺伝子名を使う(Q-30)
+  const upSymbol =
+    opts.uniprotSymbolFallback && !g.symbol && status === "verified" && uniprotId !== null
+      ? (entries.get(uniprotId)?.geneNames[0] ?? null)
+      : null;
+  if (upSymbol) {
+    // NCBI に名前がない、という (d) の注意は、出どころのメモに置き換える
+    const i = notes.findIndex((n) => n.startsWith("(d)"));
+    if (i >= 0) notes.splice(i, 1);
+    nameMismatch = false;
+    notes.push(`名前は UniProt から(NCBI に遺伝子名がないため。UniProt: ${upSymbol})`);
+  }
+
   const gene: GeneratedGene = {
     locusTag: g.locusTag,
     ...(g.refSeqLocusTag ? { refSeqLocusTag: g.refSeqLocusTag } : {}),
-    symbol: g.symbol,
+    symbol: upSymbol ?? g.symbol,
+    ...(upSymbol ? { symbolSource: "uniprot" as const } : {}),
     synonyms: g.synonyms,
     start: g.position.start,
     end: g.position.end,

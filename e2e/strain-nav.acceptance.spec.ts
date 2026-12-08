@@ -29,6 +29,7 @@ const PCC_NAME = "Synechocystis sp. PCC 6803";
 const MG_NAME = "E. coli K-12 MG1655";
 const BSU = "bsubtilis-168";
 const BSU_NAME = "B. subtilis 168";
+const SAU = "saureus-nctc8325";
 const PCC_ACCESSIONS = ["NC_000911.1", "NC_005229.1", "NC_005232.1", "NC_005230.1", "NC_005231.1"];
 
 const prev = (page: Page) => page.getByTestId("strain-prev");
@@ -52,14 +53,18 @@ const historyLength = (page: Page) => page.evaluate(() => window.history.length)
 test.describe("ボタンで隣の菌へ(動きを減らす設定)", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("最後の菌(B. subtilis 168)では「次の菌」を押せず、準備中の枠へは移らない", async ({ page }) => {
-    await open(page, `/?strain=${BSU}`);
+  test("最後の菌(S. aureus NCTC 8325)では「次の菌」を押せず、準備中の枠へは移らない", async ({ page }) => {
+    await open(page, `/?strain=${SAU}`);
     await settle(page);
     await expect(next(page)).toBeDisabled();
-    await expect(page.getByRole("button", { name: `前の菌: ${PCC_NAME}` })).toBeVisible();
+    await expect(page.getByRole("button", { name: `前の菌: ${BSU_NAME}` })).toBeVisible();
     // 端で押しても(押せない形なので)何も起きない
     await next(page).click({ force: true });
+    await expectAt(page, SAU);
+    // B. subtilis 168 の次は黄色ブドウ球菌
+    await page.getByRole("button", { name: `前の菌: ${BSU_NAME}` }).click();
     await expectAt(page, BSU);
+    await expect(page.getByRole("button", { name: "次の菌: S. aureus NCTC 8325" })).toBeVisible();
   });
 
   test("MG1655 → 次の菌 → PCC 6803。最初の菌では「前の菌」を押せない。移った先で F-01〜F-04", async ({ page }) => {

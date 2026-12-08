@@ -6,12 +6,13 @@ import { initialFileStrainId, initialGenes, loadAppData, MG1655_CHROMOSOME_ID } 
 import { parseGenes, parseStrains } from "./load";
 
 describe("loadAppData(アプリの入口)", () => {
-  it("株4つ(MG1655、PCC 6803、B. subtilis 168、準備中1つ)と、初期遺伝子 20 + 20 を読む", () => {
+  it("株5つ(MG1655、PCC 6803、B. subtilis 168、S. aureus NCTC 8325、準備中1つ)と、初期遺伝子 20 + 20 を読む", () => {
     const { strains, genes } = loadAppData();
     expect(strains.map((s) => s.id)).toEqual([
       "ecoli-k12-mg1655",
       "synechocystis-pcc6803",
       "bsubtilis-168",
+      "saureus-nctc8325",
       "placeholder-2",
     ]);
     expect(genes.size()).toBe(40);

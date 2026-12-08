@@ -724,7 +724,11 @@ async function makeBundle(prefix: string, maxBytes: number, beforeRef: string | 
     : [];
   // basic の株: 表にはほかのバッチ(試行・5.5b・先に入れた株)がもう入っている。それも流す前の中身として数える
   // (確かめの問い合わせは表全体の件数のため)。ほかのバッチは、コミット済みの annotations.json のとおり本番にある前提
-  const others = prefix === FULL_PREFIX ? [] : await otherBatches(names);
+  // at(古い部品の確かめ)のときは、その時点にあったバッチだけ(あとから足した株のバッチは数えない)
+  const others =
+    prefix === FULL_PREFIX
+      ? []
+      : (await otherBatches(names)).filter((b) => at === null || annotationsTextAt(at, b) !== null);
   for (const b of others) {
     const d = JSON.parse(await annotationsText(b, at)) as AnnotationsDoc;
     beforeDocs.unshift({ batchId: b, genes: d.genes });
@@ -881,7 +885,7 @@ async function loadedBatches(): Promise<string[]> {
  * base(本番の中身と一致を確かめたコミット)の annotations.json と今のものを比べ、
  * role_tags・role_tags_go が変わる遺伝子だけを入れ直す SQL を作る。
  * 変わらない遺伝子の role_tags は、出典の版と derived_from だけが違う(ほかの項目は同じ)ことを確かめ、
- * 1つ目のファイルの最初の update でまとめて直す
+ * 1つ目のファイルの最初の update でまとめて直す(role_tags_go は出典の版だけ、2つ目の update で)
  */
 async function makeRetag(base: string, maxBytes: number) {
   const map = await readJson<RoleTagMap>(ROLE_TAG_MAP);
@@ -889,8 +893,13 @@ async function makeRetag(base: string, maxBytes: number) {
   const preamble =
     `-- 全遺伝子の role_tags の出典の版を ${map.version} に、derived_from を keywords に(役割タグはキーワードだけから。GO の穴埋めは role_tags_go)\n` +
     `update public.gene_annotation_fields set source_release = '${release}', derived_from = 'keywords' ` +
-    `where field = 'role_tags' and (source_release is distinct from '${release}' or derived_from is distinct from 'keywords');`;
-  const names = await loadedBatches();
+    `where field = 'role_tags' and (source_release is distinct from '${release}' or derived_from is distinct from 'keywords');\n` +
+    `-- role_tags_go も出典の版だけを ${map.version} に(値が同じ遺伝子は入れ直さない)\n` +
+    `update public.gene_annotation_fields set source_release = '${release}' ` +
+    `where field = 'role_tags_go' and source_release is distinct from '${release}';`;
+  // base の時点にあるバッチだけ(base のあとに足したバッチは、そのバッチの部品が今の対応表で入れる)
+  const names = (await loadedBatches()).filter((b) => annotationsTextAt(base, b) !== null);
+  if (names.length === 0) throw new Error(`${base} の時点の annotations.json がありません`);
   const changed: GeneAnnotation[] = [];
   const oldRows = new Map<string, number>();
   const counts = { genes: 0, roleTagsChanged: 0, roleTagsGoAdded: 0, roleTagsGoChanged: 0, roleTagsGoRemoved: 0 };
@@ -902,8 +911,7 @@ async function makeRetag(base: string, maxBytes: number) {
     const text = await annotationsText(b, null);
     sources.push({ batch: b, annotationsSha256: sha256(text) });
     const cur = (JSON.parse(text) as AnnotationsDoc).genes;
-    const old = annotationsAt(base, b);
-    if (!old) throw new Error(`${base} の時点に ${b} の annotations.json がありません`);
+    const old = annotationsAt(base, b)!;
     beforeGenes += old.genes.length;
     beforeFields += old.genes.reduce((n, g) => n + g.fields.length, 0);
     const oldByKey = new Map(old.genes.map((g) => [key(g), g]));
@@ -924,7 +932,9 @@ async function makeRetag(base: string, maxBytes: number) {
       // update のあとの本番の role_tags(出典の版と derived_from だけ直したもの)
       const afterUpdate = ort ? { ...ort, sourceRelease: release, derivedFrom: "keywords" } : undefined;
       const sameRt = JSON.stringify(rt) === JSON.stringify(afterUpdate);
-      const sameGo = JSON.stringify(go) === JSON.stringify(ogo);
+      // role_tags_go も、出典の版は最初の update で直る
+      const goAfterUpdate = ogo ? { ...ogo, sourceRelease: release } : undefined;
+      const sameGo = JSON.stringify(go) === JSON.stringify(goAfterUpdate);
       if (sameRt && sameGo) continue;
       counts.genes++;
       if (JSON.stringify(rt?.value) !== JSON.stringify(ort?.value)) counts.roleTagsChanged++;
@@ -993,6 +1003,20 @@ async function checkRetag(prefix: string): Promise<string[]> {
   const dir = bundleDirOf(prefix);
   const saved = await readJsonOr<RetagManifest | null>(join(dir, "manifest.json"), null);
   if (!saved) return [`${dir}/manifest.json がありません`];
+  const map = await readJson<RoleTagMap>(ROLE_TAG_MAP);
+  if (saved.roleTagMap !== map.version) {
+    // 前の版の対応表の部品(もう流したもの)は書き換えない。作り直せないので、manifest のとおりかだけを見る
+    const problems: string[] = [];
+    const present = (await readdir(dir)).filter((n) => n.endsWith(".sql")).sort();
+    if (present.join(",") !== saved.files.map((f) => f.file).join(","))
+      problems.push(`${dir} の .sql のファイルの並びが manifest と違う`);
+    for (const f of saved.files) {
+      const text = await readFile(join(dir, f.file), "utf8").catch(() => null);
+      if (text === null || sha256(text) !== f.sha256 || Buffer.byteLength(text) !== f.bytes)
+        problems.push(`${dir}/${f.file} が manifest の SHA-256・バイト数と違う(前の版の部品は書き換えない)`);
+    }
+    return problems;
+  }
   const { files, manifest, dir: madeDir } = await makeRetag(saved.base.ref, saved.maxBytes);
   const problems: string[] = [];
   if (madeDir !== dir) problems.push(`${dir} は今の対応表の版の置き場所(${madeDir})と違う`);

@@ -22,20 +22,22 @@ const gene = (over: Record<string, unknown> = {}) => ({
 });
 
 describe("本物のデータ", () => {
-  it("株は MG1655、PCC 6803、B. subtilis 168、準備中の枠1つ、displayOrder の順(Q-18)", () => {
+  it("株は MG1655、PCC 6803、B. subtilis 168、S. aureus NCTC 8325、準備中の枠1つ、displayOrder の順(Q-18)", () => {
     const { strains } = realData();
     expect(strains.map((s) => [s.id, s.available])).toEqual([
       ["ecoli-k12-mg1655", true],
       ["synechocystis-pcc6803", true],
       ["bsubtilis-168", true],
+      ["saureus-nctc8325", true],
       ["placeholder-2", false],
     ]);
     expect(strains[0]!.locusTagLabel).toBe("b番号");
     expect(strains[1]!.locusTagLabel).toBe("遺伝子番号(Kazusa)");
     expect(strains[1]!.replicons.map((r) => r.name)).toEqual(["染色体", "pSYSM", "pSYSX", "pSYSA", "pSYSG"]);
     expect(strains[2]!.shortName).toBe("Bsu 168");
-    expect(strains[3]!.displayName).toBe("準備中");
-    expect(strains[3]!.replicons).toEqual([]);
+    expect(strains[3]!.shortName).toBe("Sau 8325");
+    expect(strains[4]!.displayName).toBe("準備中");
+    expect(strains[4]!.replicons).toEqual([]);
   });
 
   it("MG1655 の初期20遺伝子が染色体に入り、id は init:<symbol>", () => {

@@ -60,7 +60,12 @@ describe("buildTagIndex(タグの索引。P5-1b)", () => {
 describe("コミット済みの索引(public/tags)", () => {
   it("材料(全遺伝子の詳細・初期データ・周辺の遺伝子)から作り直した結果と、1文字も違わない", async () => {
     const built = await buildAll();
-    expect([...built.keys()].sort()).toEqual(["bsubtilis-168", "ecoli-k12-mg1655", "synechocystis-pcc6803"]);
+    expect([...built.keys()].sort()).toEqual([
+      "bsubtilis-168",
+      "ecoli-k12-mg1655",
+      "saureus-nctc8325",
+      "synechocystis-pcc6803",
+    ]);
     for (const [id, text] of built) expect(await readFile(`public/tags/${id}.json`, "utf8"), id).toBe(text);
   });
 

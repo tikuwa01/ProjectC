@@ -132,8 +132,17 @@ const SCENES = [
   { name: "株の視点(L1、MG1655、タグ「輸送」778件)", url: `/?strain=${MG}&tags=transport` },
   { name: "株の視点(L1、PCC 6803、タグ「未分類」2,106件)", url: "/?strain=synechocystis-pcc6803&tags=unclassified" },
   // P5-2(2026-12-08): 実際の株の1株目。未分類がいちばん多い株の1つ
-  { name: "株の視点(L1、B. subtilis 168、タグ「未分類」1,630件)", url: "/?strain=bsubtilis-168&tags=unclassified" },
+  { name: "株の視点(L1、B. subtilis 168、タグ「未分類」1,625件)", url: "/?strain=bsubtilis-168&tags=unclassified" },
   { name: "株の視点(L1、B. subtilis 168、タグ「輸送」561件)", url: "/?strain=bsubtilis-168&tags=transport" },
+  // P5-2(2026-12-08): 4株目。球菌の体、名前の多くが UniProt から
+  {
+    name: "株の視点(L1、S. aureus NCTC 8325、タグ「未分類」1,187件)",
+    url: "/?strain=saureus-nctc8325&tags=unclassified",
+  },
+  {
+    name: "株の視点(L1、S. aureus NCTC 8325、タグ「病原性・毒素」89件)",
+    url: "/?strain=saureus-nctc8325&tags=virulence",
+  },
   { name: "遺伝子の視点(L2、周辺の遺伝子あり)", url: `/?strain=${MG}&gene=b0344` },
   { name: "株の視点(L1、PCC 6803、プラスミド4本)", url: "/?strain=synechocystis-pcc6803" },
   {
