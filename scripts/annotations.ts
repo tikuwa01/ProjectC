@@ -724,7 +724,11 @@ async function makeBundle(prefix: string, maxBytes: number, beforeRef: string | 
     : [];
   // basic の株: 表にはほかのバッチ(試行・5.5b・先に入れた株)がもう入っている。それも流す前の中身として数える
   // (確かめの問い合わせは表全体の件数のため)。ほかのバッチは、コミット済みの annotations.json のとおり本番にある前提
-  const others = prefix === FULL_PREFIX ? [] : await otherBatches(names);
+  // at(古い部品の確かめ)のときは、その時点にあったバッチだけ(あとから足した株のバッチは数えない)
+  const others =
+    prefix === FULL_PREFIX
+      ? []
+      : (await otherBatches(names)).filter((b) => at === null || annotationsTextAt(at, b) !== null);
   for (const b of others) {
     const d = JSON.parse(await annotationsText(b, at)) as AnnotationsDoc;
     beforeDocs.unshift({ batchId: b, genes: d.genes });
@@ -893,7 +897,9 @@ async function makeRetag(base: string, maxBytes: number) {
     `-- role_tags_go も出典の版だけを ${map.version} に(値が同じ遺伝子は入れ直さない)\n` +
     `update public.gene_annotation_fields set source_release = '${release}' ` +
     `where field = 'role_tags_go' and source_release is distinct from '${release}';`;
-  const names = await loadedBatches();
+  // base の時点にあるバッチだけ(base のあとに足したバッチは、そのバッチの部品が今の対応表で入れる)
+  const names = (await loadedBatches()).filter((b) => annotationsTextAt(base, b) !== null);
+  if (names.length === 0) throw new Error(`${base} の時点の annotations.json がありません`);
   const changed: GeneAnnotation[] = [];
   const oldRows = new Map<string, number>();
   const counts = { genes: 0, roleTagsChanged: 0, roleTagsGoAdded: 0, roleTagsGoChanged: 0, roleTagsGoRemoved: 0 };
@@ -905,8 +911,7 @@ async function makeRetag(base: string, maxBytes: number) {
     const text = await annotationsText(b, null);
     sources.push({ batch: b, annotationsSha256: sha256(text) });
     const cur = (JSON.parse(text) as AnnotationsDoc).genes;
-    const old = annotationsAt(base, b);
-    if (!old) throw new Error(`${base} の時点に ${b} の annotations.json がありません`);
+    const old = annotationsAt(base, b)!;
     beforeGenes += old.genes.length;
     beforeFields += old.genes.reduce((n, g) => n + g.fields.length, 0);
     const oldByKey = new Map(old.genes.map((g) => [key(g), g]));

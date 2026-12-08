@@ -82,7 +82,13 @@
 
 ## 作業中
 - **P5-2 黄色ブドウ球菌 NCTC 8325 の追加(2026-12-08、計画承認)**: docs/SAUREUS_PLAN.md の6章の順に進める。決定は決定ログ
-- **Q-24(未分類を減らす)の実装(2026-12-08、計画承認)**: docs/Q24_PLAN.md の案 C(SPEC.md Q-29)。進め方は計画の6章
+  - 済み: strains.json(`available: false` のまま)・replicons の migration(20261208100000)・Q-30(b) の名前(UniProt から 604、NCBI 219、なし 2,049。詳細パネルに出どころ)・取得(2,872 遺伝子、照合済み 2,771、対応なし 101、失敗 0)
+  - 済み: 対応表 第3版(2026-12-08-v3。病原性・毒素、KW-0777 → 細胞壁、「色素(光捕集など)」)、全バッチの retag。ほかの3株で変わるのは 66 遺伝子(retag-2026-12-08-v3、1本 18 KB。role_tags_go は版を update で直すようにした)
+  - 済み: 黄色ブドウ球菌の basic の詳細(15 バッチ、UniProt 2,771 件)・SQL の部品 27 本(5.16 MB、12,876 / 91,186 → 15,748 / 110,722)・タグの索引(44 タグ、未分類 1,186)
+  - 手元の Postgres 16 で migration → 5.5b → 枯草菌 → retag 第2版 → retag 第3版を2回 → 黄色ブドウ球菌 001〜027 を2回。件数が manifest と一致、全 110,722 行が annotations.json と一致
+  - 流す前の報告: docs/SAUREUS_PRE_SQL_REPORT.md。■ ユーザーが決める: SAOUHSC_01953(Lantibiotic)の GO からの「病原性・毒素」を残すか(おすすめは GO:0031640 を外す)
+  - ■ 次: ユーザーが migration → retag の SQL → 部品 001〜027 を流す → test:rls・check-tags → available: true → e2e・perf・写真・DATA_SOURCES
+- **Q-24(未分類を減らす)の実装は完了(2026-12-08、PR #21 マージ)**: docs/Q24_PLAN.md の案 C(SPEC.md Q-29)。進め方は計画の6章
   - 済み: 対応表 第2版(49タグ、GO とタグの組 192。data/keyword-go.json は UniProt 2026_04)、retag(66バッチ。role_tags の値が変わる 378、role_tags_go が付く 756、計 1,134 遺伝子)、索引(未分類 5,643 → 4,992)、詳細パネルの「GO から」の印、check-tags の項目ごとの照合
   - SQL: data/annotations/sql/retag-2026-12-08/(2本、001 は 656 遺伝子 199 KB、002 は 478 遺伝子 195 KB。`npm run annotations -- sql-retag --base c06b326`)。期待件数 12,876 / 90,709 → 12,876 / 91,186。手元の Postgres 16 で、migration → full-5.5b → 枯草菌 001〜040 → retag 001・002 を2回流し、件数が manifest と一致、全 91,186 行が annotations.json と一致
   - 古い部品(full-5.5b・basic-bsubtilis-168)の `check` は、retag の base(c06b326)の時点の annotations.json で作り直して比べる形にした(流した部品はそのまま残す)
@@ -91,7 +97,7 @@
   - 2026-12-08 ユーザーが retag の SQL を流した(001 のあと 12,876 / 90,709、002 のあと 12,876 / 91,186、manifest と一致。role_tags_go 756行・role_tags 11,397行)。`npm run test:rls` 145件すべて合格(表全体 12,876 / 91,186)。`npm run check-tags` は replicons と3株すべて OK(role_tags・role_tags_go を正本と全遺伝子で照合し、索引と一致。タグの種類は枯草菌 44・大腸菌 43・PCC 6803 48)
   - 画面のテスト 453件合格(省略106件)。perf 49場面すべて合格(docs/PERFORMANCE.md)
   - 写真(パソコン・スマートフォン縦、本番の表から): PCC 6803 のタグの一覧 48個(折り返し・下の端の未分類の一言まで崩れなし)、枯草菌 glmM(細胞壁・糖代謝が「GO から」)と PCC 6803 sll0252(胞子形成・発芽が「GO から」)の詳細
-  - ■ 次: PR → ユーザーの確認・マージ → 実機確認
+  - PR #21 でマージ済み
 - **P5-2 枯草菌 168 は完了(2026-12-08、PR #20 マージ・main 0827a22、本番で dnaA の詳細まで確認、スマートフォンの実機確認も問題なし)**。以下は記録。色は候補2「ばら」に決定(2026-12-08 ユーザー)。
   - 2026-12-08 ユーザーが SQL を流した(replicons の migration → 001〜040、毎回 manifest と一致、最後 12,876 / 90,430)。`npm run test:rls` 145件すべて合格(表全体の件数を、full-5.5b の manifest ではなくコミット済みの全バッチの合計と比べるように直した)。`npm run check-tags` は replicons と3株すべて OK(枯草菌 4,536 遺伝子、保存先の role_tags 4,155 行、タグ 40 種の件数が一致)
   - perf: 3株にしたら PCC 6803「未分類」がパソコンで p95 8.6〜9.6 ms(目安 8 ms 超え)。画面の外の株も毎コマ描いていたのが原因で、描かないようにして p95 5.3 ms(docs/PERFORMANCE.md)。49場面すべて合格。スマートフォン相当の「未分類」(PCC 6803 p95 23.4・枯草菌 22.8 ms)は記録のみの目安 16 ms を今までどおり超える(下の保留事項)

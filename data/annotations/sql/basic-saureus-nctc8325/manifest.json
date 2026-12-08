@@ -1,0 +1,472 @@
+{
+  "note": "scripts/annotations.ts sql --batch basic-saureus-nctc8325 が作った。手で直さない。files を index の順に流し、各ファイルの最後の表(遺伝子の累計・項目の累計)を expected と比べる。どのファイルも何度流しても同じ結果",
+  "title": "全遺伝子の詳細 basic-saureus-nctc8325(名前・UniProt・役割タグ)",
+  "maxBytes": 200000,
+  "before": {
+    "ref": null,
+    "genes": 12876,
+    "fields": 91186,
+    "note": "流す前の本番の表には、ほかのバッチ(basic-bsubtilis-168.01 〜 pilot-5.5a、66 個)がコミット済みの annotations.json のとおり入っているとした。このバッチの分は、流す前は表にないとした。expected はここから順に流した場合の値"
+  },
+  "sources": [
+    {
+      "batch": "basic-saureus-nctc8325.01",
+      "annotationsSha256": "10909d5d13d93729071103a4a96b6ce7d5a483b41df4606b3fbf86953eca21af",
+      "genes": 200,
+      "fields": 1408
+    },
+    {
+      "batch": "basic-saureus-nctc8325.02",
+      "annotationsSha256": "8c4d992f626bf6c44223c945623d8ed93f2a1aaceafa2e55b4d1e0f5e263dae2",
+      "genes": 200,
+      "fields": 1370
+    },
+    {
+      "batch": "basic-saureus-nctc8325.03",
+      "annotationsSha256": "48a0929994f3ad3f310592d2c27fdd3bf0945b57f4034e27db5b41d93ae76c13",
+      "genes": 200,
+      "fields": 1325
+    },
+    {
+      "batch": "basic-saureus-nctc8325.04",
+      "annotationsSha256": "75bdbc2a58c8366e3cbd84eb71a00288b0e2db4b6bbcf1675a2b813b5a759b33",
+      "genes": 200,
+      "fields": 1386
+    },
+    {
+      "batch": "basic-saureus-nctc8325.05",
+      "annotationsSha256": "2b99dd13eda7ed856ec7ff33ad8b9671820896a7bb45c7d21c6fa800b8366a7e",
+      "genes": 200,
+      "fields": 1406
+    },
+    {
+      "batch": "basic-saureus-nctc8325.06",
+      "annotationsSha256": "723fec35635142b9e355036187236a736f6f34048ab17cf3eaf3b74a235b4287",
+      "genes": 200,
+      "fields": 1424
+    },
+    {
+      "batch": "basic-saureus-nctc8325.07",
+      "annotationsSha256": "f917736a3a3232afd3637129c5bc47ccbbe55c509d88452f7ec8a8c6683c9a11",
+      "genes": 200,
+      "fields": 1383
+    },
+    {
+      "batch": "basic-saureus-nctc8325.08",
+      "annotationsSha256": "e4ac67c4cf032e3a6cd5f5c042210249a07c0200018d8cf2fe7138b035e333ef",
+      "genes": 200,
+      "fields": 1373
+    },
+    {
+      "batch": "basic-saureus-nctc8325.09",
+      "annotationsSha256": "6ecabc353b26dc32cfa85141bddf0250d88dcf42e152f56ab9034d9a0f4009dd",
+      "genes": 200,
+      "fields": 1405
+    },
+    {
+      "batch": "basic-saureus-nctc8325.10",
+      "annotationsSha256": "b479980328ac71fda53fce5121322bb69075aadb6e2775ceee8fe8af4e2b3dcf",
+      "genes": 200,
+      "fields": 1114
+    },
+    {
+      "batch": "basic-saureus-nctc8325.11",
+      "annotationsSha256": "406c85b71981be88ad71eb5c8b72ec51dd74ac5d66a5f846a3b2dd366868d8f5",
+      "genes": 200,
+      "fields": 1323
+    },
+    {
+      "batch": "basic-saureus-nctc8325.12",
+      "annotationsSha256": "5d431f281be21dc7aaea1e8ac10c2a1e0f2c7e9a5c0b2f19b1f2f5f0017549ee",
+      "genes": 200,
+      "fields": 1339
+    },
+    {
+      "batch": "basic-saureus-nctc8325.13",
+      "annotationsSha256": "28fa6131f3858c48da961db7127934fb064fbb104e158add01f8f433c95dc092",
+      "genes": 200,
+      "fields": 1394
+    },
+    {
+      "batch": "basic-saureus-nctc8325.14",
+      "annotationsSha256": "fec8b84ebe9e5d7ebba5d1afb23306b148c0f37855b35e27966050cc7c619fa1",
+      "genes": 200,
+      "fields": 1383
+    },
+    {
+      "batch": "basic-saureus-nctc8325.15",
+      "annotationsSha256": "de36a8b881bcbc044029a52c75faea0ea5d85e95de12722e4f423beafa0b3d11",
+      "genes": 72,
+      "fields": 503
+    }
+  ],
+  "files": [
+    {
+      "index": 1,
+      "file": "001.sql",
+      "batches": [
+        "basic-saureus-nctc8325.01"
+      ],
+      "bytes": 198286,
+      "sha256": "cef20e02d52078d2120bfff2b67f931502a0d579443389954d8a5e8de840adbd",
+      "expected": {
+        "genes": 13076,
+        "fields": 91870
+      }
+    },
+    {
+      "index": 2,
+      "file": "002.sql",
+      "batches": [
+        "basic-saureus-nctc8325.01"
+      ],
+      "bytes": 178134,
+      "sha256": "e192aaeddefdd9f81879b4b8aef713808117c913affaba287d4b75a387c35d52",
+      "expected": {
+        "genes": 13076,
+        "fields": 92594
+      }
+    },
+    {
+      "index": 3,
+      "file": "003.sql",
+      "batches": [
+        "basic-saureus-nctc8325.02"
+      ],
+      "bytes": 199055,
+      "sha256": "124131dc2aa19de4f3a61662b32490d885db18bf53a14dc622469b22e8836f76",
+      "expected": {
+        "genes": 13276,
+        "fields": 93294
+      }
+    },
+    {
+      "index": 4,
+      "file": "004.sql",
+      "batches": [
+        "basic-saureus-nctc8325.02",
+        "basic-saureus-nctc8325.03"
+      ],
+      "bytes": 198335,
+      "sha256": "a34c4195076f0d44a5ec7cf94758c42b4f4b0c055b98761b12064a5e0aa01dec",
+      "expected": {
+        "genes": 13476,
+        "fields": 94000
+      }
+    },
+    {
+      "index": 5,
+      "file": "005.sql",
+      "batches": [
+        "basic-saureus-nctc8325.03"
+      ],
+      "bytes": 197554,
+      "sha256": "22b3e2cb2fb6c93301f99a668e9cb4178e2b6fc46d517016e7f9b03ad7b65ae4",
+      "expected": {
+        "genes": 13476,
+        "fields": 94781
+      }
+    },
+    {
+      "index": 6,
+      "file": "006.sql",
+      "batches": [
+        "basic-saureus-nctc8325.03",
+        "basic-saureus-nctc8325.04"
+      ],
+      "bytes": 198378,
+      "sha256": "132bac6458e893d3bc689f25fe00621325e4d2fed84d69d961aca30d4654783d",
+      "expected": {
+        "genes": 13676,
+        "fields": 95480
+      }
+    },
+    {
+      "index": 7,
+      "file": "007.sql",
+      "batches": [
+        "basic-saureus-nctc8325.04"
+      ],
+      "bytes": 198153,
+      "sha256": "aad9010b28b199634e31fe03d7c9ce897e39009b755042ab4481f1eec42c9b22",
+      "expected": {
+        "genes": 13676,
+        "fields": 96286
+      }
+    },
+    {
+      "index": 8,
+      "file": "008.sql",
+      "batches": [
+        "basic-saureus-nctc8325.04",
+        "basic-saureus-nctc8325.05"
+      ],
+      "bytes": 198898,
+      "sha256": "56f2020af20742025e0ad175153697d198cf86122b1c43cc2ffe68d75c8afe64",
+      "expected": {
+        "genes": 13876,
+        "fields": 97003
+      }
+    },
+    {
+      "index": 9,
+      "file": "009.sql",
+      "batches": [
+        "basic-saureus-nctc8325.05"
+      ],
+      "bytes": 197183,
+      "sha256": "3580a74cb8f16a4ad03e64ec30b963d7e2689658d052cb404c0975ea69a6ef13",
+      "expected": {
+        "genes": 13876,
+        "fields": 97782
+      }
+    },
+    {
+      "index": 10,
+      "file": "010.sql",
+      "batches": [
+        "basic-saureus-nctc8325.05",
+        "basic-saureus-nctc8325.06"
+      ],
+      "bytes": 198680,
+      "sha256": "dd21c5dccaaddad1581f4288bf6f4c125d451aa86fd8e3cab4d1337fe86f4596",
+      "expected": {
+        "genes": 14076,
+        "fields": 98469
+      }
+    },
+    {
+      "index": 11,
+      "file": "011.sql",
+      "batches": [
+        "basic-saureus-nctc8325.06"
+      ],
+      "bytes": 197240,
+      "sha256": "dd9163001a76f713f1a539a2333ee39c70ba120acbcd0aae1d011dd258db2842",
+      "expected": {
+        "genes": 14076,
+        "fields": 99219
+      }
+    },
+    {
+      "index": 12,
+      "file": "012.sql",
+      "batches": [
+        "basic-saureus-nctc8325.06",
+        "basic-saureus-nctc8325.07"
+      ],
+      "bytes": 199075,
+      "sha256": "9c0fdce924e8f2e979000791c0000982b3a877412caba4bbf6928df2d9c2c410",
+      "expected": {
+        "genes": 14276,
+        "fields": 99926
+      }
+    },
+    {
+      "index": 13,
+      "file": "013.sql",
+      "batches": [
+        "basic-saureus-nctc8325.07"
+      ],
+      "bytes": 197194,
+      "sha256": "6eeb4996a134a87d2f26c248480b5fbcb086a66d56749fa93bf3d9b791004f70",
+      "expected": {
+        "genes": 14276,
+        "fields": 100720
+      }
+    },
+    {
+      "index": 14,
+      "file": "014.sql",
+      "batches": [
+        "basic-saureus-nctc8325.07",
+        "basic-saureus-nctc8325.08"
+      ],
+      "bytes": 197249,
+      "sha256": "f60ad5b636b2893972cbc7c987939e723e9efa371a6406ca9fc2293c8ec49fd8",
+      "expected": {
+        "genes": 14476,
+        "fields": 101476
+      }
+    },
+    {
+      "index": 15,
+      "file": "015.sql",
+      "batches": [
+        "basic-saureus-nctc8325.08"
+      ],
+      "bytes": 196001,
+      "sha256": "a7d18a3774ab4b63bee29706d5389dcfb403429eab12e032e1009ce0ac13caba",
+      "expected": {
+        "genes": 14476,
+        "fields": 102261
+      }
+    },
+    {
+      "index": 16,
+      "file": "016.sql",
+      "batches": [
+        "basic-saureus-nctc8325.09"
+      ],
+      "bytes": 198374,
+      "sha256": "0e665800f6d6900e41522ce0e2f7bbcbe33b83392a1f7df5530bb09078499d5c",
+      "expected": {
+        "genes": 14676,
+        "fields": 102935
+      }
+    },
+    {
+      "index": 17,
+      "file": "017.sql",
+      "batches": [
+        "basic-saureus-nctc8325.09"
+      ],
+      "bytes": 173047,
+      "sha256": "428a259b338f586e6ba38bb60470ef302bbe4e8b4429cbc4978d2c62de6bc9ce",
+      "expected": {
+        "genes": 14676,
+        "fields": 103666
+      }
+    },
+    {
+      "index": 18,
+      "file": "018.sql",
+      "batches": [
+        "basic-saureus-nctc8325.10"
+      ],
+      "bytes": 198209,
+      "sha256": "73bbb9859d143fa6853d536586233c304c1441c6977fe9ebad93b1c7b567690a",
+      "expected": {
+        "genes": 14876,
+        "fields": 104416
+      }
+    },
+    {
+      "index": 19,
+      "file": "019.sql",
+      "batches": [
+        "basic-saureus-nctc8325.10",
+        "basic-saureus-nctc8325.11"
+      ],
+      "bytes": 198752,
+      "sha256": "a9f833db3d8ce025a7a768001956f945e2c3ab02e9576dd2898eb48b5c03bdf4",
+      "expected": {
+        "genes": 15076,
+        "fields": 105150
+      }
+    },
+    {
+      "index": 20,
+      "file": "020.sql",
+      "batches": [
+        "basic-saureus-nctc8325.11"
+      ],
+      "bytes": 197037,
+      "sha256": "73f05e5a740ced5840ca3f878a98613942bb04228a5e68d368a207fca21b440a",
+      "expected": {
+        "genes": 15076,
+        "fields": 106011
+      }
+    },
+    {
+      "index": 21,
+      "file": "021.sql",
+      "batches": [
+        "basic-saureus-nctc8325.11",
+        "basic-saureus-nctc8325.12"
+      ],
+      "bytes": 197919,
+      "sha256": "114f6e64e307b6b574037d37ffb90105792c02d1b3e63797c559c6f2ab6ee10f",
+      "expected": {
+        "genes": 15276,
+        "fields": 106686
+      }
+    },
+    {
+      "index": 22,
+      "file": "022.sql",
+      "batches": [
+        "basic-saureus-nctc8325.12"
+      ],
+      "bytes": 187547,
+      "sha256": "33b953ea2d142f92ab26a6457353c263f41b3df1959da34836aa403e918f0188",
+      "expected": {
+        "genes": 15276,
+        "fields": 107442
+      }
+    },
+    {
+      "index": 23,
+      "file": "023.sql",
+      "batches": [
+        "basic-saureus-nctc8325.13"
+      ],
+      "bytes": 198813,
+      "sha256": "0ba3ed35073b5ef47cf31c6540f2f01bc5259312cc1d08408ba28fc85fbecbc9",
+      "expected": {
+        "genes": 15476,
+        "fields": 108143
+      }
+    },
+    {
+      "index": 24,
+      "file": "024.sql",
+      "batches": [
+        "basic-saureus-nctc8325.13",
+        "basic-saureus-nctc8325.14"
+      ],
+      "bytes": 198276,
+      "sha256": "d9e75eec0c20d9ffd3547c017f9653a89d8a7cd08d701fdeed11254415740bf1",
+      "expected": {
+        "genes": 15676,
+        "fields": 108836
+      }
+    },
+    {
+      "index": 25,
+      "file": "025.sql",
+      "batches": [
+        "basic-saureus-nctc8325.14"
+      ],
+      "bytes": 198612,
+      "sha256": "814a3aa433d7a25ca98d39c330feffd76bf22450b6584e5e1934173cc9399d72",
+      "expected": {
+        "genes": 15676,
+        "fields": 109661
+      }
+    },
+    {
+      "index": 26,
+      "file": "026.sql",
+      "batches": [
+        "basic-saureus-nctc8325.14",
+        "basic-saureus-nctc8325.15"
+      ],
+      "bytes": 197659,
+      "sha256": "c28759c134d7f7fcbb48e0b328a6fa0e573e0d52274fc568e15bff614db0792c",
+      "expected": {
+        "genes": 15748,
+        "fields": 110436
+      }
+    },
+    {
+      "index": 27,
+      "file": "027.sql",
+      "batches": [
+        "basic-saureus-nctc8325.15"
+      ],
+      "bytes": 69799,
+      "sha256": "692a2f4cfe977f13f715b0d722ae245745c230a7032288bb60b249e8efa05928",
+      "expected": {
+        "genes": 15748,
+        "fields": 110722
+      }
+    }
+  ],
+  "totals": {
+    "files": 27,
+    "bytes": 5163459,
+    "genes": 15748,
+    "fields": 110722
+  }
+}
