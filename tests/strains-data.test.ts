@@ -7,6 +7,7 @@ const strains = JSON.parse(readFileSync("data/strains.json", "utf8")) as {
   strains: {
     id: string;
     available: boolean;
+    scientificName?: string | null;
     replicons: { id: string; length: number | null; present: boolean; refSeqAccession?: string | null }[];
   }[];
 };
