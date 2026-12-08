@@ -28,6 +28,10 @@ npm run fetch-genes -- --strain <株の id>
 - 作られるもの: `data/generated/<番号>.genes.json`(配らない)、`public/neighbors/<番号>.json`(配る)。
 
 ## 4. 詳細(basic)と SQL
+0. **replicons の行を先に入れる**(2026-12-08 に足した手順): 詳細の表は (株, DNA 分子) で `public.replicons` を参照する。行がないと部品の1つ目が外部キーで止まる(枯草菌 168 で起きた)。
+   - `supabase/migrations/<日時>_add_<株>_replicon.sql` を作る。present な DNA 分子ごとに1行、長さは GenBank の LOCUS と取得の要約で確かめた値。`on conflict (strain_id, replicon_id) do update set length = excluded.length` で何度流しても同じにする。プラスミドがない株は染色体の1行だけ。
+   - `npm test`(tests/replicons-migrations.test.ts)で、strains.json の present な DNA 分子がすべて migration にあることを確かめる。
+   - ■ ユーザーが SQL Editor で、この migration を部品より先に流す。
 ```bash
 npm run annotations -- plan-basic --strain <株の id>
 npm run annotations -- fetch --batch basic-<株の id>.01   # バッチごと。UniProt に1秒1回
@@ -40,7 +44,7 @@ npm run annotations -- check --batch basic-<株の id>
 - 照合に失敗した遺伝子があると plan-basic が止まる。data/annotations/excluded.json に理由つきで足す(取得の報告書から写す)。
 - 正本は `data/annotations/basic-<株の id>.NN/`。SQL の部品と manifest(部品ごとの SHA-256・バイト数・期待件数)を push する。
 - ■ ユーザーが SQL Editor で、部品を1つ目から順に流す(秘密のキーは Claude Code の環境に置かない)。
-- 流したあと: `npm run test:rls`、`npm run check-tags`(公開用のキーで読むだけ)。
+- 流したあと: `npm run test:rls`、`npm run check-tags`(公開用のキーで読むだけ。replicons の行と長さも確かめる)。
 
 ## 5. タグの索引と配るファイル
 ```bash
