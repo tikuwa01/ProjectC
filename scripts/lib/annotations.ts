@@ -282,6 +282,8 @@ export interface BuildContext {
   ncbi: { accession: string; updateDate: string; retrievedAt: string };
   /** 承認済みの対応表。null ならタグを付けない */
   roleTags: RoleTagMap | null;
+  /** basic(名前・UniProt・役割タグだけ): 原文(function_en)と要約を入れない(SPEC.md 7章、DESIGN.md 7.12) */
+  basic?: boolean;
 }
 
 export interface SummaryEntry {
@@ -325,7 +327,7 @@ export function buildGeneAnnotation(
     up("uniprot_id", entry.accession);
     up("uniprot_reviewed", entry.reviewed);
     if (entry.proteinName) up("protein_name_en", entry.proteinName);
-    if (entry.functionText) up("function_en", entry.functionText);
+    if (entry.functionText && !ctx.basic) up("function_en", entry.functionText);
     if (entry.keywords.length > 0) up("keywords", entry.keywords);
     if (entry.go.length > 0) up("go_ids", entry.go);
     if (entry.ec.length > 0) up("ec", entry.ec);
@@ -358,7 +360,7 @@ export function buildGeneAnnotation(
       check: "unchecked",
     });
   }
-  if (summary && entry?.functionText) {
+  if (summary && entry?.functionText && !ctx.basic) {
     fields.push({
       field: "summary_ja",
       value: summary.text,

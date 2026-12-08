@@ -257,18 +257,32 @@ P5-1 を先にする(今は株の名前が data.ts・annotations.ts に直書き
 - 直す所: drawGenes の `shouldDraw`・色・ラベルの灰色・`initialBonus`、探すの「同じ順位では初期データを先に」、タグと強調モードの既定(Q-28)、全体表示の手がかりの一言。単体テストと e2e(株の視点で初期データが出る前提のもの)を書き換える。perf を測り直す
 - 文書: SPEC 1章・4章(F-05・F-06・F-08・F-10・ラベル)・7章・Q-27、PLAN の P2 の完了基準の読み替え、DESIGN 2.5・4.4・4.6、PREVIEW・PERFORMANCE
 
-### P5-2 1株を足す手順(要点。詳しくは P5-2 の最初に docs/ADDING_STRAINS.md に書く)
-0. 最初に: scripts/annotations.ts の直書きを外す(初期データのファイルと strainId を strains.json とファイル名から決める)。名前と UniProt だけを組み立てる形(`--fields basic`: `uniprot_id`・`uniprot_reviewed`・`protein_name_en`・`product_ncbi`・`uniprot_shared_loci`)を足す。5.5b の正本は変えない(`check` で確かめる)。取得スクリプトの番号の形を株ごと(`locusTagPattern`)にする
+### P5-2 1株を足す手順(要点。詳しくは docs/ADDING_STRAINS.md)
+**作業中(2026-12-08 計画承認)**: 1株目は枯草菌 168(id `bsubtilis-168`、shortName「Bsu 168」、初期データなし)。basic は役割タグとその材料(キーワード・GO)まで入れる(ユーザーの決定)。形は 168 CA(BacDive 136501)の rod-shaped で「近縁株で確認」(`related_strain`)。色は3株分の表を作り、枯草菌の分だけ写真で選ぶ。「準備中」は3株が入るまで最後に残す
+0. **済み(2026-12-08)** 最初に: scripts/annotations.ts の直書きを外す(初期データのファイルと strainId を strains.json とファイル名から決める)。名前と UniProt だけを組み立てる形(`--fields basic`: `uniprot_id`・`uniprot_reviewed`・`protein_name_en`・`product_ncbi`・`uniprot_shared_loci`)を足す。5.5b の正本は変えない(`check` で確かめる)。取得スクリプトの番号の形を株ごと(`locusTagPattern`)にする
 1. 株を選ぶ(ユーザー)
 2. 形の照合(BacDive か文献。`shapeSource`・`shapeCheck`)。今の型に合わない株は、型を足すと決めるまで入れない
 3. 色: SPEC.md 4章の決め方で2〜3組の候補を作り、画面写真でユーザーが選ぶ
 4. strains.json: 株・DNA 分子(RefSeq の番号・長さ・環状)・`shortName`・`locusTagSource`。**実際の株には `shortName` を必ず付ける**(一覧で名前が隠れにくくするため。2026-12-07 ユーザー)。番号の形の決まりは株ごとに `locusTagPattern` で持つ(今は Kazusa 専用。B. subtilis は NCBI の `BSU_00010` と UniProt の `BSU00010` のように書き方が違う)
 5. NCBI の取得(`npm run fetch-genes -- --strain <id>`): 実行の前にユーザーの OK と時間帯をもらう(メールアドレスは送らない)。長さ・環状・完全ゲノムかを要約で確かめる
 6. UniProt の照合: 報告書で照合の失敗と生物の食い違いを見る。項目が少ない株はここで止めて報告する
-7. 詳細(名前と UniProt だけ): `--fields basic` で組み立て、SQL の部品を作る。ユーザーが SQL Editor で流し、`npm run test:rls` で確かめる
+7. 詳細(名前・UniProt・役割タグ。2026-12-08 にタグを足すと決定): `plan-basic --strain <id>` のバッチで組み立て、SQL の部品を作る。**先に replicons の行の migration を作り、ユーザーが部品より先に流す**(2026-12-08 に足した。ないと外部キーで止まる)。ユーザーが SQL Editor で流し、`npm run test:rls`・`npm run check-tags` で確かめる
 8. 初期データはなしで始める(Q-27)
 9. 確かめ: typecheck・lint・test・build・e2e(実データの株を加えて)・perf、画面写真(パソコン・スマホ縦)、ユーザーの実機確認
 10. 文書: SPEC.md 7章、docs/DATA_SOURCES.md、PROGRESS.md(崩れた所は保留事項へ)
+
+**3株分の色の表(2026-12-08 案。枯草菌は候補2「ばら」に決定(2026-12-08 ユーザー)。ほかは株を入れるときに決める)**
+コントラストの条件(src/map/bodyColors.test.ts)はどれも通る。ΔE は色の差(CIE76。大きいほど見分けやすい)。
+
+| 株 | 色 | 塗り / 縁 | 色の理由 | 気になる所 |
+|---|---|---|---|---|
+| MG1655(今) | 琥珀 | `#fbf1dc` / `#a16207` | 見分けやすい色の組から | — |
+| PCC 6803(今) | 青緑 | `#d9f3ef` / `#0f766e` | 色素(シアノバクテリア) | — |
+| 枯草菌 168 候補1 | すみれ | `#f3eefc` / `#6d28d9` | 色素なし → 組から | 縁とヒットの青の ΔE 35(ほかは 86 以上) |
+| 枯草菌 168 候補2(**決定**) | ばら | `#fcecf2` / `#be185d` | 色素なし → 組から | なし(MG1655 と塗り ΔE 14、縁 ΔE 67) |
+| 枯草菌 168 候補3 | れんが | `#fdeee8` / `#b4441c` | 色素なし → 組から | MG1655 と近い(塗り ΔE 8、縁 ΔE 26) |
+| 黄色ブドウ球菌 NCTC 8325 | 黄金 | `#fdf7d0` / `#854d0e` | 色素(スタフィロキサンチン、黄金色) | MG1655 の琥珀と近い(縁 ΔE 14)。入れるときに決める |
+| S. elongatus PCC 7942 | 若葉 | `#e8f5dc` / `#3f6212` | 色素(シアノバクテリア)。PCC 6803 の青緑と分けて緑に | PCC 6803 と塗り ΔE 12 |
 
 完了の定義:
 - 選んだ2〜3株が、一覧と株の視点で崩れずに出る

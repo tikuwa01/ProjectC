@@ -48,10 +48,20 @@ async function main() {
     const res = await rest(`${table}?select=*&limit=1`);
     record(`${table} を読める`, res.status === 200, `${res.status}`);
   }
-  // 1c. まとめて流した SQL(5.5b)の manifest があれば、表全体の件数が最後の期待件数と同じ
-  const manifestPath = join("data", "annotations", "sql", "full-5.5b", "manifest.json");
-  if (existsSync(manifestPath)) {
-    const m = JSON.parse(readFileSync(manifestPath, "utf8")) as { totals: { genes: number; fields: number } };
+  // 1c. 表全体の件数が、コミット済みの全バッチ(data/annotations/*/annotations.json)の合計と同じ。
+  // 5.5b・株ごとの SQL の部品の manifest の最後の期待件数は、その時点の合計なので、最後に流した部品の manifest とも一致する
+  // (以前は full-5.5b の manifest だけを見ていたため、株を足すと古い件数と比べていた。P5-2、2026-12-08)
+  {
+    const dir = join("data", "annotations");
+    let wantGenes = 0;
+    let wantFields = 0;
+    for (const batch of existsSync(dir) ? readdirSync(dir) : []) {
+      const file = join(dir, batch, "annotations.json");
+      if (!existsSync(file)) continue;
+      const doc = JSON.parse(readFileSync(file, "utf8")) as { genes: { fields: unknown[] }[] };
+      wantGenes += doc.genes.length;
+      for (const g of doc.genes) wantFields += g.fields.length;
+    }
     const totalOf = async (table: string) => {
       const res = await rest(`${table}?select=locus_tag`, { headers: { Prefer: "count=exact", Range: "0-0" } });
       return Number(res.headers.get("content-range")?.split("/")[1] ?? "NaN");
@@ -59,8 +69,8 @@ async function main() {
     const genes = await totalOf("gene_annotations");
     const fields = await totalOf("gene_annotation_fields");
     record(
-      `表全体の件数が manifest と同じ(遺伝子 ${m.totals.genes}、項目 ${m.totals.fields})`,
-      genes === m.totals.genes && fields === m.totals.fields,
+      `表全体の件数がコミット済みの全バッチの合計と同じ(遺伝子 ${wantGenes}、項目 ${wantFields})`,
+      genes === wantGenes && fields === wantFields,
       `遺伝子 ${genes}、項目 ${fields}`,
     );
   }

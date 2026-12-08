@@ -1,0 +1,700 @@
+{
+  "note": "scripts/annotations.ts sql --batch basic-bsubtilis-168 が作った。手で直さない。files を index の順に流し、各ファイルの最後の表(遺伝子の累計・項目の累計)を expected と比べる。どのファイルも何度流しても同じ結果",
+  "title": "全遺伝子の詳細 basic-bsubtilis-168(名前・UniProt・役割タグ)",
+  "maxBytes": 200000,
+  "before": {
+    "ref": null,
+    "genes": 8358,
+    "fields": 60507,
+    "note": "流す前の本番の表には、ほかのバッチ(full-5.5b.01 〜 pilot-5.5a、43 個)がコミット済みの annotations.json のとおり入っているとした。このバッチの分は、流す前は表にないとした。expected はここから順に流した場合の値"
+  },
+  "sources": [
+    {
+      "batch": "basic-bsubtilis-168.01",
+      "annotationsSha256": "6918c2ec2ae62a1893ba8c710b1382dbe970f6dbe59f31bf94ddab55f2c40b91",
+      "genes": 200,
+      "fields": 1197
+    },
+    {
+      "batch": "basic-bsubtilis-168.02",
+      "annotationsSha256": "1cbcd20e34462858b7dd8cf584485f2b5f8df023083ac6a1bcba77dade47f6aa",
+      "genes": 200,
+      "fields": 1328
+    },
+    {
+      "batch": "basic-bsubtilis-168.03",
+      "annotationsSha256": "a5ea44192bcf475f0fb6f2c2e1a39efac265fa56839941b92dd42f079a6610c4",
+      "genes": 200,
+      "fields": 1321
+    },
+    {
+      "batch": "basic-bsubtilis-168.04",
+      "annotationsSha256": "e20a95685f53c98216548ea89713b6a85be2e7e529e118904e42370b982dd08a",
+      "genes": 200,
+      "fields": 1241
+    },
+    {
+      "batch": "basic-bsubtilis-168.05",
+      "annotationsSha256": "2aa0d42bcfb2c5873629128266d4cbc23809d5654cd917a533ce4f6a7a1901f2",
+      "genes": 200,
+      "fields": 1338
+    },
+    {
+      "batch": "basic-bsubtilis-168.06",
+      "annotationsSha256": "e902b16908e6e42bbd6ee54db26f029f97c581ea698b8ab286a72b85ec323f72",
+      "genes": 200,
+      "fields": 1366
+    },
+    {
+      "batch": "basic-bsubtilis-168.07",
+      "annotationsSha256": "d89777d8725217454416ac31ae2ec98b6bf8face864a9adb97ad5444d477200e",
+      "genes": 200,
+      "fields": 1340
+    },
+    {
+      "batch": "basic-bsubtilis-168.08",
+      "annotationsSha256": "444dda81a99b9f22e2befd00fb851f0700243fc9a321c08382ed6333759e37fa",
+      "genes": 200,
+      "fields": 1290
+    },
+    {
+      "batch": "basic-bsubtilis-168.09",
+      "annotationsSha256": "458e9f94122805ce8a1d4b57637747b32f1a570207536c2babb0df42f9adf661",
+      "genes": 200,
+      "fields": 1414
+    },
+    {
+      "batch": "basic-bsubtilis-168.10",
+      "annotationsSha256": "65fe2340f954263a162d12f40d231ca71a3b3d7998c0e7b5fb2bc6cea3899dff",
+      "genes": 200,
+      "fields": 1335
+    },
+    {
+      "batch": "basic-bsubtilis-168.11",
+      "annotationsSha256": "80c5d57f273c82319de32dd1470d73aa95ddf7d2a69d35d19d82650e876959c0",
+      "genes": 200,
+      "fields": 1310
+    },
+    {
+      "batch": "basic-bsubtilis-168.12",
+      "annotationsSha256": "7dd393732d6b74321c19dacd8352e96caff3df406d935584054a2987e1eb6890",
+      "genes": 200,
+      "fields": 1233
+    },
+    {
+      "batch": "basic-bsubtilis-168.13",
+      "annotationsSha256": "a5f047aad5a08f1223a9af1d3029c663d6dd4f87d2ab55b8d63c230d9ee52fe0",
+      "genes": 200,
+      "fields": 1333
+    },
+    {
+      "batch": "basic-bsubtilis-168.14",
+      "annotationsSha256": "4616eda7f2c8e2f9bdf64fefbf012ca2c05050e5a06310d8dbd446f8cbe6b3f0",
+      "genes": 200,
+      "fields": 1392
+    },
+    {
+      "batch": "basic-bsubtilis-168.15",
+      "annotationsSha256": "47d2adf47dada6801fb5aa0ad0f0c9fd2c95572463a87d96179a391c6446c1db",
+      "genes": 200,
+      "fields": 1214
+    },
+    {
+      "batch": "basic-bsubtilis-168.16",
+      "annotationsSha256": "5b29f292bcae2e2f8b3243abd49469a5e604cb491ab43f365c136f0b9a63d483",
+      "genes": 200,
+      "fields": 1357
+    },
+    {
+      "batch": "basic-bsubtilis-168.17",
+      "annotationsSha256": "c1cbac07570d35375a07330d188678058c08414504eb2ffed0a7d8bf0c0174db",
+      "genes": 200,
+      "fields": 1420
+    },
+    {
+      "batch": "basic-bsubtilis-168.18",
+      "annotationsSha256": "91c32482aa186a53d351e73cc4ce4442ecd10580f1d5a2e3a7ddcdbdd867e444",
+      "genes": 200,
+      "fields": 1265
+    },
+    {
+      "batch": "basic-bsubtilis-168.19",
+      "annotationsSha256": "455efbf0c4e7ed4ad0dd23c2e4f5bf595abc7b60322e4d90ed8e518fdc8ae851",
+      "genes": 200,
+      "fields": 1374
+    },
+    {
+      "batch": "basic-bsubtilis-168.20",
+      "annotationsSha256": "ef19d4c2c0389d7b34d1823b0efd64e265573ca7bff8920d157b2cf2ee8c91d3",
+      "genes": 200,
+      "fields": 1343
+    },
+    {
+      "batch": "basic-bsubtilis-168.21",
+      "annotationsSha256": "ed4548b21d8e22543fba76001280bd3288312e3ac4d7e4a996461c49e6ebeb1f",
+      "genes": 200,
+      "fields": 1395
+    },
+    {
+      "batch": "basic-bsubtilis-168.22",
+      "annotationsSha256": "cea5949b2ac5bb1033a4eb024162edeb3a3b69291c4a9e03a4ab37b1cc7cd3ca",
+      "genes": 200,
+      "fields": 1370
+    },
+    {
+      "batch": "basic-bsubtilis-168.23",
+      "annotationsSha256": "a115c1dc62e480a48829006bac61600fa10dd3a00d29d2c218de569c4f347e93",
+      "genes": 118,
+      "fields": 747
+    }
+  ],
+  "files": [
+    {
+      "index": 1,
+      "file": "001.sql",
+      "batches": [
+        "basic-bsubtilis-168.01"
+      ],
+      "bytes": 198990,
+      "sha256": "a9f9dc4117390f17c6a941a20ba17c50e76ca2f32e8cac192aa15136b4ee823f",
+      "expected": {
+        "genes": 8558,
+        "fields": 61187
+      }
+    },
+    {
+      "index": 2,
+      "file": "002.sql",
+      "batches": [
+        "basic-bsubtilis-168.01",
+        "basic-bsubtilis-168.02"
+      ],
+      "bytes": 197110,
+      "sha256": "3793688afe6422a4b782306dd82d0e072eb38df4b3f1e342ef6820093e0761ce",
+      "expected": {
+        "genes": 8758,
+        "fields": 61837
+      }
+    },
+    {
+      "index": 3,
+      "file": "003.sql",
+      "batches": [
+        "basic-bsubtilis-168.02"
+      ],
+      "bytes": 198736,
+      "sha256": "7a640fcb14c67a5202a3bfd945b761b5210ebb65b24b5724c5975e6632489395",
+      "expected": {
+        "genes": 8758,
+        "fields": 62637
+      }
+    },
+    {
+      "index": 4,
+      "file": "004.sql",
+      "batches": [
+        "basic-bsubtilis-168.02",
+        "basic-bsubtilis-168.03"
+      ],
+      "bytes": 197792,
+      "sha256": "27e54b872bed2bfd0ed0953e2942de1683a7871033b4e0c956a0c5c7312b77c5",
+      "expected": {
+        "genes": 8958,
+        "fields": 63332
+      }
+    },
+    {
+      "index": 5,
+      "file": "005.sql",
+      "batches": [
+        "basic-bsubtilis-168.03"
+      ],
+      "bytes": 198553,
+      "sha256": "1d30e8dd1c067de3f84d7e5bd711e3613ac6493a23108551d97c9c7ff359a334",
+      "expected": {
+        "genes": 8958,
+        "fields": 64154
+      }
+    },
+    {
+      "index": 6,
+      "file": "006.sql",
+      "batches": [
+        "basic-bsubtilis-168.03",
+        "basic-bsubtilis-168.04"
+      ],
+      "bytes": 198656,
+      "sha256": "3ad273dd06aee6f10dc53b337b507a0fe3f336ca3f611500edcf8c7306ac095e",
+      "expected": {
+        "genes": 9158,
+        "fields": 64895
+      }
+    },
+    {
+      "index": 7,
+      "file": "007.sql",
+      "batches": [
+        "basic-bsubtilis-168.04",
+        "basic-bsubtilis-168.05"
+      ],
+      "bytes": 197873,
+      "sha256": "4ce7628e243064e704b50f2ec04d20121c36016a55c31a8056a6cfe9361b3790",
+      "expected": {
+        "genes": 9358,
+        "fields": 65608
+      }
+    },
+    {
+      "index": 8,
+      "file": "008.sql",
+      "batches": [
+        "basic-bsubtilis-168.05"
+      ],
+      "bytes": 198240,
+      "sha256": "9f304aac0b870b823d5eadab9817c51c86b66791be8e8c4c79e2569627995ef6",
+      "expected": {
+        "genes": 9358,
+        "fields": 66441
+      }
+    },
+    {
+      "index": 9,
+      "file": "009.sql",
+      "batches": [
+        "basic-bsubtilis-168.05",
+        "basic-bsubtilis-168.06"
+      ],
+      "bytes": 198486,
+      "sha256": "f8a99dbbc80dbff9f03936f7059a8480de415c5498acdc54d3f229d9cca5ec43",
+      "expected": {
+        "genes": 9558,
+        "fields": 67168
+      }
+    },
+    {
+      "index": 10,
+      "file": "010.sql",
+      "batches": [
+        "basic-bsubtilis-168.06"
+      ],
+      "bytes": 198631,
+      "sha256": "162e3508f4d7f922e3dc017246b5fdafce9a5fea2b483c3305b56a4e785b33ab",
+      "expected": {
+        "genes": 9558,
+        "fields": 67983
+      }
+    },
+    {
+      "index": 11,
+      "file": "011.sql",
+      "batches": [
+        "basic-bsubtilis-168.06",
+        "basic-bsubtilis-168.07"
+      ],
+      "bytes": 197020,
+      "sha256": "561399358962bf8b985d0a55cd06309534a38351b2fad0ecfb45cba51feef45f",
+      "expected": {
+        "genes": 9758,
+        "fields": 68713
+      }
+    },
+    {
+      "index": 12,
+      "file": "012.sql",
+      "batches": [
+        "basic-bsubtilis-168.07"
+      ],
+      "bytes": 198798,
+      "sha256": "87e62b1170ddb23c0159cf8b4c28aa04d2401b0eaed8970bb68adb22f765aeed",
+      "expected": {
+        "genes": 9758,
+        "fields": 69552
+      }
+    },
+    {
+      "index": 13,
+      "file": "013.sql",
+      "batches": [
+        "basic-bsubtilis-168.07",
+        "basic-bsubtilis-168.08"
+      ],
+      "bytes": 198630,
+      "sha256": "528e04d21d18063aa3e25f1c33d1368263fc57556e5cf249e782a92a78ae32c1",
+      "expected": {
+        "genes": 9958,
+        "fields": 70311
+      }
+    },
+    {
+      "index": 14,
+      "file": "014.sql",
+      "batches": [
+        "basic-bsubtilis-168.08",
+        "basic-bsubtilis-168.09"
+      ],
+      "bytes": 198719,
+      "sha256": "9c329842126c6cf59b71b797825a1c8f4a9952346cc375358e885a110d9dbab0",
+      "expected": {
+        "genes": 10158,
+        "fields": 71011
+      }
+    },
+    {
+      "index": 15,
+      "file": "015.sql",
+      "batches": [
+        "basic-bsubtilis-168.09"
+      ],
+      "bytes": 198564,
+      "sha256": "dd951cabe291b0064d93ae3520b1a342191cc6427cbedfa2445a7619ec3622cd",
+      "expected": {
+        "genes": 10158,
+        "fields": 71801
+      }
+    },
+    {
+      "index": 16,
+      "file": "016.sql",
+      "batches": [
+        "basic-bsubtilis-168.09",
+        "basic-bsubtilis-168.10"
+      ],
+      "bytes": 198019,
+      "sha256": "869cbcf70297bd01ece1bd54b450f52bac0e593641a6070eef22045cd90c3691",
+      "expected": {
+        "genes": 10358,
+        "fields": 72452
+      }
+    },
+    {
+      "index": 17,
+      "file": "017.sql",
+      "batches": [
+        "basic-bsubtilis-168.10"
+      ],
+      "bytes": 198131,
+      "sha256": "d0a11dac000ea56cbd56931f34636b8e03160549451865f3de314cd1b690b2ae",
+      "expected": {
+        "genes": 10358,
+        "fields": 73219
+      }
+    },
+    {
+      "index": 18,
+      "file": "018.sql",
+      "batches": [
+        "basic-bsubtilis-168.10",
+        "basic-bsubtilis-168.11"
+      ],
+      "bytes": 197236,
+      "sha256": "43850464a32cf025cbe41acf3840af70bd5cc80da369e9497b74ddb3758b9dc5",
+      "expected": {
+        "genes": 10558,
+        "fields": 73948
+      }
+    },
+    {
+      "index": 19,
+      "file": "019.sql",
+      "batches": [
+        "basic-bsubtilis-168.11"
+      ],
+      "bytes": 197689,
+      "sha256": "3d782b5f31841ef39b6477fe9df988fe127b598ee6713c51cdd2d4ccddb6433b",
+      "expected": {
+        "genes": 10558,
+        "fields": 74790
+      }
+    },
+    {
+      "index": 20,
+      "file": "020.sql",
+      "batches": [
+        "basic-bsubtilis-168.11",
+        "basic-bsubtilis-168.12"
+      ],
+      "bytes": 198355,
+      "sha256": "2f686caf7eea92fbfcee797aa37e39086f34bdd531f0ba1387cb63dfcd861811",
+      "expected": {
+        "genes": 10758,
+        "fields": 75602
+      }
+    },
+    {
+      "index": 21,
+      "file": "021.sql",
+      "batches": [
+        "basic-bsubtilis-168.12",
+        "basic-bsubtilis-168.13"
+      ],
+      "bytes": 199066,
+      "sha256": "04c8363f7462a5e0c5e72447cf1dc1e8f48edf10bff4b20667cb96afeb06641f",
+      "expected": {
+        "genes": 10958,
+        "fields": 76404
+      }
+    },
+    {
+      "index": 22,
+      "file": "022.sql",
+      "batches": [
+        "basic-bsubtilis-168.13"
+      ],
+      "bytes": 198616,
+      "sha256": "91ac42891f0960683f2200d8536e03b1dc0b6baf5b60ae5989730518229f919d",
+      "expected": {
+        "genes": 10958,
+        "fields": 77208
+      }
+    },
+    {
+      "index": 23,
+      "file": "023.sql",
+      "batches": [
+        "basic-bsubtilis-168.13",
+        "basic-bsubtilis-168.14"
+      ],
+      "bytes": 198289,
+      "sha256": "9f6e539c00adb357e0e2d7f9bd87b3ad35292d9b782d0c27cecc0ff0a6f50236",
+      "expected": {
+        "genes": 11158,
+        "fields": 77924
+      }
+    },
+    {
+      "index": 24,
+      "file": "024.sql",
+      "batches": [
+        "basic-bsubtilis-168.14"
+      ],
+      "bytes": 197667,
+      "sha256": "de3e1167fbde38bd143f4e86214eba07548a8e1eb4a960d0eadecefd0f9ab1e5",
+      "expected": {
+        "genes": 11158,
+        "fields": 78723
+      }
+    },
+    {
+      "index": 25,
+      "file": "025.sql",
+      "batches": [
+        "basic-bsubtilis-168.14",
+        "basic-bsubtilis-168.15"
+      ],
+      "bytes": 198646,
+      "sha256": "1599c3ffd9959c20ab9661d26b5214956b15125fa84be2ef36eb69d2e7c7faea",
+      "expected": {
+        "genes": 11358,
+        "fields": 79437
+      }
+    },
+    {
+      "index": 26,
+      "file": "026.sql",
+      "batches": [
+        "basic-bsubtilis-168.15",
+        "basic-bsubtilis-168.16"
+      ],
+      "bytes": 197299,
+      "sha256": "abb30b4343d51348adbaf1cd53b66bb2eecea859c85cd1fdc2c3bdcc2c8af675",
+      "expected": {
+        "genes": 11558,
+        "fields": 80208
+      }
+    },
+    {
+      "index": 27,
+      "file": "027.sql",
+      "batches": [
+        "basic-bsubtilis-168.16"
+      ],
+      "bytes": 197460,
+      "sha256": "7125812dc48e1d907cfba253d7a1f6ce8e5d3bdfd1992eb499b8413d285067a9",
+      "expected": {
+        "genes": 11558,
+        "fields": 81001
+      }
+    },
+    {
+      "index": 28,
+      "file": "028.sql",
+      "batches": [
+        "basic-bsubtilis-168.16",
+        "basic-bsubtilis-168.17"
+      ],
+      "bytes": 199028,
+      "sha256": "3fbc666a488deda615a9e66009c11139844e2fbfc411991e3871fc5fa839d47b",
+      "expected": {
+        "genes": 11758,
+        "fields": 81665
+      }
+    },
+    {
+      "index": 29,
+      "file": "029.sql",
+      "batches": [
+        "basic-bsubtilis-168.17"
+      ],
+      "bytes": 198678,
+      "sha256": "fcd317e7f01dd707e88defb4ab27e8c2f4eef152a73166515005c4caeabd0e20",
+      "expected": {
+        "genes": 11758,
+        "fields": 82468
+      }
+    },
+    {
+      "index": 30,
+      "file": "030.sql",
+      "batches": [
+        "basic-bsubtilis-168.17",
+        "basic-bsubtilis-168.18"
+      ],
+      "bytes": 197470,
+      "sha256": "da23352845e6a7250ca8c396edc8563dae2d6f3d7e1d093042e39dde8b873009",
+      "expected": {
+        "genes": 11958,
+        "fields": 83182
+      }
+    },
+    {
+      "index": 31,
+      "file": "031.sql",
+      "batches": [
+        "basic-bsubtilis-168.18"
+      ],
+      "bytes": 197716,
+      "sha256": "35d9e0477b22b7b06a5156ff1be1c1fb22519b673ced6de2a25a018be0299f97",
+      "expected": {
+        "genes": 11958,
+        "fields": 84003
+      }
+    },
+    {
+      "index": 32,
+      "file": "032.sql",
+      "batches": [
+        "basic-bsubtilis-168.18",
+        "basic-bsubtilis-168.19"
+      ],
+      "bytes": 198198,
+      "sha256": "c9a6289fb1beb31b0191c4e6d3f5a042eef0bd1a7bad002ed9a49c28babe55e1",
+      "expected": {
+        "genes": 12158,
+        "fields": 84740
+      }
+    },
+    {
+      "index": 33,
+      "file": "033.sql",
+      "batches": [
+        "basic-bsubtilis-168.19"
+      ],
+      "bytes": 198512,
+      "sha256": "4eb91086623f63167fd4c504a2c6db01e0802e7c4c7c1cdaa16f2b647dc3b569",
+      "expected": {
+        "genes": 12158,
+        "fields": 85516
+      }
+    },
+    {
+      "index": 34,
+      "file": "034.sql",
+      "batches": [
+        "basic-bsubtilis-168.19",
+        "basic-bsubtilis-168.20"
+      ],
+      "bytes": 198176,
+      "sha256": "0db70b2f4d3879bb719dfd316e52d36733bfc8da40baab8e4c12455b7f4e05ab",
+      "expected": {
+        "genes": 12358,
+        "fields": 86210
+      }
+    },
+    {
+      "index": 35,
+      "file": "035.sql",
+      "batches": [
+        "basic-bsubtilis-168.20"
+      ],
+      "bytes": 176183,
+      "sha256": "a4556c023f7b811146d3e948c5b486f76765fb48d8cb8ae98ec38e2008e0344b",
+      "expected": {
+        "genes": 12358,
+        "fields": 86918
+      }
+    },
+    {
+      "index": 36,
+      "file": "036.sql",
+      "batches": [
+        "basic-bsubtilis-168.21"
+      ],
+      "bytes": 198779,
+      "sha256": "75cdce4576a1f49ac62e14e8219f44f3f7fccc9c367a74da9c7602f358f851e8",
+      "expected": {
+        "genes": 12558,
+        "fields": 87621
+      }
+    },
+    {
+      "index": 37,
+      "file": "037.sql",
+      "batches": [
+        "basic-bsubtilis-168.21",
+        "basic-bsubtilis-168.22"
+      ],
+      "bytes": 197579,
+      "sha256": "1e41a0feec8ff668364fb30a84b4a7d2f36623fda67b5819fde8cffa897e1e96",
+      "expected": {
+        "genes": 12758,
+        "fields": 88320
+      }
+    },
+    {
+      "index": 38,
+      "file": "038.sql",
+      "batches": [
+        "basic-bsubtilis-168.22"
+      ],
+      "bytes": 199076,
+      "sha256": "9cb7c0f57f46b360b54d363019079af9f894f840b042a762a2032d64b535c328",
+      "expected": {
+        "genes": 12758,
+        "fields": 89123
+      }
+    },
+    {
+      "index": 39,
+      "file": "039.sql",
+      "batches": [
+        "basic-bsubtilis-168.22",
+        "basic-bsubtilis-168.23"
+      ],
+      "bytes": 198729,
+      "sha256": "04f877be895797bea741f4cadde2d892ef0cedce23e0208c6e245f7bca17e13c",
+      "expected": {
+        "genes": 12876,
+        "fields": 89903
+      }
+    },
+    {
+      "index": 40,
+      "file": "040.sql",
+      "batches": [
+        "basic-bsubtilis-168.23"
+      ],
+      "bytes": 125659,
+      "sha256": "e6942bcd2e1856372c8a3d628113f14a307ffd156f0b80c9976ff80f7a536658",
+      "expected": {
+        "genes": 12876,
+        "fields": 90430
+      }
+    }
+  ],
+  "totals": {
+    "files": 40,
+    "bytes": 7835054,
+    "genes": 12876,
+    "fields": 90430
+  }
+}

@@ -7,13 +7,12 @@ import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { RoleTagMap } from "./lib/annotations.js";
+import { initialFileStrainId } from "./lib/strains.js";
 import { buildTagIndex, formatTagIndex } from "./lib/tagIndex.js";
 
 export const TAGS_DIR = join("public", "tags");
-/** 全遺伝子の詳細の正本(SQL で保存先に入れたもの): 試行(pilot-5.5a、100遺伝子)と 5.5b(full-5.5b.*)。重ならない */
-const ANNOTATION_BATCH = /^(pilot|full)-/;
-/** 株の id が名前にない初期データのファイル(src/model/data.ts と同じ例外) */
-const LEGACY_INITIAL: Record<string, string> = { "genes_initial.json": "ecoli-k12-mg1655" };
+/** 全遺伝子の詳細の正本(SQL で保存先に入れたもの): 試行(pilot-5.5a)・5.5b(full-5.5b.*)・新しい株の basic(basic-<株の id>.*)。重ならない */
+const ANNOTATION_BATCH = /^(pilot|full|basic)-/;
 
 interface StrainsFile {
   strains: { id: string; available: boolean; replicons: { refSeqAccession?: string | null }[] }[];
@@ -46,7 +45,7 @@ export async function buildAll(root = "."): Promise<Map<string, string>> {
   // 初期データの手書きのタグ
   const initial = new Map<string, Map<string, string[]>>();
   for (const name of (await readdir(join(root, "data"))).filter((n) => /^genes_initial.*\.json$/.test(n)).sort()) {
-    const strainId = LEGACY_INITIAL[name] ?? /^genes_initial\.(.+)\.json$/.exec(name)?.[1];
+    const strainId = initialFileStrainId(name);
     if (!strainId) continue;
     const doc = JSON.parse(await readFile(join(root, "data", name), "utf8")) as {
       genes: { locusTag?: string; roleTags?: string[] }[];
@@ -58,7 +57,7 @@ export async function buildAll(root = "."): Promise<Map<string, string>> {
 
   const out = new Map<string, string>();
   for (const s of strains) {
-    if (!s.available) continue;
+    // 準備中(available: false)の株も、周辺の遺伝子のファイルがあれば作る(株を足す途中で確かめるため。地図は公開中の株しか読まない)
     const locusTags: string[] = [];
     for (const r of s.replicons) {
       if (!r.refSeqAccession) continue;

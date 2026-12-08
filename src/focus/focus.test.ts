@@ -123,7 +123,8 @@ describe("隣の菌(Q-14)", () => {
 
   it("一覧の並びの隣。端では止まり、準備中の枠には移らない", () => {
     expect(ids(strains, MG)).toEqual([null, SYN]);
-    expect(ids(strains, SYN)).toEqual([MG, null]);
+    expect(ids(strains, SYN)).toEqual([MG, "bsubtilis-168"]);
+    expect(ids(strains, "bsubtilis-168")).toEqual([SYN, null]);
   });
 
   it("並びは displayOrder で決め、途中の準備中の枠は飛ばす", () => {

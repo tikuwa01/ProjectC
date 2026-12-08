@@ -54,6 +54,8 @@ Strain(株) 1 ── * Replicon(環状DNA / プラスミド) 1 ── * Gene(遺
 | replicons | Replicon[] | 必須 | available が true なら1本以上。準備中の枠は空 |
 | locusTagLabel | string \| null | 任意(ないときは「遺伝子の番号」と出す) | 遺伝子の番号(locusTag)の呼び名。詳細パネルの行の見出しに使う。MG1655 は「b番号」、PCC 6803 は「遺伝子番号(Kazusa)」(Q-18、2026-12-04) |
 | locusTagSource | `"locus_tag"` \| `"old_locus_tag"` \| null | available が true なら必須 | 取得スクリプトが、GenBank のどの項目を locusTag にするか。MG1655 は `locus_tag`(b番号)、PCC 6803 は `old_locus_tag`(Kazusa の番号。RefSeq の `locus_tag` は SGL_RS… の形で、よく使われる番号ではない) |
+| locusTagPattern | string \| null | `locusTagSource` が `old_locus_tag` なら必須 | `old_locus_tag` のうち主な番号にするものの形(正規表現)。PCC 6803 は `^s[slm][lr]\d{4}$`(Kazusa)、枯草菌 168 は `^BSU\d{5}$`。合わなければ RefSeq の番号を使う(P5-2、2026-12-08。前は Kazusa の形を直書きしていた) |
+| uniprotOrganismId | integer \| null | 任意 | CDS に UniProt の番号がない株で、UniProt を生物ごとに引くときの番号(7.10 の道B) |
 | available | boolean | 必須 | データがあり、ズームインできるか。false の株は灰色のシルエットで描き、クリックしてもズームせず、触れると「この細菌のデータは準備中です」と出す(Q-11 で決定: MG1655 + 名前のない準備中の枠2つ。SPEC.md 4章) |
 
 ### 2.3 Replicon(環状DNA / プラスミド)
@@ -112,7 +114,7 @@ MG1655 の例(長さ 4,641,652 bp・環状は、NCBI の NC_000913.3 の要約�
 - `present: false` の枠(MG1655 の「プラスミドなし」)は、半径 0.25 の点線の円で描く(案。見た目は T4 で調整)。
 - 1px あたりの bp は環ごとに違う。縮尺バーは、見ている環の値を出す(4.6.1)。
 - 細菌一覧(L0)では、細菌の体を displayOrder の順に横に並べ(**P5-1、2026-12-07: 1行に最大5株で折り返す**。行の数は ceil(n/5)、1行の数は ceil(n/行の数) で上の行から詰める(6株は3+3、7株は4+3、10株は5+5)。各行は中央にそろえ、左から右・上から下の順。行の間は `LIST_LAYOUT.rowGap`(240。スマートフォン縦で1行目の名前と2行目の体の間が 8px 以上あるように。e2e/many-strains.spec.ts で確かめる)。世界の座標は画面の大きさで変えない。5株以下は1行で今までと同じ座標)、各株の環の配置を体の内側に収まる倍率で入れ子にする。寸法は src/model/layout.ts の定数にまとめる。
-- **体の形と色(P4 タスクA、2026-12-06。SPEC.md 4章)**: 株ごとに data/strains.json の `appearance`(`shape`・`fill`・`stroke`・出典)で決める。`BacteriumLayout.body.shape` が `rod` なら今までの 300×180 のカプセル、`coccus` なら直径 180 の円(高さは全株で同じ)。一覧では、どの株も同じ幅(300)の枠に入れて体を枠の真ん中に置く(形が変わっても並びの位置・全体表示の倍率・ズームの範囲が変わらない。`slotBox`)。環の配置は、rod はカプセルの内側の箱、coccus は円に内接する長方形(環の配置と同じ縦横の比)に収める。円は「幅と高さが同じで、角の丸みが半分のカプセル」なので、輪郭(`capsuleOutline`)と当たり判定(`pointInCapsule`)は今のものをそのまま使う。色は drawScene.ts が株ごとに塗る(appearance がなければ既定の緑)。準備中の枠は rod の灰色のまま。
+- **体の形と色(P4 タスクA、2026-12-06。SPEC.md 4章)**: 株ごとに data/strains.json の `appearance`(`shape`・`fill`・`stroke`・出典)で決める。`BacteriumLayout.body.shape` が `rod` なら今までの 300×180 のカプセル、`coccus` なら直径 180 の円(高さは全株で同じ)。一覧では、どの株も同じ幅(300)の枠に入れて体を枠の真ん中に置く(形が変わっても並びの位置・全体表示の倍率・ズームの範囲が変わらない。`slotBox`)。環の配置は、rod はカプセルの内側の箱、coccus は円に内接する長方形(環の配置と同じ縦横の比)に収める。円は「幅と高さが同じで、角の丸みが半分のカプセル」なので、輪郭(`capsuleOutline`)と当たり判定(`pointInCapsule`)は今のものをそのまま使う。色は drawScene.ts が株ごとに塗る(appearance がなければ既定の緑)。形の照合 `shapeCheck` は `verified`(その株の項目で確認)・`related_strain`(近縁の株の項目で確認。その株そのものは未照合。2026-12-08)・`unchecked`。準備中の枠は rod の灰色のまま。
 
 ---
 
@@ -618,3 +620,11 @@ npm run fetch-genes -- NC_000913.3
 - **タグの表を変えたときの作り直しの手順**: (1) role-tag-map.json を直す(ID は変えない。新しいタグには新しい ID) → (2) `npm run annotations -- build`(キャッシュから role_tags を作り直す) → (3) SQL の部品を作り、ユーザーが SQL Editor で流す → (4) `npm run tags` → (5) `npm test` → (6) `npm run check-tags` → (7) コミット。
 - 配るファイルの確認(check-dist): tags/ のファイルは、許した形(meta と、ID → 番号の一覧だけ)であること。tags/ は全遺伝子の番号の印(b0001 など)の対象から外す(neighbors/ と同じ)。
 - 読むとき: タグの一覧を初めて開いたとき、または URL に `tags` があるとき。今の株から先に読み、ほかの株は画面に描くときに読む。周辺の遺伝子のファイルも一緒に読む(ヒットの位置が要るため)。
+
+### 7.12 1株を足す(P5-2、2026-12-08)
+手順の全体は docs/ADDING_STRAINS.md。ここでは作りだけを書く。
+- **株の対応は strains.json と名前の決まりから**: 初期データのファイルの株は `initialFileStrainId`(scripts/lib/strains.ts。`genes_initial.json` は MG1655、`genes_initial.<株の id>.json` はその株)。アプリの src/model/data.ts も同じ決まり(単体テストで答えが同じことを確かめる)。UniProt のキャッシュの名前は、株の `uniprotOrganismId` があれば `organism-<番号>`、なければ DNA 分子の番号。照合に失敗して詳細から外す遺伝子は data/annotations/excluded.json(理由つき)。
+- **basic の詳細**: `npm run annotations -- plan-basic --strain <株の id>` が、その株の遺伝子(初期データと excluded.json を除く)を「DNA 分子 → 位置」の順に200件ずつ `basic-<株の id>.NN` に分ける。`fetch`・`build`・`check`・`sql`・`bundle` は 5.5b と同じ(manifest も同じ形)。basic のバッチでは `function_en` と `summary_ja` を作らない(要約がないことを問題にしない)。項目は `uniprot_id`・`uniprot_reviewed`・`protein_name_en`・`product_ncbi`・`uniprot_shared_loci`・`ec`・`keywords`・`go_ids`・`role_tags`。
+- **タグの作り直し(`retag`)**: `npm run annotations -- retag --batch <バッチ>` は、コミット済みの annotations.json の `keywords`・`go_ids` から、今の対応表で `role_tags` を作り直す(通信も .cache も要らない)。7.11 の手順の (2) は、.cache がないときこれを使う。
+- タグの索引(7.11)は `pilot-`・`full-`・`basic-` のバッチをすべて読む。
+- **replicons の行**: 詳細の表と訪問者の遺伝子は (株, DNA 分子) で `public.replicons` を参照する。株を足すたびに、present な DNA 分子の行を入れる migration(`supabase/migrations/<日時>_add_<株>_replicon.sql`、`on conflict` で長さを上書き)を作り、詳細の SQL の部品より先に流す。tests/replicons-migrations.test.ts が strains.json と migration を突き合わせ、`npm run check-tags` が保存先の行と長さを確かめる(2026-12-08、枯草菌 168 の部品が外部キーで止まったため)。

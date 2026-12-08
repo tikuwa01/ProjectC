@@ -229,6 +229,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
     if (!chr) continue;
     const alpha = l1Alpha(chr.r * camera.k) * listContentAlpha(camera.k, scene.listK);
     if (alpha <= 0) continue;
+    // 環がどれも画面から十分に外れている株は描かない(描くものがない。ヒットの数え直しが毎コマ全遺伝子に及ぶのを避ける。P5-2)
+    if (!b.rings.some((r) => ringNearViewport(r, camera, viewport))) continue;
     drawGenes(ctx, b.rings, scene.genes, camera, viewport, rect, alpha, geneCands, info.notes, obstacles, {
       hoverLabel: scene.hover?.labelKey,
       hoverGene: scene.hover?.geneId ?? null,
@@ -334,4 +336,12 @@ function placeLabels(
       info.hiddenLabels.push({ ...c.label, text: first.value.text, box: first.box });
     }
   });
+}
+
+/** 環(と、その外側に置く帯・ラベル・注記の余白)が画面にかかるか */
+export const OFFSCREEN_MARGIN_PX = 400;
+export function ringNearViewport(ring: RingLayout, camera: Camera, viewport: Viewport): boolean {
+  const c = worldToScreen(camera, { x: ring.cx, y: ring.cy });
+  const reach = ring.r * camera.k + OFFSCREEN_MARGIN_PX;
+  return c.x + reach >= 0 && c.x - reach <= viewport.width && c.y + reach >= 0 && c.y - reach <= viewport.height;
 }

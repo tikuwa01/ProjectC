@@ -120,11 +120,13 @@ function unquote(v: string): string {
 /** 遺伝子の番号をどの項目から取るか(株の locusTagSource。DESIGN.md 2.2・7.10) */
 export type LocusTagSource = "locus_tag" | "old_locus_tag";
 
-/** Kazusa の番号の形(sll0001、slr0611、ssl0020、smr0001 など) */
+/** Kazusa の番号の形(sll0001、slr0611、ssl0020、smr0001 など)。PCC 6803 の locusTagPattern と同じ(テスト用の既定) */
 export const KAZUSA_TAG = /^s[slm][lr]\d{4}$/;
 
 export interface ExtractOptions {
   locusTagSource?: LocusTagSource;
+  /** old_locus_tag のうち主な番号にするものの形(株の locusTagPattern。DESIGN.md 2.2)。省くと Kazusa の形 */
+  locusTagPattern?: RegExp;
 }
 
 /** 産物名を読む RNA の領域の種類 */
@@ -133,6 +135,7 @@ const RNA_KEYS = new Set(["tRNA", "rRNA", "ncRNA", "tmRNA"]);
 /** gene の項目を中心に、同じ b番号の CDS の情報を足す */
 export function extractGenes(record: GenBankRecord, opts: ExtractOptions = {}): GeneParseResult {
   const source = opts.locusTagSource ?? "locus_tag";
+  const pattern = opts.locusTagPattern ?? KAZUSA_TAG;
   const warnings: string[] = [];
   const cdsByTag = new Map<string, Feature[]>();
   // RNA の遺伝子の産物名(CDS がないとき)。SPEC.md 7章「UniProt がない遺伝子は NCBI の産物名だけ」(2026-12-06)
@@ -166,12 +169,12 @@ export function extractGenes(record: GenBankRecord, opts: ExtractOptions = {}): 
     }
     seen.add(locusTag);
 
-    // old_locus_tag を使う株では、Kazusa の番号の形のものを主な番号にする(なければ RefSeq の番号)
+    // old_locus_tag を使う株では、株の番号の形(locusTagPattern)のものを主な番号にする(なければ RefSeq の番号)
     let mainTag = locusTag;
     if (source === "old_locus_tag") {
       const olds = f.qualifiers.get("old_locus_tag") ?? [];
-      const kazusa = olds.find((t) => KAZUSA_TAG.test(t));
-      if (kazusa) mainTag = kazusa;
+      const old = olds.find((t) => pattern.test(t));
+      if (old) mainTag = old;
       else if (olds.length > 0)
         warnings.push(
           `${locusTag}: old_locus_tag が番号の形ではありません(${olds.join(", ")})。RefSeq の番号を使います`,

@@ -22,6 +22,8 @@ import { fetchUniProt, fetchUniProtByOrganism } from "./lib/uniprot.js";
 import { verifyGene, xrefsByOrderedLocus, type GeneratedGene, type VerifiedGene } from "./lib/verify.js";
 
 const CACHE_DIR = ".cache";
+import { locusTagRegExp } from "./lib/strains.js";
+
 const OUT_DIR = join("data", "generated");
 /** 周辺の遺伝子の軽いファイル(配信する。DESIGN.md 7.5) */
 const NEIGHBORS_DIR = join("public", "neighbors");
@@ -30,6 +32,8 @@ const STRAINS_PATH = join("data", "strains.json");
 /** 取り方(株のデータから決まる。DESIGN.md 2.2・7.10) */
 interface FetchPlan {
   locusTagSource: LocusTagSource;
+  /** old_locus_tag のうち主な番号にするものの形(株の locusTagPattern) */
+  locusTagPattern?: RegExp;
   /** 道 B の UniProt の生物。null なら道 A(NCBI の CDS の番号) */
   uniprotOrganismId: number | null;
 }
@@ -60,7 +64,10 @@ async function processAccession(
   }
 
   // 2〜3. 読み取りと位置の変換
-  const { genes, warnings } = extractGenes(record, { locusTagSource: plan.locusTagSource });
+  const { genes, warnings } = extractGenes(record, {
+    locusTagSource: plan.locusTagSource,
+    ...(plan.locusTagPattern ? { locusTagPattern: plan.locusTagPattern } : {}),
+  });
   console.error(`${record.accession}: gene ${genes.length} 件`);
 
   // 4〜5. UniProt との照合
@@ -166,6 +173,7 @@ interface StrainJson {
   displayName: string;
   locusTagLabel?: string | null;
   locusTagSource?: LocusTagSource | null;
+  locusTagPattern?: string | null;
   uniprotOrganismId?: number | null;
   replicons: { id: string; present: boolean; refSeqAccession: string | null }[];
 }
@@ -220,6 +228,8 @@ async function main(): Promise<number> {
       locusTagSource: strain.locusTagSource ?? "locus_tag",
       uniprotOrganismId: strain.uniprotOrganismId ?? null,
     };
+    const pattern = locusTagRegExp({ ...strain, locusTagSource: plan.locusTagSource });
+    if (pattern) plan.locusTagPattern = pattern;
     const replicons = strain.replicons.filter((r) => r.present && r.refSeqAccession);
     if (replicons.length === 0) throw new Error(`取得する DNA 分子がありません: ${strain.id}`);
     const sources = new Map<string, CuratedSource>();
