@@ -93,12 +93,16 @@ EMBL-EBI の利用条件(Terms of Use、最終改訂 2026-10-14。ユーザー�
 |---|---|---|---|---|---|
 | B. subtilis 168(`bsubtilis-168`) | NC_000964.3(4,215,606 bp、環状、完全ゲノム) | 2021-02-12 | 2026-12-08 | 2026_04 | data/generated/bsubtilis-168.report.md、data/annotations/basic-bsubtilis-168.NN/report.md |
 | S. aureus NCTC 8325(`saureus-nctc8325`) | NC_007795.1(2,821,361 bp、環状、完全ゲノム。アセンブリ GCF_000013425.1) | 2016-08-03 | 2026-12-08 | 2026_04 | data/generated/saureus-nctc8325.report.md、data/annotations/basic-saureus-nctc8325.NN/report.md |
+| S. elongatus PCC 7942(`synechococcus-pcc7942`) | NC_007604.1(2,695,903 bp、環状)と pANL NC_007595.1(46,366 bp、環状)。完全ゲノム、アセンブリ GCF_000012525.1 | 2026-04-16 | 2026-12-08 | 2026_04 | data/generated/synechococcus-pcc7942.report.md、data/annotations/basic-synechococcus-pcc7942.NN/report.md |
 
 - 枯草菌 168 の UniProt の照合は、RefSeq の CDS にある UniProt の番号で行った(道A。生物で引く道Bは使っていない)。照合済み 4,155、UniProt の対応なし 363(RNA の遺伝子など)、照合に失敗 18(data/annotations/excluded.json に理由つきで記録し、詳細から外した)。
 - 形は BacDive 136501(168 の派生株 168 CA、CIP 106309、Ref. #35922)の rod-shaped で確かめた(近縁株で確認。168 そのものの BacDive 1156 は未照合。この作業環境から bacdive.dsmz.de に接続できず、ユーザーが検索で確認した)。
 - 黄色ブドウ球菌 NCTC 8325 の UniProt の照合は、生物(UniProt の生物 93061)の項目を遺伝子番号(SAOUHSC_、Ordered locus names)で引いて行った(道B)。照合済み 2,771、UniProt の対応なし 101(tRNA・rRNA などの RNA の遺伝子と偽遺伝子)、照合に失敗 0。プラスミドはない(RN4220 の pGO400・pRM27 は NCTC 8325 のアセンブリに入っていない)。
 - 遺伝子名は NCBI(`/gene`)が 219 だけなので、NCBI に名前がない照合済みの遺伝子 604 は UniProt の主な遺伝子名を使い、詳細パネルに出どころを書いた(SPEC.md Q-30)。
 - 形は BacDive 14451(SA113。保存株番号に NCTC 8325 を含む。CIP の記録、Ref. #116610)の coccus-shaped・グラム陽性で確かめた(近縁株で確認。NCTC 8325 そのものの項目は未照合。ユーザーが確認した)。
+- S. elongatus PCC 7942 の UniProt の照合は、生物(UniProt の生物 1140)の項目を古い遺伝子番号(Synpcc7942_、pANL は Synpcc7942_B…。GenBank の `old_locus_tag`)で引いて行った(道B)。照合済み 2,620、UniProt の対応なし 156(tRNA・rRNA などの RNA の遺伝子・偽遺伝子と、RefSeq の注釈の作り直しで足された古い番号のない遺伝子)、照合に失敗 0。NC_007595.1 の NCBI の題は「plasmid 1」だが、配列が pANL(NC_004073.2)と同じ(始まりの位置だけが違う)なので pANL と呼ぶ。pANS(NZ_KT751091.1、7,842 bp)はアセンブリにない別の提出の記録なので使っていない。古い番号で照合できない遺伝子のうち、タンパク質の番号(WP_)と配列で対応づけられる4件(ndhL ほか)は入れていない(SPEC.md 7章)。
+- 遺伝子名は NCBI(`/gene`)が 704 なので、NCBI に名前がない照合済みの遺伝子 171 は UniProt の主な遺伝子名を使い、詳細パネルに出どころを書いた(SPEC.md Q-30。例: kaiA・rpaA・cbbL)。
+- 形は文献で確かめた: mBio 2021;12(4):e02696-20(PMC8406218)の本文「the rod-shaped cyanobacterium Synechococcus elongatus PCC 7942」と Goclaw-Binder et al. 2012。BacDive の PCC 7942 の項目(175151・176854、DSM 115314)には cell shape の記録がない(ユーザーが確認した)。
 - 役割タグの対応表 第3版(2026-12-08-v3)の UniProt のキーワードの GO は、data/keyword-go.json(UniProt 2026_04、2026-12-08 取得)。
 
 ## 検索で読んだページ(2026-12-05)

@@ -1,0 +1,453 @@
+{
+  "note": "scripts/annotations.ts sql --batch basic-synechococcus-pcc7942 が作った。手で直さない。files を index の順に流し、各ファイルの最後の表(遺伝子の累計・項目の累計)を expected と比べる。どのファイルも何度流しても同じ結果",
+  "title": "全遺伝子の詳細 basic-synechococcus-pcc7942(名前・UniProt・役割タグ)",
+  "maxBytes": 200000,
+  "before": {
+    "ref": null,
+    "genes": 15748,
+    "fields": 110721,
+    "note": "流す前の本番の表には、ほかのバッチ(basic-bsubtilis-168.01 〜 pilot-5.5a、81 個)がコミット済みの annotations.json のとおり入っているとした。このバッチの分は、流す前は表にないとした。expected はここから順に流した場合の値"
+  },
+  "sources": [
+    {
+      "batch": "basic-synechococcus-pcc7942.01",
+      "annotationsSha256": "c46b2af18cd6e25bf0ecdf864000be0c11709abff3cdeb2fc060fa3dca847b54",
+      "genes": 200,
+      "fields": 1325
+    },
+    {
+      "batch": "basic-synechococcus-pcc7942.02",
+      "annotationsSha256": "6ddaaf34291e90dbefda07ad25b65339f04e7588ee7b90077d744f9370b0c9a6",
+      "genes": 200,
+      "fields": 1353
+    },
+    {
+      "batch": "basic-synechococcus-pcc7942.03",
+      "annotationsSha256": "37a7b3872497841ccbd452ef1b984ace3b0284624159e00468a2eb907949785a",
+      "genes": 200,
+      "fields": 1371
+    },
+    {
+      "batch": "basic-synechococcus-pcc7942.04",
+      "annotationsSha256": "1e7a68b25141ff2c44451711c3fb091687278139020d89ce553fc72e4d9d56ce",
+      "genes": 200,
+      "fields": 1235
+    },
+    {
+      "batch": "basic-synechococcus-pcc7942.05",
+      "annotationsSha256": "0a81c6fa224634ca5a74bab054b54d3619d4a0606f72e9b4266d4209ab7b8131",
+      "genes": 200,
+      "fields": 1320
+    },
+    {
+      "batch": "basic-synechococcus-pcc7942.06",
+      "annotationsSha256": "29d2e427a8fd2bceec5d28a4ec805efc9cc803396b4cea36949e7187a681dc0c",
+      "genes": 200,
+      "fields": 1361
+    },
+    {
+      "batch": "basic-synechococcus-pcc7942.07",
+      "annotationsSha256": "139dd37182239ca25e0ecb46a7ecc65fbb91963c8310b06bc997670de4b81373",
+      "genes": 200,
+      "fields": 1382
+    },
+    {
+      "batch": "basic-synechococcus-pcc7942.08",
+      "annotationsSha256": "e39dbc2dfb5f8ca3b84cd3962651693a0bba0b5b211d4f7f85eda4c3e0f13190",
+      "genes": 200,
+      "fields": 1370
+    },
+    {
+      "batch": "basic-synechococcus-pcc7942.09",
+      "annotationsSha256": "b05fbdac3683c71c24cbf989ea593ac41ff058bc3934f54cc81a9c7faca63d9f",
+      "genes": 200,
+      "fields": 1321
+    },
+    {
+      "batch": "basic-synechococcus-pcc7942.10",
+      "annotationsSha256": "07e705e7f095ea5360d97718f48a2f717270ff3fa597e91e86dc3f0f64a3c4aa",
+      "genes": 200,
+      "fields": 1395
+    },
+    {
+      "batch": "basic-synechococcus-pcc7942.11",
+      "annotationsSha256": "4cbcf7597701c7c78e7858d76b69aec9dba410e32eacbb959a1acd083be09582",
+      "genes": 200,
+      "fields": 1375
+    },
+    {
+      "batch": "basic-synechococcus-pcc7942.12",
+      "annotationsSha256": "ecd81d75cbbd0104c422a18ddabaabe0aa03b8edf6e68d486dbaa53c9acb0889",
+      "genes": 200,
+      "fields": 1290
+    },
+    {
+      "batch": "basic-synechococcus-pcc7942.13",
+      "annotationsSha256": "0e5d1594e45a8df570fcf9b6a7486be5b6a10053f4faaa806583cc5d87019c62",
+      "genes": 200,
+      "fields": 1353
+    },
+    {
+      "batch": "basic-synechococcus-pcc7942.14",
+      "annotationsSha256": "f4da54dd84176186df4539c2671d1ccdaeb66732b14abf181d93feddb07091cc",
+      "genes": 176,
+      "fields": 1112
+    }
+  ],
+  "files": [
+    {
+      "index": 1,
+      "file": "001.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.01"
+      ],
+      "bytes": 199003,
+      "sha256": "fd7dc8527548ff653b4d4755a47d61a58cf6fcdf915735ac29190f2f3e5c20e9",
+      "expected": {
+        "genes": 15948,
+        "fields": 111415
+      }
+    },
+    {
+      "index": 2,
+      "file": "002.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.01",
+        "basic-synechococcus-pcc7942.02"
+      ],
+      "bytes": 197758,
+      "sha256": "3a891ba8830d8527f849ac780aacd7a60ad0e7d2aed564f242ea1fb560a480ed",
+      "expected": {
+        "genes": 16148,
+        "fields": 112087
+      }
+    },
+    {
+      "index": 3,
+      "file": "003.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.02"
+      ],
+      "bytes": 198299,
+      "sha256": "d1e3dc7e222164e3ccc0f5193f2a3d8e03cf2b522de65c1b6d55d67e6e9a8c0f",
+      "expected": {
+        "genes": 16148,
+        "fields": 112871
+      }
+    },
+    {
+      "index": 4,
+      "file": "004.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.02",
+        "basic-synechococcus-pcc7942.03"
+      ],
+      "bytes": 198886,
+      "sha256": "be877c5f37b6366477ae2d441b9b82456fbdf1718ef3df78bad74dce9faab227",
+      "expected": {
+        "genes": 16348,
+        "fields": 113530
+      }
+    },
+    {
+      "index": 5,
+      "file": "005.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.03"
+      ],
+      "bytes": 198996,
+      "sha256": "5679fca655077db79c53875a80b7354f60cf5e30b377d4231d713514deed2866",
+      "expected": {
+        "genes": 16348,
+        "fields": 114343
+      }
+    },
+    {
+      "index": 6,
+      "file": "006.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.03",
+        "basic-synechococcus-pcc7942.04"
+      ],
+      "bytes": 198775,
+      "sha256": "d9cc7e3be985e6dbc6f2aff0822be65194d7e5e914850283de83c123254112c3",
+      "expected": {
+        "genes": 16548,
+        "fields": 115010
+      }
+    },
+    {
+      "index": 7,
+      "file": "007.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.04"
+      ],
+      "bytes": 198016,
+      "sha256": "18a5e1a4941a4230a7d193ec97b8e5d30aadeee2ffb1e45e7553733d4b1af711",
+      "expected": {
+        "genes": 16548,
+        "fields": 115786
+      }
+    },
+    {
+      "index": 8,
+      "file": "008.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.04",
+        "basic-synechococcus-pcc7942.05"
+      ],
+      "bytes": 198460,
+      "sha256": "0f71e919cd9fbf4417aced14c18dbf42a82604b0d96f326ff78b7b9d7aae8642",
+      "expected": {
+        "genes": 16748,
+        "fields": 116482
+      }
+    },
+    {
+      "index": 9,
+      "file": "009.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.05"
+      ],
+      "bytes": 197226,
+      "sha256": "18e55367dae4b34568ff5bfeb41800fc701cbd44e2c128612ed422c20d901fd6",
+      "expected": {
+        "genes": 16748,
+        "fields": 117275
+      }
+    },
+    {
+      "index": 10,
+      "file": "010.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.05",
+        "basic-synechococcus-pcc7942.06"
+      ],
+      "bytes": 197294,
+      "sha256": "a09c337bfbbacbaa5040b4dfb6af257fd00930d64b64b3bc24f8d0dd4f38a5fa",
+      "expected": {
+        "genes": 16948,
+        "fields": 117949
+      }
+    },
+    {
+      "index": 11,
+      "file": "011.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.06"
+      ],
+      "bytes": 185069,
+      "sha256": "1b1bb3d6094de9d986dade915bfb1b4b10e34af603fa1513404a15a0fa32b757",
+      "expected": {
+        "genes": 16948,
+        "fields": 118686
+      }
+    },
+    {
+      "index": 12,
+      "file": "012.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.07"
+      ],
+      "bytes": 198320,
+      "sha256": "c4a5db9189f1fa4c2680d105bf9a4da4ecc68a76de8c51fe128001be7a61134b",
+      "expected": {
+        "genes": 17148,
+        "fields": 119332
+      }
+    },
+    {
+      "index": 13,
+      "file": "013.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.07"
+      ],
+      "bytes": 186786,
+      "sha256": "11ea87e334f81a699c6d1ef3fb4e72214e64309682109f11fc3fb3b8a8f1bfec",
+      "expected": {
+        "genes": 17148,
+        "fields": 120068
+      }
+    },
+    {
+      "index": 14,
+      "file": "014.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.08"
+      ],
+      "bytes": 198755,
+      "sha256": "b5d93389afe61c771cb01d2b0e01d44bb96493d973a4a0fbedfe7030bd743939",
+      "expected": {
+        "genes": 17348,
+        "fields": 120723
+      }
+    },
+    {
+      "index": 15,
+      "file": "015.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.08"
+      ],
+      "bytes": 182240,
+      "sha256": "251988ce16dd520385f79876bd1d81be20d49437cbd6096a799a2f6560ec37ff",
+      "expected": {
+        "genes": 17348,
+        "fields": 121438
+      }
+    },
+    {
+      "index": 16,
+      "file": "016.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.09"
+      ],
+      "bytes": 198974,
+      "sha256": "63d305bd6d301128693cbd5861b7e7020523b39e4abbfb0223f900b16be30234",
+      "expected": {
+        "genes": 17548,
+        "fields": 122118
+      }
+    },
+    {
+      "index": 17,
+      "file": "017.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.09",
+        "basic-synechococcus-pcc7942.10"
+      ],
+      "bytes": 197861,
+      "sha256": "670fac9751cbe6c05f793790cedcf5098eb3e8fcaffbe2010ba887ad6fcca14a",
+      "expected": {
+        "genes": 17748,
+        "fields": 122774
+      }
+    },
+    {
+      "index": 18,
+      "file": "018.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.10"
+      ],
+      "bytes": 198067,
+      "sha256": "1bc307225cd02cb6e3135e90583e8fb6f251cb726a98c691b038570af5d4d49d",
+      "expected": {
+        "genes": 17748,
+        "fields": 123591
+      }
+    },
+    {
+      "index": 19,
+      "file": "019.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.10",
+        "basic-synechococcus-pcc7942.11"
+      ],
+      "bytes": 197271,
+      "sha256": "9890589fc71c56e2572b7c55f0a0ba41c2a8a0056b50198ab7520087f92528a6",
+      "expected": {
+        "genes": 17948,
+        "fields": 124250
+      }
+    },
+    {
+      "index": 20,
+      "file": "020.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.11"
+      ],
+      "bytes": 198011,
+      "sha256": "2305c4db0965438ac846f3503f97c2399ce6637e4a23259a620304015fa0b187",
+      "expected": {
+        "genes": 17948,
+        "fields": 125042
+      }
+    },
+    {
+      "index": 21,
+      "file": "021.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.11",
+        "basic-synechococcus-pcc7942.12"
+      ],
+      "bytes": 197908,
+      "sha256": "994d1545bbf3b602628107e5dd8fa9731316a6954cb6ed9137638d4aab935ffa",
+      "expected": {
+        "genes": 18148,
+        "fields": 125703
+      }
+    },
+    {
+      "index": 22,
+      "file": "022.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.12"
+      ],
+      "bytes": 198699,
+      "sha256": "e63e35660636025f4c270723e74b2c1a2f2849ebc465085d82f1aa79b8623211",
+      "expected": {
+        "genes": 18148,
+        "fields": 126488
+      }
+    },
+    {
+      "index": 23,
+      "file": "023.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.12",
+        "basic-synechococcus-pcc7942.13"
+      ],
+      "bytes": 198285,
+      "sha256": "a4956456c21c4396bc8b4dd8a6f7d7a3ef650247ff85496348a93135379ea754",
+      "expected": {
+        "genes": 18348,
+        "fields": 127150
+      }
+    },
+    {
+      "index": 24,
+      "file": "024.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.13"
+      ],
+      "bytes": 198746,
+      "sha256": "a1fe785fb96a535d0aa6431293e0991406542c605af095423878bfc24f1ee6a7",
+      "expected": {
+        "genes": 18348,
+        "fields": 127948
+      }
+    },
+    {
+      "index": 25,
+      "file": "025.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.13",
+        "basic-synechococcus-pcc7942.14"
+      ],
+      "bytes": 198790,
+      "sha256": "22b393abf77901f7b5874dca386d1d4e7874b88cff45a41ac04b300eefd26fbd",
+      "expected": {
+        "genes": 18524,
+        "fields": 128623
+      }
+    },
+    {
+      "index": 26,
+      "file": "026.sql",
+      "batches": [
+        "basic-synechococcus-pcc7942.14"
+      ],
+      "bytes": 163650,
+      "sha256": "a56dfb498db47f9190a9eb70fbdb7966cf5ed24db6cdd63f8a6b8986c0a3454d",
+      "expected": {
+        "genes": 18524,
+        "fields": 129284
+      }
+    }
+  ],
+  "totals": {
+    "files": 26,
+    "bytes": 5080145,
+    "genes": 18524,
+    "fields": 129284
+  }
+}

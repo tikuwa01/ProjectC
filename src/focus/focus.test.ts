@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fictionalData, FICT, realData, SYN } from "../model/fixtures.test-util";
+import { fictionalData, FICT, PLACEHOLDER, realData, realWithPlaceholder, SYN } from "../model/fixtures.test-util";
 import type { Strain } from "../model/types";
 import { adjacentStrain, focusKey, focusToQuery, LIST, parentFocus, queryToFocus } from "./focus";
 
@@ -42,7 +42,7 @@ describe("URL のクエリ → 注目点(SPEC.md 4章)", () => {
 
   it("見つからない株・準備中の株 → 一覧", () => {
     expect(queryToFocus("?strain=nope&gene=b0344", ctx).focus).toEqual(LIST);
-    expect(queryToFocus("?strain=placeholder-2", ctx).focus).toEqual(LIST);
+    expect(queryToFocus(`?strain=${PLACEHOLDER}`, { ...ctx, strains: realWithPlaceholder() }).focus).toEqual(LIST);
     expect(queryToFocus("?gene=b9999", ctx).focus).toEqual(LIST);
   });
 
@@ -125,7 +125,10 @@ describe("隣の菌(Q-14)", () => {
     expect(ids(strains, MG)).toEqual([null, SYN]);
     expect(ids(strains, SYN)).toEqual([MG, "bsubtilis-168"]);
     expect(ids(strains, "bsubtilis-168")).toEqual([SYN, "saureus-nctc8325"]);
-    expect(ids(strains, "saureus-nctc8325")).toEqual(["bsubtilis-168", null]);
+    expect(ids(strains, "saureus-nctc8325")).toEqual(["bsubtilis-168", "synechococcus-pcc7942"]);
+    expect(ids(strains, "synechococcus-pcc7942")).toEqual(["saureus-nctc8325", null]);
+    // 最後の株の後ろに準備中の枠があっても、そこへは移らない
+    expect(ids(realWithPlaceholder(), "synechococcus-pcc7942")).toEqual(["saureus-nctc8325", null]);
   });
 
   it("並びは displayOrder で決め、途中の準備中の枠は飛ばす", () => {
@@ -139,6 +142,6 @@ describe("隣の菌(Q-14)", () => {
 
   it("知らない株・準備中の株からは、どこへも移らない", () => {
     expect(ids(strains, "nope")).toEqual([null, null]);
-    expect(ids(strains, "placeholder-2")).toEqual([null, null]);
+    expect(ids(realWithPlaceholder(), PLACEHOLDER)).toEqual([null, null]);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fictionalData, realData } from "./fixtures.test-util";
+import { fictionalData, PLACEHOLDER, realData, realWithPlaceholder } from "./fixtures.test-util";
 import {
   LIST_LAYOUT,
   layoutList,
@@ -84,7 +84,7 @@ describe("layoutStrain", () => {
   });
 
   it("present な染色体がない株はエラー", () => {
-    const placeholder = realData().strains.find((s) => s.id === "placeholder-2")!;
+    const placeholder = realWithPlaceholder().find((s) => s.id === PLACEHOLDER)!;
     expect(() => layoutStrain(placeholder)).toThrow(/染色体がありません/);
   });
 });
@@ -100,16 +100,15 @@ describe("layoutList", () => {
     return Math.hypot(ring.cx - nearestX, ring.cy - cy) + ring.r <= rad + 1e-9;
   }
 
-  it("MG1655、PCC 6803、B. subtilis 168、S. aureus NCTC 8325、準備中1つが順に横に並び、重ならず、全体の中心が (0, 0)", () => {
+  it("MG1655、PCC 6803、B. subtilis 168、S. aureus NCTC 8325、S. elongatus PCC 7942 が順に1行に並び、重ならず、全体の中心が (0, 0)", () => {
     const list = layoutList(realData().strains);
     expect(list.map((b) => [b.strainId, b.available])).toEqual([
       ["ecoli-k12-mg1655", true],
       ["synechocystis-pcc6803", true],
       ["bsubtilis-168", true],
       ["saureus-nctc8325", true],
-      ["placeholder-2", false],
+      ["synechococcus-pcc7942", true],
     ]);
-    // どの株も同じ幅の枠に入り、体は枠の真ん中(中心どうしの間隔が一定)
     const centers = list.map((b) => b.body.x + b.body.width / 2);
     for (let i = 1; i < list.length; i++) {
       expect(centers[i]! - centers[i - 1]!).toBeCloseTo(LIST_LAYOUT.bodyWidth + LIST_LAYOUT.bodyGap);
@@ -120,10 +119,31 @@ describe("layoutList", () => {
     expect(first.y + first.height / 2).toBeCloseTo(0);
   });
 
+  it("準備中の枠を足して6つにすると、3株ずつ2行に並び、重ならず、全体の中心が (0, 0)", () => {
+    const list = layoutList(realWithPlaceholder());
+    expect(list.map((b) => b.available)).toEqual([true, true, true, true, true, false]);
+    // どの株も同じ幅の枠に入り、体は枠の真ん中(中心どうしの間隔が一定)
+    // 6つは 3 + 3 の2行(1行に最大5株。listRows)
+    const rows = [list.slice(0, 3), list.slice(3)];
+    for (const row of rows) {
+      const centers = row.map((b) => b.body.x + b.body.width / 2);
+      for (let i = 1; i < row.length; i++) {
+        expect(centers[i]! - centers[i - 1]!).toBeCloseTo(LIST_LAYOUT.bodyWidth + LIST_LAYOUT.bodyGap);
+        expect(row[i]!.body.x).toBeGreaterThan(row[i - 1]!.body.x + row[i - 1]!.body.width);
+        expect(row[i]!.body.y).toBe(row[0]!.body.y);
+      }
+      expect((centers[0]! + centers[centers.length - 1]!) / 2).toBeCloseTo(0);
+    }
+    const top = rows[0]![0]!.body;
+    const bottom = rows[1]![0]!.body;
+    expect(bottom.y).toBeGreaterThan(top.y + top.height);
+    expect((top.y + bottom.y + bottom.height) / 2).toBeCloseTo(0);
+  });
+
   it("MG1655 と PCC 6803 の環は体の内側に収まり、準備中の枠には環がない", () => {
-    const list = layoutList(realData().strains);
+    const list = layoutList(realWithPlaceholder());
     const [mg, syn] = list;
-    const p2 = list.find((b) => b.strainId === "placeholder-2");
+    const p2 = list.find((b) => b.strainId === PLACEHOLDER);
     expect(mg!.rings).toHaveLength(2);
     expect(mg!.scale).toBeGreaterThan(0);
     for (const r of mg!.rings) expect(insideCapsule(r, mg!.body)).toBe(true);
@@ -147,15 +167,17 @@ describe("layoutList", () => {
   });
 
   it("体の形は株ごと(SPEC.md 4章): MG1655 は桿菌(300×180)、PCC 6803 は球菌(直径 180 の円)、準備中は桿菌。高さは全株で同じ", () => {
-    const list = layoutList(realData().strains);
+    const list = layoutList(realWithPlaceholder());
     const [mg, syn] = list;
-    const p2 = list.find((b) => b.strainId === "placeholder-2");
+    const p2 = list.find((b) => b.strainId === PLACEHOLDER);
     expect([mg!.body.shape, syn!.body.shape, p2!.body.shape]).toEqual(["rod", "coccus", "rod"]);
     expect([mg!.body.width, mg!.body.height]).toEqual([300, 180]);
     expect([syn!.body.width, syn!.body.height, syn!.body.cornerRadius]).toEqual([180, 180, 90]);
     expect(p2!.body.height).toBe(180);
     // 黄色ブドウ球菌は球菌(BacDive 14451。SPEC.md 4章)
     expect(list.find((b) => b.strainId === "saureus-nctc8325")!.body.shape).toBe("coccus");
+    // PCC 7942 は桿菌(mBio 2021 ほか。SPEC.md 7章)
+    expect(list.find((b) => b.strainId === "synechococcus-pcc7942")!.body.shape).toBe("rod");
   });
 
   it("球菌の体: プラスミドの多い架空の株も円の内側に収まる", () => {
@@ -262,7 +284,7 @@ describe("一覧の折り返し(P5-1)", () => {
     const ys = [...new Set(narrow.map((b) => b.body.y))].sort((a, b) => a - b);
     expect(ys).toHaveLength(2);
     expect(narrow.slice(0, 3).every((b) => b.body.y === ys[0])).toBe(true);
-    // 実データ(今の株と準備中)も、狭い画面では2行以上
+    // 実データ(今の5株)も、狭い画面では2行以上(3 + 2)
     expect(new Set(layoutList(realData().strains, 3).map((b) => b.body.y)).size).toBeGreaterThanOrEqual(2);
   });
 

@@ -1,5 +1,5 @@
 {
-  "note": "細菌一覧の株と DNA 分子(docs/DESIGN.md 2.2・2.3・2.6)。MG1655 の長さ・環状は NCBI NC_000913.3 の要約で確認(2026-12-03)、data/generated/NC_000913.3.genes.json の meta.length と一致することをテストで確かめる。準備中の枠は Q-11 で決定(名前を出さない)。 Synechocystis sp. PCC 6803 は Q-18 で決定(2026-12-04)。Kazusa のアセンブリ GCF_000009725.1 の5本。長さ・環状は NCBI の要約で確認し、data/generated/<番号>.genes.json の meta.length と一致することをテストで確かめる。準備中の枠1つを PCC 6803 に入れ替えた。locusTagSource・uniprotOrganismId は取得スクリプトが使う(DESIGN.md 7.10)。 appearance(体の形と色、P4 タスクA、2026-12-06): shape は細胞の形の型(rod 桿菌・coccus 球菌)。形態は shapeSource の出典で照合した(shapeCheck)。色は形態ではなく、SPEC.md 4章の決め方で選んだ見た目の値。大きさは実際の比ではない。 B. subtilis 168 は P5-2(2026-12-08)。長さ 4,215,606・環状は NCBI NC_000964.3 の要約と GenBank の LOCUS で確認(2026-12-08)。番号の形(locusTagPattern)と UniProt の照合は取得の報告書(data/generated/bsubtilis-168.report.md)で確認。色は候補2(ばら)に決定(2026-12-08 ユーザー)。保存先の replicons の行は supabase/migrations/20261208000000_add_bsubtilis_168_replicon.sql。",
+  "note": "細菌一覧の株と DNA 分子(docs/DESIGN.md 2.2・2.3・2.6)。MG1655 の長さ・環状は NCBI NC_000913.3 の要約で確認(2026-12-03)、data/generated/NC_000913.3.genes.json の meta.length と一致することをテストで確かめる。準備中の枠は Q-11 で決定(名前を出さない)。P5-2 の3株が入ったので外した(2026-12-08。作りは残し、テスト用の架空の10株のデータで確かめる)。 Synechocystis sp. PCC 6803 は Q-18 で決定(2026-12-04)。Kazusa のアセンブリ GCF_000009725.1 の5本。長さ・環状は NCBI の要約で確認し、data/generated/<番号>.genes.json の meta.length と一致することをテストで確かめる。準備中の枠1つを PCC 6803 に入れ替えた。locusTagSource・uniprotOrganismId は取得スクリプトが使う(DESIGN.md 7.10)。 appearance(体の形と色、P4 タスクA、2026-12-06): shape は細胞の形の型(rod 桿菌・coccus 球菌)。形態は shapeSource の出典で照合した(shapeCheck)。色は形態ではなく、SPEC.md 4章の決め方で選んだ見た目の値。大きさは実際の比ではない。 B. subtilis 168 は P5-2(2026-12-08)。長さ 4,215,606・環状は NCBI NC_000964.3 の要約と GenBank の LOCUS で確認(2026-12-08)。番号の形(locusTagPattern)と UniProt の照合は取得の報告書(data/generated/bsubtilis-168.report.md)で確認。色は候補2(ばら)に決定(2026-12-08 ユーザー)。保存先の replicons の行は supabase/migrations/20261208000000_add_bsubtilis_168_replicon.sql。 S. elongatus PCC 7942 は P5-2(2026-12-08、docs/SYNECHOCOCCUS7942_PLAN.md)。アセンブリ GCF_000012525.1。染色体 NC_007604.1(2,695,903)と pANL NC_007595.1(46,366)。長さ・環状は NCBI の要約と GenBank の LOCUS、取得の報告書(data/generated/synechococcus-pcc7942.report.md)で確認。NC_007595.1 の題は「plasmid 1」だが、配列が pANL NC_004073.2 と同じ(始まりの位置だけが違う)なので名前は pANL。pANS(NZ_KT751091.1、7,842 bp)は別の提出の記録のため入れていない(2026-12-08 ユーザー)。色は若葉(案 A、2026-12-08 ユーザー)。保存先の replicons の行は supabase/migrations/20261208200000_add_synechococcus_pcc7942_replicons.sql。",
   "strains": [
     {
       "id": "ecoli-k12-mg1655",
@@ -188,13 +188,45 @@
       ]
     },
     {
-      "id": "placeholder-2",
-      "scientificName": null,
-      "strainName": null,
-      "displayName": "準備中",
+      "id": "synechococcus-pcc7942",
+      "scientificName": "Synechococcus elongatus",
+      "strainName": "PCC 7942",
+      "displayName": "S. elongatus PCC 7942",
+      "shortName": "PCC 7942",
       "displayOrder": 5,
-      "available": false,
-      "replicons": []
+      "available": true,
+      "locusTagLabel": "遺伝子番号(Synpcc7942)",
+      "locusTagSource": "old_locus_tag",
+      "locusTagPattern": "^Synpcc7942_B?\\d{4}$",
+      "uniprotOrganismId": 1140,
+      "uniprotSymbolFallback": true,
+      "appearance": {
+        "shape": "rod",
+        "shapeSource": "mBio 2021;12(4):e02696-20(PMC8406218)の本文「the rod-shaped cyanobacterium Synechococcus elongatus PCC 7942」と、Goclaw-Binder et al. 2012。BacDive の PCC 7942 の項目(ID 175151・176854、DSM 115314)には cell shape の記録がない(2026-12-08 ユーザーが確認)",
+        "shapeCheck": "verified",
+        "fill": "#e8f5dc",
+        "stroke": "#3f6212"
+      },
+      "replicons": [
+        {
+          "id": "synechococcus-pcc7942:chr",
+          "kind": "chromosome",
+          "name": "染色体",
+          "length": 2695903,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "NC_007604.1"
+        },
+        {
+          "id": "synechococcus-pcc7942:pANL",
+          "kind": "plasmid",
+          "name": "pANL",
+          "length": 46366,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "NC_007595.1"
+        }
+      ]
     }
   ]
 }

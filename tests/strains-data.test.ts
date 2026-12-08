@@ -25,13 +25,30 @@ describe("data/strains.json", () => {
     expect(generated.meta.circular).toBe(true);
   });
 
-  it("MG1655 のプラスミドは枠だけ(present: false)、準備中の枠は1つで DNA 分子なし", () => {
+  it("MG1655 のプラスミドは枠だけ(present: false)。準備中の枠はもうない(P5-2 の3株が入ったので外した。2026-12-08)", () => {
     const mg = strains.strains.find((s) => s.id === "ecoli-k12-mg1655")!;
     expect(mg.replicons.filter((r) => !r.present)).toHaveLength(1);
-    // 準備中の枠(名前のない株)。データを足している途中の株(available: false)は除く
-    const placeholders = strains.strains.filter((s) => !s.available && s.scientificName === null);
-    expect(placeholders).toHaveLength(1);
-    expect(placeholders.every((s) => s.replicons.length === 0)).toBe(true);
+    // 準備中の枠(名前のない株)
+    expect(strains.strains.filter((s) => !s.available && s.scientificName === null)).toEqual([]);
+  });
+
+  // P5-2(2026-12-08): PCC 7942 は染色体と pANL の2本(pANS は入れない)
+  it("PCC 7942 の DNA 分子2本の番号・長さ・環状が、生成ファイルの meta と一致する", () => {
+    const s = strains.strains.find((x) => x.id === "synechococcus-pcc7942")!;
+    expect(s.available).toBe(true);
+    expect(s.replicons.map((r) => [r.id, r.refSeqAccession, r.length])).toEqual([
+      ["synechococcus-pcc7942:chr", "NC_007604.1", 2695903],
+      ["synechococcus-pcc7942:pANL", "NC_007595.1", 46366],
+    ]);
+    for (const r of s.replicons) {
+      const meta = (
+        JSON.parse(readFileSync(`data/generated/${r.refSeqAccession}.genes.json`, "utf8")) as {
+          meta: { accession: string; length: number; circular: boolean };
+        }
+      ).meta;
+      expect(r.length).toBe(meta.length);
+      expect(meta.circular).toBe(true);
+    }
   });
 
   // Q-18(2026-12-04): 第2株の DNA 分子5本。長さ・環状を、取得した生成ファイルと突き合わせる

@@ -10,6 +10,7 @@ import {
   freeArea,
   hintVisible,
   isMobile,
+  MANY_STRAINS,
   MG,
   open as openPage,
   press,
@@ -20,7 +21,8 @@ import {
   waitLabel as waitLabelBy,
 } from "./helpers.js";
 
-const PLACEHOLDER = "placeholder-2";
+/** 準備中の枠(本物の一覧からは外したので、架空の10株のテスト専用ページ。2026-12-08) */
+const PLACEHOLDER = "test-fictional-s10";
 
 const open = async (page: Page, url = "/") => (await openPage(page, url)).errors;
 const body = (page: Page, strain: string) => bodyCenter(page, strain);
@@ -144,7 +146,7 @@ test.describe("履歴と「戻る」", () => {
     expect(await focus(page)).toBe("list");
     await expect(page).toHaveURL(/\/$/);
 
-    await open(page, `/?strain=${PLACEHOLDER}`);
+    await open(page, `${MANY_STRAINS}?strain=${PLACEHOLDER}`);
     expect(await focus(page)).toBe("list");
   });
 
@@ -187,7 +189,7 @@ test.describe("履歴と「戻る」", () => {
   });
 
   test("準備中の枠は、押しても寄らない", async ({ page }) => {
-    await open(page);
+    await open(page, MANY_STRAINS);
     const k = (await camera(page)).k;
     await press(page, await body(page, PLACEHOLDER));
     await expect(page.getByTestId("map-message")).toHaveText("この細菌のデータは準備中です");

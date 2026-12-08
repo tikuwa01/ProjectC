@@ -64,6 +64,7 @@ describe("コミット済みの索引(public/tags)", () => {
       "bsubtilis-168",
       "ecoli-k12-mg1655",
       "saureus-nctc8325",
+      "synechococcus-pcc7942",
       "synechocystis-pcc6803",
     ]);
     for (const [id, text] of built) expect(await readFile(`public/tags/${id}.json`, "utf8"), id).toBe(text);
@@ -73,6 +74,7 @@ describe("コミット済みの索引(public/tags)", () => {
     for (const [id, acc] of [
       ["ecoli-k12-mg1655", ["NC_000913.3"]],
       ["synechocystis-pcc6803", ["NC_000911.1", "NC_005229.1", "NC_005230.1", "NC_005231.1", "NC_005232.1"]],
+      ["synechococcus-pcc7942", ["NC_007604.1", "NC_007595.1"]],
     ] as const) {
       const tags = (JSON.parse(await readFile(`public/tags/${id}.json`, "utf8")) as { tags: Record<string, string[]> })
         .tags;

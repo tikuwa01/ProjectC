@@ -229,10 +229,13 @@ for (const size of SIZES) {
 
 // 一覧の株の名前と折り返し(2026-12-08、SPEC.md 4章): 狭い画面(幅 600px 未満)は1行に最大3株、
 // 広い画面は最大5株。どの画面でも、使える株の名前は全部出る(球菌の株も)
+/** 一覧の株の数 n を、画面の幅で何行に並べるか(狭い画面は1行に最大3株、広い画面は最大5株。src/model/layout.ts の listRows) */
+const rowsFor = (n: number, width: number) => Math.ceil(n / (width < 600 ? 3 : 5));
+
 for (const size of [
-  { width: 390, height: 844, rows: 2 },
-  { width: 320, height: 640, rows: 2 },
-  { width: 1280, height: 800, rows: 1 },
+  { width: 390, height: 844 },
+  { width: 320, height: 640 },
+  { width: 1280, height: 800 },
 ]) {
   test.describe(`一覧の株の名前(${size.width}×${size.height})`, () => {
     test.use({ reducedMotion: "reduce", viewport: { width: size.width, height: size.height } });
@@ -240,7 +243,7 @@ for (const size of [
       test.skip(test.info().project.name !== "desktop", "大きさを指定するので、パソコンの設定だけで流す");
     });
 
-    test(`${size.rows}行に並び、使える株の名前が全部出る`, async ({ page }) => {
+    test(`${size.width < 600 ? "1行に3株まで" : "1行に5株まで"}で並び、使える株の名前が全部出る`, async ({ page }) => {
       await open(page);
       await settle(page);
       const items = await page.locator('[data-testid="bacteria"] li').evaluateAll((lis: HTMLElement[]) =>
@@ -250,7 +253,7 @@ for (const size of [
           y: Number((li.dataset.body ?? "").split(",")[1]),
         })),
       );
-      expect(new Set(items.map((i) => Math.round(i.y))).size).toBe(size.rows);
+      expect(new Set(items.map((i) => Math.round(i.y))).size).toBe(rowsFor(items.length, size.width));
       const real = items.filter((i) => !i.text.includes("準備中"));
       expect(real.length).toBeGreaterThanOrEqual(4);
       for (const i of real) expect(i.name, i.text).not.toBe("");
@@ -264,7 +267,7 @@ test.describe("画面を回して幅が 600px をまたぐと、並べ直して 
     test.skip(test.info().project.name !== "desktop", "大きさを指定するので、パソコンの設定だけで流す");
   });
 
-  test("株の視点のまま、一覧は1行に変わる", async ({ page }) => {
+  test("株の視点のまま、一覧は広い画面の並び(1行に5株まで)に変わる", async ({ page }) => {
     await open(page, `/?strain=${SYN}`);
     await expect.poll(() => focus(page)).toBe(`strain:${SYN}`);
     await settle(page);
@@ -275,7 +278,7 @@ test.describe("画面を回して幅が 600px をまたぐと、並べ直して 
     const ys = await page
       .locator('[data-testid="bacteria"] li')
       .evaluateAll((lis: HTMLElement[]) => lis.map((li) => Math.round(Number((li.dataset.body ?? "").split(",")[1]))));
-    expect(new Set(ys).size).toBe(1);
+    expect(new Set(ys).size).toBe(rowsFor(ys.length, 844));
   });
 });
 
@@ -325,7 +328,7 @@ test.describe("一覧を開いたまま幅を変えても、全株が画面に�
         .evaluateAll((lis: HTMLElement[]) =>
           lis.map((li) => Math.round(Number((li.dataset.body ?? "").split(",")[1]))),
         );
-      expect(new Set(ys).size).toBe(2);
+      expect(new Set(ys).size).toBe(rowsFor(ys.length, 390));
       // 読み込み直したときと同じカメラ
       const before = await camera(page);
       await page.reload();
@@ -345,7 +348,7 @@ test.describe("一覧を開いたまま幅を変えても、全株が画面に�
         .evaluateAll((lis: HTMLElement[]) =>
           lis.map((li) => Math.round(Number((li.dataset.body ?? "").split(",")[1]))),
         );
-      expect(new Set(ys).size).toBe(1);
+      expect(new Set(ys).size).toBe(rowsFor(ys.length, 1280));
       const before = await camera(page);
       await page.reload();
       await settle(page);
