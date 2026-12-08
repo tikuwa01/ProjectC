@@ -28,11 +28,12 @@ export function uniprotStructureUrl(id: string): string {
 }
 
 /** 詳細パネルの札: 中身の出どころ(SPEC.md 7章。開発の用語は出さない) */
-export const ORIGIN_TEXT: Record<Gene["origin"], string> = {
+export const ORIGIN_TEXT: Record<Gene["origin"], string | null> = {
   // 初期データ(手書きの説明つきの見本)。特別扱いに見えないよう、「自動収集」と同じ灰色(P5-1b)
   initial: "手書きの説明",
   visitor: "訪問者の追加・未確認",
-  neighbor: "周辺の遺伝子",
+  // 周辺の遺伝子には種類の札を出さない(詳細があれば「自動収集」の札だけ。2026-12-08 ユーザー)
+  neighbor: null,
 };
 
 /** 位置・鎖・長さ(例「363,231–366,305 / −鎖 / 3,075 bp」) */
@@ -214,19 +215,21 @@ export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus, loa
         </p>
       )}
       {annotation && <AnnotationSection state={annotation} />}
-      <div className="gene-panel-chips">
-        <span
-          className={`gene-panel-badge${visitor ? " gene-panel-badge-visitor" : gene.origin === "initial" ? " gene-panel-badge-auto" : ""}`}
-          data-testid="gene-panel-origin"
-        >
-          {ORIGIN_TEXT[gene.origin]}
-        </span>
-        {detailed?.roleTags.map((t) => (
-          <span key={t} className="gene-panel-chip">
-            {t}
+      {detailed && (
+        <div className="gene-panel-chips">
+          <span
+            className={`gene-panel-badge${visitor ? " gene-panel-badge-visitor" : " gene-panel-badge-auto"}`}
+            data-testid="gene-panel-origin"
+          >
+            {ORIGIN_TEXT[detailed.origin]}
           </span>
-        ))}
-      </div>
+          {detailed.roleTags.map((t) => (
+            <span key={t} className="gene-panel-chip">
+              {t}
+            </span>
+          ))}
+        </div>
+      )}
       <dl className="gene-panel-rows">
         {rows
           .filter((r): r is [string, string] => !!r[1])

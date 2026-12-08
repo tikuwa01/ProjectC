@@ -11,7 +11,8 @@ describe("詳細パネル", () => {
 
   it("札は中身の出どころを表す言葉(開発の用語「初期データ」は出さない。P5-1b)", () => {
     expect(ORIGIN_TEXT.initial).toBe("手書きの説明");
-    expect(Object.values(ORIGIN_TEXT).some((t) => t.includes("初期データ"))).toBe(false);
+    expect(ORIGIN_TEXT.neighbor).toBeNull();
+    expect(Object.values(ORIGIN_TEXT).some((t) => t?.includes("初期データ"))).toBe(false);
   });
 
   it("位置・鎖・長さの書き方(原点をまたぐ遺伝子も)", () => {
