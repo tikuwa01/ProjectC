@@ -1,5 +1,5 @@
 {
-  "meta": {"strainId":"synechocystis-pcc6803","roleTagMap":"2026-12-08","sources":["data/annotations/{pilot,full,basic}-*/annotations.json(role_tags・role_tags_go)","data/genes_initial*.json(roleTags)","public/neighbors/*.json(地図に出る遺伝子)"],"note":"タグの索引(タグの ID → 遺伝子の番号)。npm run tags が全遺伝子の詳細と初期データから作る。手で直さない(DESIGN.md 7.11)"},
+  "meta": {"strainId":"synechocystis-pcc6803","roleTagMap":"2026-12-08-v3","sources":["data/annotations/{pilot,full,basic}-*/annotations.json(role_tags・role_tags_go)","data/genes_initial*.json(roleTags)","public/neighbors/*.json(地図に出る遺伝子)"],"note":"タグの索引(タグの ID → 遺伝子の番号)。npm run tags が全遺伝子の詳細と初期データから作る。手で直さない(DESIGN.md 7.11)"},
   "tags": {
     "dna-replication": ["sll1209","slr0965","sll1503","slr1048","sll1933","sll1572","sll1120","sll1277","sll1626","sll0848","sll1868","sll0270","sll0021","slr0417","sll0371","sll0544","slr0833","slr0707","slr0925","sll0897","slr0603","slr7037"],
     "dna-repair": ["sll1209","slr1616","slr1056","slr1762","sll1582","slr1199","slr1844","slr1536","sll1142","sll0876","sll0865","slr1822","slr0854","sll1165","sll1217","slr1689","sll1520","slr0448","sll0295","slr0181","slr0020","slr0231","sll0459","slr0479","sll0613","sll0377","slr0197","slr0707","sll0896","slr1426","slr0586","sll0569","slr5023","sll5083","sll5122","sll5123","slr6029","slr6088","slr7097","sll7106"],
@@ -19,6 +19,7 @@
     "metal-resistance": ["sll0703","slr0946","sll0086","slr5038","sll5104","slr6037"],
     "antibiotic-resistance": ["sll0173","sll0210"],
     "toxin-antitoxin": ["slr1062","ssr1766","sll1505","sll1715","sll1130","sll1411","ssl2749","ssr2754","slr5018","sll5094","slr6049","sll7003","sll7030","sll7031","slr7032","slr7041","sll8002","ssl8005"],
+    "virulence": ["sll5094","sll7003"],
     "defense-restriction-modification": ["slr1129","sll1429","slr0214","sll0729","slr6097","slr6102","slr7010","slr7014","slr7015","slr7016","ssr7017","sll7063","sll7065","sll7066","sll7067","slr7068","slr7071","ssr7072","sll7085","sll7087","sll7090","slr7092","ssr7093","sll8006","sll8009"],
     "cell-division": ["slr0733","sll1120","slr2073","sll1633","sll1632","sll2010","slr1351","slr1969","slr1267","slr1530","slr0374","slr0017","slr0232","ssl0546","sll0289","sll0288","sll0657","slr0528","sll0533","slr1423","slr1424","slr1577","slr1656","slr8016"],
     "sporulation": ["sll0252"],

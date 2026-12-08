@@ -2,7 +2,7 @@
   "note": "UniProt のキーワードの項目にある GO(UniProt が同じ意味とした GO。B1)。npm run role-tag-go -- --fetch が作る。手で直さない(DESIGN.md 7.11)",
   "source": "https://rest.uniprot.org/keywords/<番号>?fields=name,gene_ontologies",
   "release": "2026_04",
-  "retrievedAt": "2026-12-08T04:09:32Z",
+  "retrievedAt": "2026-12-08T06:22:46Z",
   "keywords": {
     "KW-0010": {
       "name": "Activator",
@@ -326,6 +326,15 @@
         }
       ]
     },
+    "KW-0204": {
+      "name": "Cytolysis",
+      "go": [
+        {
+          "id": "GO:0031640",
+          "name": "killing of cells of another organism"
+        }
+      ]
+    },
     "KW-0215": {
       "name": "Deoxyribonucleotide synthesis",
       "go": [
@@ -621,6 +630,15 @@
         {
           "id": "GO:0006783",
           "name": "heme biosynthetic process"
+        }
+      ]
+    },
+    "KW-0354": {
+      "name": "Hemolysis",
+      "go": [
+        {
+          "id": "GO:0031640",
+          "name": "killing of cells of another organism"
         }
       ]
     },
@@ -1388,6 +1406,15 @@
         }
       ]
     },
+    "KW-0777": {
+      "name": "Teichoic acid biosynthesis",
+      "go": [
+        {
+          "id": "GO:0019350",
+          "name": "teichoic acid biosynthetic process"
+        }
+      ]
+    },
     "KW-0778": {
       "name": "Tellurium resistance",
       "go": [
@@ -1425,6 +1452,15 @@
         {
           "id": "GO:0003916",
           "name": "DNA topoisomerase activity"
+        }
+      ]
+    },
+    "KW-0800": {
+      "name": "Toxin",
+      "go": [
+        {
+          "id": "GO:0090729",
+          "name": "toxin activity"
         }
       ]
     },
@@ -1538,6 +1574,10 @@
           "name": "response to unfolded protein"
         }
       ]
+    },
+    "KW-0843": {
+      "name": "Virulence",
+      "go": []
     },
     "KW-0871": {
       "name": "Bacteriocin biosynthesis",

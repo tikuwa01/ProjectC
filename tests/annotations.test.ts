@@ -218,7 +218,13 @@ describe("mapGoTags(GO の穴埋め。Q-24・Q-29)", () => {
     // 第2版(Q-24・Q-29、2026-12-08): 新しいタグ3つ、手で選んだ GO 24個、外す組5つ
     expect(map.approved).toBe("2026-12-08");
     expect(map.unknownTag).toBe("未分類");
-    expect(map.tags).toHaveLength(49);
+    // 第3版(Q-31、2026-12-08): 「病原性・毒素」を足し、KW-0777 を細胞壁へ、light-harvesting の名前を直した
+    expect(map.version).toBe("2026-12-08-v3");
+    expect(map.tags).toHaveLength(50);
+    const byId = new Map(map.tags.map((t) => [t.id, t]));
+    expect(byId.get("virulence")?.keywords).toEqual(["KW-0843", "KW-0800", "KW-0204", "KW-0354"]);
+    expect(byId.get("cell-wall")?.keywords).toContain("KW-0777");
+    expect(byId.get("light-harvesting")?.tag).toBe("色素(光捕集など)");
     expect(map.tags.flatMap((t) => t.goManual ?? [])).toHaveLength(24);
     expect(map.goExcluded).toHaveLength(5);
     expect(map.tags.flatMap((t) => t.goManual ?? []).some((g) => g.go === "GO:0006950")).toBe(false);
