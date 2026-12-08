@@ -1,0 +1,1621 @@
+{
+  "note": "UniProt のキーワードの項目にある GO(UniProt が同じ意味とした GO。B1)。npm run role-tag-go -- --fetch が作る。手で直さない(DESIGN.md 7.11)",
+  "source": "https://rest.uniprot.org/keywords/<番号>?fields=name,gene_ontologies",
+  "release": "2026_04",
+  "retrievedAt": "2026-12-08T04:09:32Z",
+  "keywords": {
+    "KW-0010": {
+      "name": "Activator",
+      "go": []
+    },
+    "KW-0012": {
+      "name": "Acyltransferase",
+      "go": [
+        {
+          "id": "GO:0016746",
+          "name": "acyltransferase activity"
+        }
+      ]
+    },
+    "KW-0028": {
+      "name": "Amino-acid biosynthesis",
+      "go": [
+        {
+          "id": "GO:0008652",
+          "name": "amino acid biosynthetic process"
+        }
+      ]
+    },
+    "KW-0029": {
+      "name": "Amino-acid transport",
+      "go": [
+        {
+          "id": "GO:0006865",
+          "name": "amino acid transport"
+        }
+      ]
+    },
+    "KW-0030": {
+      "name": "Aminoacyl-tRNA synthetase",
+      "go": [
+        {
+          "id": "GO:0004812",
+          "name": "aminoacyl-tRNA ligase activity"
+        }
+      ]
+    },
+    "KW-0045": {
+      "name": "Antibiotic biosynthesis",
+      "go": [
+        {
+          "id": "GO:0017000",
+          "name": "antibiotic biosynthetic process"
+        }
+      ]
+    },
+    "KW-0046": {
+      "name": "Antibiotic resistance",
+      "go": [
+        {
+          "id": "GO:0046677",
+          "name": "response to antibiotic"
+        }
+      ]
+    },
+    "KW-0049": {
+      "name": "Antioxidant",
+      "go": [
+        {
+          "id": "GO:0016209",
+          "name": "antioxidant activity"
+        }
+      ]
+    },
+    "KW-0050": {
+      "name": "Antiport",
+      "go": [
+        {
+          "id": "GO:0015297",
+          "name": "antiporter activity"
+        }
+      ]
+    },
+    "KW-0051": {
+      "name": "Antiviral defense",
+      "go": [
+        {
+          "id": "GO:0051607",
+          "name": "defense response to virus"
+        }
+      ]
+    },
+    "KW-0054": {
+      "name": "Arabinose catabolism",
+      "go": [
+        {
+          "id": "GO:0019568",
+          "name": "arabinose catabolic process"
+        }
+      ]
+    },
+    "KW-0055": {
+      "name": "Arginine biosynthesis",
+      "go": [
+        {
+          "id": "GO:0006526",
+          "name": "L-arginine biosynthetic process"
+        }
+      ]
+    },
+    "KW-0057": {
+      "name": "Aromatic amino acid biosynthesis",
+      "go": [
+        {
+          "id": "GO:0009073",
+          "name": "aromatic amino acid biosynthetic process"
+        }
+      ]
+    },
+    "KW-0059": {
+      "name": "Arsenical resistance",
+      "go": [
+        {
+          "id": "GO:0046685",
+          "name": "response to arsenic-containing substance"
+        }
+      ]
+    },
+    "KW-0061": {
+      "name": "Asparagine biosynthesis",
+      "go": [
+        {
+          "id": "GO:0070981",
+          "name": "L-asparagine biosynthetic process"
+        }
+      ]
+    },
+    "KW-0066": {
+      "name": "ATP synthesis",
+      "go": [
+        {
+          "id": "GO:0006754",
+          "name": "ATP biosynthetic process"
+        }
+      ]
+    },
+    "KW-0090": {
+      "name": "Biological rhythms",
+      "go": [
+        {
+          "id": "GO:0048511",
+          "name": "rhythmic process"
+        }
+      ]
+    },
+    "KW-0093": {
+      "name": "Biotin biosynthesis",
+      "go": [
+        {
+          "id": "GO:0009102",
+          "name": "biotin biosynthetic process"
+        }
+      ]
+    },
+    "KW-0100": {
+      "name": "Branched-chain amino acid biosynthesis",
+      "go": [
+        {
+          "id": "GO:0009082",
+          "name": "branched-chain amino acid biosynthetic process"
+        }
+      ]
+    },
+    "KW-0105": {
+      "name": "Cadmium resistance",
+      "go": [
+        {
+          "id": "GO:0046686",
+          "name": "response to cadmium ion"
+        }
+      ]
+    },
+    "KW-0113": {
+      "name": "Calvin cycle",
+      "go": [
+        {
+          "id": "GO:0019253",
+          "name": "reductive pentose-phosphate cycle"
+        }
+      ]
+    },
+    "KW-0119": {
+      "name": "Carbohydrate metabolism",
+      "go": []
+    },
+    "KW-0120": {
+      "name": "Carbon dioxide fixation",
+      "go": [
+        {
+          "id": "GO:0015977",
+          "name": "carbon fixation"
+        }
+      ]
+    },
+    "KW-0125": {
+      "name": "Carotenoid biosynthesis",
+      "go": [
+        {
+          "id": "GO:0016117",
+          "name": "carotenoid biosynthetic process"
+        }
+      ]
+    },
+    "KW-0130": {
+      "name": "Cell adhesion",
+      "go": [
+        {
+          "id": "GO:0007155",
+          "name": "cell adhesion"
+        }
+      ]
+    },
+    "KW-0131": {
+      "name": "Cell cycle",
+      "go": [
+        {
+          "id": "GO:0007049",
+          "name": "cell cycle"
+        }
+      ]
+    },
+    "KW-0132": {
+      "name": "Cell division",
+      "go": [
+        {
+          "id": "GO:0051301",
+          "name": "cell division"
+        }
+      ]
+    },
+    "KW-0133": {
+      "name": "Cell shape",
+      "go": [
+        {
+          "id": "GO:0008360",
+          "name": "regulation of cell shape"
+        }
+      ]
+    },
+    "KW-0134": {
+      "name": "Cell wall",
+      "go": []
+    },
+    "KW-0143": {
+      "name": "Chaperone",
+      "go": []
+    },
+    "KW-0145": {
+      "name": "Chemotaxis",
+      "go": [
+        {
+          "id": "GO:0006935",
+          "name": "chemotaxis"
+        }
+      ]
+    },
+    "KW-0149": {
+      "name": "Chlorophyll biosynthesis",
+      "go": [
+        {
+          "id": "GO:0015995",
+          "name": "chlorophyll biosynthetic process"
+        }
+      ]
+    },
+    "KW-0155": {
+      "name": "Chromate resistance",
+      "go": [
+        {
+          "id": "GO:0046687",
+          "name": "response to chromate"
+        }
+      ]
+    },
+    "KW-0159": {
+      "name": "Chromosome partition",
+      "go": [
+        {
+          "id": "GO:0007059",
+          "name": "chromosome segregation"
+        }
+      ]
+    },
+    "KW-0169": {
+      "name": "Cobalamin biosynthesis",
+      "go": [
+        {
+          "id": "GO:0009236",
+          "name": "cobalamin biosynthetic process"
+        }
+      ]
+    },
+    "KW-0173": {
+      "name": "Coenzyme A biosynthesis",
+      "go": [
+        {
+          "id": "GO:0015937",
+          "name": "coenzyme A biosynthetic process"
+        }
+      ]
+    },
+    "KW-0178": {
+      "name": "Competence",
+      "go": [
+        {
+          "id": "GO:0030420",
+          "name": "establishment of competence for transformation"
+        }
+      ]
+    },
+    "KW-0198": {
+      "name": "Cysteine biosynthesis",
+      "go": [
+        {
+          "id": "GO:0019344",
+          "name": "L-cysteine biosynthetic process"
+        }
+      ]
+    },
+    "KW-0215": {
+      "name": "Deoxyribonucleotide synthesis",
+      "go": [
+        {
+          "id": "GO:0009263",
+          "name": "deoxyribonucleotide biosynthetic process"
+        }
+      ]
+    },
+    "KW-0216": {
+      "name": "Detoxification",
+      "go": [
+        {
+          "id": "GO:0009636",
+          "name": "response to toxic substance"
+        }
+      ]
+    },
+    "KW-0220": {
+      "name": "Diaminopimelate biosynthesis",
+      "go": [
+        {
+          "id": "GO:0019877",
+          "name": "obsolete diaminopimelate biosynthetic process"
+        }
+      ]
+    },
+    "KW-0226": {
+      "name": "DNA condensation",
+      "go": [
+        {
+          "id": "GO:0030261",
+          "name": "chromosome condensation"
+        }
+      ]
+    },
+    "KW-0227": {
+      "name": "DNA damage",
+      "go": [
+        {
+          "id": "GO:0006974",
+          "name": "DNA damage response"
+        }
+      ]
+    },
+    "KW-0228": {
+      "name": "DNA excision",
+      "go": [
+        {
+          "id": "GO:0006281",
+          "name": "DNA repair"
+        }
+      ]
+    },
+    "KW-0229": {
+      "name": "DNA integration",
+      "go": [
+        {
+          "id": "GO:0015074",
+          "name": "DNA integration"
+        }
+      ]
+    },
+    "KW-0230": {
+      "name": "DNA invertase",
+      "go": [
+        {
+          "id": "GO:0000150",
+          "name": "DNA strand exchange activity"
+        },
+        {
+          "id": "GO:0003677",
+          "name": "DNA binding"
+        },
+        {
+          "id": "GO:0006310",
+          "name": "DNA recombination"
+        }
+      ]
+    },
+    "KW-0233": {
+      "name": "DNA recombination",
+      "go": [
+        {
+          "id": "GO:0006310",
+          "name": "DNA recombination"
+        }
+      ]
+    },
+    "KW-0234": {
+      "name": "DNA repair",
+      "go": [
+        {
+          "id": "GO:0006281",
+          "name": "DNA repair"
+        }
+      ]
+    },
+    "KW-0235": {
+      "name": "DNA replication",
+      "go": [
+        {
+          "id": "GO:0006260",
+          "name": "DNA replication"
+        }
+      ]
+    },
+    "KW-0236": {
+      "name": "DNA replication inhibitor",
+      "go": [
+        {
+          "id": "GO:0008156",
+          "name": "negative regulation of DNA replication"
+        }
+      ]
+    },
+    "KW-0238": {
+      "name": "DNA-binding",
+      "go": [
+        {
+          "id": "GO:0003677",
+          "name": "DNA binding"
+        }
+      ]
+    },
+    "KW-0239": {
+      "name": "DNA-directed DNA polymerase",
+      "go": [
+        {
+          "id": "GO:0003887",
+          "name": "DNA-directed DNA polymerase activity"
+        }
+      ]
+    },
+    "KW-0249": {
+      "name": "Electron transport",
+      "go": []
+    },
+    "KW-0251": {
+      "name": "Elongation factor",
+      "go": [
+        {
+          "id": "GO:0003746",
+          "name": "translation elongation factor activity"
+        },
+        {
+          "id": "GO:0006414",
+          "name": "translational elongation"
+        }
+      ]
+    },
+    "KW-0267": {
+      "name": "Excision nuclease",
+      "go": [
+        {
+          "id": "GO:0004518",
+          "name": "nuclease activity"
+        }
+      ]
+    },
+    "KW-0275": {
+      "name": "Fatty acid biosynthesis",
+      "go": [
+        {
+          "id": "GO:0006633",
+          "name": "fatty acid biosynthetic process"
+        }
+      ]
+    },
+    "KW-0276": {
+      "name": "Fatty acid metabolism",
+      "go": [
+        {
+          "id": "GO:0006631",
+          "name": "fatty acid metabolic process"
+        }
+      ]
+    },
+    "KW-0281": {
+      "name": "Fimbrium",
+      "go": []
+    },
+    "KW-0283": {
+      "name": "Flagellar rotation",
+      "go": [
+        {
+          "id": "GO:0097588",
+          "name": "archaeal or bacterial-type flagellum-dependent cell motility"
+        }
+      ]
+    },
+    "KW-0289": {
+      "name": "Folate biosynthesis",
+      "go": [
+        {
+          "id": "GO:0046656",
+          "name": "folic acid biosynthetic process"
+        }
+      ]
+    },
+    "KW-0299": {
+      "name": "Galactose metabolism",
+      "go": [
+        {
+          "id": "GO:0006012",
+          "name": "galactose metabolic process"
+        }
+      ]
+    },
+    "KW-0309": {
+      "name": "Germination",
+      "go": []
+    },
+    "KW-0312": {
+      "name": "Gluconeogenesis",
+      "go": [
+        {
+          "id": "GO:0006094",
+          "name": "gluconeogenesis"
+        }
+      ]
+    },
+    "KW-0313": {
+      "name": "Glucose metabolism",
+      "go": [
+        {
+          "id": "GO:0006006",
+          "name": "glucose metabolic process"
+        }
+      ]
+    },
+    "KW-0314": {
+      "name": "Glutamate biosynthesis",
+      "go": [
+        {
+          "id": "GO:0006537",
+          "name": "obsolete glutamate biosynthetic process"
+        }
+      ]
+    },
+    "KW-0320": {
+      "name": "Glycogen biosynthesis",
+      "go": [
+        {
+          "id": "GO:0005978",
+          "name": "glycogen biosynthetic process"
+        }
+      ]
+    },
+    "KW-0321": {
+      "name": "Glycogen metabolism",
+      "go": [
+        {
+          "id": "GO:0005977",
+          "name": "glycogen metabolic process"
+        }
+      ]
+    },
+    "KW-0324": {
+      "name": "Glycolysis",
+      "go": [
+        {
+          "id": "GO:0006096",
+          "name": "glycolytic process"
+        }
+      ]
+    },
+    "KW-0329": {
+      "name": "Glyoxylate bypass",
+      "go": [
+        {
+          "id": "GO:0006097",
+          "name": "glyoxylate cycle"
+        }
+      ]
+    },
+    "KW-0332": {
+      "name": "GMP biosynthesis",
+      "go": [
+        {
+          "id": "GO:0006177",
+          "name": "GMP biosynthetic process"
+        }
+      ]
+    },
+    "KW-0346": {
+      "name": "Stress response",
+      "go": []
+    },
+    "KW-0350": {
+      "name": "Heme biosynthesis",
+      "go": [
+        {
+          "id": "GO:0006783",
+          "name": "heme biosynthetic process"
+        }
+      ]
+    },
+    "KW-0368": {
+      "name": "Histidine biosynthesis",
+      "go": [
+        {
+          "id": "GO:0000105",
+          "name": "L-histidine biosynthetic process"
+        }
+      ]
+    },
+    "KW-0376": {
+      "name": "Hydrogen peroxide",
+      "go": [
+        {
+          "id": "GO:0042744",
+          "name": "hydrogen peroxide catabolic process"
+        }
+      ]
+    },
+    "KW-0378": {
+      "name": "Hydrolase",
+      "go": [
+        {
+          "id": "GO:0016787",
+          "name": "hydrolase activity"
+        }
+      ]
+    },
+    "KW-0396": {
+      "name": "Initiation factor",
+      "go": [
+        {
+          "id": "GO:0003743",
+          "name": "translation initiation factor activity"
+        },
+        {
+          "id": "GO:0006413",
+          "name": "translational initiation"
+        }
+      ]
+    },
+    "KW-0406": {
+      "name": "Ion transport",
+      "go": [
+        {
+          "id": "GO:0006811",
+          "name": "monoatomic ion transport"
+        }
+      ]
+    },
+    "KW-0407": {
+      "name": "Ion channel",
+      "go": [
+        {
+          "id": "GO:0034220",
+          "name": "monoatomic ion transmembrane transport"
+        },
+        {
+          "id": "GO:0034702",
+          "name": "monoatomic ion channel complex"
+        }
+      ]
+    },
+    "KW-0410": {
+      "name": "Iron transport",
+      "go": [
+        {
+          "id": "GO:0006826",
+          "name": "iron ion transport"
+        }
+      ]
+    },
+    "KW-0412": {
+      "name": "Isoleucine biosynthesis",
+      "go": [
+        {
+          "id": "GO:0009097",
+          "name": "obsolete isoleucine biosynthetic process"
+        }
+      ]
+    },
+    "KW-0413": {
+      "name": "Isomerase",
+      "go": [
+        {
+          "id": "GO:0016853",
+          "name": "isomerase activity"
+        }
+      ]
+    },
+    "KW-0418": {
+      "name": "Kinase",
+      "go": [
+        {
+          "id": "GO:0016301",
+          "name": "kinase activity"
+        }
+      ]
+    },
+    "KW-0423": {
+      "name": "Lactose metabolism",
+      "go": [
+        {
+          "id": "GO:0005988",
+          "name": "lactose metabolic process"
+        }
+      ]
+    },
+    "KW-0432": {
+      "name": "Leucine biosynthesis",
+      "go": [
+        {
+          "id": "GO:0009098",
+          "name": "L-leucine biosynthetic process"
+        }
+      ]
+    },
+    "KW-0436": {
+      "name": "Ligase",
+      "go": [
+        {
+          "id": "GO:0016874",
+          "name": "ligase activity"
+        }
+      ]
+    },
+    "KW-0437": {
+      "name": "Light-harvesting polypeptide",
+      "go": [
+        {
+          "id": "GO:0030076",
+          "name": "light-harvesting complex"
+        }
+      ]
+    },
+    "KW-0441": {
+      "name": "Lipid A biosynthesis",
+      "go": [
+        {
+          "id": "GO:0009245",
+          "name": "lipid A biosynthetic process"
+        }
+      ]
+    },
+    "KW-0442": {
+      "name": "Lipid degradation",
+      "go": [
+        {
+          "id": "GO:0016042",
+          "name": "lipid catabolic process"
+        }
+      ]
+    },
+    "KW-0443": {
+      "name": "Lipid metabolism",
+      "go": [
+        {
+          "id": "GO:0006629",
+          "name": "lipid metabolic process"
+        }
+      ]
+    },
+    "KW-0444": {
+      "name": "Lipid biosynthesis",
+      "go": [
+        {
+          "id": "GO:0008610",
+          "name": "lipid biosynthetic process"
+        }
+      ]
+    },
+    "KW-0448": {
+      "name": "Lipopolysaccharide biosynthesis",
+      "go": [
+        {
+          "id": "GO:0009103",
+          "name": "lipopolysaccharide biosynthetic process"
+        }
+      ]
+    },
+    "KW-0456": {
+      "name": "Lyase",
+      "go": [
+        {
+          "id": "GO:0016829",
+          "name": "lyase activity"
+        }
+      ]
+    },
+    "KW-0457": {
+      "name": "Lysine biosynthesis",
+      "go": [
+        {
+          "id": "GO:0009085",
+          "name": "L-lysine biosynthetic process"
+        }
+      ]
+    },
+    "KW-0474": {
+      "name": "Menaquinone biosynthesis",
+      "go": [
+        {
+          "id": "GO:0009234",
+          "name": "menaquinone biosynthetic process"
+        }
+      ]
+    },
+    "KW-0475": {
+      "name": "Mercuric resistance",
+      "go": [
+        {
+          "id": "GO:0046689",
+          "name": "response to mercury ion"
+        }
+      ]
+    },
+    "KW-0486": {
+      "name": "Methionine biosynthesis",
+      "go": [
+        {
+          "id": "GO:0009086",
+          "name": "obsolete methionine biosynthetic process"
+        }
+      ]
+    },
+    "KW-0489": {
+      "name": "Methyltransferase",
+      "go": [
+        {
+          "id": "GO:0008168",
+          "name": "methyltransferase activity"
+        },
+        {
+          "id": "GO:0032259",
+          "name": "methylation"
+        }
+      ]
+    },
+    "KW-0501": {
+      "name": "Molybdenum cofactor biosynthesis",
+      "go": [
+        {
+          "id": "GO:0006777",
+          "name": "Mo-molybdopterin cofactor biosynthetic process"
+        }
+      ]
+    },
+    "KW-0507": {
+      "name": "mRNA processing",
+      "go": [
+        {
+          "id": "GO:0006397",
+          "name": "mRNA processing"
+        }
+      ]
+    },
+    "KW-0534": {
+      "name": "Nitrate assimilation",
+      "go": [
+        {
+          "id": "GO:0042128",
+          "name": "nitrate assimilation"
+        }
+      ]
+    },
+    "KW-0535": {
+      "name": "Nitrogen fixation",
+      "go": []
+    },
+    "KW-0540": {
+      "name": "Nuclease",
+      "go": [
+        {
+          "id": "GO:0004518",
+          "name": "nuclease activity"
+        }
+      ]
+    },
+    "KW-0545": {
+      "name": "Nucleotide biosynthesis",
+      "go": [
+        {
+          "id": "GO:0009165",
+          "name": "nucleotide biosynthetic process"
+        }
+      ]
+    },
+    "KW-0546": {
+      "name": "Nucleotide metabolism",
+      "go": [
+        {
+          "id": "GO:0009117",
+          "name": "nucleotide metabolic process"
+        }
+      ]
+    },
+    "KW-0548": {
+      "name": "Nucleotidyltransferase",
+      "go": [
+        {
+          "id": "GO:0016779",
+          "name": "nucleotidyltransferase activity"
+        }
+      ]
+    },
+    "KW-0554": {
+      "name": "One-carbon metabolism",
+      "go": [
+        {
+          "id": "GO:0006730",
+          "name": "one-carbon metabolic process"
+        }
+      ]
+    },
+    "KW-0560": {
+      "name": "Oxidoreductase",
+      "go": [
+        {
+          "id": "GO:0016491",
+          "name": "oxidoreductase activity"
+        }
+      ]
+    },
+    "KW-0566": {
+      "name": "Pantothenate biosynthesis",
+      "go": [
+        {
+          "id": "GO:0015940",
+          "name": "pantothenate biosynthetic process"
+        }
+      ]
+    },
+    "KW-0570": {
+      "name": "Pentose shunt",
+      "go": [
+        {
+          "id": "GO:0006098",
+          "name": "pentose-phosphate shunt"
+        }
+      ]
+    },
+    "KW-0571": {
+      "name": "Peptide transport",
+      "go": [
+        {
+          "id": "GO:0015833",
+          "name": "peptide transport"
+        }
+      ]
+    },
+    "KW-0573": {
+      "name": "Peptidoglycan synthesis",
+      "go": [
+        {
+          "id": "GO:0009252",
+          "name": "peptidoglycan biosynthetic process"
+        }
+      ]
+    },
+    "KW-0575": {
+      "name": "Peroxidase",
+      "go": [
+        {
+          "id": "GO:0004601",
+          "name": "peroxidase activity"
+        }
+      ]
+    },
+    "KW-0583": {
+      "name": "PHB biosynthesis",
+      "go": [
+        {
+          "id": "GO:0042619",
+          "name": "poly-hydroxybutyrate biosynthetic process"
+        }
+      ]
+    },
+    "KW-0584": {
+      "name": "Phenylalanine biosynthesis",
+      "go": [
+        {
+          "id": "GO:0009094",
+          "name": "L-phenylalanine biosynthetic process"
+        }
+      ]
+    },
+    "KW-0592": {
+      "name": "Phosphate transport",
+      "go": [
+        {
+          "id": "GO:0006817",
+          "name": "phosphate ion transport"
+        }
+      ]
+    },
+    "KW-0594": {
+      "name": "Phospholipid biosynthesis",
+      "go": [
+        {
+          "id": "GO:0008654",
+          "name": "phospholipid biosynthetic process"
+        }
+      ]
+    },
+    "KW-0598": {
+      "name": "Phosphotransferase system",
+      "go": [
+        {
+          "id": "GO:0009401",
+          "name": "phosphoenolpyruvate-dependent sugar phosphotransferase system"
+        }
+      ]
+    },
+    "KW-0602": {
+      "name": "Photosynthesis",
+      "go": [
+        {
+          "id": "GO:0015979",
+          "name": "photosynthesis"
+        }
+      ]
+    },
+    "KW-0603": {
+      "name": "Photosystem I",
+      "go": [
+        {
+          "id": "GO:0009522",
+          "name": "photosystem I"
+        }
+      ]
+    },
+    "KW-0604": {
+      "name": "Photosystem II",
+      "go": [
+        {
+          "id": "GO:0009523",
+          "name": "photosystem II"
+        }
+      ]
+    },
+    "KW-0605": {
+      "name": "Phycobilisome",
+      "go": [
+        {
+          "id": "GO:0030089",
+          "name": "phycobilisome"
+        }
+      ]
+    },
+    "KW-0620": {
+      "name": "Polyamine biosynthesis",
+      "go": [
+        {
+          "id": "GO:0006596",
+          "name": "polyamine biosynthetic process"
+        }
+      ]
+    },
+    "KW-0624": {
+      "name": "Polysaccharide degradation",
+      "go": [
+        {
+          "id": "GO:0000272",
+          "name": "polysaccharide catabolic process"
+        }
+      ]
+    },
+    "KW-0626": {
+      "name": "Porin",
+      "go": [
+        {
+          "id": "GO:0015288",
+          "name": "porin activity"
+        },
+        {
+          "id": "GO:0046930",
+          "name": "pore complex"
+        }
+      ]
+    },
+    "KW-0627": {
+      "name": "Porphyrin biosynthesis",
+      "go": [
+        {
+          "id": "GO:0006779",
+          "name": "porphyrin-containing compound biosynthetic process"
+        }
+      ]
+    },
+    "KW-0633": {
+      "name": "Potassium transport",
+      "go": [
+        {
+          "id": "GO:0006813",
+          "name": "potassium ion transport"
+        }
+      ]
+    },
+    "KW-0641": {
+      "name": "Proline biosynthesis",
+      "go": [
+        {
+          "id": "GO:0055129",
+          "name": "L-proline biosynthetic process"
+        }
+      ]
+    },
+    "KW-0645": {
+      "name": "Protease",
+      "go": [
+        {
+          "id": "GO:0006508",
+          "name": "proteolysis"
+        },
+        {
+          "id": "GO:0008233",
+          "name": "peptidase activity"
+        }
+      ]
+    },
+    "KW-0648": {
+      "name": "Protein biosynthesis",
+      "go": [
+        {
+          "id": "GO:0006412",
+          "name": "translation"
+        }
+      ]
+    },
+    "KW-0653": {
+      "name": "Protein transport",
+      "go": [
+        {
+          "id": "GO:0015031",
+          "name": "protein transport"
+        }
+      ]
+    },
+    "KW-0658": {
+      "name": "Purine biosynthesis",
+      "go": [
+        {
+          "id": "GO:0006164",
+          "name": "purine nucleotide biosynthetic process"
+        }
+      ]
+    },
+    "KW-0659": {
+      "name": "Purine metabolism",
+      "go": [
+        {
+          "id": "GO:0006144",
+          "name": "purine nucleobase metabolic process"
+        }
+      ]
+    },
+    "KW-0660": {
+      "name": "Purine salvage",
+      "go": [
+        {
+          "id": "GO:0006166",
+          "name": "purine ribonucleoside salvage"
+        }
+      ]
+    },
+    "KW-0661": {
+      "name": "Putrescine biosynthesis",
+      "go": [
+        {
+          "id": "GO:0009446",
+          "name": "putrescine biosynthetic process"
+        }
+      ]
+    },
+    "KW-0662": {
+      "name": "Pyridine nucleotide biosynthesis",
+      "go": [
+        {
+          "id": "GO:0019363",
+          "name": "pyridine nucleotide biosynthetic process"
+        }
+      ]
+    },
+    "KW-0664": {
+      "name": "Pyridoxine biosynthesis",
+      "go": [
+        {
+          "id": "GO:0008615",
+          "name": "pyridoxine biosynthetic process"
+        }
+      ]
+    },
+    "KW-0665": {
+      "name": "Pyrimidine biosynthesis",
+      "go": [
+        {
+          "id": "GO:0006221",
+          "name": "pyrimidine nucleotide biosynthetic process"
+        }
+      ]
+    },
+    "KW-0678": {
+      "name": "Repressor",
+      "go": []
+    },
+    "KW-0679": {
+      "name": "Respiratory chain",
+      "go": [
+        {
+          "id": "GO:0022904",
+          "name": "respiratory electron transport chain"
+        }
+      ]
+    },
+    "KW-0680": {
+      "name": "Restriction system",
+      "go": [
+        {
+          "id": "GO:0009307",
+          "name": "DNA restriction-modification system"
+        }
+      ]
+    },
+    "KW-0686": {
+      "name": "Riboflavin biosynthesis",
+      "go": [
+        {
+          "id": "GO:0009231",
+          "name": "riboflavin biosynthetic process"
+        }
+      ]
+    },
+    "KW-0689": {
+      "name": "Ribosomal protein",
+      "go": []
+    },
+    "KW-0690": {
+      "name": "Ribosome biogenesis",
+      "go": [
+        {
+          "id": "GO:0042254",
+          "name": "ribosome biogenesis"
+        }
+      ]
+    },
+    "KW-0694": {
+      "name": "RNA-binding",
+      "go": [
+        {
+          "id": "GO:0003723",
+          "name": "RNA binding"
+        }
+      ]
+    },
+    "KW-0697": {
+      "name": "Rotamase",
+      "go": [
+        {
+          "id": "GO:0003755",
+          "name": "peptidyl-prolyl cis-trans isomerase activity"
+        }
+      ]
+    },
+    "KW-0698": {
+      "name": "rRNA processing",
+      "go": [
+        {
+          "id": "GO:0006364",
+          "name": "rRNA processing"
+        }
+      ]
+    },
+    "KW-0701": {
+      "name": "S-layer",
+      "go": []
+    },
+    "KW-0717": {
+      "name": "Septation",
+      "go": [
+        {
+          "id": "GO:0000917",
+          "name": "division septum assembly"
+        }
+      ]
+    },
+    "KW-0718": {
+      "name": "Serine biosynthesis",
+      "go": [
+        {
+          "id": "GO:0006564",
+          "name": "L-serine biosynthetic process"
+        }
+      ]
+    },
+    "KW-0731": {
+      "name": "Sigma factor",
+      "go": [
+        {
+          "id": "GO:0006355",
+          "name": "regulation of DNA-templated transcription"
+        },
+        {
+          "id": "GO:0016987",
+          "name": "sigma factor activity"
+        }
+      ]
+    },
+    "KW-0739": {
+      "name": "Sodium transport",
+      "go": [
+        {
+          "id": "GO:0006814",
+          "name": "sodium ion transport"
+        }
+      ]
+    },
+    "KW-0742": {
+      "name": "SOS response",
+      "go": [
+        {
+          "id": "GO:0009432",
+          "name": "SOS response"
+        }
+      ]
+    },
+    "KW-0745": {
+      "name": "Spermidine biosynthesis",
+      "go": [
+        {
+          "id": "GO:0008295",
+          "name": "spermidine biosynthetic process"
+        }
+      ]
+    },
+    "KW-0749": {
+      "name": "Sporulation",
+      "go": [
+        {
+          "id": "GO:0030435",
+          "name": "sporulation resulting in formation of a cellular spore"
+        }
+      ]
+    },
+    "KW-0762": {
+      "name": "Sugar transport",
+      "go": []
+    },
+    "KW-0764": {
+      "name": "Sulfate transport",
+      "go": [
+        {
+          "id": "GO:1902358",
+          "name": "sulfate transmembrane transport"
+        }
+      ]
+    },
+    "KW-0769": {
+      "name": "Symport",
+      "go": [
+        {
+          "id": "GO:0015293",
+          "name": "symporter activity"
+        }
+      ]
+    },
+    "KW-0778": {
+      "name": "Tellurium resistance",
+      "go": [
+        {
+          "id": "GO:0046690",
+          "name": "response to tellurium ion"
+        }
+      ]
+    },
+    "KW-0784": {
+      "name": "Thiamine biosynthesis",
+      "go": [
+        {
+          "id": "GO:0009228",
+          "name": "thiamine biosynthetic process"
+        }
+      ]
+    },
+    "KW-0791": {
+      "name": "Threonine biosynthesis",
+      "go": [
+        {
+          "id": "GO:0009088",
+          "name": "L-threonine biosynthetic process"
+        }
+      ]
+    },
+    "KW-0793": {
+      "name": "Thylakoid",
+      "go": []
+    },
+    "KW-0799": {
+      "name": "Topoisomerase",
+      "go": [
+        {
+          "id": "GO:0003916",
+          "name": "DNA topoisomerase activity"
+        }
+      ]
+    },
+    "KW-0804": {
+      "name": "Transcription",
+      "go": []
+    },
+    "KW-0805": {
+      "name": "Transcription regulation",
+      "go": []
+    },
+    "KW-0806": {
+      "name": "Transcription termination",
+      "go": [
+        {
+          "id": "GO:0006353",
+          "name": "DNA-templated transcription termination"
+        }
+      ]
+    },
+    "KW-0808": {
+      "name": "Transferase",
+      "go": [
+        {
+          "id": "GO:0016740",
+          "name": "transferase activity"
+        }
+      ]
+    },
+    "KW-0810": {
+      "name": "Translation regulation",
+      "go": [
+        {
+          "id": "GO:0006417",
+          "name": "regulation of translation"
+        }
+      ]
+    },
+    "KW-0813": {
+      "name": "Transport",
+      "go": []
+    },
+    "KW-0815": {
+      "name": "Transposition",
+      "go": [
+        {
+          "id": "GO:0032196",
+          "name": "transposition"
+        }
+      ]
+    },
+    "KW-0816": {
+      "name": "Tricarboxylic acid cycle",
+      "go": [
+        {
+          "id": "GO:0006099",
+          "name": "tricarboxylic acid cycle"
+        }
+      ]
+    },
+    "KW-0817": {
+      "name": "Trimethoprim resistance",
+      "go": [
+        {
+          "id": "GO:0046677",
+          "name": "response to antibiotic"
+        }
+      ]
+    },
+    "KW-0819": {
+      "name": "tRNA processing",
+      "go": [
+        {
+          "id": "GO:0008033",
+          "name": "tRNA processing"
+        }
+      ]
+    },
+    "KW-0822": {
+      "name": "Tryptophan biosynthesis",
+      "go": [
+        {
+          "id": "GO:0000162",
+          "name": "L-tryptophan biosynthetic process"
+        }
+      ]
+    },
+    "KW-0827": {
+      "name": "Tyrosine biosynthesis",
+      "go": [
+        {
+          "id": "GO:0006571",
+          "name": "L-tyrosine biosynthetic process"
+        }
+      ]
+    },
+    "KW-0831": {
+      "name": "Ubiquinone biosynthesis",
+      "go": [
+        {
+          "id": "GO:0006744",
+          "name": "ubiquinone biosynthetic process"
+        }
+      ]
+    },
+    "KW-0834": {
+      "name": "Unfolded protein response",
+      "go": [
+        {
+          "id": "GO:0006986",
+          "name": "response to unfolded protein"
+        }
+      ]
+    },
+    "KW-0871": {
+      "name": "Bacteriocin biosynthesis",
+      "go": [
+        {
+          "id": "GO:0030152",
+          "name": "bacteriocin biosynthetic process"
+        }
+      ]
+    },
+    "KW-0884": {
+      "name": "PQQ biosynthesis",
+      "go": [
+        {
+          "id": "GO:0018189",
+          "name": "pyrroloquinoline quinone biosynthetic process"
+        }
+      ]
+    },
+    "KW-0889": {
+      "name": "Transcription antitermination",
+      "go": [
+        {
+          "id": "GO:0031564",
+          "name": "transcription antitermination"
+        }
+      ]
+    },
+    "KW-0902": {
+      "name": "Two-component regulatory system",
+      "go": [
+        {
+          "id": "GO:0000160",
+          "name": "phosphorelay signal transduction system"
+        }
+      ]
+    },
+    "KW-0961": {
+      "name": "Cell wall biogenesis/degradation",
+      "go": [
+        {
+          "id": "GO:0071555",
+          "name": "cell wall organization"
+        }
+      ]
+    },
+    "KW-0975": {
+      "name": "Bacterial flagellum",
+      "go": []
+    },
+    "KW-0998": {
+      "name": "Cell outer membrane",
+      "go": []
+    },
+    "KW-1005": {
+      "name": "Bacterial flagellum biogenesis",
+      "go": [
+        {
+          "id": "GO:0044781",
+          "name": "bacterial-type flagellum organization"
+        }
+      ]
+    },
+    "KW-1029": {
+      "name": "Fimbrium biogenesis",
+      "go": []
+    },
+    "KW-1208": {
+      "name": "Phospholipid metabolism",
+      "go": []
+    },
+    "KW-1277": {
+      "name": "Toxin-antitoxin system",
+      "go": []
+    },
+    "KW-1282": {
+      "name": "Carboxysome",
+      "go": []
+    }
+  }
+}

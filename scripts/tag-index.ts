@@ -6,7 +6,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { RoleTagMap } from "./lib/annotations.js";
+import { geneTags, type RoleTagMap } from "./lib/annotations.js";
 import { initialFileStrainId } from "./lib/strains.js";
 import { buildTagIndex, formatTagIndex } from "./lib/tagIndex.js";
 
@@ -23,7 +23,7 @@ export async function buildAll(root = "."): Promise<Map<string, string>> {
   const map = JSON.parse(await readFile(join(root, "data", "role-tag-map.json"), "utf8")) as RoleTagMap;
   const strains = (JSON.parse(await readFile(join(root, "data", "strains.json"), "utf8")) as StrainsFile).strains;
 
-  // 全遺伝子の詳細の role_tags(株の id → 番号 → タグ)
+  // 全遺伝子の詳細の role_tags と role_tags_go の和(株の id → 番号 → タグ)
   const annotations = new Map<string, Map<string, string[]>>();
   const annDir = join(root, "data", "annotations");
   const batches = (await readdir(annDir)).filter((n) => ANNOTATION_BATCH.test(n)).sort();
@@ -36,8 +36,10 @@ export async function buildAll(root = "."): Promise<Map<string, string>> {
     for (const g of doc.genes) {
       const rt = g.fields.find((f) => f.field === "role_tags")?.value;
       if (!Array.isArray(rt)) continue;
+      // GO の穴埋め(role_tags_go)との和(Q-24・Q-29。DESIGN.md 7.11)
+      const go = g.fields.find((f) => f.field === "role_tags_go")?.value;
       const m = annotations.get(g.strainId) ?? new Map<string, string[]>();
-      m.set(g.locusTag, rt as string[]);
+      m.set(g.locusTag, geneTags(map.unknownTag, rt as string[], Array.isArray(go) ? (go as string[]) : []));
       annotations.set(g.strainId, m);
     }
   }
@@ -74,7 +76,7 @@ export async function buildAll(root = "."): Promise<Map<string, string>> {
       initial: initial.get(s.id) ?? new Map(),
       annotations: annotations.get(s.id) ?? new Map(),
       sources: [
-        "data/annotations/{pilot,full}-*/annotations.json(role_tags)",
+        "data/annotations/{pilot,full,basic}-*/annotations.json(role_tags・role_tags_go)",
         "data/genes_initial*.json(roleTags)",
         "public/neighbors/*.json(地図に出る遺伝子)",
       ],

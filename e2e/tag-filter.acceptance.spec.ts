@@ -90,7 +90,7 @@ test.describe("F-05: 役割タグで絞り込む(動きを減らす設定)", () 
     const nums = (await page.locator(".tag-chip .tag-chip-count").allTextContents()).slice(0, -1).map(Number);
     expect([...nums].sort((a, b) => b - a)).toEqual(nums);
     await expect(page.getByTestId("tag-unclassified-note")).toHaveText(
-      "未分類: UniProt に役割のキーワードがない遺伝子(機能が分からないとは限りません)",
+      "未分類: UniProt に、タグにできるキーワードや GO がない遺伝子(働きが分からないとは限りません)",
     );
     // 原点の印は、絞り込みに関係なくいつも出る
     await expect(notes(page, "origin", MG_CHR)).toHaveCount(1);
@@ -194,6 +194,25 @@ test.describe("F-05: 役割タグで絞り込む(動きを減らす設定)", () 
     expect(errors).toEqual([]);
   });
 
+  test("B. subtilis 168 の新しいタグ(Q-24): 一覧に「胞子形成・発芽」が件数つきで出て、選ぶとヒットが索引と同じ", async ({
+    page,
+  }) => {
+    const BSU = "bsubtilis-168";
+    const ids = INDEX(BSU).sporulation!;
+    expect(ids.length).toBeGreaterThan(200);
+    const { errors } = await open(page);
+    await toStrain(page, BSU);
+    await tagButton(page).click();
+    await expect(page.getByTestId("tag-loading")).toHaveCount(0);
+    await expect(chip(page, "sporulation")).toContainText("胞子形成・発芽");
+    await expect(chip(page, "sporulation").locator(".tag-chip-count")).toHaveText(String(ids.length));
+    for (const t of ["competence", "antimicrobial-synthesis"]) await expect(chip(page, t)).toHaveCount(1);
+    await page.getByTestId("tag-close").click();
+    await choose(page, "sporulation");
+    await expect(tagButton(page)).toHaveText(`タグ 1・ヒット ${ids.length}`);
+    expect(errors).toEqual([]);
+  });
+
   test("URL の tags で開くと、そのタグで絞り込んだ状態になる。知らない ID は無視して URL から外す", async ({
     page,
   }) => {
@@ -212,7 +231,7 @@ test.describe("F-05: 役割タグで絞り込む(動きを減らす設定)", () 
     await toStrain(page, SYN);
     const strainView = await camera(page);
     await choose(page, "circadian-clock");
-    await expect(tagButton(page)).toHaveText("タグ 1・ヒット 7");
+    await expect(tagButton(page)).toHaveText("タグ 1・ヒット 8");
     for (const t of await labelTexts(page, `${SYN}:chr`)) expect(t).toMatch(NUMBERED);
 
     await tagButton(page).click();
@@ -432,8 +451,8 @@ for (const [width, height] of [
 }
 
 /**
- * スマートフォン縦(390×844)で、ヒットが多めのとき(DNA複製 42個)と、上限(22個)以下で重ねて出すとき
- * (防御・制限修飾 20個)の名前(P5-1b の確認でユーザーが依頼。SPEC.md 4章「地図の上のラベル」)。
+ * スマートフォン縦(390×844)で、ヒットが多めのとき(DNA複製 43個)と、上限(22個)以下で重ねて出すとき
+ * (防御・制限修飾 21個)の名前(P5-1b の確認でユーザーが依頼。SPEC.md 4章「地図の上のラベル」)。
  * 名前は画面の外・ボタンなどの部品・「この株にはプラスミドなし」の文字に重ならない。出せない名前は読み上げ用の一覧に残る
  */
 test.describe("P5-1b: スマートフォン縦で、ヒットの名前が画面の外・部品・注記の文字に重ならない", () => {
@@ -480,8 +499,8 @@ test.describe("P5-1b: スマートフォン縦で、ヒットの名前が画面�
   }
 
   for (const [tag, n, numbered] of [
-    ["dna-replication", 42, true],
-    ["defense-restriction-modification", 20, true],
+    ["dna-replication", 43, true],
+    ["defense-restriction-modification", 21, true],
   ] as const) {
     test(`${tag}(${n}個): 株の視点でも、タグの一覧を開いたままでも重ならない`, async ({ page }) => {
       const { errors } = await open(page, `/?strain=${MG}&tags=${tag}`);

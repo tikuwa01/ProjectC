@@ -51,7 +51,7 @@ test.describe("全遺伝子の詳細の見せ方(タスク5.5a)", () => {
       "このタンパク質の UniProt の項目は、slr6029 と共通です(同じ配列のコピー)。",
     );
     const chip = page.getByTestId("annotation").locator(".gene-panel-chip", { hasText: "未分類" });
-    await expect(chip).toHaveAttribute("title", /役割を示すキーワードがありません/);
+    await expect(chip).toHaveAttribute("title", /タグにできるキーワードや GO がありません/);
   });
 
   test("名前と UniProt だけの詳細(P5): 名前・「詳細はまだありません。」・UniProt のリンク", async ({ page }) => {
@@ -83,6 +83,36 @@ test.describe("全遺伝子の詳細の見せ方(タスク5.5a)", () => {
     await expect(page.getByTestId("annotation")).toContainText("複製を始める。");
     await expect(page.getByTestId("annotation-no-summary")).toHaveCount(0);
     await expect(page.getByTestId("uniprot-link")).toBeVisible();
+  });
+
+  test("GO から付いたタグ(Q-24): キーワードのタグと並べて「GO から」の印と説明を出し、「未分類」は出さない", async ({
+    page,
+  }) => {
+    await serveFields(page, [
+      f("protein_name_en", "X"),
+      f("role_tags", ["酵素(その他)"], { source_db: "derived", method: "mapped", derived_from: "keywords" }),
+      f("role_tags_go", ["輸送"], { source_db: "derived", method: "mapped", derived_from: "go_ids" }),
+    ]);
+    await open(page, `/?strain=${MG}&gene=b0002`, { supabase: "own" });
+    const panel = page.getByTestId("annotation");
+    await expect(panel.locator(".gene-panel-chip", { hasText: "酵素(その他)" })).toHaveCount(1);
+    const go = page.getByTestId("annotation-go-tag");
+    await expect(go).toHaveCount(1);
+    await expect(go).toContainText("輸送");
+    await expect(go).toContainText("GO から");
+    await expect(go).toHaveAttribute("title", /GO から付けたタグ/);
+    await expect(page.getByTestId("annotation-go-note")).toBeVisible();
+    await expect(panel.locator(".gene-panel-chip", { hasText: "未分類" })).toHaveCount(0);
+  });
+
+  test("未分類で GO から付いたタグがあるとき、「未分類」は出さない", async ({ page }) => {
+    await serveFields(page, [
+      f("role_tags", ["未分類"], { source_db: "derived", method: "mapped", derived_from: "keywords" }),
+      f("role_tags_go", ["呼吸"], { source_db: "derived", method: "mapped", derived_from: "go_ids" }),
+    ]);
+    await open(page, `/?strain=${MG}&gene=b0002`, { supabase: "own" });
+    await expect(page.getByTestId("annotation-go-tag")).toContainText("呼吸");
+    await expect(page.getByTestId("annotation").locator(".gene-panel-chip", { hasText: "未分類" })).toHaveCount(0);
   });
 
   test("Swiss-Prot の印", async ({ page }) => {

@@ -5,12 +5,17 @@ import {
   buildGeneAnnotation,
   checkSummary,
   mapRoleTags,
+  mapGoTags,
+  geneTags,
+  resolveTagGo,
+  type KeywordGoDoc,
   parseDetailEntry,
   selectStratified,
   sharedLoci,
   countQuery,
   stateOf,
   toSqlBundle,
+  toSqlRetag,
   TOTALS_QUERY,
   toSqlParts,
   type GeneAnnotation,
@@ -98,27 +103,90 @@ const MAP: RoleTagMap = {
     },
     { tag: "転写制御", keywords: ["KW-0805"], go: [] },
     { tag: "DNA複製", keywords: ["KW-0235"], go: ["GO:0006260"] },
-    { tag: "酵素(その他)", keywords: ["KW-0808"], go: [], fallback: true },
+    { tag: "輸送", keywords: ["KW-0813"], go: ["GO:0055085"] },
+    { tag: "酵素(その他)", keywords: ["KW-0808"], go: ["GO:0016740"], fallback: true },
   ],
 };
 const kw = (...ids: string[]) => ids.map((id) => ({ id, name: id, category: null }));
 
-describe("mapRoleTags(役割タグの対応表)", () => {
-  it("キーワード・GO の番号がそのまま一致したタグを、表の順に付ける", () => {
-    expect(mapRoleTags(MAP, kw("KW-0235"), [])).toEqual(["DNA複製"]);
-    expect(mapRoleTags(MAP, [], [{ id: "GO:0006260", term: null }])).toEqual(["DNA複製"]);
+const go = (...ids: string[]) => ids.map((id) => ({ id, term: null }));
+
+describe("mapRoleTags(役割タグの対応表。キーワードだけ)", () => {
+  it("キーワードの番号がそのまま一致したタグを、表の順に付ける。GO は使わない(Q-24)", () => {
+    expect(mapRoleTags(MAP, kw("KW-0235"))).toEqual(["DNA複製"]);
+    expect(mapRoleTags(MAP, kw("KW-0813", "KW-0235"))).toEqual(["DNA複製", "輸送"]);
+    expect(mapRoleTags(MAP, [])).toEqual(["未分類"]);
   });
 
   it("転写制御が付いたら、転写は付けない(シグマ因子などがあれば付ける)", () => {
-    expect(mapRoleTags(MAP, kw("KW-0804", "KW-0805"), [])).toEqual(["転写制御"]);
-    expect(mapRoleTags(MAP, kw("KW-0804", "KW-0805", "KW-0731"), [])).toEqual(["転写", "転写制御"]);
-    expect(mapRoleTags(MAP, kw("KW-0804"), [])).toEqual(["転写"]);
+    expect(mapRoleTags(MAP, kw("KW-0804", "KW-0805"))).toEqual(["転写制御"]);
+    expect(mapRoleTags(MAP, kw("KW-0804", "KW-0805", "KW-0731"))).toEqual(["転写", "転写制御"]);
+    expect(mapRoleTags(MAP, kw("KW-0804"))).toEqual(["転写"]);
   });
 
   it("(その他)は、ほかが当たらないときだけ。どれも当たらなければ未分類", () => {
-    expect(mapRoleTags(MAP, kw("KW-0808", "KW-0235"), [])).toEqual(["DNA複製"]);
-    expect(mapRoleTags(MAP, kw("KW-0808"), [])).toEqual(["酵素(その他)"]);
-    expect(mapRoleTags(MAP, kw("KW-9999"), [])).toEqual(["未分類"]);
+    expect(mapRoleTags(MAP, kw("KW-0808", "KW-0235"))).toEqual(["DNA複製"]);
+    expect(mapRoleTags(MAP, kw("KW-0808"))).toEqual(["酵素(その他)"]);
+    expect(mapRoleTags(MAP, kw("KW-9999"))).toEqual(["未分類"]);
+  });
+});
+
+describe("mapGoTags(GO の穴埋め。Q-24・Q-29)", () => {
+  it("未分類なら GO から付ける(ふつうのタグ、なければ予備のタグ)", () => {
+    expect(mapGoTags(MAP, ["未分類"], [], go("GO:0006260", "GO:0016740"))).toEqual(["DNA複製"]);
+    expect(mapGoTags(MAP, ["未分類"], [], go("GO:0016740"))).toEqual(["酵素(その他)"]);
+    expect(mapGoTags(MAP, ["未分類"], [], go("GO:9999999"))).toEqual([]);
+  });
+
+  it("予備のタグだけなら、GO からふつうのタグだけを足す", () => {
+    expect(mapGoTags(MAP, ["酵素(その他)"], [], go("GO:0055085", "GO:0016740"))).toEqual(["輸送"]);
+    expect(mapGoTags(MAP, ["酵素(その他)"], [], go("GO:0016740"))).toEqual([]);
+  });
+
+  it("ふつうのタグがあれば GO は使わない", () => {
+    expect(mapGoTags(MAP, ["転写制御"], [], go("GO:0006260"))).toEqual([]);
+  });
+
+  it("遺伝子のタグは role_tags(未分類を除く)と role_tags_go の和。空なら未分類", () => {
+    expect(geneTags("未分類", ["未分類"], ["DNA複製"])).toEqual(["DNA複製"]);
+    expect(geneTags("未分類", ["酵素(その他)"], ["輸送"])).toEqual(["酵素(その他)", "輸送"]);
+    expect(geneTags("未分類", ["未分類"], [])).toEqual(["未分類"]);
+  });
+
+  it("各タグの go: キーワードの GO から外す組を除き、手で選んだ GO を足す", () => {
+    const kwGo: KeywordGoDoc = {
+      note: "",
+      source: "",
+      release: "2026_04",
+      retrievedAt: "2026-12-08T00:00:00Z",
+      keywords: {
+        "KW-0235": { name: "DNA replication", go: [{ id: "GO:0006260", name: "DNA replication" }] },
+        "KW-0813": {
+          name: "Transport",
+          go: [
+            { id: "GO:0006810", name: "transport" },
+            { id: "GO:0003677", name: "DNA binding" },
+          ],
+        },
+      },
+    };
+    const map: RoleTagMap = {
+      ...MAP,
+      goExcluded: [{ go: "GO:0003677", tag: "輸送", reason: "テスト" }],
+      tags: [
+        { tag: "DNA複製", keywords: ["KW-0235"], go: [] },
+        {
+          tag: "輸送",
+          keywords: ["KW-0813"],
+          go: [],
+          goManual: [{ go: "GO:0055085", name: "transmembrane transport" }],
+        },
+      ],
+    };
+    const r = resolveTagGo(map, kwGo);
+    expect(r.get("DNA複製")).toEqual(["GO:0006260"]);
+    expect(r.get("輸送")).toEqual(["GO:0006810", "GO:0055085"]);
+    expect(() => resolveTagGo({ ...map, tags: [{ tag: "x", keywords: ["KW-0001"], go: [] }] }, kwGo)).toThrow();
   });
 
   it("表の形を確かめる", () => {
@@ -147,9 +215,20 @@ describe("mapRoleTags(役割タグの対応表)", () => {
     // タグの ID(P5-1b): 全部に付いていて、未分類は unclassified
     expect(map.tags.every((t) => typeof t.id === "string")).toBe(true);
     expect(map.unknownTagId).toBe("unclassified");
-    expect(map.approved).toBe("2026-12-06");
+    // 第2版(Q-24・Q-29、2026-12-08): 新しいタグ3つ、手で選んだ GO 24個、外す組5つ
+    expect(map.approved).toBe("2026-12-08");
     expect(map.unknownTag).toBe("未分類");
-    expect(map.tags).toHaveLength(46);
+    expect(map.tags).toHaveLength(49);
+    expect(map.tags.flatMap((t) => t.goManual ?? [])).toHaveLength(24);
+    expect(map.goExcluded).toHaveLength(5);
+    expect(map.tags.flatMap((t) => t.goManual ?? []).some((g) => g.go === "GO:0006950")).toBe(false);
+  });
+
+  it("対応表の go は、data/keyword-go.json と外す組・手で選んだ GO から作り直したものと同じ", () => {
+    const map = JSON.parse(readFileSync("data/role-tag-map.json", "utf8")) as RoleTagMap;
+    const kwGo = JSON.parse(readFileSync("data/keyword-go.json", "utf8")) as KeywordGoDoc;
+    const r = resolveTagGo(map, kwGo);
+    for (const t of map.tags) expect(t.go, t.tag).toEqual(r.get(t.tag));
   });
 });
 
@@ -307,6 +386,21 @@ describe("buildGeneAnnotation(項目の組み立て)", () => {
     expect(a.fields.find((f) => f.field === "role_tags")!.value).toEqual(["DNA複製"]);
   });
 
+  it("GO の穴埋めが当たれば role_tags のすぐ後に role_tags_go(derived_from は go_ids)", () => {
+    const a = buildGeneAnnotation(sel, entry({ keywords: kw("KW-9999"), go: go("GO:0006260") }), null, {
+      ...CTX,
+      basic: true,
+    });
+    const names = a.fields.map((f) => f.field);
+    expect(names.slice(names.indexOf("role_tags"))).toEqual(["role_tags", "role_tags_go"]);
+    expect(a.fields.find((f) => f.field === "role_tags")).toMatchObject({ value: ["未分類"], derivedFrom: "keywords" });
+    expect(a.fields.find((f) => f.field === "role_tags_go")).toMatchObject({
+      value: ["DNA複製"],
+      derivedFrom: "go_ids",
+      method: "mapped",
+    });
+  });
+
   it("対応表が未承認(null)ならタグを付けない", () => {
     const a = buildGeneAnnotation(sel, entry(), null, { ...CTX, roleTags: null });
     expect(a.fields.some((f) => f.field === "role_tags")).toBe(false);
@@ -435,6 +529,63 @@ describe("toSqlBundle(いくつものバッチをまとめて流す、5.5b)", ()
   it("1つのまとまりが上限を超えるならエラー", () => {
     const big = { batchId: "b", genes: [gene("z", 1, 20_000)] };
     expect(() => toSqlBundle([big], { maxBytes: 12_000, title: "t", before: new Map() })).toThrow(/上限/);
+  });
+});
+
+describe("toSqlRetag(役割タグの作り直しを変わる遺伝子だけ入れる。Q-24・Q-29)", () => {
+  const row = (field: string, value: unknown, size = 0) => ({
+    field,
+    value: size > 0 ? ["a".repeat(size)] : value,
+    sourceDb: "derived" as const,
+    sourceId: "P1",
+    sourceRelease: "role-tag-map v2",
+    retrievedAt: "2026-12-06T00:00:00Z",
+    method: "mapped" as const,
+    derivedFrom: field === "role_tags" ? "keywords" : "go_ids",
+    check: "unchecked" as const,
+  });
+  const gene = (locusTag: string, withGo: boolean, size = 0): GeneAnnotation => ({
+    strainId: "s",
+    repliconId: "s:chr",
+    locusTag,
+    symbol: null,
+    fields: [row("role_tags", ["未分類"], size), ...(withGo ? [row("role_tags_go", ["輸送"], size)] : [])],
+  });
+  const opts = {
+    maxBytes: 12_000,
+    title: "t",
+    preamble: "update public.gene_annotation_fields set source_release = 'x' where field = 'role_tags';",
+    before: { genes: 10, fields: 50 },
+    oldRows: () => 1,
+  };
+
+  it("1つ目の最初に preamble、遺伝子ごとに2項目だけ消して入れる、期待件数は項目の増えた分", () => {
+    const files = toSqlRetag([gene("A", true), gene("B", false)], opts);
+    expect(files).toHaveLength(1);
+    const sql = files[0]!.sql;
+    expect(sql.indexOf(opts.preamble)).toBeGreaterThan(0);
+    expect(sql.indexOf(opts.preamble)).toBeLessThan(sql.indexOf("delete from"));
+    expect(sql).toContain(
+      "delete from public.gene_annotation_fields where field in ('role_tags', 'role_tags_go') and (strain_id, locus_tag) in (('s', 'A'), ('s', 'B'));",
+    );
+    expect(files[0]!.expected).toEqual({ genes: 10, fields: 51 });
+    expect(sql.trimEnd().endsWith(TOTALS_QUERY)).toBe(true);
+  });
+
+  it("大きさの上限で分ける。preamble は1つ目だけ、期待件数は累計", () => {
+    const genes = Array.from({ length: 12 }, (_, i) => gene(`G${i}`, true, 1000));
+    const files = toSqlRetag(genes, opts);
+    expect(files.length).toBeGreaterThan(1);
+    expect(files.filter((f) => f.sql.includes(opts.preamble))).toHaveLength(1);
+    for (const f of files) expect(Buffer.byteLength(f.sql)).toBeLessThanOrEqual(opts.maxBytes);
+    expect(files.reduce((n, f) => n + f.genes, 0)).toBe(12);
+    expect(files[files.length - 1]!.expected).toEqual({ genes: 10, fields: 62 });
+  });
+
+  it("role_tags・role_tags_go のほかの項目は入れない", () => {
+    const g = gene("A", false);
+    g.fields.push({ ...row("role_tags", []), field: "keywords" });
+    expect(() => toSqlRetag([g], opts)).toThrow(/keywords/);
   });
 });
 

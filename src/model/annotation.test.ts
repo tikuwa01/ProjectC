@@ -33,6 +33,7 @@ describe("toAnnotation(全遺伝子の詳細の1遺伝子分)", () => {
       summaryJa: "乳糖を分解する。",
       functionEn: "Hydrolyzes lactose.",
       roleTags: ["糖代謝"],
+      goTags: [],
       productNcbi: null,
       reviewed: null,
       sharedLoci: [],
@@ -41,6 +42,15 @@ describe("toAnnotation(全遺伝子の詳細の1遺伝子分)", () => {
         "UniProt P00722 リリース 2026_04(取得 2026-12-10)",
       ],
     });
+  });
+
+  it("GO の穴埋めのタグ(role_tags_go)は goTags に分ける(Q-24)", () => {
+    const a = toAnnotation([
+      f("role_tags", ["未分類"], { source_db: "derived", method: "mapped" }),
+      f("role_tags_go", ["輸送"], { source_db: "derived", method: "mapped" }),
+    ]);
+    expect(a?.roleTags).toEqual(["未分類"]);
+    expect(a?.goTags).toEqual(["輸送"]);
   });
 
   it("問題ありの印(flagged)の項目は出さない", () => {

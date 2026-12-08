@@ -40,7 +40,8 @@ export function vocabularyFrom(map: {
 export const TAG_VOCABULARY: TagVocabulary = vocabularyFrom(roleTagMap);
 
 /** 未分類の一言(SPEC.md 4章 F-05) */
-export const UNCLASSIFIED_NOTE = "未分類: UniProt に役割のキーワードがない遺伝子(機能が分からないとは限りません)";
+export const UNCLASSIFIED_NOTE =
+  "未分類: UniProt に、タグにできるキーワードや GO がない遺伝子(働きが分からないとは限りません)";
 
 /** 1株の索引: 遺伝子の番号 → タグの ID と、タグごとの件数 */
 export interface StrainTagIndex {
