@@ -1,9 +1,23 @@
 // 細菌一覧(L0)と、自由なパン・ズーム(F-02)の画面のテスト。パソコンとスマートフォン(タッチ)の両方で流す。
 
 import { expect, type Page, test } from "@playwright/test";
-import { bodyRect as body, camera, chromosome, isMobile, open as openPage, pixel, swipe, pinch } from "./helpers.js";
+import {
+  bodyRect as body,
+  camera,
+  chromosome,
+  isMobile,
+  MANY_STRAINS,
+  open as openPage,
+  pixel,
+  swipe,
+  pinch,
+} from "./helpers.js";
 
 const MESSAGE = "この細菌のデータは準備中です";
+/** 準備中の枠は、本物の一覧からは外した(P5-2 の3株が入ったため。2026-12-08)。作りは残すので、
+ * 架空の10株のテスト専用ページ(tests/fixtures/many-strains.json の s10)で確かめ続ける */
+const PLACEHOLDER = "test-fictional-s10";
+const openPlaceholder = async (page: Page) => (await openPage(page, MANY_STRAINS)).errors;
 
 /** 縦の短い範囲に、環の線(暗い色)があるか */
 async function darkLineNear(page: Page, x: number, y: number, range = 4): Promise<boolean> {
@@ -114,8 +128,8 @@ test("1万倍・最大倍率(3万倍)まで拡大しても、環の線が正し�
 });
 
 test("準備中の枠に触れると「この細菌のデータは準備中です」と出る。ズームはしない", async ({ page }) => {
-  await open(page);
-  const [x, y, w, h] = await body(page, "placeholder-2");
+  await openPlaceholder(page);
+  const [x, y, w, h] = await body(page, PLACEHOLDER);
   const center = { x: x! + w! / 2, y: y! + h! / 2 };
   const k = (await camera(page)).k;
   if (isMobile(page)) await page.touchscreen.tap(center.x, center.y);
@@ -128,19 +142,19 @@ test("準備中の枠に触れると「この細菌のデータは準備中で�
 
 test("パソコン: 準備中の枠にマウスを乗せるとメッセージが出る", async ({ page }) => {
   test.skip(isMobile(page), "マウスのない端末");
-  await open(page);
-  const [x, y, w, h] = await body(page, "placeholder-2");
+  await openPlaceholder(page);
+  const [x, y, w, h] = await body(page, PLACEHOLDER);
   await page.mouse.move(x! + w! / 2, y! + h! / 2);
   await expect(page.getByTestId("map-message")).toHaveText(MESSAGE);
 });
 
 test("スマートフォン: 準備中の枠の上からなぞったときは、メッセージを出さない", async ({ page }) => {
   test.skip(!isMobile(page), "タッチの端末だけ");
-  await open(page);
-  const [x, y, w, h] = await body(page, "placeholder-2");
-  const before = await body(page, "placeholder-2");
+  await openPlaceholder(page);
+  const [x, y, w, h] = await body(page, PLACEHOLDER);
+  const before = await body(page, PLACEHOLDER);
   await swipe(page, { x: x! + w! / 2, y: y! + h! / 2 }, 80, 0);
-  await expect.poll(async () => (await body(page, "placeholder-2"))[0]! - before[0]!).toBeCloseTo(80, 0);
+  await expect.poll(async () => (await body(page, PLACEHOLDER))[0]! - before[0]!).toBeCloseTo(80, 0);
   await page.waitForTimeout(400);
   await expect(page.getByTestId("map-message")).toHaveCount(0);
 });
