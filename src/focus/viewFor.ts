@@ -1,6 +1,7 @@
 // 注目点ごとの「既定の視点」(カメラ)。DESIGN.md 4.3・4.6.1。画面を使わない純粋な関数。
 
-import { angleToPoint, spanLength, TAU } from "../model/geometry";
+import { spanLength, TAU } from "../model/geometry";
+import { worldTrack } from "../map/track";
 import { projectionFor } from "../model/projection";
 import type { BacteriumLayout, Box, RingLayout } from "../model/layout";
 import type { Position } from "../model/types";
@@ -50,10 +51,12 @@ export function viewForList(world: Box, viewport: Viewport, avoid: readonly Box[
 
 /** 株の環すべて(プラスミドの枠を含む)を囲む箱 */
 export function ringsBounds(rings: RingLayout[]): Box {
-  const minX = Math.min(...rings.map((r) => r.cx - r.r));
-  const maxX = Math.max(...rings.map((r) => r.cx + r.r));
-  const minY = Math.min(...rings.map((r) => r.cy - r.r));
-  const maxY = Math.max(...rings.map((r) => r.cy + r.r));
+  // 円は中心 ± 半径(今までと同じ式)。体に沿う閉曲線はトラックの囲む箱
+  const boxes = rings.map((r) => (r.path ? worldTrack(r).bounds() : null));
+  const minX = Math.min(...rings.map((r, i) => (boxes[i] ? boxes[i].x : r.cx - r.r)));
+  const maxX = Math.max(...rings.map((r, i) => (boxes[i] ? boxes[i].x + boxes[i].width : r.cx + r.r)));
+  const minY = Math.min(...rings.map((r, i) => (boxes[i] ? boxes[i].y : r.cy - r.r)));
+  const maxY = Math.max(...rings.map((r, i) => (boxes[i] ? boxes[i].y + boxes[i].height : r.cy + r.r)));
   return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
 }
 
@@ -95,12 +98,14 @@ export function viewForStrain(b: BacteriumLayout, viewport: Viewport, insets: In
 function viewForArc(ring: RingLayout, midAngle: number, arcAngle: number, viewport: Viewport, insets: Insets): Camera {
   const area = freeArea(viewport, insets);
   const target = Math.max(1, Math.min(area.width, area.height) - VIEW.genePadding * 2);
-  const k = target / (arcAngle * ring.r);
+  // 弧の長さ = 角度 × トラックの r(円は半径)
+  const k = target / (arcAngle * worldTrack(ring).r);
   return centerOn(ring, midAngle, k, area);
 }
 
 function centerOn(ring: RingLayout, angle: number, k: number, area: { cx: number; cy: number }): Camera {
-  const p = angleToPoint(ring.cx, ring.cy, ring.r, angle);
+  const t = worldTrack(ring);
+  const p = t.point(angle, t.r);
   return { k, x: area.cx - p.x * k, y: area.cy - p.y * k };
 }
 
@@ -148,7 +153,7 @@ export function viewForGroup(ring: RingLayout, positions: Position[], viewport: 
   );
   // 目盛りの間が足りなければ、さらに寄る(まとまりの中心を画面の中心に保つ)
   if (Number.isFinite(minGap) && minGap > 0) {
-    const gapPx = minGap * ring.r * cam.k;
+    const gapPx = minGap * worldTrack(ring).r * cam.k;
     if (gapPx < VIEW.groupSplitPx) {
       return centerOn(ring, mid, (cam.k * VIEW.groupSplitPx) / gapPx, area);
     }

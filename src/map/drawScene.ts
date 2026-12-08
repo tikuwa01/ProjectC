@@ -19,15 +19,9 @@ import { niceScaleBar, ringBpPerPx, type ScaleBar } from "./scaleBar";
 import { l1Alpha, listContentAlpha } from "./semantic";
 import { type Camera, type Point, type Viewport, worldToScreen } from "./camera";
 import { projectionFor } from "../model/projection";
-import {
-  arcRuns,
-  capsuleOutline,
-  circleOutline,
-  clipClosedPolyline,
-  clipPolygon,
-  clipRect,
-  type Rect,
-} from "./screenGeometry";
+import { shapeType } from "../model/shapes";
+import { screenTrack, type Track } from "./track";
+import { capsuleOutline, clipClosedPolyline, clipPolygon, clipRect, type Rect } from "./screenGeometry";
 
 export const COLORS = {
   background: "#f9fafb",
@@ -107,13 +101,13 @@ function strokeOutline(
 }
 
 function drawRing(ctx: CanvasRenderingContext2D, ring: RingLayout, camera: Camera, rect: Rect): void {
-  const c = worldToScreen(camera, { x: ring.cx, y: ring.cy });
-  const outline = circleOutline(c.x, c.y, ring.r * camera.k, rect);
+  const t = screenTrack(ring, camera);
+  const outline = t.outline(rect);
   const width = ring.kind === "chromosome" ? 2 : 1.5;
   const compressed = ring.present && ring.length !== null ? projectionFor(ring).compressed : [];
   if (ring.present && compressed.length > 0) {
     // 遺伝子強調モード(F-10): 縮めた区間は点線、それ以外は実線
-    drawEmphasizedRing(ctx, ring, c, ring.r * camera.k, rect, width);
+    drawEmphasizedRing(ctx, ring, t, rect, width);
   } else if (ring.present) {
     strokeOutline(ctx, outline, rect, COLORS.ring, width);
   } else {
@@ -128,8 +122,7 @@ function drawRing(ctx: CanvasRenderingContext2D, ring: RingLayout, camera: Camer
 function drawEmphasizedRing(
   ctx: CanvasRenderingContext2D,
   ring: RingLayout,
-  c: Point,
-  ringPx: number,
+  t: Track,
   rect: Rect,
   width: number,
 ): void {
@@ -153,12 +146,12 @@ function drawEmphasizedRing(
     const from = arcs[i]!.end;
     let to = arcs[(i + 1) % arcs.length]!.start;
     while (to < from) to += Math.PI * 2;
-    if (to - from > 1e-9) solid.push(...arcRuns(c.x, c.y, ringPx, from, to, rect));
+    if (to - from > 1e-9) solid.push(...t.runs(from, to, rect));
   }
   stroke(solid);
   ctx.setLineDash([6, 5]);
   ctx.lineWidth = Math.max(1, width - 0.5);
-  stroke(arcs.flatMap((a) => arcRuns(c.x, c.y, ringPx, a.start, a.end, rect)));
+  stroke(arcs.flatMap((a) => t.runs(a.start, a.end, rect)));
   ctx.restore();
 }
 
@@ -187,6 +180,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
     // マウスを乗せた、寄れる菌は縁を太くする
     const hovered = b.available && scene.hover?.strainId === b.strainId;
     strokeOutline(ctx, outline, rect, stroke, hovered ? 3.5 : 2);
+    // 型ごとの飾り(体を塗ったあと・環を描く前。Q-32 D4。今はどの型も何も描かない)
+    shapeType(b.body.shape).bodyDecor(ctx, { x: tl.x, y: tl.y, width: w, height: h });
     for (const ring of b.rings) drawRing(ctx, ring, camera, rect);
 
     // 株名(L0 のラベル)。体の下に出す。体が小さすぎるとき(高さで見る。球菌は幅が狭いので、幅で見ると
@@ -251,8 +246,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
     // 縮尺バーの「見ている環」: 画面の中心に一番近い環(中心が環の中なら距離 0)
     for (const ring of b.rings) {
       if (!ring.present || ring.length === null) continue;
-      const c = worldToScreen(camera, { x: ring.cx, y: ring.cy });
-      const rPx = ring.r * camera.k;
+      const t = screenTrack(ring, camera);
+      const c = t.anchor;
+      const rPx = t.r;
       const dist = Math.max(0, Math.hypot(c.x - center.x, c.y - center.y) - rPx);
       if (!viewing || dist < viewing.dist || (dist === viewing.dist && rPx > viewing.rPx))
         viewing = { ring, dist, rPx, alpha };
@@ -350,7 +346,5 @@ function placeLabels(
 /** 環(と、その外側に置く帯・ラベル・注記の余白)が画面にかかるか */
 export const OFFSCREEN_MARGIN_PX = 400;
 export function ringNearViewport(ring: RingLayout, camera: Camera, viewport: Viewport): boolean {
-  const c = worldToScreen(camera, { x: ring.cx, y: ring.cy });
-  const reach = ring.r * camera.k + OFFSCREEN_MARGIN_PX;
-  return c.x + reach >= 0 && c.x - reach <= viewport.width && c.y + reach >= 0 && c.y - reach <= viewport.height;
+  return screenTrack(ring, camera).near(viewport, OFFSCREEN_MARGIN_PX);
 }

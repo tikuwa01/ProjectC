@@ -1,6 +1,7 @@
 // 環と細菌の配置(docs/DESIGN.md 2.6・4.1)。画面を使わない純粋な関数。
 // 寸法は下の定数にまとめる。T3 以降に見た目で調整する。
 
+import { BODY_SIZE, shapeType } from "./shapes";
 import type { CellShape, Replicon, Strain } from "./types";
 import { isPresent } from "./types";
 
@@ -19,8 +20,8 @@ export const STRAIN_LAYOUT = {
 
 /** 細菌一覧の寸法(ワールド座標の単位) */
 export const LIST_LAYOUT = {
-  bodyWidth: 300,
-  bodyHeight: 180,
+  bodyWidth: BODY_SIZE.rodWidth,
+  bodyHeight: BODY_SIZE.height,
   /** 細菌どうしの横の隙間 */
   bodyGap: 80,
   /** 体の縁から、中の環までの余白 */
@@ -70,6 +71,12 @@ export interface RingLayout {
   cx: number;
   cy: number;
   r: number;
+  /**
+   * 体に沿う閉曲線の環(ワールド座標の閉じた点の列。原点から時計回り)。なければ中心 (cx, cy)・半径 r の円。
+   * そのときも r は周の長さ ÷ 2π(1ラジアンあたりの長さ。縮尺・L1 の濃さ・寄る倍率に使う)にする。
+   * 段階 (1) ではどの株も持たない(docs/DESIGN.md 2.6「環のトラック」)
+   */
+  path?: readonly { x: number; y: number }[];
 }
 
 export interface StrainRings {
@@ -168,15 +175,15 @@ export function shapeOf(strain: Strain): CellShape {
   return strain.appearance?.shape ?? "rod";
 }
 
-/** 体の幅: 桿菌は bodyWidth、球菌は高さと同じ(円) */
+/** 体の幅(型の表。桿菌は bodyWidth、球菌は高さと同じ(円)) */
 export function bodyWidthOf(shape: CellShape): number {
-  return shape === "coccus" ? LIST_LAYOUT.bodyHeight : LIST_LAYOUT.bodyWidth;
+  return shapeType(shape).bodyWidth;
 }
 
 /** 環の配置(幅 w・高さ h)を体の中に収める倍率 */
 export function innerScale(shape: CellShape, w: number, h: number): number {
   const { bodyWidth, bodyHeight, bodyPadding, coccusPadding } = LIST_LAYOUT;
-  if (shape === "coccus") {
+  if (shapeType(shape).innerFit === "inscribed") {
     // 円に内接する長方形(縦横の比は環の配置と同じ)に収める: 対角線 = 直径 − 余白
     return (bodyHeight - coccusPadding * 2) / Math.hypot(w, h);
   }

@@ -8,7 +8,7 @@ import { NEIGHBORS_SHOW_BP_PER_PX } from "../model/neighbors";
 import { type Projection, projectionFor } from "../model/projection";
 import type { RingLayout } from "../model/layout";
 import type { Gene, PlacedGene } from "../model/types";
-import { type Camera, type Point, type Viewport, worldToScreen } from "./camera";
+import type { Camera, Point, Viewport } from "./camera";
 import { type DisplayMode, labelText, truncateLabel } from "./displayName";
 import {
   groupName,
@@ -21,8 +21,8 @@ import {
   type Tick,
 } from "./labels";
 import { ringBpPerPx } from "./scaleBar";
-import { annularSectorOutline, arrowSectorOutline, CLIP_MARGIN_PX, clipPolygon, type Rect } from "./screenGeometry";
-import { visibleAngleRange } from "./semantic";
+import { CLIP_MARGIN_PX, clipPolygon, type Rect } from "./screenGeometry";
+import { screenTrack, type Track } from "./track";
 
 export const NO_PLASMID_TEXT = "この株にはプラスミドなし";
 
@@ -120,6 +120,8 @@ export interface DrawnMark {
   a1: number;
   /** 押せるか */
   clickable: boolean;
+  /** 描いた環のトラック(画面座標。r0・r1 はその高さ、a0・a1 は位置)。ないときは center の円 */
+  track?: Track;
 }
 
 export interface DrawnNote {
@@ -131,16 +133,8 @@ export interface DrawnNote {
   y: number;
 }
 
-const polar = (c: Point, r: number, a: number): Point => ({ x: c.x + r * Math.sin(a), y: c.y - r * Math.cos(a) });
-
-function visibleGenes(
-  genes: GeneStore,
-  ring: RingLayout,
-  c: Point,
-  rPx: number,
-  viewport: Viewport,
-): readonly PlacedGene[] {
-  const range = visibleAngleRange(c, rPx, viewport, CLIP_MARGIN_PX + L1_STYLE.labelOffset + 200);
+function visibleGenes(genes: GeneStore, ring: RingLayout, t: Track, viewport: Viewport): readonly PlacedGene[] {
+  const range = t.visibleRange(viewport, CLIP_MARGIN_PX + L1_STYLE.labelOffset + 200);
   if (!range) return genes.all(ring.repliconId);
   const proj = projectionFor(ring);
   return genes.inArc(ring.repliconId, proj.bpAt(range.from), proj.bpAt(range.to));
@@ -195,8 +189,7 @@ function drawTicks(
   ctx: CanvasRenderingContext2D,
   list: readonly PlacedGene[],
   proj: Projection,
-  c: Point,
-  rPx: number,
+  t: Track,
   rect: Rect,
   focusGeneId: string | null,
   hoverGeneId: string | null,
@@ -205,6 +198,7 @@ function drawTicks(
   hitIds: ReadonlySet<string> | null,
 ) {
   const { tickMinWidth, arrowFromPx } = L1_STYLE;
+  const rPx = t.r;
   // 注目している遺伝子は最後に描く(上に重ねる)
   const ordered = [...list.filter((g) => g.id !== focusGeneId), ...list.filter((g) => g.id === focusGeneId)];
   for (const g of ordered) {
@@ -225,36 +219,27 @@ function drawTicks(
     ctx.strokeStyle = ctx.fillStyle;
     if (arcPx < tickMinWidth) {
       // 実寸が最小幅より小さい: 中心に最小幅の短い線
-      const p = polar(c, r0, arc.mid);
-      const q = polar(c, r1, arc.mid);
+      // 目盛りは数が多いので、点のオブジェクトを作らずに計算する(性能。段階 (1) の承認時の追加)
       ctx.lineWidth = tickMinWidth;
       ctx.beginPath();
-      ctx.moveTo(p.x, p.y);
-      ctx.lineTo(q.x, q.y);
+      ctx.moveTo(t.pointX(arc.mid, r0), t.pointY(arc.mid, r0));
+      ctx.lineTo(t.pointX(arc.mid, r1), t.pointY(arc.mid, r1));
       ctx.stroke();
     } else if (arcPx >= arrowFromPx) {
       // L2: 鎖の向きの矢印(+鎖は時計回り、−鎖は反時計回りの向き)。矢じりの長さは帯の太さと同じ
       const head = Math.min(h, arcPx * 0.5) / rPx;
       const dir = g.position.strand === "+" ? 1 : -1;
-      fillPoly(ctx, arrowSectorOutline(c.x, c.y, r0, r1, arc.start, arc.end, head, dir, rect), rect);
+      fillPoly(ctx, t.arrowSector(r0, r1, arc.start, arc.end, head, dir, rect), rect);
     } else {
       // 本当の長さの帯
-      fillPoly(ctx, annularSectorOutline(c.x, c.y, r0, r1, arc.start, arc.end, rect), rect);
+      fillPoly(ctx, t.sector(r0, r1, arc.start, arc.end, rect), rect);
     }
     // マウスを乗せた目盛り(押せる手応え): 同じ色の縁取りで少し太くする
     if (g.id === hoverGeneId) {
       const half = Math.max(arc.end - arc.start, tickMinWidth / rPx) / 2;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      const outline = annularSectorOutline(
-        c.x,
-        c.y,
-        r0 - 1,
-        r1 + 1,
-        arc.mid - half - 1 / rPx,
-        arc.mid + half + 1 / rPx,
-        rect,
-      );
+      const outline = t.sector(r0 - 1, r1 + 1, arc.mid - half - 1 / rPx, arc.mid + half + 1 / rPx, rect);
       if (outline.length > 0) {
         ctx.moveTo(outline[0]!.x, outline[0]!.y);
         for (const p of outline.slice(1)) ctx.lineTo(p.x, p.y);
@@ -267,34 +252,29 @@ function drawTicks(
       marks.push({
         geneId: g.id,
         repliconId: ringId,
-        center: c,
+        center: t.anchor,
         r0,
         r1,
         a0: arc.mid - half,
         a1: arc.mid + half,
         // 周辺の遺伝子も押せる(P3 タスク3。SPEC.md 7章)
         clickable: true,
+        track: t,
       });
     }
-    if (focused && arcPx >= L1_STYLE.coordsFromPx) drawCoords(ctx, g, arc, c, rPx);
+    if (focused && arcPx >= L1_STYLE.coordsFromPx) drawCoords(ctx, g, arc, t);
   }
 }
 
 /** 注目している遺伝子の両端の座標(環の内側、−鎖の帯よりさらに内側) */
-function drawCoords(
-  ctx: CanvasRenderingContext2D,
-  g: PlacedGene,
-  arc: { start: number; end: number },
-  c: Point,
-  rPx: number,
-) {
-  const r = rPx - L1_STYLE.bandMax - 18;
+function drawCoords(ctx: CanvasRenderingContext2D, g: PlacedGene, arc: { start: number; end: number }, t: Track) {
+  const r = t.r - L1_STYLE.bandMax - 18;
   ctx.font = L1_STYLE.coordFont;
   ctx.fillStyle = GENE_COLORS.labelFocus;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  const a = polar(c, r, arc.start);
-  const b = polar(c, r, arc.end);
+  const a = t.point(arc.start, r);
+  const b = t.point(arc.end, r);
   ctx.fillText(formatCoord(g.position.start), a.x, a.y);
   ctx.fillText(formatCoord(g.position.end), b.x, b.y);
 }
@@ -361,8 +341,7 @@ function labelCandidates(
   ring: RingLayout,
   list: readonly PlacedGene[],
   proj: Projection,
-  c: Point,
-  rPx: number,
+  t: Track,
   viewport: Viewport,
   out: GeneLabelCandidate[],
   alpha: number,
@@ -374,6 +353,8 @@ function labelCandidates(
   hitIds: ReadonlySet<string> | null,
   hitsMust: boolean,
 ) {
+  const c = t.anchor;
+  const rPx = t.r;
   const ticks: Tick<PlacedGene>[] = list.map((g) => ({ item: g, symbol: g.symbol, angle: proj.arcOf(g.position).mid }));
   // 表示名(F-06): 地図の上では長い名前を切る。まとまりの名前も表示名で作る
   const shortName = (g: PlacedGene) => truncateLabel(labelText(g, display));
@@ -409,9 +390,10 @@ function labelCandidates(
   const R = rPx + L1_STYLE.labelOffset;
   // 画面の端に近いラベルは、はみ出さない長さまで名前を短くしてから並べる(F-06)
   for (const g of groups) {
-    const ax = c.x + R * Math.sin(g.angle);
+    const ax = t.pointX(g.angle, R);
     if (ax < 0 || ax > viewport.width) continue;
-    const room = Math.sin(g.angle) >= 0 ? viewport.width - ax - SCREEN_EDGE_PX : ax - SCREEN_EDGE_PX;
+    // 左右は線の外向きの法線で決める(円では角度そのもの)
+    const room = Math.sin(t.normalAngle(g.angle)) >= 0 ? viewport.width - ax - SCREEN_EDGE_PX : ax - SCREEN_EDGE_PX;
     g.text = fitLabel(ctx, g.text, room, headName);
   }
   const boxes = groups.map((g) => ({ width: ctx.measureText(g.text).width + 6, height: L1_STYLE.labelHeight }));
@@ -419,6 +401,7 @@ function labelCandidates(
     groups.map((g) => g.angle),
     boxes,
     R,
+    t.kind === "circle" ? undefined : (a) => t.normalAngle(a),
   );
   // 同じ大事さでは、画面の中心に近い環から(環の縁までの距離)
   const ringDist = Math.max(0, Math.hypot(c.x - viewport.width / 2, c.y - viewport.height / 2) - rPx);
@@ -426,7 +409,7 @@ function labelCandidates(
 
   groups.forEach((g, i) => {
     const a = angles[i]!;
-    const right = Math.sin(a) >= 0;
+    const right = Math.sin(t.normalAngle(a)) >= 0;
     // 引き出し線は、+鎖の帯(L2 では太くなる)の外から
     const outer = Math.max(
       L1_STYLE.tickLength,
@@ -436,10 +419,10 @@ function labelCandidates(
           : 0,
       ),
     );
-    const leaderStart = polar(c, rPx + outer + 2, g.angle);
-    const elbow = polar(c, rPx + L1_STYLE.leaderElbow, g.angle);
+    const leaderStart = t.point(g.angle, rPx + outer + 2);
+    const elbow = t.point(g.angle, rPx + L1_STYLE.leaderElbow);
     const boxAt = (text: string, width: number, off: number): Placement<GeneLabelPlacement> => {
-      const anchor = polar(c, R + off, a);
+      const anchor = t.point(a, R + off);
       return {
         box: { x: right ? anchor.x : anchor.x - width, y: anchor.y - h / 2, width, height: h },
         value: { text, anchor, right },
@@ -508,7 +491,7 @@ function labelCandidates(
         focused,
         active,
         ringCenter: c,
-        tick: polar(c, rPx, g.angle),
+        tick: t.point(g.angle, rPx),
         fullWidth: Math.max(boxes[i]!.width, fullWidths[i]!),
       },
     });
@@ -556,11 +539,12 @@ export function drawGeneLabel(
 function drawNoPlasmid(
   ctx: CanvasRenderingContext2D,
   ring: RingLayout,
-  c: Point,
-  rPx: number,
+  t: Track,
   notes: DrawnNote[],
   obstacles: Obstacle[],
 ) {
+  const c = t.anchor;
+  const rPx = t.r;
   ctx.font = L1_STYLE.noteFont;
   ctx.fillStyle = GENE_COLORS.note;
   ctx.textAlign = "center";
@@ -578,7 +562,7 @@ function drawNoPlasmid(
     obstacles.push({ kind: "rect", x: c.x - full / 2, y, width: full, height: 15 });
   }
   // 点線の枠
-  obstacles.push({ kind: "ring", cx: c.x, cy: c.y, r0: Math.max(0, rPx - 2), r1: rPx + 2 });
+  obstacles.push(t.obstacle(Math.max(0, rPx - 2), rPx + 2));
   notes.push({ kind: "note", repliconId: ring.repliconId, text: NO_PLASMID_TEXT, x: c.x, y: y + 6 });
 }
 
@@ -594,11 +578,12 @@ export function plasmidNameLines(ring: RingLayout): [string, string] | null {
 function drawPlasmidName(
   ctx: CanvasRenderingContext2D,
   ring: RingLayout,
-  c: Point,
-  rPx: number,
+  t: Track,
   notes: DrawnNote[],
   obstacles: Obstacle[],
 ) {
+  const c = t.anchor;
+  const rPx = t.r;
   const lines = plasmidNameLines(ring);
   if (!lines || rPx < L1_STYLE.plasmidNameMinRadius) return;
   ctx.font = L1_STYLE.noteFont;
@@ -620,15 +605,15 @@ function drawOrigin(
   ctx: CanvasRenderingContext2D,
   ring: RingLayout,
   proj: Projection,
-  c: Point,
-  rPx: number,
+  t: Track,
   viewport: Viewport,
   notes: DrawnNote[],
   obstacles: Obstacle[],
 ) {
+  const rPx = t.r;
   const a = proj.angleOf(1);
-  const p = polar(c, rPx - L1_STYLE.originMark, a);
-  const q = polar(c, rPx + L1_STYLE.originMark, a);
+  const p = t.point(a, rPx - L1_STYLE.originMark);
+  const q = t.point(a, rPx + L1_STYLE.originMark);
   if (!onScreen(p, viewport, 20) && !onScreen(q, viewport, 20)) return;
   ctx.strokeStyle = GENE_COLORS.origin;
   ctx.lineWidth = 1.5;
@@ -636,16 +621,16 @@ function drawOrigin(
   ctx.moveTo(p.x, p.y);
   ctx.lineTo(q.x, q.y);
   ctx.stroke();
-  const t = polar(c, rPx - L1_STYLE.originMark - 8, a);
+  const o = t.point(a, rPx - L1_STYLE.originMark - 8);
   if (rPx >= L1_STYLE.originTextMinRadius) {
     ctx.font = L1_STYLE.originFont;
     ctx.fillStyle = GENE_COLORS.origin;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("1", t.x, t.y);
-    obstacles.push({ kind: "rect", x: t.x - 5, y: t.y - 7, width: 10, height: 14 });
+    ctx.fillText("1", o.x, o.y);
+    obstacles.push({ kind: "rect", x: o.x - 5, y: o.y - 7, width: 10, height: 14 });
   }
-  notes.push({ kind: "origin", repliconId: ring.repliconId, text: "1", x: t.x, y: t.y });
+  notes.push({ kind: "origin", repliconId: ring.repliconId, text: "1", x: o.x, y: o.y });
 }
 
 /**
@@ -739,27 +724,23 @@ export function drawGenes(
   ctx.save();
   ctx.globalAlpha = alpha;
   for (const ring of rings) {
-    const c = worldToScreen(camera, { x: ring.cx, y: ring.cy });
-    const rPx = ring.r * camera.k;
+    const t = screenTrack(ring, camera);
+    const rPx = t.r;
     if (!ring.present || ring.length === null) {
-      drawNoPlasmid(ctx, ring, c, rPx, notes, obstacles);
+      drawNoPlasmid(ctx, ring, t, notes, obstacles);
       continue;
     }
-    drawPlasmidName(ctx, ring, c, rPx, notes, obstacles);
+    drawPlasmidName(ctx, ring, t, notes, obstacles);
     // 環の線と目盛り(L2 の帯の太さまで)。プラスミドの環は円盤ごと(ほかの環のラベルが中に入らないように)
-    obstacles.push({
-      kind: "ring",
-      cx: c.x,
-      cy: c.y,
-      r0: ring.kind === "chromosome" ? Math.max(0, rPx - L1_STYLE.bandMax) : 0,
-      r1: rPx + L1_STYLE.bandMax,
-    });
+    obstacles.push(
+      t.obstacle(ring.kind === "chromosome" ? Math.max(0, rPx - L1_STYLE.bandMax) : 0, rPx + L1_STYLE.bandMax),
+    );
     const proj = projectionFor(ring);
     // 絞り込み中は、周辺の遺伝子を出さず、ヒットと注目している遺伝子だけを描く(SPEC.md 4章)
     const neighbors = !filter && !search && showsNeighbors({ length: ring.length, repliconId: ring.repliconId }, rPx);
     // 遺伝子強調モード(F-10): 周辺の遺伝子は、遺伝子と同じ倍率に近い所だけ(強く縮めた区間の中は詰まりすぎる)
     // (絞り込み中はヒットと注目中だけなので、どれも描く)
-    const list = visibleGenes(genes, ring, c, rPx, viewport).filter(
+    const list = visibleGenes(genes, ring, t, viewport).filter(
       (g) =>
         shouldDraw(g, { focusGeneId, filter, search, neighbors }) &&
         (filter || search || g.id === focusGeneId || !g.position || proj.magnifiedAt(g.position.start)),
@@ -767,13 +748,12 @@ export function drawGenes(
     const hits = ringHitsOf.get(ring.repliconId) ?? null;
     const hitIds = hits ? new Set(hits.hits.map((g) => g.id)) : null;
     const numbers = hits && hitsNumbered ? new Map(hits.hits.map((g, i) => [g.id, i + 1])) : null;
-    drawOrigin(ctx, ring, proj, c, rPx, viewport, notes, obstacles);
+    drawOrigin(ctx, ring, proj, t, viewport, notes, obstacles);
     drawTicks(
       ctx,
       list,
       proj,
-      c,
-      rPx,
+      t,
       rect,
       focusGeneId,
       options.hoverGene ?? activeGeneId,
@@ -786,8 +766,7 @@ export function drawGenes(
       ring,
       list,
       proj,
-      c,
-      rPx,
+      t,
       viewport,
       labels,
       alpha,
