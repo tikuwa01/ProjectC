@@ -116,7 +116,7 @@ test.describe("架空の10株(P5-1)", () => {
     await open(page, `${MANY_STRAINS}?strain=${S(6)}&gene=TEST_0600_003`);
     await expect(page.getByTestId("gene-panel")).toBeVisible();
     await expect(page.locator(".gene-panel-symbol")).toHaveText("nb6chrc");
-    await expect(page.getByTestId("gene-panel-origin")).toHaveText("周辺の遺伝子");
+    await expect(page.getByTestId("gene-panel-origin")).toHaveCount(0);
     expect(opened.errors).toEqual([]);
   });
 
