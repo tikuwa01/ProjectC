@@ -189,11 +189,18 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
     strokeOutline(ctx, outline, rect, stroke, hovered ? 3.5 : 2);
     for (const ring of b.rings) drawRing(ctx, ring, camera, rect);
 
-    // 株名(L0 のラベル)。体の下に出す。体が小さすぎるときと、大きく写って画面外のときは候補にしない。
+    // 株名(L0 のラベル)。体の下に出す。体が小さすぎるとき(高さで見る。球菌は幅が狭いので、幅で見ると
+    // 球菌だけ名前が消える。2026-12-08)と、大きく写って画面外のときは候補にしない。
     // 置き場所は遺伝子のラベルと一緒に決める(全文 → 短い名前 → 出さない。SPEC.md 4章)
     const labelY = tl.y + h + 20;
     const labelX = tl.x + w / 2;
-    if (w >= 40 && labelY > -20 && labelY < viewport.height + 20 && labelX > -400 && labelX < viewport.width + 400) {
+    if (
+      h >= STRAIN_NAME_MIN_BODY_PX &&
+      labelY > -20 &&
+      labelY < viewport.height + 20 &&
+      labelX > -400 &&
+      labelX < viewport.width + 400
+    ) {
       const strain = strainOf.get(b.strainId);
       const font = `${b.available ? "600 " : ""}${STRAIN_NAME_FONT}`;
       ctx.font = font;
@@ -220,7 +227,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
   // 株のレベル(L1): 染色体の環が画面上で大きくなった細菌だけ
   const info: SceneInfo = { labels: [], hiddenLabels: [], strainNames: [], marks: [], notes: [], scaleBar: null };
   const geneCands: GeneLabelCandidate[] = [];
-  const obstacles: Obstacle[] = (scene.avoid ?? []).map((r) => ({ kind: "rect" as const, ...r }));
+  const obstacles: Obstacle[] = (scene.avoid ?? []).map((r) => ({ kind: "rect" as const, ui: true, ...r }));
   const repliconNames = new Map(scene.strains.flatMap((s) => s.replicons.map((r) => [r.id, r.name] as const)));
   let viewing: { ring: RingLayout; dist: number; rPx: number; alpha: number } | null = null;
   const center = { x: viewport.width / 2, y: viewport.height / 2 };
@@ -268,6 +275,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
 /** 株の名前の文字(L0) */
 const STRAIN_NAME_FONT = "14px system-ui, sans-serif";
 const STRAIN_NAME_HEIGHT = 18;
+/** 株の名前を出す、体の画面の上の高さの下限(桿菌では、前の「幅 40px」と同じ) */
+export const STRAIN_NAME_MIN_BODY_PX = 24;
 /** 株の名前は遺伝子のラベルより先に場所を取る */
 const STRAIN_NAME_PRIORITY = 100;
 

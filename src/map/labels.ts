@@ -160,10 +160,11 @@ export interface ScreenBox {
 
 /**
  * ラベルが重なってはいけないもの。rect は矩形(画面の部品・注記の文字など)、
- * ring は中心 (cx, cy) の円環 r0〜r1(r0 = 0 なら円盤。環の線・プラスミドの環)
+ * ring は中心 (cx, cy) の円環 r0〜r1(r0 = 0 なら円盤。環の線・プラスミドの環)。
+ * ui は画面の部品(地図の上に重なるボタンなど)。引き出し線は部品の下に隠れるだけなので、線の判定には使わない
  */
 export type Obstacle =
-  ({ kind: "rect" } & ScreenBox) | { kind: "ring"; cx: number; cy: number; r0: number; r1: number };
+  ({ kind: "rect"; ui?: boolean } & ScreenBox) | { kind: "ring"; cx: number; cy: number; r0: number; r1: number };
 
 /** 候補の置き方の1つ(箱と、それを選んだときに描くための値) */
 export interface Placement<T> {
@@ -174,9 +175,19 @@ export interface Placement<T> {
    * 残った候補が段 1、段 2 … と進む(元の位置に置けるラベルが、外へ離したラベルに場所を取られないように)
    */
   tier?: number;
+  /**
+   * この置き方の引き出し線がラベルに届く点。候補の elbow からここまでの線分が、矩形の障害物(画面の部品を除く)・
+   * 先に置いた箱を横切る置き方は採らない。先に置いた線を、あとから置く箱が横切る形も採らない(2026-12-08。SPEC.md 4章)
+   */
+  anchor?: ScreenPoint;
 }
 
 export interface LabelCandidateBase<T> {
+  /**
+   * 引き出し線の折れ目(置き方によらない)。置き方の anchor とで線分を作る。
+   * 目盛りから折れ目までの短い線は環の帯の中で、ラベルが入らないので判定しない
+   */
+  elbow?: ScreenPoint;
   /** 大事さ(大きいほど先に場所を取る) */
   priority: number;
   /** 同じ大事さでの順番(小さいほど先) */
@@ -195,6 +206,46 @@ export interface LabelCandidateBase<T> {
 
 /** ラベルを画面の端から離す分(px) */
 export const SCREEN_EDGE_PX = 8;
+
+export interface ScreenPoint {
+  x: number;
+  y: number;
+}
+
+/** 線分を矩形の内側へ縮めた分(端が箱の縁に触れるだけは横切りに数えない) */
+const SEGMENT_INSET_PX = 1;
+
+/** 線分 p→q が矩形を横切るか(矩形を SEGMENT_INSET_PX 縮めて、Liang–Barsky で切り取る) */
+export function segmentHitsBox(p: ScreenPoint, q: ScreenPoint, b: ScreenBox): boolean {
+  const x0 = b.x + SEGMENT_INSET_PX;
+  const x1 = b.x + b.width - SEGMENT_INSET_PX;
+  const y0 = b.y + SEGMENT_INSET_PX;
+  const y1 = b.y + b.height - SEGMENT_INSET_PX;
+  if (x0 >= x1 || y0 >= y1) return false;
+  // 線分を囲む箱と重ならなければ横切らない(多くはここで終わる)
+  if (Math.max(p.x, q.x) <= x0 || Math.min(p.x, q.x) >= x1 || Math.max(p.y, q.y) <= y0 || Math.min(p.y, q.y) >= y1)
+    return false;
+  const dx = q.x - p.x;
+  const dy = q.y - p.y;
+  let t0 = 0;
+  let t1 = 1;
+  for (const [pk, qk] of [
+    [-dx, p.x - x0],
+    [dx, x1 - p.x],
+    [-dy, p.y - y0],
+    [dy, y1 - p.y],
+  ] as const) {
+    if (pk === 0) {
+      if (qk < 0) return false;
+      continue;
+    }
+    const r = qk / pk;
+    if (pk < 0) t0 = Math.max(t0, r);
+    else t1 = Math.min(t1, r);
+    if (t0 > t1) return false;
+  }
+  return true;
+}
 
 const boxesOverlap = (a: ScreenBox, b: ScreenBox) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
@@ -231,16 +282,34 @@ export function resolveLabels<T>(
     return p !== 0 ? p : candidates[a]!.order - candidates[b]!.order;
   });
   const placed: ScreenBox[] = [];
+  /** 置いたラベルの引き出し線(折れ目 → ラベル) */
+  const placedLines: { p: ScreenPoint; q: ScreenPoint }[] = [];
   const out: (Placement<T> | null)[] = candidates.map(() => null);
+  const rects = obstacles.filter((o): o is Obstacle & { kind: "rect" } => o.kind === "rect");
+  /** 線の判定に使う矩形(注記の文字など。画面の部品は、線がその下に隠れるだけなので除く) */
+  const lineRects = rects.filter((r) => !r.ui);
+  /** 線が、矩形の障害物を横切らない */
+  const linesClear = (c: LabelCandidateBase<T>, opt: Placement<T>) =>
+    !c.elbow || !opt.anchor || !lineRects.some((r) => segmentHitsBox(c.elbow!, opt.anchor!, r));
+  const place = (c: LabelCandidateBase<T>, opt: Placement<T>) => {
+    placed.push(opt.box);
+    if (c.elbow && opt.anchor) placedLines.push({ p: c.elbow, q: opt.anchor });
+  };
   const inside = (b: ScreenBox) =>
     b.x >= SCREEN_EDGE_PX &&
     b.x + b.width <= viewport.width - SCREEN_EDGE_PX &&
     b.y >= 0 &&
     b.y + b.height <= viewport.height;
-  const fits = (opt: Placement<T>) =>
+  /** 箱だけの判定(画面の中、障害物・置いた箱に重ならない) */
+  const boxFits = (opt: Placement<T>) =>
     inside(opt.box) &&
     !obstacles.some((o) => boxHitsObstacle(opt.box, o)) &&
     !placed.some((p) => boxesOverlap(opt.box, p));
+  const fits = (c: LabelCandidateBase<T>, opt: Placement<T>) =>
+    boxFits(opt) &&
+    linesClear(c, opt) &&
+    !(c.elbow && opt.anchor && placed.some((b) => segmentHitsBox(c.elbow!, opt.anchor!, b))) &&
+    !placedLines.some((l) => segmentHitsBox(l.p, l.q, opt.box));
   // 大事さごとに、段 0 から順に場所を取る
   for (let start = 0; start < order.length;) {
     let end = start;
@@ -250,10 +319,11 @@ export function resolveLabels<T>(
     for (let tier = 0; tier <= maxTier; tier++) {
       for (const i of level) {
         if (out[i]) continue;
-        const ok = candidates[i]!.options.find((opt) => (opt.tier ?? 0) === tier && fits(opt));
+        const c = candidates[i]!;
+        const ok = c.options.find((opt) => (opt.tier ?? 0) === tier && fits(c, opt));
         if (!ok) continue;
         out[i] = ok;
-        placed.push(ok.box);
+        place(c, ok);
       }
     }
     // どれも置けなかった大事な候補は、重なっても出す("clear" は画面の外・部品・注記の文字にかからない形だけ)
@@ -262,13 +332,12 @@ export function resolveLabels<T>(
       if (out[i] || !c.must || !c.options[0]) continue;
       const opt =
         c.fallback === "clear"
-          ? c.options.find(
-              (o) => inside(o.box) && !obstacles.some((ob) => ob.kind === "rect" && boxHitsObstacle(o.box, ob)),
-            )
-          : c.options[0];
+          ? c.options.find((o) => inside(o.box) && !rects.some((ob) => boxHitsObstacle(o.box, ob)) && linesClear(c, o))
+          : // 必ず出す(注目中など): 線の条件だけを外して置ける所があればそこへ。なければ最初の置き方で重ねて出す
+            (c.options.find(boxFits) ?? c.options[0]);
       if (!opt) continue;
       out[i] = opt;
-      placed.push(opt.box);
+      place(c, opt);
     }
     start = end;
   }
