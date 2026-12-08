@@ -236,6 +236,28 @@ test.describe("F-05: 役割タグで絞り込む(動きを減らす設定)", () 
     expect(errors).toEqual([]);
   });
 
+  test("PCC 7942(P5-2): シアノバクテリアのタグ「概日時計」が件数つきで出て、選ぶとヒットが索引と同じ(kaiA・kaiB・kaiC を含む)", async ({
+    page,
+  }) => {
+    const S7942 = "synechococcus-pcc7942";
+    const ids = INDEX(S7942)["circadian-clock"]!;
+    expect(ids.length).toBe(8);
+    expect(ids).toEqual(expect.arrayContaining(["Synpcc7942_1216", "Synpcc7942_1217", "Synpcc7942_1218"]));
+    const { errors } = await open(page);
+    await toStrain(page, S7942);
+    await tagButton(page).click();
+    await expect(page.getByTestId("tag-loading")).toHaveCount(0);
+    await expect(chip(page, "circadian-clock").locator(".tag-chip-count")).toHaveText(String(ids.length));
+    await page.getByTestId("tag-close").click();
+    await choose(page, "circadian-clock");
+    await expect(tagButton(page)).toHaveText(`タグ 1・ヒット ${ids.length}`);
+    const want = new Set(ids);
+    await expect
+      .poll(async () => (await markIds(page)).filter((id) => want.has(id.split(":").pop()!)).length)
+      .toBe(ids.length);
+    expect(errors).toEqual([]);
+  });
+
   test("URL の tags で開くと、そのタグで絞り込んだ状態になる。知らない ID は無視して URL から外す", async ({
     page,
   }) => {
@@ -529,12 +551,14 @@ test.describe("P5-1b: スマートフォン縦で、ヒットの名前が画面�
       const b = (await loc.boundingBox())!;
       boxes.push({ id, x: b.x, y: b.y, w: b.width, h: b.height });
     }
-    // 「この株にはプラスミドなし」(2行。data-pos は1行目の文字の中ほど)の文字の範囲
-    const [nx, ny] = ((await notes(page, "note", `${strain}:plasmid`).getAttribute("data-pos")) ?? "")
-      .split(",")
-      .map(Number);
-    const note = { id: "プラスミドなし", x: nx! - 45, y: ny! - 12, w: 90, h: 36 };
-    boxes.push(note);
+    // 「この株にはプラスミドなし」(2行。data-pos は1行目の文字の中ほど)の文字の範囲。プラスミドのある株(PCC 7942 など)にはない
+    const noteLoc = notes(page, "note", `${strain}:plasmid`);
+    let note: { id: string; x: number; y: number; w: number; h: number } | null = null;
+    if ((await noteLoc.count()) > 0) {
+      const [nx, ny] = ((await noteLoc.getAttribute("data-pos")) ?? "").split(",").map(Number);
+      note = { id: "プラスミドなし", x: nx! - 45, y: ny! - 12, w: 90, h: 36 };
+      boxes.push(note);
+    }
     const out: string[] = [];
     for (const l of await labels(page)) {
       const b = { x: l.box.x, y: l.box.y, w: l.box.w, h: l.box.h };
@@ -542,7 +566,7 @@ test.describe("P5-1b: スマートフォン縦で、ヒットの名前が画面�
       for (const p of boxes) if (overlaps(b, p)) out.push(`${l.text} が ${p.id} に重なる`);
       // 引き出し線(目盛りから、名前の箱の目盛りに近い側の縁の真ん中へ。2026-12-08)も注記の文字を横切らない
       const anchor = { x: l.tick.x <= b.x + b.w / 2 ? b.x : b.x + b.w, y: b.y + b.h / 2 };
-      if (crosses(l.tick, anchor, note)) out.push(`${l.text} の線が ${note.id} を横切る`);
+      if (note && crosses(l.tick, anchor, note)) out.push(`${l.text} の線が ${note.id} を横切る`);
     }
     return out;
   }
@@ -555,6 +579,17 @@ test.describe("P5-1b: スマートフォン縦で、ヒットの名前が画面�
     await expect.poll(async () => (await labels(page)).length).toBeGreaterThan(0);
     await settle(page);
     expect(await problems(page, SAU)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test("PCC 7942 の「光合成」144件: 名前が画面の外・部品に重ならない(プラスミドがあるので注記はない。P5-2)", async ({
+    page,
+  }) => {
+    const S7942 = "synechococcus-pcc7942";
+    const { errors } = await open(page, `/?strain=${S7942}&tags=photosynthesis`);
+    await expect.poll(async () => (await labels(page)).length).toBeGreaterThan(0);
+    await settle(page);
+    expect(await problems(page, S7942)).toEqual([]);
     expect(errors).toEqual([]);
   });
 

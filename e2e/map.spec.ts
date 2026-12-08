@@ -30,10 +30,17 @@ async function darkLineNear(page: Page, x: number, y: number, range = 4): Promis
 
 const open = async (page: Page) => (await openPage(page)).errors;
 
-test("一覧(L0): 3匹が画面に収まり、MG1655・PCC 6803 と準備中の枠が描かれる", async ({ page }) => {
+test("一覧(L0): 5株が画面に収まり、どの体も描かれる(準備中の枠はもうない)", async ({ page }) => {
   const errors = await open(page);
   const vp = page.viewportSize()!;
-  const strains = ["ecoli-k12-mg1655", "synechocystis-pcc6803", "placeholder-2"];
+  const strains = [
+    "ecoli-k12-mg1655",
+    "synechocystis-pcc6803",
+    "bsubtilis-168",
+    "saureus-nctc8325",
+    "synechococcus-pcc7942",
+  ];
+  await expect(page.locator('[data-testid="bacteria"] li')).toHaveCount(strains.length);
   const background = await pixel(page, 2, 2);
   for (const s of strains) {
     const [x, y, w, h] = await body(page, s);

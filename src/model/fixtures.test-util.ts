@@ -3,6 +3,7 @@
 import genesJson from "../../data/genes_initial.json";
 import pccJson from "../../data/genes_initial.synechocystis-pcc6803.json";
 import strainsJson from "../../data/strains.json";
+import manyStrains from "../../tests/fixtures/many-strains.json";
 import fictional from "../../tests/fixtures/strain-with-plasmids.json";
 import { createGeneStore } from "./geneStore";
 import { parseGenes, parseStrains } from "./load";
@@ -24,6 +25,14 @@ export function realData() {
   const store = createGeneStore(replicons);
   store.add(genes);
   return { strains, genes, store };
+}
+
+/** 準備中の枠(本物の一覧からは外した。2026-12-08)。架空の10株のデータの s10 を、本物の株の後ろに置く */
+export const PLACEHOLDER = "test-fictional-s10";
+export function realWithPlaceholder() {
+  const strains = parseStrains(strainsJson);
+  const [p] = parseStrains(manyStrains.strains.filter((s) => s.id === PLACEHOLDER));
+  return [...strains, { ...p!, displayOrder: Math.max(...strains.map((s) => s.displayOrder)) + 1 }];
 }
 
 export function fictionalData() {

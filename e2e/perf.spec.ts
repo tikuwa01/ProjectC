@@ -143,6 +143,15 @@ const SCENES = [
     name: "株の視点(L1、S. aureus NCTC 8325、タグ「病原性・毒素」89件)",
     url: "/?strain=saureus-nctc8325&tags=virulence",
   },
+  // P5-2(2026-12-08): 5株目。桿菌の体、プラスミド pANL、シアノバクテリアのタグ
+  {
+    name: "株の視点(L1、S. elongatus PCC 7942、タグ「未分類」1,212件)",
+    url: "/?strain=synechococcus-pcc7942&tags=unclassified",
+  },
+  {
+    name: "株の視点(L1、S. elongatus PCC 7942、タグ「光合成」144件)",
+    url: "/?strain=synechococcus-pcc7942&tags=photosynthesis",
+  },
   { name: "遺伝子の視点(L2、周辺の遺伝子あり)", url: `/?strain=${MG}&gene=b0344` },
   { name: "株の視点(L1、PCC 6803、プラスミド4本)", url: "/?strain=synechocystis-pcc6803" },
   {

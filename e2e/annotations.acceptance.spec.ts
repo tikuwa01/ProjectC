@@ -137,6 +137,26 @@ test.describe("全遺伝子の詳細の見せ方(タスク5.5a)", () => {
     await expect(page.getByTestId("gene-panel-symbol-source")).toHaveCount(0);
   });
 
+  test("UniProt から取った名前(Q-30): PCC 7942 の kaiA は出どころの一言と「概日時計」。NCBI の名前(dnaN)には一言を出さない", async ({
+    page,
+  }) => {
+    await serveFields(page, [
+      f("uniprot_id", "Q79PF6"),
+      f("uniprot_reviewed", true),
+      f("protein_name_en", "Circadian clock oscillator protein KaiA"),
+      f("role_tags", ["概日時計"], { source_db: "derived", method: "mapped", derived_from: "keywords" }),
+    ]);
+    await open(page, "/?strain=synechococcus-pcc7942&gene=Synpcc7942_1218", { supabase: "own" });
+    await expect(page.getByTestId("gene-panel")).toContainText("kaiA");
+    await expect(page.getByTestId("gene-panel-symbol-source")).toHaveText(
+      "名前は UniProt から(NCBI に遺伝子名がないため)",
+    );
+    await expect(page.getByTestId("annotation").locator(".gene-panel-chip", { hasText: "概日時計" })).toHaveCount(1);
+    await open(page, "/?strain=synechococcus-pcc7942&gene=Synpcc7942_0001", { supabase: "own" });
+    await expect(page.getByTestId("gene-panel")).toContainText("dnaN");
+    await expect(page.getByTestId("gene-panel-symbol-source")).toHaveCount(0);
+  });
+
   test("Swiss-Prot の印", async ({ page }) => {
     await serveFields(page, [f("protein_name_en", "X"), f("uniprot_reviewed", true)]);
     await open(page, `/?strain=${MG}&gene=b0002`, { supabase: "own" });
