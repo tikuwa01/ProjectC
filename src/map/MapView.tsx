@@ -96,6 +96,11 @@ interface HistoryState {
   projectcPrev?: string;
 }
 
+/** 2つのカメラがほぼ同じか(位置は 0.5px、倍率は 0.1% まで) */
+function sameCamera(a: Camera, b: Camera): boolean {
+  return Math.abs(a.x - b.x) <= 0.5 && Math.abs(a.y - b.y) <= 0.5 && Math.abs(a.k / b.k - 1) <= 1e-3;
+}
+
 const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 interface Props {
@@ -698,6 +703,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       const prevCenter = size.width ? screenToWorld(camera, { x: size.width / 2, y: size.height / 2 }) : null;
+      // カメラが注目点の視点のまま(手で動かしていない)か。古い大きさで比べる(SPEC.md 4章、2026-12-08)
+      const atFocusView = fitted && size.width > 0 && sameCamera(camera, clampCamera(viewFor(focus)));
       size = { width, height };
       fitK = listView().k;
       behavior
@@ -717,6 +724,10 @@ export function MapView({ bacteria, strains, genes }: Props) {
       } else if (canvas.dataset.animating) {
         // 寄っている途中で大きさが変わったら、新しい大きさでの注目点の視点へ寄り直す
         animateTo(viewFor(focus));
+      } else if (atFocusView) {
+        // 注目点の視点のままなら、新しい大きさでの注目点の視点に置き直す(読み込み直したときと同じ。
+        // 画面を回す・幅を変えるときに、古い大きさの倍率のまま一覧がはみ出さないように)
+        setCamera(clampCamera(viewFor(focus)));
       } else {
         // 画面の中心にあった場所を、新しい画面の中心に保つ
         setCamera({ k: camera.k, x: width / 2 - prevCenter.x * camera.k, y: height / 2 - prevCenter.y * camera.k });

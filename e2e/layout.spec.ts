@@ -278,3 +278,92 @@ test.describe("画面を回して幅が 600px をまたぐと、並べ直して 
     expect(new Set(ys).size).toBe(1);
   });
 });
+
+// PR #23 の不具合(2026-12-08): 幅をだんだん変えて 600px をまたぐと、またいだ時点の倍率のまま残り、
+// 一覧が画面からはみ出した。画面の大きさが変わったら、読み込み直したときと同じ大きさと位置になる(SPEC.md 4章)
+test.describe("一覧を開いたまま幅を変えても、全株が画面に収まる(2026-12-08)", () => {
+  test.use({ reducedMotion: "reduce", viewport: { width: 1280, height: 800 } });
+  test.beforeEach(() => {
+    test.skip(test.info().project.name !== "desktop", "大きさを指定するので、パソコンの設定だけで流す");
+  });
+
+  /** 株ごとの枠(体)が、画面の幅と高さの中にあるか。はみ出した株を返す */
+  async function outside(page: Page, width: number, height: number) {
+    const rects = await page
+      .locator('[data-testid="bacteria"] li')
+      .evaluateAll((lis: HTMLElement[]) =>
+        lis.map((li) => ({ id: li.dataset.strain ?? "", r: (li.dataset.body ?? "").split(",").map(Number) })),
+      );
+    expect(rects.length).toBeGreaterThanOrEqual(5);
+    return rects
+      .filter(({ r: [x, y, w, h] }) => x! < 0 || y! < 0 || x! + w! > width || y! + h! > height)
+      .map(({ id }) => id);
+  }
+
+  /** 幅を、指でつまんで動かすように少しずつ変える(1回で変えると、またいだときの作り直しだけで済んでしまう) */
+  async function resizeStepwise(page: Page, widths: number[], height: number) {
+    for (const width of widths) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    }
+    await settle(page);
+  }
+
+  async function camera(page: Page) {
+    return (await page.getByTestId("map").getAttribute("data-camera"))!.split(",").map(Number);
+  }
+
+  for (const step of [true, false]) {
+    test(`広い画面 → 390px(${step ? "少しずつ" : "1回で"})`, async ({ page }) => {
+      await open(page);
+      await settle(page);
+      await resizeStepwise(page, step ? [1000, 800, 700, 620, 590, 500, 420, 390] : [390], 844);
+      expect(await focus(page)).toBe("list");
+      expect(await outside(page, 390, 844)).toEqual([]);
+      const ys = await page
+        .locator('[data-testid="bacteria"] li')
+        .evaluateAll((lis: HTMLElement[]) =>
+          lis.map((li) => Math.round(Number((li.dataset.body ?? "").split(",")[1]))),
+        );
+      expect(new Set(ys).size).toBe(2);
+      // 読み込み直したときと同じカメラ
+      const before = await camera(page);
+      await page.reload();
+      await settle(page);
+      const after = await camera(page);
+      for (let i = 0; i < 3; i++) expect(before[i]).toBeCloseTo(after[i]!, 3);
+    });
+
+    test(`390px → 広い画面(${step ? "少しずつ" : "1回で"})`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await open(page);
+      await settle(page);
+      await resizeStepwise(page, step ? [420, 500, 590, 620, 700, 800, 1000, 1280] : [1280], 800);
+      expect(await outside(page, 1280, 800)).toEqual([]);
+      const ys = await page
+        .locator('[data-testid="bacteria"] li')
+        .evaluateAll((lis: HTMLElement[]) =>
+          lis.map((li) => Math.round(Number((li.dataset.body ?? "").split(",")[1]))),
+        );
+      expect(new Set(ys).size).toBe(1);
+      const before = await camera(page);
+      await page.reload();
+      await settle(page);
+      const after = await camera(page);
+      for (let i = 0; i < 3; i++) expect(before[i]).toBeCloseTo(after[i]!, 3);
+    });
+  }
+
+  test("手で寄せたあとは、幅を変えてもその倍率を保つ", async ({ page }) => {
+    await open(page);
+    await settle(page);
+    await page.mouse.move(640, 600);
+    for (let i = 0; i < 3; i++) await page.mouse.wheel(0, -60);
+    await settle(page);
+    await expect.poll(async () => (await camera(page))[2]).toBeGreaterThan(0.75);
+    const k = (await camera(page))[2]!;
+    await page.setViewportSize({ width: 1000, height: 800 });
+    await settle(page);
+    expect((await camera(page))[2]).toBeCloseTo(k, 6);
+  });
+});
