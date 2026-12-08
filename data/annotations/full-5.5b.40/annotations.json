@@ -4,7 +4,7 @@
     "uniprotRelease": "2026_04",
     "uniprotReleaseDate": "04-November-2026",
     "uniprotRetrievedAt": "2026-12-06T14:40:45Z",
-    "roleTagMap": "2026-12-06",
+    "roleTagMap": "2026-12-08",
     "script": "scripts/annotations.ts"
   },
   "genes": [
@@ -144,10 +144,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74678",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -231,10 +231,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74679",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -333,10 +333,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74680",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -430,10 +430,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74681",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -512,10 +512,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74682",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -594,10 +594,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74683",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -691,10 +691,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74684",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -788,10 +788,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74685",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -904,10 +904,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74687",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -986,10 +986,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74688",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -1169,10 +1169,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74689",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         },
         {
@@ -1305,10 +1305,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74690",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "糖代謝"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "P74690",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -1387,10 +1400,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74691",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -1469,10 +1482,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74692",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -1586,10 +1599,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74693",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -1668,10 +1681,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74694",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -1750,10 +1763,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74695",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -1902,10 +1915,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74696",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         },
         {
@@ -2015,10 +2028,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74697",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "糖代謝"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "P74697",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -2117,10 +2143,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74698",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "タンパク質分解"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "P74698",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -2199,10 +2238,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74699",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -2433,10 +2472,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P52415",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         },
         {
@@ -2541,10 +2580,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74704",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -2638,10 +2677,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74705",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -2805,10 +2844,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74706",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         },
         {
@@ -2944,10 +2983,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74707",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         },
         {
@@ -3037,10 +3076,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74708",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -3195,10 +3234,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74709",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         },
         {
@@ -3459,10 +3498,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P07826",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         },
         {
@@ -3587,10 +3626,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74711",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "酵素(その他)"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "P74711",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -3695,10 +3747,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74712",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -3798,10 +3850,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74713",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -4029,10 +4081,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74714",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         },
         {
@@ -4137,10 +4189,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74715",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -4234,10 +4286,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74716",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -4371,10 +4423,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74718",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -4484,10 +4536,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74719",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "輸送"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "P74719",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -4581,10 +4646,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74720",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -4740,10 +4805,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74721",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         },
         {
@@ -4919,10 +4984,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P77973",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         },
         {
@@ -5036,10 +5101,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74722",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "DNA修復"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "P74722",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -5123,10 +5201,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74723",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -5220,10 +5298,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74725",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -5317,10 +5395,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74726",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -5414,10 +5492,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74727",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -5496,10 +5574,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74728",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -5578,10 +5656,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74729",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -5762,10 +5840,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74732",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         },
         {
@@ -5925,10 +6003,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74733",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "アミノ酸合成"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "P74733",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -6022,10 +6113,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74734",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -6109,10 +6200,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74735",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -6230,10 +6321,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74736",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -6352,10 +6443,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74738",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "輸送"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "P74738",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -6521,10 +6625,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74739",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         },
         {
@@ -6666,10 +6770,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74740",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "補酵素・ビタミン合成"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "P74740",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -6810,10 +6927,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74741",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -6912,10 +7029,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74742",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -7010,10 +7127,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74743",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "酵素(その他)"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "P74743",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -7092,10 +7222,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74744",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -7271,10 +7401,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74745",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         },
         {
@@ -7409,10 +7539,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74746",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -7491,10 +7621,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74747",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -7578,10 +7708,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74748",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -7660,10 +7790,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74749",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -7855,10 +7985,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74750",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         },
         {
@@ -8058,10 +8188,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74751",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         },
         {
@@ -8175,10 +8305,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74752",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -8281,10 +8411,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74753",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -8440,10 +8570,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74755",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -8537,10 +8667,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74756",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -8634,10 +8764,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P74757",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -8785,10 +8915,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "P72580",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         },
         {
@@ -8883,10 +9013,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEX8",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -8970,10 +9100,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEX7",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -9124,10 +9254,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEX5",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "線毛・付着"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEX5",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -9230,10 +9373,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEX4",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -9317,10 +9460,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEX3",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -9419,10 +9562,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEX1",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -9543,10 +9686,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEX0",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -9646,10 +9789,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEW9",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -9733,10 +9876,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEW8",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -9820,10 +9963,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEW7",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -9923,10 +10066,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEW6",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -10010,10 +10153,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEW5",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -10136,10 +10279,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEW4",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -10239,10 +10382,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEW3",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "酵素(その他)"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEW3",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -10371,10 +10527,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEW2",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -10458,10 +10614,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEW1",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -10561,10 +10717,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEW0",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -10687,10 +10843,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEV9",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -10828,10 +10984,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEV8",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -10947,10 +11103,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEV7",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "DNA修復"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEV7",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -11034,10 +11203,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEV6",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -11121,10 +11290,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEV5",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -11208,10 +11377,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEV4",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -11333,10 +11502,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEV1",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -11420,10 +11589,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEV0",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -11522,10 +11691,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEU8",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -11614,10 +11783,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEU7",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -11706,10 +11875,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEU6",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -11894,10 +12063,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEU4",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         },
         {
@@ -11992,10 +12161,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEU3",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -12079,10 +12248,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEU1",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -12190,10 +12359,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEU0",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "DNA・RNA結合(その他)"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEU0",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -12332,10 +12514,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZET9",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         },
         {
@@ -12451,10 +12633,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZET8",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -12558,10 +12740,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZET7",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "糖代謝"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZET7",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -12645,10 +12840,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZET6",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -12771,10 +12966,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZET4",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -12873,10 +13068,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZET3",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -12980,10 +13175,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZET2",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "外膜・構造"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZET2",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -13103,10 +13311,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZET1",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -13206,10 +13414,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZET0",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -13308,10 +13516,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZES9",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -13435,10 +13643,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZES8",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -13522,10 +13730,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZES7",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -13640,10 +13848,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZES6",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -13753,10 +13961,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZES5",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -13855,10 +14063,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZES4",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -13992,10 +14200,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZES3",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -14079,10 +14287,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZES2",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -14261,10 +14469,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZES1",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -14436,10 +14644,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZES0",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -14523,10 +14731,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZER9",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -14610,10 +14818,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZER8",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -14697,10 +14905,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZER7",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -14819,10 +15027,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZER5",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "転写制御"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZER5",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -14934,10 +15155,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZER4",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -15021,10 +15242,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZER3",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -15146,10 +15367,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZER1",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -15249,10 +15470,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEQ9",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "DNA・RNA結合(その他)"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEQ9",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -15355,10 +15589,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEQ7",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -15457,10 +15691,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEQ6",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -15544,10 +15778,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEQ5",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -15651,10 +15885,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEQ4",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "補酵素・ビタミン合成"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEQ4",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -15738,10 +15985,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEQ3",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -15894,10 +16141,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEQ2",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -16002,10 +16249,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEQ1",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -16105,10 +16352,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEQ0",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "酵素(その他)"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEQ0",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -16192,10 +16452,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEP9",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -16279,10 +16539,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEP8",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -16409,10 +16669,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEP7",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "DNA修復"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEP7",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -16535,10 +16808,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEP6",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -16627,10 +16900,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEP5",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -16776,10 +17049,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEP4",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -16863,10 +17136,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEP3",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -16950,10 +17223,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEP2",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -17068,10 +17341,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEP1",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -17155,10 +17428,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEP0",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -17242,10 +17515,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEN9",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -17329,10 +17602,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEN8",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -17452,10 +17725,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEN7",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -17613,10 +17886,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEN6",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         },
         {
@@ -17746,10 +18019,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEN5",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "転写制御"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEN5",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         },
         {
@@ -17864,10 +18150,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEN4",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "組換え"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEN4",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -17951,10 +18250,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEN3",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -18057,10 +18356,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEN0",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -18144,10 +18443,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEM9",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -18231,10 +18530,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEM8",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -18386,10 +18685,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEM6",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "金属耐性"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEM6",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         },
         {
@@ -18512,10 +18824,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEM5",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -18599,10 +18911,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEM4",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -18761,10 +19073,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEM3",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         },
         {
@@ -18897,10 +19209,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEM1",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -19000,10 +19312,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEM0",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "DNA・RNA結合(その他)"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEM0",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -19111,10 +19436,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEL9",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -19203,10 +19528,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEL8",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -19305,10 +19630,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEL7",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -19407,10 +19732,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEL6",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -19541,10 +19866,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEL5",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -19628,10 +19953,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEL4",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]
@@ -19731,10 +20056,23 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEL3",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
+          "check": "unchecked"
+        },
+        {
+          "field": "role_tags_go",
+          "value": [
+            "転写制御"
+          ],
+          "sourceDb": "derived",
+          "sourceId": "Q6ZEL3",
+          "sourceRelease": "role-tag-map 2026-12-08",
+          "retrievedAt": "2026-12-06T14:40:45Z",
+          "method": "mapped",
+          "derivedFrom": "go_ids",
           "check": "unchecked"
         }
       ]
@@ -19818,10 +20156,10 @@
           ],
           "sourceDb": "derived",
           "sourceId": "Q6ZEL2",
-          "sourceRelease": "role-tag-map 2026-12-06",
+          "sourceRelease": "role-tag-map 2026-12-08",
           "retrievedAt": "2026-12-06T14:40:45Z",
           "method": "mapped",
-          "derivedFrom": "keywords,go_ids",
+          "derivedFrom": "keywords",
           "check": "unchecked"
         }
       ]

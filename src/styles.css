@@ -589,6 +589,17 @@ body,
   color: #374151;
 }
 
+/* GO の穴埋めで付けたタグ(Q-24): 点線の縁と右肩の小さい「GO から」 */
+.gene-panel-chip-go {
+  border: 1px dashed #9ca3af;
+}
+
+.gene-panel-chip-go-mark {
+  margin-left: 4px;
+  color: #6b7280;
+  font-size: 10px;
+}
+
 .gene-panel-rows {
   margin: 8px 0 0;
 }

@@ -78,8 +78,10 @@ export function Credits() {
           <h3>Gene Ontology</h3>
           <ul>
             <li>
-              作った人: Gene Ontology Consortium。役割タグの元のひとつ(UniProt {UNIPROT_RELEASE} の項目に載っている GO
-              の注釈)。
+              作った人: Gene Ontology Consortium。UniProt {UNIPROT_RELEASE} の項目に載っている GO
+              の注釈を、役割タグの穴埋めに使っています(キーワードでタグが付かない遺伝子だけ。詳細パネルで「GO
+              から」の札が付いたタグ)。GO とタグの対応は、UniProt のキーワードの項目にある GO と、このサイトが選んだ GO
+              です。
             </li>
             <li>
               ライセンス:{" "}

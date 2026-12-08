@@ -13,6 +13,8 @@
 //             --batch full-5.5b なら、試行と 5.5b の全バッチをまとめて data/annotations/sql/full-5.5b/ に部品と manifest.json
 //             --batch basic-<株の id> なら、その株の basic の全バッチをまとめて data/annotations/sql/basic-<株の id>/ に
 //             ([--before-ref <コミット>] 流す前の本番の中身として、その時点の annotations.json を使う)
+//   sql-retag --base <コミット>: retag のあと、role_tags・role_tags_go が変わる遺伝子だけを入れ直す SQL
+//             → data/annotations/sql/retag-<対応表の版>/ に部品と manifest.json(--batch 不要。check --batch retag-<版> で確かめる)
 // 取り方の決まりは docs/DATA_SOURCES.md 4章(順番に、間をあけて、429 は待ってやり直す)。
 
 import { execFileSync } from "node:child_process";
@@ -31,10 +33,14 @@ import {
   countQuery,
   stateOf,
   toSqlBundle,
+  toSqlRetag,
+  RETAG_FIELDS,
   toSqlParts,
   SQL_PART_MAX_BYTES,
   validateRoleTagMap,
   mapRoleTags,
+  roleTagRows,
+  type GoTerm,
   type Candidate,
   type DetailEntry,
   type GeneAnnotation,
@@ -547,12 +553,26 @@ async function cmdBuild(batch: string) {
 }
 
 async function cmdCheck(batch: string) {
-  if (isBundlePrefix(batch)) {
-    const problems = await checkBundle(batch);
+  if (batch.startsWith(RETAG_PREFIX)) {
+    const problems = await checkRetag(batch);
     if (problems.length > 0) {
       console.error(problems.map((p) => `- ${p}`).join("\n"));
       process.exitCode = 1;
-    } else console.log("確認: SQL の部品と manifest は annotations.json から作り直したものと同じ");
+    } else
+      console.log("確認: retag の SQL の部品と manifest は、base と今の annotations.json から作り直したものと同じ");
+    return;
+  }
+  if (isBundlePrefix(batch)) {
+    const { problems, at } = await checkBundle(batch);
+    if (problems.length > 0) {
+      console.error(problems.map((p) => `- ${p}`).join("\n"));
+      process.exitCode = 1;
+    } else
+      console.log(
+        at
+          ? `確認: SQL の部品と manifest は、${at} の時点の annotations.json から作り直したものと同じ(その後の役割タグの作り直しは retag の部品が入れる)`
+          : "確認: SQL の部品と manifest は annotations.json から作り直したものと同じ",
+      );
     return;
   }
   const { doc, problems } = await assemble(batch);
@@ -580,21 +600,27 @@ async function cmdRetag(batch: string) {
     const uniprot = g.fields.find((f) => f.field === "uniprot_id");
     if (!uniprot) continue; // UniProt がなければタグを付けない(SPEC.md 7章)
     const value = (f: string) => g.fields.find((x) => x.field === f)?.value;
-    const tags = mapRoleTags(
+    const at = g.fields.findIndex((f) => f.field === "role_tags");
+    if (at < 0) throw new Error(`${key(g)}: role_tags の項目がありません(build で作り直す)`);
+    const old = g.fields[at]!;
+    const rows = roleTagRows(
       map,
       (value("keywords") ?? []) as Parameters<typeof mapRoleTags>[1],
-      (value("go_ids") ?? []) as Parameters<typeof mapRoleTags>[2],
+      (value("go_ids") ?? []) as GoTerm[],
+      String(uniprot.value),
+      old.retrievedAt,
     );
-    const row = g.fields.find((f) => f.field === "role_tags");
-    if (!row) throw new Error(`${key(g)}: role_tags の項目がありません(build で作り直す)`);
-    const release = `role-tag-map ${map.version}`;
-    if (JSON.stringify(row.value) !== JSON.stringify(tags) || row.sourceRelease !== release) changed++;
-    row.value = tags;
-    row.sourceRelease = release;
+    // role_tags と role_tags_go を、role_tags の位置に入れ直す(ほかの項目は変えない)
+    const before = JSON.stringify(g.fields.filter((f) => f.field === "role_tags" || f.field === "role_tags_go"));
+    const rest = g.fields.filter((f) => f.field !== "role_tags_go");
+    const i = rest.findIndex((f) => f.field === "role_tags");
+    rest.splice(i, 1, ...rows.map((r) => ({ ...r, sourceId: old.sourceId })));
+    g.fields = rest;
+    if (before !== JSON.stringify(rows.map((r) => ({ ...r, sourceId: old.sourceId })))) changed++;
   }
   doc.meta.roleTagMap = map.version;
   await writeFile(path, json(doc));
-  console.log(`${batch}: role_tags を作り直した(変わった遺伝子 ${changed} / ${doc.genes.length})`);
+  console.log(`${batch}: role_tags・role_tags_go を作り直した(変わった遺伝子 ${changed} / ${doc.genes.length})`);
 }
 
 async function cmdSql(batch: string, maxBytes: number, beforeRef: string | null) {
@@ -646,18 +672,33 @@ interface BundleManifest {
   totals: { files: number; bytes: number; genes: number; fields: number };
 }
 
-/** git の ref の時点の annotations.json(なければ null) */
-function annotationsAt(ref: string, batch: string): AnnotationsDoc | null {
+/** git の ref の時点の annotations.json の中身(なければ null) */
+function annotationsTextAt(ref: string, batch: string): string | null {
   try {
-    const text = execFileSync("git", ["show", `${ref}:data/annotations/${batch}/annotations.json`], {
+    return execFileSync("git", ["show", `${ref}:data/annotations/${batch}/annotations.json`], {
       encoding: "utf8",
       maxBuffer: 64 * 1024 * 1024,
       stdio: ["ignore", "pipe", "ignore"],
     });
-    return JSON.parse(text) as AnnotationsDoc;
   } catch {
     return null;
   }
+}
+
+/** git の ref の時点の annotations.json(なければ null) */
+function annotationsAt(ref: string, batch: string): AnnotationsDoc | null {
+  const text = annotationsTextAt(ref, batch);
+  return text === null ? null : (JSON.parse(text) as AnnotationsDoc);
+}
+
+/** annotations.json の中身。at があれば、その git の ref の時点のもの(古い部品の確かめ用) */
+async function annotationsText(batch: string, at: string | null): Promise<string> {
+  const text = at
+    ? annotationsTextAt(at, batch)
+    : await readFile(join(batchDir(batch), "annotations.json"), "utf8").catch(() => null);
+  if (text === null)
+    throw new Error(`annotations.json がありません: ${batch}${at ? `(${at} の時点)` : "(先に build)"}`);
+  return text;
 }
 
 /** 全遺伝子の詳細のバッチのうち、names にないもの(保存先にもう入っている前提のもの) */
@@ -668,13 +709,11 @@ async function otherBatches(names: readonly string[]): Promise<string[]> {
   return all.filter((n) => !names.includes(n)).sort();
 }
 
-async function makeBundle(prefix: string, maxBytes: number, beforeRef: string | null) {
+async function makeBundle(prefix: string, maxBytes: number, beforeRef: string | null, at: string | null = null) {
   const { names, title } = await bundleBatches(prefix);
   const batches: { batchId: string; genes: GeneAnnotation[]; text: string }[] = [];
   for (const b of names) {
-    const text = await readFile(join(batchDir(b), "annotations.json"), "utf8").catch(() => {
-      throw new Error(`annotations.json がありません: ${b}(先に build)`);
-    });
+    const text = await annotationsText(b, at);
     batches.push({ batchId: b, genes: (JSON.parse(text) as AnnotationsDoc).genes, text });
   }
   const beforeDocs = beforeRef
@@ -687,7 +726,7 @@ async function makeBundle(prefix: string, maxBytes: number, beforeRef: string | 
   // (確かめの問い合わせは表全体の件数のため)。ほかのバッチは、コミット済みの annotations.json のとおり本番にある前提
   const others = prefix === FULL_PREFIX ? [] : await otherBatches(names);
   for (const b of others) {
-    const d = await readJson<AnnotationsDoc>(join(batchDir(b), "annotations.json"));
+    const d = JSON.parse(await annotationsText(b, at)) as AnnotationsDoc;
     beforeDocs.unshift({ batchId: b, genes: d.genes });
   }
   const before = stateOf(beforeDocs);
@@ -750,12 +789,17 @@ async function cmdSqlBundle(prefix: string, maxBytes: number, beforeRef: string 
   );
 }
 
-/** 置いてある部品と manifest が、annotations.json から作り直したものと同じか */
-async function checkBundle(prefix: string): Promise<string[]> {
+/**
+ * 置いてある部品と manifest が、annotations.json から作り直したものと同じか。
+ * あとで役割タグを作り直した(retag の部品がある)なら、その元のコミットの時点の annotations.json で作り直して比べる
+ * (流し終えた部品は、流したときの姿のまま残す。今の正本との差は retag の部品が入れる)
+ */
+async function checkBundle(prefix: string): Promise<{ problems: string[]; at: string | null }> {
   const bundleDir = bundleDirOf(prefix);
   const saved = await readJsonOr<BundleManifest | null>(join(bundleDir, "manifest.json"), null);
-  if (!saved) return [];
-  const { files, manifest } = await makeBundle(prefix, saved.maxBytes, saved.before.ref);
+  if (!saved) return { problems: [], at: null };
+  const at = await bundleSnapshotRef(saved);
+  const { files, manifest } = await makeBundle(prefix, saved.maxBytes, saved.before.ref, at);
   const problems: string[] = [];
   if (json(manifest) !== json(saved))
     problems.push(`${bundleDir}/manifest.json が作り直したものと違う(sql を流し直す)`);
@@ -766,6 +810,200 @@ async function checkBundle(prefix: string): Promise<string[]> {
   for (const [i, f] of files.entries()) {
     const text = await readFile(join(bundleDir, manifest.files[i]!.file), "utf8").catch(() => null);
     if (text !== f.sql) problems.push(`${bundleDir}/${manifest.files[i]!.file} が作り直したものと違う`);
+  }
+  return { problems, at };
+}
+
+/**
+ * 部品の元の annotations.json が今のものと違うとき、それを含む retag の部品の元のコミット(base)を返す。
+ * 今のものと同じなら null。どの retag の base でも一致しなければ null(作り直したものと違う、として落ちる)
+ */
+async function bundleSnapshotRef(saved: BundleManifest): Promise<string | null> {
+  const current = await Promise.all(saved.sources.map((s) => annotationsText(s.batch, null).then(sha256)));
+  if (saved.sources.every((s, i) => s.annotationsSha256 === current[i])) return null;
+  for (const r of await retagManifests()) {
+    const ok = saved.sources.every((s) => {
+      const t = annotationsTextAt(r.base.ref, s.batch);
+      return t !== null && sha256(t) === s.annotationsSha256;
+    });
+    if (ok) return r.base.ref;
+  }
+  return null;
+}
+
+// ---------- 役割タグの作り直しの SQL(Q-24・Q-29。DESIGN.md 7.11) ----------
+
+interface RetagManifest {
+  note: string;
+  title: string;
+  roleTagMap: string;
+  maxBytes: number;
+  base: { ref: string; note: string };
+  before: { genes: number; fields: number };
+  changes: {
+    genes: number;
+    roleTagsChanged: number;
+    roleTagsGoAdded: number;
+    roleTagsGoChanged: number;
+    roleTagsGoRemoved: number;
+  };
+  sources: { batch: string; annotationsSha256: string }[];
+  files: {
+    index: number;
+    file: string;
+    genes: number;
+    bytes: number;
+    sha256: string;
+    expected: { genes: number; fields: number };
+  }[];
+  totals: { files: number; bytes: number; genes: number; fields: number };
+}
+
+const RETAG_PREFIX = "retag-";
+
+async function retagManifests(): Promise<RetagManifest[]> {
+  const dir = join("data", "annotations", "sql");
+  const names = (await readdir(dir).catch(() => [] as string[])).filter((n) => n.startsWith(RETAG_PREFIX)).sort();
+  const out: RetagManifest[] = [];
+  for (const n of names) {
+    const m = await readJsonOr<RetagManifest | null>(join(dir, n, "manifest.json"), null);
+    if (m) out.push(m);
+  }
+  return out;
+}
+
+/** 本番に入っているバッチ全部(試行・5.5b・basic) */
+async function loadedBatches(): Promise<string[]> {
+  return otherBatches([]);
+}
+
+/**
+ * base(本番の中身と一致を確かめたコミット)の annotations.json と今のものを比べ、
+ * role_tags・role_tags_go が変わる遺伝子だけを入れ直す SQL を作る。
+ * 変わらない遺伝子の role_tags は、出典の版と derived_from だけが違う(ほかの項目は同じ)ことを確かめ、
+ * 1つ目のファイルの最初の update でまとめて直す
+ */
+async function makeRetag(base: string, maxBytes: number) {
+  const map = await readJson<RoleTagMap>(ROLE_TAG_MAP);
+  const release = `role-tag-map ${map.version}`;
+  const preamble =
+    `-- 全遺伝子の role_tags の出典の版を ${map.version} に、derived_from を keywords に(役割タグはキーワードだけから。GO の穴埋めは role_tags_go)\n` +
+    `update public.gene_annotation_fields set source_release = '${release}', derived_from = 'keywords' ` +
+    `where field = 'role_tags' and (source_release is distinct from '${release}' or derived_from is distinct from 'keywords');`;
+  const names = await loadedBatches();
+  const changed: GeneAnnotation[] = [];
+  const oldRows = new Map<string, number>();
+  const counts = { genes: 0, roleTagsChanged: 0, roleTagsGoAdded: 0, roleTagsGoChanged: 0, roleTagsGoRemoved: 0 };
+  const sources: RetagManifest["sources"] = [];
+  let beforeGenes = 0;
+  let beforeFields = 0;
+  const pick = (g: GeneAnnotation, f: string) => g.fields.find((x) => x.field === f);
+  for (const b of names) {
+    const text = await annotationsText(b, null);
+    sources.push({ batch: b, annotationsSha256: sha256(text) });
+    const cur = (JSON.parse(text) as AnnotationsDoc).genes;
+    const old = annotationsAt(base, b);
+    if (!old) throw new Error(`${base} の時点に ${b} の annotations.json がありません`);
+    beforeGenes += old.genes.length;
+    beforeFields += old.genes.reduce((n, g) => n + g.fields.length, 0);
+    const oldByKey = new Map(old.genes.map((g) => [key(g), g]));
+    if (oldByKey.size !== cur.length || cur.some((g) => !oldByKey.has(key(g))))
+      throw new Error(`${b}: 遺伝子の顔ぶれが ${base} と違います(retag ではなく sql で入れ直す)`);
+    for (const g of cur) {
+      const o = oldByKey.get(key(g))!;
+      const rest = (x: GeneAnnotation) =>
+        JSON.stringify(x.fields.filter((f) => !(RETAG_FIELDS as readonly string[]).includes(f.field)));
+      if (rest(g) !== rest(o) || g.repliconId !== o.repliconId)
+        throw new Error(
+          `${key(g)}: role_tags・role_tags_go のほかの項目が ${base} と違います(retag ではなく sql で入れ直す)`,
+        );
+      const rt = pick(g, "role_tags");
+      const ort = pick(o, "role_tags");
+      const go = pick(g, "role_tags_go");
+      const ogo = pick(o, "role_tags_go");
+      // update のあとの本番の role_tags(出典の版と derived_from だけ直したもの)
+      const afterUpdate = ort ? { ...ort, sourceRelease: release, derivedFrom: "keywords" } : undefined;
+      const sameRt = JSON.stringify(rt) === JSON.stringify(afterUpdate);
+      const sameGo = JSON.stringify(go) === JSON.stringify(ogo);
+      if (sameRt && sameGo) continue;
+      counts.genes++;
+      if (JSON.stringify(rt?.value) !== JSON.stringify(ort?.value)) counts.roleTagsChanged++;
+      if (go && !ogo) counts.roleTagsGoAdded++;
+      else if (!go && ogo) counts.roleTagsGoRemoved++;
+      else if (!sameGo) counts.roleTagsGoChanged++;
+      oldRows.set(key(g), (ort ? 1 : 0) + (ogo ? 1 : 0));
+      changed.push({ ...g, fields: g.fields.filter((f) => (RETAG_FIELDS as readonly string[]).includes(f.field)) });
+    }
+  }
+  const title = `役割タグの作り直し(対応表 ${map.version}。Q-24・Q-29)`;
+  const files = toSqlRetag(changed, {
+    maxBytes,
+    title,
+    preamble,
+    before: { genes: beforeGenes, fields: beforeFields },
+    oldRows: (g) => oldRows.get(key(g)) ?? 0,
+  });
+  const width = Math.max(3, String(files.length).length);
+  const manifest: RetagManifest = {
+    note: "scripts/annotations.ts sql-retag が作った。手で直さない。files を index の順に流し、各ファイルの最後の表(遺伝子の累計・項目の累計)を expected と比べる。どのファイルも何度流しても同じ結果",
+    title,
+    roleTagMap: map.version,
+    maxBytes,
+    base: {
+      ref: base,
+      note: `流す前の本番の表の中身は、コミット ${base} の時点の annotations.json(全バッチ)のとおりとした(test:rls・check-tags で一致を確かめたもの)。変わる遺伝子だけ role_tags・role_tags_go を消して入れ直す`,
+    },
+    before: { genes: beforeGenes, fields: beforeFields },
+    changes: counts,
+    sources,
+    files: files.map((f, i) => ({
+      index: i + 1,
+      file: `${String(i + 1).padStart(width, "0")}.sql`,
+      genes: f.genes,
+      bytes: Buffer.byteLength(f.sql),
+      sha256: sha256(f.sql),
+      expected: f.expected,
+    })),
+    totals: {
+      files: files.length,
+      bytes: files.reduce((n, f) => n + Buffer.byteLength(f.sql), 0),
+      genes: files[files.length - 1]?.expected.genes ?? beforeGenes,
+      fields: files[files.length - 1]?.expected.fields ?? beforeFields,
+    },
+  };
+  return { files, manifest, dir: bundleDirOf(`${RETAG_PREFIX}${map.version}`) };
+}
+
+async function cmdSqlRetag(base: string, maxBytes: number) {
+  const { files, manifest, dir } = await makeRetag(base, maxBytes);
+  await rm(dir, { recursive: true, force: true });
+  await mkdir(dir, { recursive: true });
+  for (const [i, f] of files.entries()) await writeFile(join(dir, manifest.files[i]!.file), f.sql);
+  await writeFile(join(dir, "manifest.json"), json(manifest));
+  const c = manifest.changes;
+  console.log(
+    `${dir}: ${manifest.totals.files} ファイル、${manifest.totals.bytes} バイト(上限 ${maxBytes})。` +
+      `変わる遺伝子 ${c.genes}(role_tags の値 ${c.roleTagsChanged}、role_tags_go 追加 ${c.roleTagsGoAdded}・変更 ${c.roleTagsGoChanged}・削除 ${c.roleTagsGoRemoved})。` +
+      `流す前 遺伝子 ${manifest.before.genes}・項目 ${manifest.before.fields} → 流したあと 遺伝子 ${manifest.totals.genes}・項目 ${manifest.totals.fields}`,
+  );
+}
+
+/** 置いてある retag の部品と manifest が、作り直したものと同じか */
+async function checkRetag(prefix: string): Promise<string[]> {
+  const dir = bundleDirOf(prefix);
+  const saved = await readJsonOr<RetagManifest | null>(join(dir, "manifest.json"), null);
+  if (!saved) return [`${dir}/manifest.json がありません`];
+  const { files, manifest, dir: madeDir } = await makeRetag(saved.base.ref, saved.maxBytes);
+  const problems: string[] = [];
+  if (madeDir !== dir) problems.push(`${dir} は今の対応表の版の置き場所(${madeDir})と違う`);
+  if (json(manifest) !== json(saved))
+    problems.push(`${dir}/manifest.json が作り直したものと違う(sql-retag を流し直す)`);
+  const present = (await readdir(dir)).filter((n) => n.endsWith(".sql")).sort();
+  if (present.join(",") !== manifest.files.map((f) => f.file).join(","))
+    problems.push(`${dir} の .sql のファイルの並びが manifest と違う`);
+  for (const [i, f] of files.entries()) {
+    const text = await readFile(join(dir, manifest.files[i]!.file), "utf8").catch(() => null);
+    if (text !== f.sql) problems.push(`${dir}/${manifest.files[i]!.file} が作り直したものと違う`);
   }
   return problems;
 }
@@ -779,11 +1017,19 @@ async function main() {
       offline: { type: "boolean", default: false },
       "max-bytes": { type: "string" },
       "before-ref": { type: "string" },
+      base: { type: "string" },
     },
   });
   const step = positionals[0];
   const batch = values.batch;
   if (step === "plan-full") return cmdPlanFull();
+  if (step === "sql-retag") {
+    if (!values.base || !/^[0-9a-f]{7,40}$/.test(values.base))
+      throw new Error("使い方: npm run annotations -- sql-retag --base <コミット>(本番の中身と一致を確かめたコミット)");
+    const maxBytes = values["max-bytes"] ? Number(values["max-bytes"]) : 200_000;
+    if (!Number.isInteger(maxBytes) || maxBytes < 10_000) throw new Error("--max-bytes は 10000 以上の整数");
+    return cmdSqlRetag(values.base, maxBytes);
+  }
   if (step === "plan-basic") {
     if (!values.strain) throw new Error("使い方: npm run annotations -- plan-basic --strain <株の id>");
     return cmdPlanBasic(values.strain);

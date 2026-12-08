@@ -88,6 +88,9 @@ function useAnnotation(load: (() => Promise<unknown[]>) | undefined): Annotation
 /** 役割タグの対応表で、どれも当たらないときのタグ(data/role-tag-map.json の unknownTag) */
 const UNCLASSIFIED_TAG = "未分類";
 
+const UNCLASSIFIED_TITLE = "UniProt に、タグにできるキーワードや GO がありません(働きが分かっていないとは限りません)";
+const GO_TAG_TITLE = "UniProt の GO から付けたタグ(キーワードからではない)";
+
 function AnnotationSection({ state }: { state: AnnotationState }) {
   if (state === "loading")
     return (
@@ -107,24 +110,34 @@ function AnnotationSection({ state }: { state: AnnotationState }) {
         詳細を読めませんでした。
       </p>
     );
+  // GO から付いたタグがあれば「未分類」は出さない(遺伝子のタグは role_tags と role_tags_go の和。DESIGN.md 7.11)
+  const keywordTags = state.goTags.length > 0 ? state.roleTags.filter((t) => t !== UNCLASSIFIED_TAG) : state.roleTags;
   return (
     <section className="gene-panel-annotation" data-testid="annotation">
       <p className="gene-panel-chips">
         <span className="gene-panel-badge gene-panel-badge-auto">自動収集</span>
-        {state.roleTags.map((t) => (
-          <span
-            key={t}
-            className="gene-panel-chip"
-            title={
-              t === UNCLASSIFIED_TAG
-                ? "UniProt に、役割を示すキーワードがありません(働きが分かっていないとは限りません)"
-                : undefined
-            }
-          >
+        {keywordTags.map((t) => (
+          <span key={t} className="gene-panel-chip" title={t === UNCLASSIFIED_TAG ? UNCLASSIFIED_TITLE : undefined}>
             {t}
           </span>
         ))}
+        {state.goTags.map((t) => (
+          <span
+            key={`go-${t}`}
+            className="gene-panel-chip gene-panel-chip-go"
+            data-testid="annotation-go-tag"
+            title={GO_TAG_TITLE}
+          >
+            {t}
+            <sup className="gene-panel-chip-go-mark">GO から</sup>
+          </span>
+        ))}
       </p>
+      {state.goTags.length > 0 && (
+        <p className="gene-panel-note" data-testid="annotation-go-note">
+          「GO から」の印は、UniProt の GO から付けたタグです(キーワードからではありません)。
+        </p>
+      )}
       {state.proteinName ? (
         <p className="gene-panel-protein">{state.proteinName}</p>
       ) : (

@@ -621,6 +621,13 @@ npm run fetch-genes -- NC_000913.3
 - 配るファイルの確認(check-dist): tags/ のファイルは、許した形(meta と、ID → 番号の一覧だけ)であること。tags/ は全遺伝子の番号の印(b0001 など)の対象から外す(neighbors/ と同じ)。
 - 読むとき: タグの一覧を初めて開いたとき、または URL に `tags` があるとき。今の株から先に読み、ほかの株は画面に描くときに読む。周辺の遺伝子のファイルも一緒に読む(ヒットの位置が要るため)。
 
+- **GO の穴埋め(Q-24・Q-29、2026-12-08)**: 遺伝子のタグは `role_tags`(キーワードだけ)と `role_tags_go`(GO の穴埋め)の和。両方とも空なら未分類。`role_tags_go` は、`role_tags` が未分類か予備のタグだけのときにだけ作り、各タグの `go`(対応表の第2版)に当たる GO から付ける(予備だけの遺伝子には予備でないタグだけ)。当たらなければ項目を作らない。
+  - 対応表の `go` は作り物: `npm run role-tag-go` が data/keyword-go.json(UniProt のキーワードの項目にある GO。取得日つき。`npm run role-tag-go -- --fetch` で取り直す)から B1 を作り、`goExcluded`(外す組)を除き、各タグの `goManual`(手で選んだ GO、B2)を足して書く。`npm run role-tag-go -- --check` は書いたものと作り直した結果が同じかを確かめる(単体テストも同じ)。
+  - 作り直し: `npm run annotations -- retag --batch <バッチ>` が `role_tags` と `role_tags_go` を作り直す(通信なし)。`npm run tags` は和で索引を作る。`npm run check-tags` は保存先の両方の項目を読み、和が索引と同じかを全遺伝子で照合する。
+  - 本番へ: `npm run annotations -- sql-retag --base <コミット>` が、<コミット> の annotations.json と比べて値が変わった遺伝子の `role_tags`・`role_tags_go` だけを消して入れ直す部品と manifest を data/annotations/sql/retag-<版>/ に作る。ほかの遺伝子の `role_tags` は、出典の版と derived_from を1つの update で直す。
+  - 流し終えた古い部品(full-5.5b・basic-<株>)は書き換えない。`check` は、部品の元の annotations.json が今と違えば、retag の部品の base の時点の annotations.json で作り直して比べる。retag の部品は `check --batch retag-<版>` で確かめる
+  - パネル: `role_tags_go` のタグは右肩に「GO から」(ツールチップ「UniProt の GO から付けたタグ(キーワードからではない)」)。GO のタグがあるときだけ、タグの並びの下に1行の説明。
+
 ### 7.12 1株を足す(P5-2、2026-12-08)
 手順の全体は docs/ADDING_STRAINS.md。ここでは作りだけを書く。
 - **株の対応は strains.json と名前の決まりから**: 初期データのファイルの株は `initialFileStrainId`(scripts/lib/strains.ts。`genes_initial.json` は MG1655、`genes_initial.<株の id>.json` はその株)。アプリの src/model/data.ts も同じ決まり(単体テストで答えが同じことを確かめる)。UniProt のキャッシュの名前は、株の `uniprotOrganismId` があれば `organism-<番号>`、なければ DNA 分子の番号。照合に失敗して詳細から外す遺伝子は data/annotations/excluded.json(理由つき)。

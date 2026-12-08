@@ -1,13 +1,13 @@
 // タグの索引(public/tags)と、保存先(Supabase)の役割タグを突き合わせる(P5-1b。DESIGN.md 7.11)。
 // 使い方: npm run check-tags   (.env の VITE_SUPABASE_URL と公開用のキーで読むだけ。書かない)
 // 索引の遺伝子のうち、初期データ(保存先に入れていない。手書きのタグ)を除くすべてについて、
-// 保存先の role_tags(なければ未分類)と索引のタグが同じかを比べる。
+// 保存先の role_tags と role_tags_go の和(どちらもなければ未分類)と、索引のタグが同じかを比べる。
 // その前に、索引か available のある株の DNA 分子(strains.json の present)が、保存先の replicons に
 // 同じ長さで入っているかを見る(ないと詳細の SQL が外部キーで止まる。P5-2、2026-12-08)。
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { RoleTagMap } from "./lib/annotations.js";
+import { geneTags, type RoleTagMap } from "./lib/annotations.js";
 import { tagIdsByName } from "./lib/tagIndex.js";
 import { initialFileName, readStrains } from "./lib/strains.js";
 
@@ -22,11 +22,11 @@ if (!url || !key.startsWith("sb_publishable_")) {
 
 const PAGE = 1000;
 
-/** 株の role_tags を全部読む(番号 → タグ) */
-async function roleTags(strainId: string): Promise<Map<string, string[]>> {
+/** 株の項目(role_tags か role_tags_go)を全部読む(番号 → タグ) */
+async function tagField(strainId: string, field: string): Promise<Map<string, string[]>> {
   const out = new Map<string, string[]>();
   for (let from = 0; ; from += PAGE) {
-    const q = `gene_annotation_fields?select=locus_tag,value&field=eq.role_tags&strain_id=eq.${encodeURIComponent(strainId)}&order=locus_tag.asc`;
+    const q = `gene_annotation_fields?select=locus_tag,value&field=eq.${field}&strain_id=eq.${encodeURIComponent(strainId)}&order=locus_tag.asc`;
     const res = await fetch(`${url}/rest/v1/${q}`, {
       headers: { apikey: key, Range: `${from}-${from + PAGE - 1}`, "Range-Unit": "items" },
     });
@@ -69,6 +69,42 @@ async function checkReplicons(tagStrains: Set<string>): Promise<number> {
   return bad;
 }
 
+/** 正本(data/annotations の各バッチの annotations.json)の role_tags・role_tags_go(株の id → 項目 → 番号 → 値の JSON) */
+function canonicalFields(): Map<string, Map<string, Map<string, string>>> {
+  const out = new Map<string, Map<string, Map<string, string>>>();
+  const dir = join("data", "annotations");
+  for (const b of readdirSync(dir)) {
+    const file = join(dir, b, "annotations.json");
+    if (!existsSync(file)) continue;
+    const doc = JSON.parse(readFileSync(file, "utf8")) as {
+      genes: { strainId: string; locusTag: string; fields: { field: string; value: unknown }[] }[];
+    };
+    for (const g of doc.genes)
+      for (const f of g.fields) {
+        if (f.field !== "role_tags" && f.field !== "role_tags_go") continue;
+        const byField = out.get(g.strainId) ?? new Map<string, Map<string, string>>();
+        const m = byField.get(f.field) ?? new Map<string, string>();
+        m.set(g.locusTag, JSON.stringify(f.value));
+        byField.set(f.field, m);
+        out.set(g.strainId, byField);
+      }
+  }
+  return out;
+}
+
+/** 保存先の値と正本の値の食い違い(項目ごと) */
+function fieldDiffs(field: string, db: Map<string, string[]>, canon: Map<string, string> | undefined): string[] {
+  const want = canon ?? new Map<string, string>();
+  const out: string[] = [];
+  for (const [l, v] of want) {
+    const got = db.get(l);
+    if (got === undefined) out.push(`${field} ${l}: 保存先にない`);
+    else if (JSON.stringify(got) !== v) out.push(`${field} ${l}: 正本 ${v} / 保存先 ${JSON.stringify(got)}`);
+  }
+  for (const l of db.keys()) if (!want.has(l)) out.push(`${field} ${l}: 正本にない(保存先だけ)`);
+  return out;
+}
+
 function initialLoci(strainId: string): Set<string> {
   const file = join("data", initialFileName(strainId));
   if (!existsSync(file)) return new Set();
@@ -80,6 +116,7 @@ async function main(): Promise<number> {
   const map = JSON.parse(readFileSync(join("data", "role-tag-map.json"), "utf8")) as RoleTagMap;
   const ids = tagIdsByName(map);
   const files = readdirSync(join("public", "tags")).sort();
+  const canon = canonicalFields();
   let bad = (await checkReplicons(new Set(files.map((f) => f.replace(/\.json$/, ""))))) > 0 ? 1 : 0;
   for (const file of files) {
     const doc = JSON.parse(readFileSync(join("public", "tags", file), "utf8")) as {
@@ -90,9 +127,24 @@ async function main(): Promise<number> {
     const index = new Map<string, Set<string>>();
     for (const [id, loci] of Object.entries(doc.tags))
       for (const l of loci) index.set(l, (index.get(l) ?? new Set()).add(id));
-    const db = await roleTags(strainId);
-    const skip = initialLoci(strainId);
     const mismatches: string[] = [];
+    // 保存先のタグ: role_tags と role_tags_go(GO の穴埋め)の和(Q-24・Q-29。索引と同じ決まり)
+    const rt = await tagField(strainId, "role_tags");
+    const go = await tagField(strainId, "role_tags_go");
+    const goOnly = [...go.keys()].filter((l) => !rt.has(l));
+    if (goOnly.length > 0)
+      mismatches.push(
+        `role_tags がなく role_tags_go だけある番号 ${goOnly.length} 個(例 ${goOnly.slice(0, 3).join(", ")})`,
+      );
+    const db = new Map([...rt].map(([l, tags]) => [l, geneTags(map.unknownTag, tags, go.get(l) ?? [])]));
+    // 項目ごとに、正本(annotations.json)の値と全遺伝子で同じか
+    const fieldsCanon = canon.get(strainId);
+    for (const d of [
+      ...fieldDiffs("role_tags", rt, fieldsCanon?.get("role_tags")),
+      ...fieldDiffs("role_tags_go", go, fieldsCanon?.get("role_tags_go")),
+    ])
+      mismatches.push(d);
+    const skip = initialLoci(strainId);
     let compared = 0;
     const counts = new Map<string, [number, number]>();
     for (const [locus, mine] of index) {
@@ -112,7 +164,7 @@ async function main(): Promise<number> {
     if (!ok) bad++;
     console.log(
       `${ok ? "OK  " : "NG  "}${strainId}: ${compared} 遺伝子を比べた(初期データ ${skip.size} 個は手書きのタグなので除く)。` +
-        `保存先の role_tags ${db.size} 行。タグごとの件数 ${counts.size} 種が${countDiff.length === 0 ? "すべて一致" : "食い違う"}`,
+        `保存先の role_tags ${rt.size} 行・role_tags_go ${go.size} 行(正本と項目ごとに照合)。タグごとの件数 ${counts.size} 種が${countDiff.length === 0 ? "すべて一致" : "食い違う"}`,
     );
     for (const m of [...mismatches.slice(0, 10), ...countDiff.slice(0, 10)]) console.log(`    ${m}`);
     if (extra.length > 0)

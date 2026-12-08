@@ -37,13 +37,7 @@ const menu = (page: Page) => page.getByTestId("display-menu");
  * gyrA(どちらの株にもある)を含む
  */
 const SHOW: Record<string, string[]> = {
-  [MG]: [
-    "lactose-catabolism",
-    "arabinose-metabolism",
-    "galactose-metabolism",
-    "dna-topology",
-    "oxidative-stress-response",
-  ],
+  [MG]: ["lactose-catabolism", "arabinose-metabolism", "galactose-metabolism", "dna-topology", "transcription"],
   [SYN]: ["metal-resistance", "dna-topology", "energy-metabolism", "circadian-clock", "toxin-antitoxin"],
 };
 

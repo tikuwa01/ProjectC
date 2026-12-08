@@ -1,9 +1,36 @@
 {
-  "note": "役割タグの対応表(SPEC.md 7章)。UniProt のキーワード(番号と名前は UniProt 2026_04 のキーワード一覧で照合、2026-12-06。ユーザーも公式一覧と全件照合)→ 日本語のタグ。番号がそのまま一致したものだけを当てる。fallback のタグは、ほかのタグが当たらないときだけ。suppressedBy は、そのタグが当たったときは付けない(unlessKeywords があれば付ける)。どれも当たらなければ unknownTag「未分類」(UniProt に役割を示すキーワードがない、の意味。機能が分かっていないとは限らない)。GO は第1版では使っていない。approved はユーザーが承認した日(null の間は下書きで、build はタグを付けない)。承認 2026-12-06(下書きからの変更: 機能未知→未分類、転写と転写制御の重なりを除く、KW-0159 を細胞分裂へ) 各タグの id は URL に入れる変わりにくい番号(英字と -)。日本語の名前を直しても id は変えない(P5-1b、2026-12-07)。",
-  "version": "2026-12-06",
-  "approved": "2026-12-06",
+  "note": "役割タグの対応表(SPEC.md 7章)。UniProt のキーワード(番号と名前は UniProt 2026_04 のキーワード一覧で照合、2026-12-06。ユーザーも公式一覧と全件照合)→ 日本語のタグ。番号がそのまま一致したものだけを当てる。fallback のタグは、ほかのタグが当たらないときだけ。suppressedBy は、そのタグが当たったときは付けない(unlessKeywords があれば付ける)。どれも当たらなければ unknownTag「未分類」(UniProt に役割を示すキーワードがない、の意味。機能が分かっていないとは限らない)。GO は第1版では使っていない。第2版(2026-12-08、Q-24・Q-29): keywords は role_tags(キーワードだけ)に、go は role_tags_go(GO の穴埋め: キーワードで未分類か予備のタグだけの遺伝子に、GO から付ける)にだけ使う。go は npm run role-tag-go が作る作り物(data/keyword-go.json の UniProt のキーワードの GO から goExcluded を除き、goManual(手で選んだ GO、2026-12-08 ユーザー承認)を足す)。新しいタグ3つ(コンピテンス(DNAの取り込み)・胞子形成・発芽・抗菌物質の合成)を足した(キーワードの番号と名前は --fetch の UniProt の返事で照合)。approved はユーザーが承認した日(null の間は下書きで、build はタグを付けない)。承認 2026-12-06(下書きからの変更: 機能未知→未分類、転写と転写制御の重なりを除く、KW-0159 を細胞分裂へ) 各タグの id は URL に入れる変わりにくい番号(英字と -)。日本語の名前を直しても id は変えない(P5-1b、2026-12-07)。",
+  "version": "2026-12-08",
+  "approved": "2026-12-08",
   "unknownTag": "未分類",
   "unknownTagId": "unclassified",
+  "goExcluded": [
+    {
+      "go": "GO:0003677",
+      "tag": "組換え",
+      "reason": "DNA binding: DNA に結合するだけでは組換えではない"
+    },
+    {
+      "go": "GO:0006355",
+      "tag": "転写",
+      "reason": "regulation of DNA-templated transcription: 転写の調節は「転写制御」の意味で、転写の装置そのものではない"
+    },
+    {
+      "go": "GO:0009636",
+      "tag": "その他の代謝",
+      "reason": "response to toxic substance: 毒への応答は、解毒の代謝とは限らない"
+    },
+    {
+      "go": "GO:0006974",
+      "tag": "DNA修復",
+      "reason": "DNA damage response: 損傷への応答には修復でないもの(毒素・細胞分裂の抑制など)も入る"
+    },
+    {
+      "go": "GO:0046677",
+      "tag": "抗生物質耐性",
+      "reason": "response to antibiotic: 抗生物質への応答は耐性と同じではない"
+    }
+  ],
   "tags": [
     {
       "id": "dna-replication",
@@ -13,7 +40,11 @@
         "KW-0239",
         "KW-0236"
       ],
-      "go": []
+      "go": [
+        "GO:0003887",
+        "GO:0006260",
+        "GO:0008156"
+      ]
     },
     {
       "id": "dna-repair",
@@ -25,7 +56,18 @@
         "KW-0228",
         "KW-0267"
       ],
-      "go": []
+      "go": [
+        "GO:0004518",
+        "GO:0006281",
+        "GO:0006302",
+        "GO:0009432"
+      ],
+      "goManual": [
+        {
+          "go": "GO:0006302",
+          "name": "double-strand break repair"
+        }
+      ]
     },
     {
       "id": "recombination",
@@ -36,7 +78,22 @@
         "KW-0815",
         "KW-0230"
       ],
-      "go": []
+      "go": [
+        "GO:0000150",
+        "GO:0006310",
+        "GO:0015074",
+        "GO:0032196"
+      ]
+    },
+    {
+      "id": "competence",
+      "tag": "コンピテンス(DNAの取り込み)",
+      "keywords": [
+        "KW-0178"
+      ],
+      "go": [
+        "GO:0030420"
+      ]
     },
     {
       "id": "dna-topology",
@@ -45,7 +102,10 @@
         "KW-0799",
         "KW-0226"
       ],
-      "go": []
+      "go": [
+        "GO:0003916",
+        "GO:0030261"
+      ]
     },
     {
       "id": "transcription",
@@ -56,7 +116,11 @@
         "KW-0806",
         "KW-0889"
       ],
-      "go": [],
+      "go": [
+        "GO:0006353",
+        "GO:0016987",
+        "GO:0031564"
+      ],
       "suppressedBy": {
         "tag": "転写制御",
         "unlessKeywords": [
@@ -74,7 +138,25 @@
         "KW-0678",
         "KW-0010"
       ],
-      "go": []
+      "go": [
+        "GO:0003700",
+        "GO:0006355",
+        "GO:0043856"
+      ],
+      "goManual": [
+        {
+          "go": "GO:0003700",
+          "name": "DNA-binding transcription factor activity"
+        },
+        {
+          "go": "GO:0006355",
+          "name": "regulation of DNA-templated transcription"
+        },
+        {
+          "go": "GO:0043856",
+          "name": "anti-sigma factor antagonist activity"
+        }
+      ]
     },
     {
       "id": "two-component-system",
@@ -82,7 +164,9 @@
       "keywords": [
         "KW-0902"
       ],
-      "go": []
+      "go": [
+        "GO:0000160"
+      ]
     },
     {
       "id": "translation",
@@ -94,7 +178,15 @@
         "KW-0251",
         "KW-0810"
       ],
-      "go": []
+      "go": [
+        "GO:0003743",
+        "GO:0003746",
+        "GO:0004812",
+        "GO:0006412",
+        "GO:0006413",
+        "GO:0006414",
+        "GO:0006417"
+      ]
     },
     {
       "id": "ribosome",
@@ -103,7 +195,9 @@
         "KW-0689",
         "KW-0690"
       ],
-      "go": []
+      "go": [
+        "GO:0042254"
+      ]
     },
     {
       "id": "rna-processing",
@@ -113,7 +207,23 @@
         "KW-0819",
         "KW-0507"
       ],
-      "go": []
+      "go": [
+        "GO:0002098",
+        "GO:0006364",
+        "GO:0006397",
+        "GO:0008033",
+        "GO:0030488"
+      ],
+      "goManual": [
+        {
+          "go": "GO:0002098",
+          "name": "tRNA wobble uridine modification"
+        },
+        {
+          "go": "GO:0030488",
+          "name": "tRNA methylation"
+        }
+      ]
     },
     {
       "id": "chaperone",
@@ -122,7 +232,9 @@
         "KW-0143",
         "KW-0697"
       ],
-      "go": []
+      "go": [
+        "GO:0003755"
+      ]
     },
     {
       "id": "proteolysis",
@@ -130,7 +242,22 @@
       "keywords": [
         "KW-0645"
       ],
-      "go": []
+      "go": [
+        "GO:0004175",
+        "GO:0006508",
+        "GO:0008233",
+        "GO:0080120"
+      ],
+      "goManual": [
+        {
+          "go": "GO:0004175",
+          "name": "endopeptidase activity"
+        },
+        {
+          "go": "GO:0080120",
+          "name": "CAAX-box protein maturation"
+        }
+      ]
     },
     {
       "id": "stress-response",
@@ -139,7 +266,16 @@
         "KW-0346",
         "KW-0834"
       ],
-      "go": []
+      "go": [
+        "GO:0006986",
+        "GO:0009408"
+      ],
+      "goManual": [
+        {
+          "go": "GO:0009408",
+          "name": "response to heat"
+        }
+      ]
     },
     {
       "id": "oxidative-stress-response",
@@ -149,7 +285,28 @@
         "KW-0575",
         "KW-0376"
       ],
-      "go": []
+      "go": [
+        "GO:0004601",
+        "GO:0006979",
+        "GO:0016209",
+        "GO:0042542",
+        "GO:0042744",
+        "GO:0070301"
+      ],
+      "goManual": [
+        {
+          "go": "GO:0006979",
+          "name": "response to oxidative stress"
+        },
+        {
+          "go": "GO:0042542",
+          "name": "response to hydrogen peroxide"
+        },
+        {
+          "go": "GO:0070301",
+          "name": "cellular response to hydrogen peroxide"
+        }
+      ]
     },
     {
       "id": "metal-resistance",
@@ -161,7 +318,13 @@
         "KW-0475",
         "KW-0778"
       ],
-      "go": []
+      "go": [
+        "GO:0046685",
+        "GO:0046686",
+        "GO:0046687",
+        "GO:0046689",
+        "GO:0046690"
+      ]
     },
     {
       "id": "antibiotic-resistance",
@@ -187,7 +350,10 @@
         "KW-0051",
         "KW-0680"
       ],
-      "go": []
+      "go": [
+        "GO:0009307",
+        "GO:0051607"
+      ]
     },
     {
       "id": "cell-division",
@@ -198,7 +364,37 @@
         "KW-0131",
         "KW-0159"
       ],
-      "go": []
+      "go": [
+        "GO:0000917",
+        "GO:0007049",
+        "GO:0007059",
+        "GO:0043093",
+        "GO:0051301"
+      ],
+      "goManual": [
+        {
+          "go": "GO:0043093",
+          "name": "FtsZ-dependent cytokinesis"
+        }
+      ]
+    },
+    {
+      "id": "sporulation",
+      "tag": "胞子形成・発芽",
+      "keywords": [
+        "KW-0749",
+        "KW-0309"
+      ],
+      "go": [
+        "GO:0009847",
+        "GO:0030435"
+      ],
+      "goManual": [
+        {
+          "go": "GO:0009847",
+          "name": "spore germination"
+        }
+      ]
     },
     {
       "id": "cell-wall",
@@ -209,7 +405,11 @@
         "KW-0133",
         "KW-0134"
       ],
-      "go": []
+      "go": [
+        "GO:0008360",
+        "GO:0009252",
+        "GO:0071555"
+      ]
     },
     {
       "id": "outer-membrane",
@@ -221,7 +421,12 @@
         "KW-0626",
         "KW-0701"
       ],
-      "go": []
+      "go": [
+        "GO:0009103",
+        "GO:0009245",
+        "GO:0015288",
+        "GO:0046930"
+      ]
     },
     {
       "id": "motility-flagellum",
@@ -232,7 +437,18 @@
         "KW-0283",
         "KW-0145"
       ],
-      "go": []
+      "go": [
+        "GO:0006935",
+        "GO:0044781",
+        "GO:0071978",
+        "GO:0097588"
+      ],
+      "goManual": [
+        {
+          "go": "GO:0071978",
+          "name": "bacterial-type flagellum-dependent swarming motility"
+        }
+      ]
     },
     {
       "id": "pilus-adhesion",
@@ -242,7 +458,9 @@
         "KW-0281",
         "KW-0130"
       ],
-      "go": []
+      "go": [
+        "GO:0007155"
+      ]
     },
     {
       "id": "transport",
@@ -265,7 +483,51 @@
         "KW-0571",
         "KW-0626"
       ],
-      "go": []
+      "go": [
+        "GO:0005262",
+        "GO:0006811",
+        "GO:0006813",
+        "GO:0006814",
+        "GO:0006817",
+        "GO:0006826",
+        "GO:0006865",
+        "GO:0008381",
+        "GO:0009401",
+        "GO:0015031",
+        "GO:0015288",
+        "GO:0015293",
+        "GO:0015297",
+        "GO:0015833",
+        "GO:0022857",
+        "GO:0034220",
+        "GO:0034702",
+        "GO:0046930",
+        "GO:0055085",
+        "GO:0140359",
+        "GO:1902358"
+      ],
+      "goManual": [
+        {
+          "go": "GO:0005262",
+          "name": "calcium channel activity"
+        },
+        {
+          "go": "GO:0008381",
+          "name": "mechanosensitive monoatomic ion channel activity"
+        },
+        {
+          "go": "GO:0022857",
+          "name": "transmembrane transporter activity"
+        },
+        {
+          "go": "GO:0055085",
+          "name": "transmembrane transport"
+        },
+        {
+          "go": "GO:0140359",
+          "name": "ABC-type transporter activity"
+        }
+      ]
     },
     {
       "id": "carbohydrate-metabolism",
@@ -280,7 +542,27 @@
         "KW-0321",
         "KW-0624"
       ],
-      "go": []
+      "go": [
+        "GO:0000271",
+        "GO:0000272",
+        "GO:0005975",
+        "GO:0005977",
+        "GO:0005978",
+        "GO:0006006",
+        "GO:0006094",
+        "GO:0006096",
+        "GO:0006098"
+      ],
+      "goManual": [
+        {
+          "go": "GO:0000271",
+          "name": "polysaccharide biosynthetic process"
+        },
+        {
+          "go": "GO:0005975",
+          "name": "carbohydrate metabolic process"
+        }
+      ]
     },
     {
       "id": "arabinose-metabolism",
@@ -288,7 +570,9 @@
       "keywords": [
         "KW-0054"
       ],
-      "go": []
+      "go": [
+        "GO:0019568"
+      ]
     },
     {
       "id": "galactose-metabolism",
@@ -296,7 +580,9 @@
       "keywords": [
         "KW-0299"
       ],
-      "go": []
+      "go": [
+        "GO:0006012"
+      ]
     },
     {
       "id": "lactose-catabolism",
@@ -304,7 +590,9 @@
       "keywords": [
         "KW-0423"
       ],
-      "go": []
+      "go": [
+        "GO:0005988"
+      ]
     },
     {
       "id": "energy-metabolism",
@@ -313,7 +601,10 @@
         "KW-0816",
         "KW-0329"
       ],
-      "go": []
+      "go": [
+        "GO:0006097",
+        "GO:0006099"
+      ]
     },
     {
       "id": "respiration",
@@ -321,7 +612,21 @@
       "keywords": [
         "KW-0679"
       ],
-      "go": []
+      "go": [
+        "GO:0009061",
+        "GO:0017004",
+        "GO:0022904"
+      ],
+      "goManual": [
+        {
+          "go": "GO:0009061",
+          "name": "anaerobic respiration"
+        },
+        {
+          "go": "GO:0017004",
+          "name": "cytochrome complex assembly"
+        }
+      ]
     },
     {
       "id": "electron-transport",
@@ -337,7 +642,9 @@
       "keywords": [
         "KW-0066"
       ],
-      "go": []
+      "go": [
+        "GO:0006754"
+      ]
     },
     {
       "id": "photosynthesis",
@@ -348,7 +655,11 @@
         "KW-0120",
         "KW-0793"
       ],
-      "go": []
+      "go": [
+        "GO:0015977",
+        "GO:0015979",
+        "GO:0019253"
+      ]
     },
     {
       "id": "photosystem-i",
@@ -356,7 +667,9 @@
       "keywords": [
         "KW-0603"
       ],
-      "go": []
+      "go": [
+        "GO:0009522"
+      ]
     },
     {
       "id": "photosystem-ii",
@@ -364,7 +677,9 @@
       "keywords": [
         "KW-0604"
       ],
-      "go": []
+      "go": [
+        "GO:0009523"
+      ]
     },
     {
       "id": "light-harvesting",
@@ -375,7 +690,12 @@
         "KW-0149",
         "KW-0125"
       ],
-      "go": []
+      "go": [
+        "GO:0015995",
+        "GO:0016117",
+        "GO:0030076",
+        "GO:0030089"
+      ]
     },
     {
       "id": "carbon-concentration",
@@ -391,7 +711,9 @@
       "keywords": [
         "KW-0090"
       ],
-      "go": []
+      "go": [
+        "GO:0048511"
+      ]
     },
     {
       "id": "nitrogen-metabolism",
@@ -401,7 +723,10 @@
         "KW-0535",
         "KW-0314"
       ],
-      "go": []
+      "go": [
+        "GO:0006537",
+        "GO:0042128"
+      ]
     },
     {
       "id": "amino-acid-biosynthesis",
@@ -426,7 +751,26 @@
         "KW-0822",
         "KW-0827"
       ],
-      "go": []
+      "go": [
+        "GO:0000105",
+        "GO:0000162",
+        "GO:0006526",
+        "GO:0006564",
+        "GO:0006571",
+        "GO:0008652",
+        "GO:0009073",
+        "GO:0009082",
+        "GO:0009085",
+        "GO:0009086",
+        "GO:0009088",
+        "GO:0009094",
+        "GO:0009097",
+        "GO:0009098",
+        "GO:0019344",
+        "GO:0019877",
+        "GO:0055129",
+        "GO:0070981"
+      ]
     },
     {
       "id": "lipid-metabolism",
@@ -441,7 +785,15 @@
         "KW-1208",
         "KW-0583"
       ],
-      "go": []
+      "go": [
+        "GO:0006629",
+        "GO:0006631",
+        "GO:0006633",
+        "GO:0008610",
+        "GO:0008654",
+        "GO:0016042",
+        "GO:0042619"
+      ]
     },
     {
       "id": "nucleotide-biosynthesis",
@@ -456,7 +808,16 @@
         "KW-0215",
         "KW-0332"
       ],
-      "go": []
+      "go": [
+        "GO:0006144",
+        "GO:0006164",
+        "GO:0006166",
+        "GO:0006177",
+        "GO:0006221",
+        "GO:0009117",
+        "GO:0009165",
+        "GO:0009263"
+      ]
     },
     {
       "id": "cofactor-vitamin-biosynthesis",
@@ -478,7 +839,35 @@
         "KW-0831",
         "KW-0884"
       ],
-      "go": []
+      "go": [
+        "GO:0006744",
+        "GO:0006777",
+        "GO:0006779",
+        "GO:0006783",
+        "GO:0008615",
+        "GO:0009102",
+        "GO:0009228",
+        "GO:0009231",
+        "GO:0009234",
+        "GO:0009236",
+        "GO:0015937",
+        "GO:0015940",
+        "GO:0018189",
+        "GO:0019363",
+        "GO:0046656"
+      ]
+    },
+    {
+      "id": "antimicrobial-synthesis",
+      "tag": "抗菌物質の合成",
+      "keywords": [
+        "KW-0045",
+        "KW-0871"
+      ],
+      "go": [
+        "GO:0017000",
+        "GO:0030152"
+      ]
     },
     {
       "id": "other-metabolism",
@@ -490,7 +879,12 @@
         "KW-0554",
         "KW-0216"
       ],
-      "go": []
+      "go": [
+        "GO:0006596",
+        "GO:0006730",
+        "GO:0008295",
+        "GO:0009446"
+      ]
     },
     {
       "id": "enzyme-other",
@@ -508,7 +902,20 @@
         "KW-0548",
         "KW-0540"
       ],
-      "go": [],
+      "go": [
+        "GO:0004518",
+        "GO:0008168",
+        "GO:0016301",
+        "GO:0016491",
+        "GO:0016740",
+        "GO:0016746",
+        "GO:0016779",
+        "GO:0016787",
+        "GO:0016829",
+        "GO:0016853",
+        "GO:0016874",
+        "GO:0032259"
+      ],
       "fallback": true
     },
     {
@@ -518,7 +925,10 @@
         "KW-0238",
         "KW-0694"
       ],
-      "go": [],
+      "go": [
+        "GO:0003677",
+        "GO:0003723"
+      ],
       "fallback": true
     }
   ]

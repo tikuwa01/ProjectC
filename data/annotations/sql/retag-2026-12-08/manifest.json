@@ -1,0 +1,317 @@
+{
+  "note": "scripts/annotations.ts sql-retag が作った。手で直さない。files を index の順に流し、各ファイルの最後の表(遺伝子の累計・項目の累計)を expected と比べる。どのファイルも何度流しても同じ結果",
+  "title": "役割タグの作り直し(対応表 2026-12-08。Q-24・Q-29)",
+  "roleTagMap": "2026-12-08",
+  "maxBytes": 200000,
+  "base": {
+    "ref": "c06b326",
+    "note": "流す前の本番の表の中身は、コミット c06b326 の時点の annotations.json(全バッチ)のとおりとした(test:rls・check-tags で一致を確かめたもの)。変わる遺伝子だけ role_tags・role_tags_go を消して入れ直す"
+  },
+  "before": {
+    "genes": 12876,
+    "fields": 90430
+  },
+  "changes": {
+    "genes": 1134,
+    "roleTagsChanged": 378,
+    "roleTagsGoAdded": 756,
+    "roleTagsGoChanged": 0,
+    "roleTagsGoRemoved": 0
+  },
+  "sources": [
+    {
+      "batch": "basic-bsubtilis-168.01",
+      "annotationsSha256": "efbe548be255db1be72a4d02e4a3e11648ddb87296a1485707f75eb026b8d7c8"
+    },
+    {
+      "batch": "basic-bsubtilis-168.02",
+      "annotationsSha256": "08647db76183508f069e4c399890f25afd27a6c2e722a0fa9d209a01c0cdf4f9"
+    },
+    {
+      "batch": "basic-bsubtilis-168.03",
+      "annotationsSha256": "45baa6e501136f2404049d085bb350fdb4d00ea0ffc665e79958a74ef90d93c9"
+    },
+    {
+      "batch": "basic-bsubtilis-168.04",
+      "annotationsSha256": "0a6fee2df53d4b8b86fbde00929106ba9d05e314f5288cd6f758c905a7a75378"
+    },
+    {
+      "batch": "basic-bsubtilis-168.05",
+      "annotationsSha256": "cbf6c2182f7c01e2635321d5d5dcf7f2bc26212783a744a7896fdba70e43f26d"
+    },
+    {
+      "batch": "basic-bsubtilis-168.06",
+      "annotationsSha256": "9ffba1b4b7831cf9fc181ca564a46562c59cc8520588250737fc443b19dedd8b"
+    },
+    {
+      "batch": "basic-bsubtilis-168.07",
+      "annotationsSha256": "31d64e1247533af0f720e1615ccfa6bbbe3d0f0b93eb92284ceebc01e5fd2875"
+    },
+    {
+      "batch": "basic-bsubtilis-168.08",
+      "annotationsSha256": "4bcb335b85f5e7c8ddc5789303d61a9bd8a222b12350f3782c0acc904e340287"
+    },
+    {
+      "batch": "basic-bsubtilis-168.09",
+      "annotationsSha256": "e579f4287218357e8c1db81cb9f57d24997e1f145e2e9b25c83e16def93861ed"
+    },
+    {
+      "batch": "basic-bsubtilis-168.10",
+      "annotationsSha256": "b9cd9345eb47762908ea3ce650cebe65afe5be93e4ed12e430ac1385a4521076"
+    },
+    {
+      "batch": "basic-bsubtilis-168.11",
+      "annotationsSha256": "4a9aaea5d2a37539027a333a90e9bc813fbeae6a78379c6655c8062d93410943"
+    },
+    {
+      "batch": "basic-bsubtilis-168.12",
+      "annotationsSha256": "2fa148095559284e5659a9ca93b39050c74849c760f5e2314e771cad95216500"
+    },
+    {
+      "batch": "basic-bsubtilis-168.13",
+      "annotationsSha256": "14be844c17996b0b25aa681d1c0d5901d76d8fcb8630f2199aa50ece69209ee6"
+    },
+    {
+      "batch": "basic-bsubtilis-168.14",
+      "annotationsSha256": "fa090f33a03c957a97ec341f6ec6ed6286ad72d5e7c432f5cdb461dacdf6c226"
+    },
+    {
+      "batch": "basic-bsubtilis-168.15",
+      "annotationsSha256": "ad472a7077e07e50a5853f41d1692cf8c5a223ec64576a06e58fb49fb0bc07b3"
+    },
+    {
+      "batch": "basic-bsubtilis-168.16",
+      "annotationsSha256": "dc429bd494494595e956532f154ce33251b17e9badd867c8598aabf66cc69b0d"
+    },
+    {
+      "batch": "basic-bsubtilis-168.17",
+      "annotationsSha256": "5eb6249f44632b3c56ad0f7cb3a02fde14ce944757e3c5bf84bd20f3071fbea1"
+    },
+    {
+      "batch": "basic-bsubtilis-168.18",
+      "annotationsSha256": "d42ab71e49f53db9345d39618f59226209d113951645d0b2d0f97f43c6cf85b8"
+    },
+    {
+      "batch": "basic-bsubtilis-168.19",
+      "annotationsSha256": "31d248c674d72eb91caf443cae8248cb420b5e1d7719c5bdeb852c3af97d5b22"
+    },
+    {
+      "batch": "basic-bsubtilis-168.20",
+      "annotationsSha256": "fe981b6ab961ff99a15c624e1333cc4bc0129f7470258e842fb51ee9f94463bf"
+    },
+    {
+      "batch": "basic-bsubtilis-168.21",
+      "annotationsSha256": "a03be81e0d3fe319f318a7bd1291120a5da3089e69e6cbef10729c321e0e0abc"
+    },
+    {
+      "batch": "basic-bsubtilis-168.22",
+      "annotationsSha256": "55d51fc3043125cf98f3ed980e0078f080d1db39a9bb50ffaeec18264eeb7ca5"
+    },
+    {
+      "batch": "basic-bsubtilis-168.23",
+      "annotationsSha256": "b18a438dbc45b10bd1ffe806cb09dc55ff7da402de97bb12cf63c9566463cc85"
+    },
+    {
+      "batch": "full-5.5b.01",
+      "annotationsSha256": "22f98a23c643a36c5e27d2f6daf2ff2f3afd3ffc301bf440a5461e44d53b3059"
+    },
+    {
+      "batch": "full-5.5b.02",
+      "annotationsSha256": "7ac143adfecaffb6815b3e2d6cc9142f9d35c9c1866722cad260087323b70617"
+    },
+    {
+      "batch": "full-5.5b.03",
+      "annotationsSha256": "3596f4b3ab6a928e3c01d142da1094102272a60935249e0a1c57f22cb260cac6"
+    },
+    {
+      "batch": "full-5.5b.04",
+      "annotationsSha256": "30ddeed677d2c3c605b278e160b7ba584c215a191d7f7f267e8acf9a197b7bd0"
+    },
+    {
+      "batch": "full-5.5b.05",
+      "annotationsSha256": "febcba0923a3d67fd7fef71665eadfa7295b6542b0f5da8e97eba3e38082f38f"
+    },
+    {
+      "batch": "full-5.5b.06",
+      "annotationsSha256": "8d0fdd174512471f61893a3c232d141d3f17f64f95cc14ffdc26cc4895fcea4a"
+    },
+    {
+      "batch": "full-5.5b.07",
+      "annotationsSha256": "90b333078bd53a50b3eb2edc85eaabe10feb72b54d76486ca9326daf8bbe1b87"
+    },
+    {
+      "batch": "full-5.5b.08",
+      "annotationsSha256": "50ce809cde11571019bdeb904c3c6d7055940d634d70e295471f780fc592b404"
+    },
+    {
+      "batch": "full-5.5b.09",
+      "annotationsSha256": "48c452bda133963218bc3efc54e003deab72f3bebb91871d8511f8e38026b70c"
+    },
+    {
+      "batch": "full-5.5b.10",
+      "annotationsSha256": "bd08b7b24c239f9aa50f365bb4214a53588ff8e20facb16127106f713116231c"
+    },
+    {
+      "batch": "full-5.5b.11",
+      "annotationsSha256": "188ecf5a6c82ae7f1fb3011e9c767e6010106f4d43cc1b098efd9a10d9edc53d"
+    },
+    {
+      "batch": "full-5.5b.12",
+      "annotationsSha256": "d7e04d7b7a40894e78b3c9e0dd6d4fcf1d047609e9e13b5d723a88d86de73e51"
+    },
+    {
+      "batch": "full-5.5b.13",
+      "annotationsSha256": "14547a83d9e88cead80e22897f02a5c5ba8c078f054d46bd80b6e8e077e11649"
+    },
+    {
+      "batch": "full-5.5b.14",
+      "annotationsSha256": "cbb751867ca30747beed2e52f88e659fbc9095de268f03ac0d20d8ff315ca0de"
+    },
+    {
+      "batch": "full-5.5b.15",
+      "annotationsSha256": "a89bcb851ab066eda6f3b4bf255e7205440cb7f6970c6bf7398295135465f18b"
+    },
+    {
+      "batch": "full-5.5b.16",
+      "annotationsSha256": "1cb87b8d52b825dd7c263e5de38d97e34ac8456f9c41e1a44db249d840293e36"
+    },
+    {
+      "batch": "full-5.5b.17",
+      "annotationsSha256": "9b417fbca3abba746792a9a0ca7cca542c03a0fa44c4dbea8309ba64c4f9b067"
+    },
+    {
+      "batch": "full-5.5b.18",
+      "annotationsSha256": "a99e94da9c8fd048239e2f7df15330141e02995fb58dc19d8864c0cb62863767"
+    },
+    {
+      "batch": "full-5.5b.19",
+      "annotationsSha256": "8874af6a0034363f84750278b67557f8ccf2b1267fda01e2578cf1b851b95b0f"
+    },
+    {
+      "batch": "full-5.5b.20",
+      "annotationsSha256": "39826dbf340308393444037e2e0ab17816891bac1b43c8537125bbb0024faf35"
+    },
+    {
+      "batch": "full-5.5b.21",
+      "annotationsSha256": "d8c775170ff935594f3c1e942b48b974c8cb8989168e827b7b2525b8bd00ba63"
+    },
+    {
+      "batch": "full-5.5b.22",
+      "annotationsSha256": "d66f50c938e4593be428fa4c01d3b94ed52219c17f18d5bac27b878d6223435f"
+    },
+    {
+      "batch": "full-5.5b.23",
+      "annotationsSha256": "9480d07083bb4c9d463978854751eafc979689497e058130adda8f2b13b36358"
+    },
+    {
+      "batch": "full-5.5b.24",
+      "annotationsSha256": "4da6e14c23a87cd2cdfcbcaead255b4510114fd4ae93d4a05195fec4a2762a4f"
+    },
+    {
+      "batch": "full-5.5b.25",
+      "annotationsSha256": "8c8c1aa53a3acbb7fac4304f02f0d7b551976a427c62705c56f779e12ecdc398"
+    },
+    {
+      "batch": "full-5.5b.26",
+      "annotationsSha256": "2c14072b294cdd2ec50caeb3d5ae9c63b173fdf862123bf222ff3d0231af43b5"
+    },
+    {
+      "batch": "full-5.5b.27",
+      "annotationsSha256": "15f6bca94fe8a8b1d8c8c88714ccc41cc97e5de2fa3488232ad117192d14f755"
+    },
+    {
+      "batch": "full-5.5b.28",
+      "annotationsSha256": "6e4c40ab064318a79097976b8d6b27816639bb51adfb79a43644fd55024cd1fd"
+    },
+    {
+      "batch": "full-5.5b.29",
+      "annotationsSha256": "5f2369f9c1e41c2fbcb30305738c2602f67e26f50dffd8a25875f0471d4f6014"
+    },
+    {
+      "batch": "full-5.5b.30",
+      "annotationsSha256": "5f1e2d16c90fa70c95dc835e954b3af347b06fcdd5f32b6bce1c1423d71e601f"
+    },
+    {
+      "batch": "full-5.5b.31",
+      "annotationsSha256": "99da12aa69ca67e009549c41296969cdfdd1341fb09410f0c93948e48c7ca535"
+    },
+    {
+      "batch": "full-5.5b.32",
+      "annotationsSha256": "2f00532d5439b590d62e9636f922f1a7ba3490a660e59ab0626fbca852d796d8"
+    },
+    {
+      "batch": "full-5.5b.33",
+      "annotationsSha256": "4cc98e68335add7b9e559ae56531b5642eccceb06161dbf32b9e079311e3b7ee"
+    },
+    {
+      "batch": "full-5.5b.34",
+      "annotationsSha256": "e8162e1d795aecd3d9108413fd6711424a96d041df197631f56699524e96b08a"
+    },
+    {
+      "batch": "full-5.5b.35",
+      "annotationsSha256": "0930ec7d77e9d001f908480b4ac74d02f4e6439d1ce936f6c3fd21ba1364e60c"
+    },
+    {
+      "batch": "full-5.5b.36",
+      "annotationsSha256": "a2418930b201721617f9e22cc92ec900be81d9e3d80ff127f94c13f88d5b3ca1"
+    },
+    {
+      "batch": "full-5.5b.37",
+      "annotationsSha256": "e1f6fb6b8b641a087ab15e0192fc08d17af9a22e204e7a9a1b21967389168d3e"
+    },
+    {
+      "batch": "full-5.5b.38",
+      "annotationsSha256": "7d2c541f17bb76aa171fac46dcaaa2619c07813cefb4d6ae7246315bcc36a33b"
+    },
+    {
+      "batch": "full-5.5b.39",
+      "annotationsSha256": "fd877d403ba4816e28f160be7235c5846ce144d98e866bfcd218d77489391057"
+    },
+    {
+      "batch": "full-5.5b.40",
+      "annotationsSha256": "b187a6bafd3e581930e27e8cd263f68ac1b15e38951308a5e35c7ec61dc10a92"
+    },
+    {
+      "batch": "full-5.5b.41",
+      "annotationsSha256": "232d959123337cd7df8f03908ed93a22c5272ebbae808add223ce6d363ffd5ae"
+    },
+    {
+      "batch": "full-5.5b.42",
+      "annotationsSha256": "b40c55f73f3e0766f2893384f079ddbb55075f7d3f5d50edfe4845c62d5c7d5e"
+    },
+    {
+      "batch": "pilot-5.5a",
+      "annotationsSha256": "85a7ee43e6213f489c7bbfd70ef9c75963159ce4ac5903ad8a2ac5aa24b660ee"
+    }
+  ],
+  "files": [
+    {
+      "index": 1,
+      "file": "001.sql",
+      "genes": 656,
+      "bytes": 198954,
+      "sha256": "08e62b74837ea01bc317821b90caa213693278fa8b634361c80c559c28d19e7d",
+      "expected": {
+        "genes": 12876,
+        "fields": 90709
+      }
+    },
+    {
+      "index": 2,
+      "file": "002.sql",
+      "genes": 478,
+      "bytes": 195289,
+      "sha256": "a59b7b2b29e4989d8e52629a5ed944faf5fd974f80b76220f5cce8d5aa5e1b0d",
+      "expected": {
+        "genes": 12876,
+        "fields": 91186
+      }
+    }
+  ],
+  "totals": {
+    "files": 2,
+    "bytes": 394243,
+    "genes": 12876,
+    "fields": 91186
+  }
+}

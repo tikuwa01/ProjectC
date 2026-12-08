@@ -188,36 +188,110 @@ export interface RoleTagMap {
   unknownTag: string;
   /** 未分類の ID(URL に入る。P5-1b。DESIGN.md 7.11) */
   unknownTagId?: string;
+  /** GO の穴埋め(Q-24)で外す「GO → タグ」の組(B1 のうち意味の合わないもの) */
+  goExcluded?: { go: string; tag: string; reason: string }[];
   /** fallback のタグは、ほかのタグが1つも当たらないときだけ付ける(例「酵素(その他)」) */
   tags: {
     /** URL に入れる変わりにくい番号(英字と -)。日本語の名前を直しても変えない(P5-1b) */
     id?: string;
     tag: string;
     keywords: string[];
+    /**
+     * GO の穴埋め(`role_tags_go`)に使う GO。作り物: npm run role-tag-go が、キーワードの GO(data/keyword-go.json、B1)から
+     * goExcluded を除き、goManual を足して書く(Q-24・Q-29)。`role_tags` には使わない
+     */
     go: string[];
+    /** 手で選んだ GO(B2。Q-29、2026-12-08 承認)。name は UniProt の GO の名前(照合用) */
+    goManual?: { go: string; name: string }[];
     fallback?: boolean;
     /** このタグ(tag)が当たったときは付けない。ただし unlessKeywords のどれかがあれば付ける(例: 転写制御があれば転写は付けない) */
     suppressedBy?: { tag: string; unlessKeywords: string[] };
   }[];
 }
 
+type MapTag = RoleTagMap["tags"][number];
+
+/** suppressedBy の決まり: そのタグ(suppressedBy.tag)も当たったら外す。ただし unlessKeywords のどれかがあれば残す */
+function applySuppression(hits: MapTag[], also: ReadonlySet<string>, kw: ReadonlySet<string>): MapTag[] {
+  const names = new Set([...hits.map((t) => t.tag), ...also]);
+  return hits.filter(
+    (t) => !t.suppressedBy || !names.has(t.suppressedBy.tag) || t.suppressedBy.unlessKeywords.some((k) => kw.has(k)),
+  );
+}
+
 /**
- * キーワードの ID・GO の番号がそのまま一致したタグを、表の順に返す(GO の親子はたどらない)。
+ * `role_tags`: キーワードの ID がそのまま一致したタグを、表の順に返す。GO は使わない(GO は mapGoTags の穴埋めだけ。Q-24)。
  * ふつうのタグが当たらなければ fallback のタグ、それも当たらなければ unknownTag だけ。
  */
-export function mapRoleTags(map: RoleTagMap, keywords: readonly Keyword[], go: readonly GoTerm[]): string[] {
+export function mapRoleTags(map: RoleTagMap, keywords: readonly Keyword[]): string[] {
   const kw = new Set(keywords.map((k) => k.id));
-  const gs = new Set(go.map((g) => g.id));
-  const raw = map.tags.filter((t) => t.keywords.some((k) => kw.has(k)) || t.go.some((g) => gs.has(g)));
-  const hitNames = new Set(raw.map((t) => t.tag));
-  const hits = raw.filter(
-    (t) => !t.suppressedBy || !hitNames.has(t.suppressedBy.tag) || t.suppressedBy.unlessKeywords.some((k) => kw.has(k)),
+  const hits = applySuppression(
+    map.tags.filter((t) => t.keywords.some((k) => kw.has(k))),
+    new Set(),
+    kw,
   );
   const main = hits.filter((t) => !t.fallback).map((t) => t.tag);
   const fallback = hits.filter((t) => t.fallback).map((t) => t.tag);
   if (main.length > 0) return [...new Set(main)];
   if (fallback.length > 0) return [...new Set(fallback)];
   return [map.unknownTag];
+}
+
+/**
+ * `role_tags_go`(GO の穴埋め。Q-24・Q-29): role_tags が未分類なら GO から(ふつうのタグ、なければ予備のタグ)、
+ * 予備のタグだけなら GO からふつうのタグだけ。ふつうのタグがあれば空。GO の番号がそのまま一致したものだけ(親子はたどらない)
+ */
+export function mapGoTags(
+  map: RoleTagMap,
+  roleTags: readonly string[],
+  keywords: readonly Keyword[],
+  go: readonly GoTerm[],
+): string[] {
+  const fallbackNames = new Set(map.tags.filter((t) => t.fallback).map((t) => t.tag));
+  const base = roleTags.filter((t) => t !== map.unknownTag);
+  if (base.some((t) => !fallbackNames.has(t))) return [];
+  const kw = new Set(keywords.map((k) => k.id));
+  const gs = new Set(go.map((g) => g.id));
+  const hits = applySuppression(
+    map.tags.filter((t) => t.go.some((g) => gs.has(g))),
+    new Set(base),
+    kw,
+  );
+  const main = [...new Set(hits.filter((t) => !t.fallback).map((t) => t.tag))];
+  if (base.length > 0 || main.length > 0) return main;
+  return [...new Set(hits.filter((t) => t.fallback).map((t) => t.tag))];
+}
+
+/** 遺伝子のタグ(索引・パネル・突き合わせで同じ): role_tags(未分類を除く)と role_tags_go の和。空なら未分類 */
+export function geneTags(unknownTag: string, roleTags: readonly string[], goTags: readonly string[]): string[] {
+  const out = [...new Set([...roleTags.filter((t) => t !== unknownTag), ...goTags])];
+  return out.length > 0 ? out : [unknownTag];
+}
+
+/** UniProt のキーワードの項目にある GO(data/keyword-go.json。B1 の材料) */
+export interface KeywordGoDoc {
+  note: string;
+  source: string;
+  release: string | null;
+  retrievedAt: string;
+  keywords: Record<string, { name: string; go: { id: string; name: string }[] }>;
+}
+
+/** 各タグの `go` を作る: キーワードの GO(B1)から goExcluded を除き、goManual を足す。並びは番号順 */
+export function resolveTagGo(map: RoleTagMap, kwGo: KeywordGoDoc): Map<string, string[]> {
+  const excluded = new Set((map.goExcluded ?? []).map((e) => `${e.go}|${e.tag}`));
+  const out = new Map<string, string[]>();
+  for (const t of map.tags) {
+    const set = new Set<string>();
+    for (const k of t.keywords) {
+      const entry = kwGo.keywords[k];
+      if (!entry) throw new Error(`data/keyword-go.json に ${k} がありません(npm run role-tag-go -- --fetch)`);
+      for (const g of entry.go) if (!excluded.has(`${g.id}|${t.tag}`)) set.add(g.id);
+    }
+    for (const g of t.goManual ?? []) set.add(g.go);
+    out.set(t.tag, [...set].sort());
+  }
+  return out;
 }
 
 /** タグの ID の形(英小文字・数字と -) */
@@ -232,12 +306,18 @@ export function validateRoleTagMap(map: RoleTagMap): string[] {
     seen.add(t.tag);
     for (const k of t.keywords) if (!/^KW-\d{4}$/.test(k)) errors.push(`${t.tag}: キーワードの形が違います: ${k}`);
     for (const g of t.go) if (!/^GO:\d{7}$/.test(g)) errors.push(`${t.tag}: GO の番号の形が違います: ${g}`);
+    for (const g of t.goManual ?? [])
+      if (!/^GO:\d{7}$/.test(g.go)) errors.push(`${t.tag}: goManual の GO の番号の形が違います: ${g.go}`);
     if (t.keywords.length + t.go.length === 0) errors.push(`${t.tag}: 当てる番号がありません`);
     if (t.suppressedBy && !map.tags.some((x) => x.tag === t.suppressedBy?.tag)) {
       errors.push(`${t.tag}: suppressedBy のタグが一覧にありません: ${t.suppressedBy.tag}`);
     }
   }
   if (seen.has(map.unknownTag)) errors.push(`unknownTag(${map.unknownTag})は一覧に入れません`);
+  for (const e of map.goExcluded ?? []) {
+    if (!/^GO:\d{7}$/.test(e.go)) errors.push(`goExcluded の GO の番号の形が違います: ${e.go}`);
+    if (!seen.has(e.tag)) errors.push(`goExcluded のタグが一覧にありません: ${e.tag}`);
+  }
   // タグの ID(P5-1b): 付けるなら全部に付け、重ならず、英字と - の形
   if (map.tags.some((t) => t.id !== undefined) || map.unknownTagId !== undefined) {
     const ids = new Set<string>();
@@ -348,17 +428,8 @@ export function buildGeneAnnotation(
   }
   // タグは UniProt がある遺伝子だけ(SPEC.md 7章。UniProt がなければ付けない)
   if (entry && ctx.roleTags) {
-    fields.push({
-      field: "role_tags",
-      value: mapRoleTags(ctx.roleTags, entry.keywords, entry.go),
-      sourceDb: "derived",
-      sourceId: entry.accession,
-      sourceRelease: `role-tag-map ${ctx.roleTags.version}`,
-      retrievedAt: ctx.uniprotRetrievedAt,
-      method: "mapped",
-      derivedFrom: "keywords,go_ids",
-      check: "unchecked",
-    });
+    for (const row of roleTagRows(ctx.roleTags, entry.keywords, entry.go, entry.accession, ctx.uniprotRetrievedAt))
+      fields.push(row);
   }
   if (summary && entry?.functionText && !ctx.basic) {
     fields.push({
@@ -374,6 +445,34 @@ export function buildGeneAnnotation(
     });
   }
   return { strainId: gene.strainId, repliconId: gene.repliconId, locusTag: gene.locusTag, symbol: gene.symbol, fields };
+}
+
+/** role_tags(キーワードから)と、当たれば role_tags_go(GO の穴埋め)の項目 */
+export function roleTagRows(
+  map: RoleTagMap,
+  keywords: readonly Keyword[],
+  go: readonly GoTerm[],
+  accession: string,
+  retrievedAt: string,
+): FieldRow[] {
+  const release = `role-tag-map ${map.version}`;
+  const roleTags = mapRoleTags(map, keywords);
+  const goTags = mapGoTags(map, roleTags, keywords, go);
+  const row = (field: string, value: string[], derivedFrom: string): FieldRow => ({
+    field,
+    value,
+    sourceDb: "derived",
+    sourceId: accession,
+    sourceRelease: release,
+    retrievedAt,
+    method: "mapped",
+    derivedFrom,
+    check: "unchecked",
+  });
+  return [
+    row("role_tags", roleTags, "keywords"),
+    ...(goTags.length > 0 ? [row("role_tags_go", goTags, "go_ids")] : []),
+  ];
 }
 
 // ---------- 要約の確認 ----------
@@ -609,5 +708,70 @@ export function toSqlBundle(
     if (Buffer.byteLength(sql) > opts.maxBytes)
       throw new Error(`SQL のファイル ${i + 1} が ${opts.maxBytes} バイトを超えます`);
     return { sql: sql + "\n", batches: names, expected };
+  });
+}
+
+/** 役割タグの作り直し(retag)で入れ直す項目(Q-24・Q-29) */
+export const RETAG_FIELDS = ["role_tags", "role_tags_go"] as const;
+
+/**
+ * 役割タグの作り直しを本番に入れる SQL(Q-24・Q-29。DESIGN.md 7.11)。変わる遺伝子だけ。
+ * - 1つ目のファイルの最初で、全遺伝子の role_tags の出典の版と derived_from を直す(値は変えない。preamble)
+ * - 変わる遺伝子(genes。項目は role_tags・role_tags_go だけを持つ)ごとに、その2項目を消してから入れる
+ * - どのファイルも、何度流しても同じ結果。各ファイルの最後で表全体の件数を返す
+ * oldRows は、流す前の本番にある、その遺伝子の role_tags・role_tags_go の行の数
+ */
+export function toSqlRetag(
+  genes: readonly GeneAnnotation[],
+  opts: {
+    maxBytes: number;
+    title: string;
+    preamble: string;
+    before: { genes: number; fields: number };
+    oldRows: (g: GeneAnnotation) => number;
+  },
+): { sql: string; genes: number; expected: { genes: number; fields: number } }[] {
+  const fieldList = RETAG_FIELDS.map((f) => q(f)).join(", ");
+  const unitSql = (group: readonly GeneAnnotation[]) => {
+    const rows = group.flatMap((g) => g.fields.map((f) => fieldRow(g, f)));
+    const del = `delete from public.gene_annotation_fields where field in (${fieldList}) and (strain_id, locus_tag) in (${keyList(group)});`;
+    return (
+      del +
+      "\ninsert into public.gene_annotation_fields " +
+      '(strain_id, locus_tag, field, value, source_db, source_id, source_release, retrieved_at, method, derived_from, "check") values\n' +
+      rows.join(",\n") +
+      ";"
+    );
+  };
+  for (const g of genes)
+    for (const f of g.fields)
+      if (!(RETAG_FIELDS as readonly string[]).includes(f.field))
+        throw new Error(`${g.strainId}/${g.locusTag}: retag の SQL に ${f.field} は入れない`);
+  // 遺伝子を順に、ファイルの大きさに収まるだけ詰める(1ファイル = 消して入れるまとまり1つ)
+  const budget = opts.maxBytes - SQL_OVERHEAD - Buffer.byteLength(opts.preamble);
+  const groups: GeneAnnotation[][] = [];
+  let group: GeneAnnotation[] = [];
+  for (const g of genes) {
+    if (group.length > 0 && Buffer.byteLength(unitSql([...group, g])) > budget) {
+      groups.push(group);
+      group = [g];
+    } else group.push(g);
+  }
+  if (group.length > 0) groups.push(group);
+  let fields = opts.before.fields;
+  return groups.map((grp, i) => {
+    fields += grp.reduce((n, g) => n + g.fields.length - opts.oldRows(g), 0);
+    const expected = { genes: opts.before.genes, fields };
+    const sql = [
+      `-- ${opts.title}  ファイル ${i + 1} / ${groups.length}(遺伝子 ${grp.length})(scripts/annotations.ts sql-retag が作った。手で直さない)`,
+      `-- 1 から順に流す。どのファイルも、何度流しても同じ結果。最後の表の値を manifest.json の期待件数と比べる`,
+      ...(i === 0 ? [opts.preamble] : []),
+      unitSql(grp),
+      `-- 確かめ(このファイルまで流したら 遺伝子の累計 ${expected.genes}、項目の累計 ${expected.fields})`,
+      TOTALS_QUERY,
+    ].join("\n");
+    if (Buffer.byteLength(sql) > opts.maxBytes)
+      throw new Error(`SQL のファイル ${i + 1} が ${opts.maxBytes} バイトを超えます`);
+    return { sql: sql + "\n", genes: grp.length, expected };
   });
 }

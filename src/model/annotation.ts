@@ -21,7 +21,10 @@ export interface Annotation {
   summaryJa: string | null;
   /** 要約の元の文(英語、取り込み元のまま) */
   functionEn: string | null;
+  /** 役割タグ(UniProt のキーワードから。role_tags) */
   roleTags: string[];
+  /** GO の穴埋めで付けたタグ(role_tags_go。Q-24・Q-29)。パネルでは「GO から」の札を付ける */
+  goTags: string[];
   /** NCBI の産物名(UniProt がない遺伝子では、これが名前の代わり) */
   productNcbi: string | null;
   /** UniProt の項目が Swiss-Prot(人が確かめた項目)か。UniProt がなければ null */
@@ -75,6 +78,7 @@ export function toAnnotation(rows: unknown): Annotation | null {
       : [];
   };
   const roleTags = list("role_tags");
+  const goTags = list("role_tags_go");
   const rev = f.get("uniprot_reviewed");
   const sources = new Set<string>();
   for (const x of f.values()) {
@@ -94,6 +98,7 @@ export function toAnnotation(rows: unknown): Annotation | null {
     summaryJa: text("summary_ja"),
     functionEn: text("function_en"),
     roleTags,
+    goTags,
     productNcbi: text("product_ncbi"),
     reviewed: rev && typeof rev.value === "boolean" ? rev.value : null,
     sharedLoci: list("uniprot_shared_loci"),
@@ -105,6 +110,7 @@ export function toAnnotation(rows: unknown): Annotation | null {
     !annotation.summaryJa &&
     !annotation.functionEn &&
     !annotation.productNcbi &&
-    roleTags.length === 0;
+    roleTags.length === 0 &&
+    goTags.length === 0;
   return empty ? null : annotation;
 }
