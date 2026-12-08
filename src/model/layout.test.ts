@@ -5,6 +5,7 @@ import {
   layoutList,
   layoutStrain,
   listRows,
+  listPerRow,
   plasmidRadius,
   type RingLayout,
   STRAIN_LAYOUT,
@@ -244,6 +245,25 @@ describe("一覧の折り返し(P5-1)", () => {
         expect(r.cy + r.r).toBeLessThanOrEqual(b.body.y + b.body.height);
       }
     }
+  });
+
+  it("狭い画面(幅 600px 未満)は1行に最大3株、広い画面は5株(2026-12-08)", () => {
+    expect(listPerRow(390)).toBe(3);
+    expect(listPerRow(599)).toBe(3);
+    expect(listPerRow(600)).toBe(5);
+    expect(listPerRow(1280)).toBe(5);
+    expect([4, 5, 6, 7].map((n) => listRows(n, 3))).toEqual([
+      [2, 2],
+      [3, 2],
+      [3, 3],
+      [3, 3, 1],
+    ]);
+    const narrow = layoutList(manyStrains(5), 3);
+    const ys = [...new Set(narrow.map((b) => b.body.y))].sort((a, b) => a - b);
+    expect(ys).toHaveLength(2);
+    expect(narrow.slice(0, 3).every((b) => b.body.y === ys[0])).toBe(true);
+    // 実データ(今の株と準備中)も、狭い画面では2行以上
+    expect(new Set(layoutList(realData().strains, 3).map((b) => b.body.y)).size).toBeGreaterThanOrEqual(2);
   });
 
   it("7株: 4+3。下の行も中央にそろう", () => {

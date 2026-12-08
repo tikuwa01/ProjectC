@@ -29,9 +29,18 @@ export const LIST_LAYOUT = {
   coccusPadding: 14,
   /** 1行に並べる株の最大数(P5-1。これを超えたら折り返す) */
   maxPerRow: 5,
+  /** 狭い画面(幅が narrowWidth 未満)での1行の最大数(2026-12-08。スマートフォン縦で株の名前が出るように) */
+  maxPerRowNarrow: 3,
+  /** 狭い画面とみなす幅(CSS px) */
+  narrowWidth: 600,
   /** 行どうしの縦の隙間(体の下に株の名前が入る分) */
   rowGap: 240,
 } as const;
+
+/** 画面の幅から、一覧の1行の最大数を決める(SPEC.md 4章) */
+export function listPerRow(viewportWidth: number): number {
+  return viewportWidth < LIST_LAYOUT.narrowWidth ? LIST_LAYOUT.maxPerRowNarrow : LIST_LAYOUT.maxPerRow;
+}
 
 /** n 株を何行に分け、各行に何株置くか。上の行から詰める(6 → 3+3、7 → 4+3、10 → 5+5、11 → 4+4+3) */
 export function listRows(n: number, maxPerRow: number = LIST_LAYOUT.maxPerRow): number[] {
@@ -184,14 +193,14 @@ export function slotBox(b: BacteriumLayout): Box {
 }
 
 /**
- * 細菌一覧の配置。displayOrder の順に横に並べ、1行に maxPerRow を超えたら折り返す(listRows。P5-1)。
+ * 細菌一覧の配置。displayOrder の順に横に並べ、1行に maxPerRow を超えたら折り返す(listRows。P5-1。狭い画面では3。listPerRow)。
  * 各行は中央にそろえ、全体の中心を (0, 0) にする。体の高さは全株で同じ。世界の座標は画面の大きさによらない。
  * どの株も同じ幅の枠(bodyWidth)に入れ、体はその真ん中に置く(形が変わっても、並びの位置と一覧の幅は変わらない)
  */
-export function layoutList(strains: Strain[]): BacteriumLayout[] {
+export function layoutList(strains: Strain[], maxPerRow: number = LIST_LAYOUT.maxPerRow): BacteriumLayout[] {
   const { bodyWidth: slot, bodyHeight, bodyGap, rowGap } = LIST_LAYOUT;
   const ordered = [...strains].sort((a, b) => a.displayOrder - b.displayOrder);
-  const rows = listRows(ordered.length);
+  const rows = listRows(ordered.length, maxPerRow);
   const totalHeight = rows.length * bodyHeight + Math.max(0, rows.length - 1) * rowGap;
   /** i 番目の株の行と、行の中の位置 */
   const cells = rows.flatMap((count, row) => Array.from({ length: count }, (_, col) => ({ row, col, count })));

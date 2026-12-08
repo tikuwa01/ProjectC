@@ -498,7 +498,29 @@ test.describe("P5-1b: スマートフォン縦で、ヒットの名前が画面�
     "gene-hint-narrow",
     "tag-panel",
   ];
-  async function problems(page: Page): Promise<string[]> {
+  /** 線分 p→q が箱を横切るか(箱は 1px 縮める。src/map/labels.ts の segmentHitsBox と同じ考え) */
+  function crosses(p: { x: number; y: number }, q: { x: number; y: number }, b: Box): boolean {
+    const [x0, x1, y0, y1] = [b.x + 1, b.x + b.w - 1, b.y + 1, b.y + b.h - 1];
+    let [t0, t1] = [0, 1];
+    for (const [pk, qk] of [
+      [p.x - q.x, p.x - x0],
+      [q.x - p.x, x1 - p.x],
+      [p.y - q.y, p.y - y0],
+      [q.y - p.y, y1 - p.y],
+    ]) {
+      if (pk === 0) {
+        if (qk! < 0) return false;
+        continue;
+      }
+      const r = qk! / pk!;
+      if (pk! < 0) t0 = Math.max(t0, r);
+      else t1 = Math.min(t1, r);
+      if (t0 > t1) return false;
+    }
+    return true;
+  }
+
+  async function problems(page: Page, strain: string = MG): Promise<string[]> {
     const vp = page.viewportSize()!;
     const boxes: { id: string; x: number; y: number; w: number; h: number }[] = [];
     for (const id of PARTS) {
@@ -508,18 +530,33 @@ test.describe("P5-1b: スマートフォン縦で、ヒットの名前が画面�
       boxes.push({ id, x: b.x, y: b.y, w: b.width, h: b.height });
     }
     // 「この株にはプラスミドなし」(2行。data-pos は1行目の文字の中ほど)の文字の範囲
-    const [nx, ny] = ((await notes(page, "note", `${MG}:plasmid`).getAttribute("data-pos")) ?? "")
+    const [nx, ny] = ((await notes(page, "note", `${strain}:plasmid`).getAttribute("data-pos")) ?? "")
       .split(",")
       .map(Number);
-    boxes.push({ id: "プラスミドなし", x: nx! - 45, y: ny! - 12, w: 90, h: 36 });
+    const note = { id: "プラスミドなし", x: nx! - 45, y: ny! - 12, w: 90, h: 36 };
+    boxes.push(note);
     const out: string[] = [];
     for (const l of await labels(page)) {
       const b = { x: l.box.x, y: l.box.y, w: l.box.w, h: l.box.h };
       if (b.x < 0 || b.y < 0 || b.x + b.w > vp.width || b.y + b.h > vp.height) out.push(`${l.text} が画面の外`);
       for (const p of boxes) if (overlaps(b, p)) out.push(`${l.text} が ${p.id} に重なる`);
+      // 引き出し線(目盛りから、名前の箱の目盛りに近い側の縁の真ん中へ。2026-12-08)も注記の文字を横切らない
+      const anchor = { x: l.tick.x <= b.x + b.w / 2 ? b.x : b.x + b.w, y: b.y + b.h / 2 };
+      if (crosses(l.tick, anchor, note)) out.push(`${l.text} の線が ${note.id} を横切る`);
     }
     return out;
   }
+
+  test("黄色ブドウ球菌の「病原性・毒素」: 引き出し線が「この株にはプラスミドなし」を横切らない(2026-12-08)", async ({
+    page,
+  }) => {
+    const SAU = "saureus-nctc8325";
+    const { errors } = await open(page, `/?strain=${SAU}&tags=virulence`);
+    await expect.poll(async () => (await labels(page)).length).toBeGreaterThan(0);
+    await settle(page);
+    expect(await problems(page, SAU)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
 
   for (const [tag, n, numbered] of [
     ["dna-replication", 43, true],

@@ -427,11 +427,24 @@ function labelCandidates(
   groups.forEach((g, i) => {
     const a = angles[i]!;
     const right = Math.sin(a) >= 0;
+    // 引き出し線は、+鎖の帯(L2 では太くなる)の外から
+    const outer = Math.max(
+      L1_STYLE.tickLength,
+      ...g.members.map((m) =>
+        m.item.position.strand === "+"
+          ? bandHeight((proj.arcOf(m.item.position).end - proj.arcOf(m.item.position).start) * rPx, rPx)
+          : 0,
+      ),
+    );
+    const leaderStart = polar(c, rPx + outer + 2, g.angle);
+    const elbow = polar(c, rPx + L1_STYLE.leaderElbow, g.angle);
     const boxAt = (text: string, width: number, off: number): Placement<GeneLabelPlacement> => {
       const anchor = polar(c, R + off, a);
       return {
         box: { x: right ? anchor.x : anchor.x - width, y: anchor.y - h / 2, width, height: h },
         value: { text, anchor, right },
+        // 引き出し線(折れ目 → ラベル)も重なりの判定に入れる(SPEC.md 4章、2026-12-08)
+        anchor,
       };
     };
     const first = boxAt(g.text, boxes[i]!.width, 0).box;
@@ -456,15 +469,6 @@ function labelCandidates(
       for (const v of shorter) options.push({ ...boxAt(v.text, v.width, off), tier: LABEL_OFFSETS_PX.length + k });
     });
 
-    // 引き出し線は、+鎖の帯(L2 では太くなる)の外から
-    const outer = Math.max(
-      L1_STYLE.tickLength,
-      ...g.members.map((m) =>
-        m.item.position.strand === "+"
-          ? bandHeight((proj.arcOf(m.item.position).end - proj.arcOf(m.item.position).start) * rPx, rPx)
-          : 0,
-      ),
-    );
     const geneIds = g.members.map((m) => m.item.id);
     const key = labelKey(geneIds);
     const neighborOnly = g.members.every((m) => m.item.origin === "neighbor");
@@ -489,8 +493,8 @@ function labelCandidates(
       options,
       alpha,
       hovered: key === hoverKey || active,
-      leaderStart: polar(c, rPx + outer + 2, g.angle),
-      elbow: polar(c, rPx + L1_STYLE.leaderElbow, g.angle),
+      leaderStart,
+      elbow,
       label: {
         repliconId: ring.repliconId,
         symbols: g.members.map((m) => m.symbol),

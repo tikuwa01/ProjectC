@@ -1,6 +1,13 @@
 // 第2段: 画面の上でまとめて置く(DESIGN.md 4.4、P4 タスクB)
 import { describe, expect, it } from "vitest";
-import { boxHitsRing, type LabelCandidateBase, type Obstacle, resolveLabels, type ScreenBox } from "./labels";
+import {
+  boxHitsRing,
+  type LabelCandidateBase,
+  type Obstacle,
+  resolveLabels,
+  type ScreenBox,
+  segmentHitsBox,
+} from "./labels";
 
 const VP = { width: 400, height: 300 };
 const at = (x: number, y: number, width = 40, height = 16): ScreenBox => ({ x, y, width, height });
@@ -103,6 +110,76 @@ describe("resolveLabels", () => {
         const b = out[j]!.box;
         expect(a.y + a.height <= b.y || b.y + b.height <= a.y).toBe(true);
       }
+  });
+});
+
+describe("引き出し線(2026-12-08)", () => {
+  const P = (x: number, y: number) => ({ x, y });
+  /** 線つきの候補: 置き方ごとに、折れ目 (10, 150) から箱の左の真ん中へ結ぶ線 */
+  const leader = (boxes: ScreenBox[], o: Partial<LabelCandidateBase<string>> & { name?: string } = {}) => {
+    const c = cand(boxes, o);
+    return {
+      ...c,
+      elbow: P(10, 150),
+      options: c.options.map((opt) => ({ ...opt, anchor: P(opt.box.x, opt.box.y + opt.box.height / 2) })),
+    };
+  };
+
+  it("segmentHitsBox: 横切る・中で終わるは当たり。外を通る・縁に触れるだけは当たらない", () => {
+    const b = at(100, 100, 40, 20);
+    expect(segmentHitsBox(P(50, 110), P(200, 110), b)).toBe(true); // 横切る
+    expect(segmentHitsBox(P(50, 110), P(120, 110), b)).toBe(true); // 中で終わる
+    expect(segmentHitsBox(P(50, 50), P(200, 60), b)).toBe(false); // 上を通る
+    expect(segmentHitsBox(P(50, 110), P(100, 110), b)).toBe(false); // 左の縁に触れるだけ(自分の箱へ結ぶ線)
+    expect(segmentHitsBox(P(120, 50), P(120, 300), b)).toBe(true); // 縦に横切る
+  });
+
+  it("線が矩形の障害物(注記の文字など)を横切る置き方は採らず、次を試す", () => {
+    const note: Obstacle = { kind: "rect", x: 100, y: 140, width: 60, height: 20 };
+    const out = resolveLabels([leader([at(200, 142), at(200, 60)], { name: "a" })], [note], VP);
+    expect(out[0]?.value).toBe("a1");
+  });
+
+  it("線が先に置いたラベルの箱を横切る置き方も、先に置いた線を箱が横切る置き方も採らない", () => {
+    const first = cand([at(100, 142)], { name: "n", priority: 2 });
+    const out = resolveLabels([first, leader([at(200, 142), at(200, 60)], { name: "a" })], [], VP);
+    expect(out.map((p) => p?.value)).toEqual(["n0", "a1"]);
+    // 先に置いた線(10,150 → 200,151)を、あとの箱が横切る
+    const out2 = resolveLabels(
+      [leader([at(200, 142)], { name: "a", priority: 2 }), cand([at(100, 142), at(100, 200)], { name: "b" })],
+      [],
+      VP,
+    );
+    expect(out2.map((p) => p?.value)).toEqual(["a0", "b1"]);
+  });
+
+  it("画面の部品(ui)は、箱は避けるが線の判定には使わない(線は部品の下に隠れるだけ)", () => {
+    const button: Obstacle = { kind: "rect", ui: true, x: 100, y: 140, width: 60, height: 20 };
+    const out = resolveLabels([leader([at(200, 142)], { name: "a" })], [button], VP);
+    expect(out[0]?.value).toBe("a0");
+  });
+
+  it("注目中(force)は、線の条件だけを外して置ける所があればそこへ出す", () => {
+    const note: Obstacle = { kind: "rect", x: 100, y: 140, width: 60, height: 20 };
+    const out = resolveLabels(
+      [leader([at(100, 145), at(200, 142)], { name: "f", must: true, fallback: "force" })],
+      [note],
+      VP,
+    );
+    expect(out[0]?.value).toBe("f1");
+  });
+
+  it("ヒット(clear)も、線が障害物を横切るなら出さない。注目中(force)は出す", () => {
+    const note: Obstacle = { kind: "rect", x: 100, y: 140, width: 60, height: 20 };
+    const out = resolveLabels(
+      [
+        leader([at(200, 142)], { name: "h", must: true, fallback: "clear" }),
+        leader([at(200, 142)], { name: "f", must: true, fallback: "force" }),
+      ],
+      [note],
+      VP,
+    );
+    expect(out.map((p) => p?.value ?? null)).toEqual([null, "f0"]);
   });
 });
 
