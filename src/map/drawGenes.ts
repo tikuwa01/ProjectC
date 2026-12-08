@@ -249,7 +249,7 @@ function drawTicks(
     }
     if (marks) {
       const half = Math.max(arc.end - arc.start, tickMinWidth / rPx) / 2;
-      marks.push({
+      const mark: DrawnMark = {
         geneId: g.id,
         repliconId: ringId,
         center: t.anchor,
@@ -259,9 +259,10 @@ function drawTicks(
         a1: arc.mid + half,
         // 周辺の遺伝子も押せる(P3 タスク3。SPEC.md 7章)
         clickable: true,
-        // 円は center の円で足りる(印のオブジェクトを今までと同じ形に保つ。性能)
-        ...(t.kind === "circle" ? {} : { track: t }),
-      });
+      };
+      // 円は center の円で足りる(印のオブジェクトを今までと同じ形に保つ。毎コマ数千個作るので、性能)
+      if (t.kind !== "circle") mark.track = t;
+      marks.push(mark);
     }
     if (focused && arcPx >= L1_STYLE.coordsFromPx) drawCoords(ctx, g, arc, t);
   }
