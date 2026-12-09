@@ -2,7 +2,16 @@
 // × で閉じても、カメラと URL は変えない(DESIGN.md 4.3)。
 
 import { useEffect, useState } from "react";
-import { type Annotation, toAnnotation } from "../model/annotation";
+import {
+  type Annotation,
+  GO_ASPECTS,
+  GO_SOURCE_NOTE,
+  type GoTerm,
+  isUnknownFunction,
+  panelNames,
+  toAnnotation,
+  UNKNOWN_FUNCTION_NOTE,
+} from "../model/annotation";
 import { spanLength } from "../model/geometry";
 import type { Gene, Replicon } from "../model/types";
 
@@ -91,27 +100,60 @@ const UNCLASSIFIED_TAG = "未分類";
 const UNCLASSIFIED_TITLE = "UniProt に、タグにできるキーワードや GO がありません(働きが分かっていないとは限りません)";
 const GO_TAG_TITLE = "UniProt の GO から付けたタグ(キーワードからではない)";
 
-function AnnotationSection({ state }: { state: AnnotationState }) {
-  if (state === "loading")
+/** 各種類の GO を最初に出す数。残りは「ほか n 件」の中(SPEC.md 4章 F-03) */
+export const GO_VISIBLE = 5;
+
+/** 出典の小さな印(NCBI / UniProt / GO) */
+function SourceMark({ source }: { source: string }) {
+  return (
+    <span className="gene-panel-source-mark" data-testid="source-mark">
+      {source}
+    </span>
+  );
+}
+
+function GoList({ terms }: { terms: GoTerm[] }) {
+  return (
+    <ul className="gene-panel-go-list">
+      {terms.map((t) => (
+        <li key={t.id}>
+          {t.name} <span className="gene-panel-go-id">{t.id}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function AnnotationSection({
+  state,
+  locusTag,
+  symbol,
+  quiet,
+}: {
+  state: AnnotationState;
+  locusTag: string;
+  symbol: string;
+  /** 手書きの説明がある遺伝子: 読み込み中・行なし・読めないの文は出さない(SPEC.md 4章 F-03) */
+  quiet: boolean;
+}) {
+  if (typeof state !== "object") {
+    if (quiet) return null;
+    const text =
+      state === "loading"
+        ? "詳細を読んでいます…"
+        : state === "none"
+          ? "詳細はまだありません。"
+          : "詳細を読めませんでした。";
     return (
       <p className="gene-panel-note" data-testid="annotation-status">
-        詳細を読んでいます…
+        {text}
       </p>
     );
-  if (state === "none")
-    return (
-      <p className="gene-panel-note" data-testid="annotation-status">
-        詳細はまだありません。
-      </p>
-    );
-  if (state === "error")
-    return (
-      <p className="gene-panel-note" data-testid="annotation-status">
-        詳細を読めませんでした。
-      </p>
-    );
+  }
   // GO から付いたタグがあれば「未分類」は出さない(遺伝子のタグは role_tags と role_tags_go の和。DESIGN.md 7.11)
   const keywordTags = state.goTags.length > 0 ? state.roleTags.filter((t) => t !== UNCLASSIFIED_TAG) : state.roleTags;
+  const names = panelNames(state, locusTag, symbol);
+  const goCount = state.go.P.length + state.go.F.length + state.go.C.length;
   return (
     <section className="gene-panel-annotation" data-testid="annotation">
       <p className="gene-panel-chips">
@@ -138,36 +180,90 @@ function AnnotationSection({ state }: { state: AnnotationState }) {
           「GO から」の印は、UniProt の GO から付けたタグです(キーワードからではありません)。
         </p>
       )}
-      {state.proteinName ? (
-        <p className="gene-panel-protein">{state.proteinName}</p>
-      ) : (
-        state.productNcbi && (
-          <p className="gene-panel-protein" data-testid="annotation-product">
-            <span className="gene-panel-label-inline">NCBI の産物名:</span> {state.productNcbi}
-          </p>
-        )
+      {names.primary && (
+        <p className="gene-panel-protein" data-testid="annotation-name">
+          {names.primary.text} <SourceMark source={names.primary.source} />
+        </p>
+      )}
+      {names.secondary && (
+        <p className="gene-panel-alt-name" data-testid="annotation-alt-name">
+          {names.secondary.source === "NCBI" ? "NCBI の名前" : "UniProt の名前"}: {names.secondary.text}{" "}
+          <SourceMark source={names.secondary.source} />
+        </p>
       )}
       {state.sharedLoci.length > 0 && (
         <p className="gene-panel-note" data-testid="annotation-shared">
           このタンパク質の UniProt の項目は、{state.sharedLoci.join("・")} と共通です(同じ配列のコピー)。
         </p>
       )}
-      {state.summaryJa ? (
+      {state.summaryJa && (
         <>
           <p className="gene-panel-summary">{state.summaryJa}</p>
           <p className="gene-panel-auto-note">自動で作った要約(未確認)</p>
         </>
-      ) : (
-        // 要約がない詳細(「名前と UniProt だけ」の株など。SPEC.md 7章)
-        <p className="gene-panel-note" data-testid="annotation-no-summary">
-          詳細はまだありません。
-        </p>
       )}
       {state.functionEn && (
         <details className="gene-panel-original">
           <summary>原文を見る</summary>
           <p lang="en">{state.functionEn}</p>
         </details>
+      )}
+      {isUnknownFunction(state, locusTag, symbol) && (
+        <p className="gene-panel-note" data-testid="annotation-unknown">
+          {UNKNOWN_FUNCTION_NOTE}
+        </p>
+      )}
+      {state.ec.length > 0 && (
+        <div className="gene-panel-field" data-testid="annotation-ec">
+          <h3 className="gene-panel-field-head">
+            EC 番号 <SourceMark source="UniProt" />
+          </h3>
+          <p className="gene-panel-field-body">{state.ec.join(", ")}</p>
+        </div>
+      )}
+      {state.keywords.length > 0 && (
+        <div className="gene-panel-field" data-testid="annotation-keywords">
+          <h3 className="gene-panel-field-head">
+            キーワード <SourceMark source="UniProt" />
+          </h3>
+          <p className="gene-panel-field-body gene-panel-keywords" lang="en">
+            {state.keywords.map((k) => (
+              <span key={k} className="gene-panel-keyword">
+                {k}
+              </span>
+            ))}
+          </p>
+        </div>
+      )}
+      {goCount > 0 && (
+        <div className="gene-panel-field" data-testid="annotation-go">
+          <h3 className="gene-panel-field-head">
+            GO <SourceMark source="GO" />
+          </h3>
+          <p className="gene-panel-field-note" data-testid="annotation-go-source">
+            UniProt の項目に載っている GO です。{GO_SOURCE_NOTE}。
+          </p>
+          {GO_ASPECTS.filter((a) => state.go[a.key].length > 0).map((a) => {
+            const terms = state.go[a.key];
+            const rest = terms.slice(GO_VISIBLE);
+            return (
+              <div key={a.key} className="gene-panel-go" data-testid={`annotation-go-${a.key}`}>
+                <h4 className="gene-panel-go-head">{a.label}</h4>
+                <div lang="en">
+                  <GoList terms={terms.slice(0, GO_VISIBLE)} />
+                </div>
+                {rest.length > 0 && (
+                  <details className="gene-panel-original" data-testid="annotation-go-more">
+                    <summary>ほか {rest.length} 件</summary>
+                    <div lang="en">
+                      <GoList terms={rest} />
+                    </div>
+                  </details>
+                )}
+              </div>
+            );
+          })}
+        </div>
       )}
       {state.sources.length > 0 && (
         <p className="gene-panel-sources" data-testid="annotation-sources">
@@ -192,7 +288,8 @@ export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus, loa
   const detailed = gene.origin !== "neighbor" ? gene : null;
   const visitor = gene.origin === "visitor" ? gene : null;
   const pos = positionText(gene, replicon);
-  const annotation = useAnnotation(detailed ? undefined : loadAnnotation);
+  // 初期データも番号があれば同じ詳細を読む(特別扱いしない。SPEC.md 4章 F-03)。訪問者の追加は保存先が別
+  const annotation = useAnnotation(visitor ? undefined : loadAnnotation);
   const rows: [string, string | null][] = [
     ["説明", detailed?.description ?? null],
     [locusTagLabel ?? "遺伝子の番号", gene.locusTag],
@@ -237,7 +334,9 @@ export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus, loa
           この遺伝子は、位置・向き・名前だけを載せています(説明・タンパク質名・UniProt はありません)。
         </p>
       )}
-      {annotation && <AnnotationSection state={annotation} />}
+      {annotation && (
+        <AnnotationSection state={annotation} locusTag={gene.locusTag ?? ""} symbol={gene.symbol} quiet={!!detailed} />
+      )}
       {detailed && (
         <div className="gene-panel-chips">
           <span

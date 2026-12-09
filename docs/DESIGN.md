@@ -482,6 +482,11 @@ RLS では足りないこと:
 - アプリは、灰色の遺伝子を押したときに、その遺伝子の行だけを読む。配るファイルには入れない(check-dist.ts で確かめる)
 
 ---
+- **パネルでの見せ方(予定②、2026-12-09。SPEC.md 4章 F-03・Q-36)**: 行 → パネルの中身は `toAnnotation`(src/model/annotation.ts)、名前の主・副は `panelNames`、文の使い分けは `annotationNote`。株・遺伝子の種類で分けない。
+  - 名前: `protein_name_en`(印 UniProt)と `product_ncbi`(印 NCBI)。おうむ返しの判定は `isEchoName`(番号・遺伝子名と比べる)、hypothetical の判定は `isHypotheticalName`。
+  - キーワード: `keywords` のうち分類 Technical term を除く。GO: `go_ids` の `term` の頭(`P:`・`F:`・`C:`)で3つに分け、各5件まで。残りは `<details>`。ID は用語の横に小さな文字で出す。
+  - GO の注記(見出しの下と出典の行): UniProt の項目に載っている GO で、自動付与を含み、証拠コードは持っていない。
+  - 読み込み: 周辺の遺伝子と初期データ(番号がある遺伝子)で同じ `fetchAnnotationRows`。手書きの説明がある遺伝子では、読み込み中・行なし・読めないの文を出さない。
 
 ## 6. 未決事項への依存と、新しく出た論点
 
