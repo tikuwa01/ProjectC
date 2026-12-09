@@ -93,7 +93,7 @@
   - 0件の知らせ: 地図の上の知らせ(role="status" の区域。読み上げはここだけ)を AND 用の文にし、長いので折り返す。一覧の中の同じ案内はただの文
   - 数: MG1655 dna-replication + dna-repair は OR 113 / AND 10、dna-replication + transport は AND 0(どれも e2e の中で索引から計算して照らす)
   - 確かめ: 画素の比較 57場面で差 0(main f5a7bf7 と)、e2e 506 合格・119 スキップ・失敗 0(新しい e2e/tag-mode.spec.ts を含む。既存は書き換えなし)、Vitest 51ファイル 486件、typecheck・lint・build 合格
-  - perf: 前後を交互に3回測っている途中(結果はこのあと docs/PERFORMANCE.md と、ここに書く)
+  - perf: 前後(main f5a7bf7)を交互に3回、全部合格。新しい AND の場面はパソコン 描画 p95 1.0〜1.4 ms。基準を超えた2場面(AND を使わない)は測り直して基準内(docs/PERFORMANCE.md)
 
 ## 作業中
 - **P5-2 黄色ブドウ球菌 NCTC 8325 の追加(2026-12-08、計画承認)**: docs/SAUREUS_PLAN.md の6章の順に進める。決定は決定ログ
