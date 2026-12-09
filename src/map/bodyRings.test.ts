@@ -8,7 +8,15 @@ import { HALO } from "../model/shapes";
 import { type Camera, screenToWorld, worldToScreen } from "./camera";
 import { drawScene, viewingDistance } from "./drawScene";
 import { bacteriumAt, markAt, pointInBody } from "./hitTest";
-import { type LabelCandidateBase, pointInPolygon, polylinesCross, resolveLabels, segmentsCross } from "./labels";
+import {
+  boxHitsBand,
+  type LabelCandidateBase,
+  pointInPolygon,
+  polylinesCross,
+  resolveLabels,
+  segmentHitsBox,
+  segmentsCross,
+} from "./labels";
 import { clipPolygon, clipRect } from "./screenGeometry";
 import { CircleTrack, PathTrack, screenTrack, worldTrack } from "./track";
 
@@ -177,6 +185,82 @@ describe("引き出し線どうしの交差(体に沿う環の候補だけ)", ()
     const vp = { width: 1000, height: 1000 };
     expect(resolveLabels([first, second(true)], [], vp)[1]!.value).toBe("b-clear");
     expect(resolveLabels([first, second(false)], [], vp)[1]!.value).toBe("b-cross");
+  });
+});
+
+describe("体に沿う環のラベルの重ね出し(段階 (2))", () => {
+  const box = (x: number, y: number) => ({ x, y, width: 20, height: 10 });
+  const vp = { width: 1000, height: 1000 };
+  const blocker: LabelCandidateBase<string> = {
+    priority: 4,
+    order: 0,
+    must: true,
+    fallback: "clear",
+    options: [{ box: box(100, 100), value: "a", anchor: { x: 100, y: 105 } }],
+    elbow: { x: 60, y: 105 },
+  };
+  const hit = (noLineCross: boolean, fallback: "clear" | "force"): LabelCandidateBase<string> => ({
+    priority: 4,
+    order: 1,
+    must: true,
+    fallback,
+    elbow: { x: 60, y: 140 },
+    // 置き方は1つだけで、先に置いた箱に重なる
+    options: [{ box: box(105, 102), value: "b", anchor: { x: 105, y: 107 } }],
+    ...(noLineCross ? { noLineCross } : {}),
+  });
+  it("ヒット(clear)は、置けなければ出さない(円の環の候補は今までどおり重ねて出す)", () => {
+    expect(resolveLabels([blocker, hit(true, "clear")], [], vp)[1]).toBeNull();
+    expect(resolveLabels([blocker, hit(false, "clear")], [], vp)[1]?.value).toBe("b");
+  });
+  it("注目中など(force)は、体に沿う環でも必ず出す", () => {
+    expect(resolveLabels([blocker, hit(true, "force")], [], vp)[1]?.value).toBe("b");
+  });
+  it("引き出し線の始まり → 折れ目 の部分も、先に置いた箱を横切る置き方は採らない", () => {
+    const first: LabelCandidateBase<string> = {
+      priority: 2,
+      order: 0,
+      must: false,
+      options: [{ box: box(40, 50), value: "a", anchor: { x: 40, y: 55 } }],
+    };
+    const second: LabelCandidateBase<string> = {
+      priority: 2,
+      order: 1,
+      must: false,
+      noLineCross: true,
+      // 始まり(50, 80) → 折れ目(50, 40) が、先に置いた箱(40〜60, 50〜60)を縦に横切る
+      leaderStart: { x: 50, y: 80 },
+      elbow: { x: 50, y: 40 },
+      options: [{ box: box(50, 20), value: "b", anchor: { x: 50, y: 30 } }],
+    };
+    expect(resolveLabels([first, second], [], vp)[1]).toBeNull();
+    expect(resolveLabels([first, { ...second, noLineCross: undefined }], [], vp)[1]?.value).toBe("b");
+  });
+});
+
+describe("帯の障害物の判定(まとまりごとに飛ばす速い形)", () => {
+  it("すべての辺を見る素直な判定と、同じ答えを返す", () => {
+    const v1 = byId("v1");
+    const t = screenTrack(v1.rings[0]!, viewForStrain(v1, PHONE)) as PathTrack;
+    const band = t.obstacle(t.r - 12, t.r + 12);
+    if (band.kind !== "band") throw new Error("band ではない");
+    const slow = (b: { x: number; y: number; width: number; height: number }) => {
+      const cross = (poly: readonly { x: number; y: number }[]) =>
+        poly.some((p, i) => segmentHitsBox(p, poly[(i + 1) % poly.length]!, b));
+      if (cross(band.outer) || (band.inner && cross(band.inner))) return true;
+      const c = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+      return pointInPolygon(c, band.outer) && !(band.inner && pointInPolygon(c, band.inner));
+    };
+    let seed = 7;
+    const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    let hits = 0;
+    for (let k = 0; k < 3000; k++) {
+      const b = { x: rnd() * 420 - 15, y: rnd() * 880 - 20, width: 10 + rnd() * 70, height: 16 };
+      const got = boxHitsBand(b, band);
+      expect(got).toBe(slow(b));
+      if (got) hits++;
+    }
+    expect(hits).toBeGreaterThan(50);
   });
 });
 

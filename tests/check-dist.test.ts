@@ -2,7 +2,8 @@ import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkDist } from "../scripts/check-dist.js";
+import { checkDist, MARKERS } from "../scripts/check-dist.js";
+import { isDemoBranch } from "../scripts/lib/demo.js";
 import { formatNeighbors } from "../scripts/lib/neighbors.js";
 import type { GeneratedGene } from "../scripts/lib/verify.js";
 
@@ -133,5 +134,32 @@ describe("checkDist: 全遺伝子の詳細(タスク5.5a)", () => {
       (await checkDist(await makeDist({ "assets/app.js": content }))).map((f) => f.label);
     expect(await labels(`const t=${JSON.stringify(fn)}`)).toContain("全遺伝子の詳細の原文(pilot-5.5a)");
     expect(await labels(`const t=${JSON.stringify(ja)}`)).toContain("全遺伝子の詳細の要約(pilot-5.5a)");
+  });
+});
+
+describe("架空の体の形の7株のデモ(ブランチのプレビューだけ。段階 (2) の確認用・一時的)", () => {
+  it("isDemoBranch: claude/ で始まるブランチだけ", () => {
+    expect(isDemoBranch("claude/pensive-ritchie-1a59go")).toBe(true);
+    for (const b of ["main", "", "local", "feature/x", "Claude/x", undefined]) expect(isDemoBranch(b)).toBe(false);
+  });
+
+  it("入れないビルド(main・手元): デモの部品のファイルと入口の文字があれば止める", async () => {
+    const dir = await makeDist({
+      "assets/shapes-app-AbC12.js": "x",
+      "assets/index-1.js": 'if(/demo=shapes/.test(s))import("./shapes-app-AbC12.js")',
+    });
+    const found = await checkDist(dir, MARKERS);
+    expect(found.map((f) => f.file).sort()).toEqual(["assets/index-1.js", "assets/shapes-app-AbC12.js"]);
+    expect(new Set(found.map((f) => f.label))).toEqual(new Set(["架空の体の形の7株のデモ(ブランチのプレビュー専用)"]));
+  });
+
+  it("入れるビルド(claude/…): 架空のデータはデモの部品の中だけに許す", async () => {
+    const ok = await makeDist({
+      "assets/shapes-app-AbC12.js": 'id:"test-fictional-shape-v1"',
+      "assets/index-1.js": 'if(/demo=shapes/.test(s))import("./shapes-app-AbC12.js")',
+    });
+    expect(await checkDist(ok, MARKERS, { demo: true })).toEqual([]);
+    const bad = await makeDist({ "assets/index-1.js": 'id:"test-fictional-shape-v1"' });
+    expect((await checkDist(bad, MARKERS, { demo: true })).map((f) => f.label)).toEqual(["テスト専用の架空データ"]);
   });
 });

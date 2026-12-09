@@ -440,18 +440,23 @@ function labelCandidates(
     const na = t.normalAngle(a);
     const vert: 1 | -1 | null =
       t.kind !== "circle" && Math.abs(Math.sin(na)) < CENTERED_LABEL_SIN ? (Math.cos(na) > 0 ? 1 : -1) : null;
-    const boxAt = (text: string, width: number, off: number): Placement<GeneLabelPlacement> => {
+    /** 寄せ方: side = 法線の側へ(今まで)、flip = 反対の側へ、center = 真上・真下に中央寄せ */
+    type Align = "side" | "flip" | "center";
+    const align0: Align = vert !== null ? "center" : "side";
+    const boxAt = (text: string, width: number, off: number, align: Align = align0): Placement<GeneLabelPlacement> => {
       const anchor = t.point(a, R + off);
-      if (vert !== null) {
+      if (align === "center") {
+        const v = vert ?? (Math.cos(na) > 0 ? 1 : -1);
         return {
-          box: { x: anchor.x - width / 2, y: vert === 1 ? anchor.y - h : anchor.y, width, height: h },
-          value: { text, anchor, right, vert },
+          box: { x: anchor.x - width / 2, y: v === 1 ? anchor.y - h : anchor.y, width, height: h },
+          value: { text, anchor, right, vert: v },
           anchor,
         };
       }
+      const r = align === "flip" ? !right : right;
       return {
-        box: { x: right ? anchor.x : anchor.x - width, y: anchor.y - h / 2, width, height: h },
-        value: { text, anchor, right },
+        box: { x: r ? anchor.x : anchor.x - width, y: anchor.y - h / 2, width, height: h },
+        value: { text, anchor, right: r },
         // 引き出し線(折れ目 → ラベル)も重なりの判定に入れる(SPEC.md 4章、2026-12-08)
         anchor,
       };
@@ -477,6 +482,16 @@ function labelCandidates(
     LABEL_OFFSETS_PX.forEach((off, k) => {
       for (const v of shorter) options.push({ ...boxAt(v.text, v.width, off), tier: LABEL_OFFSETS_PX.length + k });
     });
+    // 体に沿う環だけ: それでも置けなければ、最後に寄せ方を変えて試す(プラスミドの円や画面の部品が法線の側をふさぐ所。
+    // 段階 (2)。円の環は今までのまま)
+    if (t.kind !== "circle") {
+      const others = (["side", "flip", "center"] as const).filter((al) => al !== align0);
+      const base = LABEL_OFFSETS_PX.length * 2;
+      LABEL_OFFSETS_PX.forEach((off, k) => {
+        for (const v of [full!, ...shorter])
+          for (const al of others) options.push({ ...boxAt(v.text, v.width, off, al), tier: base + k });
+      });
+    }
 
     const geneIds = g.members.map((m) => m.item.id);
     const key = labelKey(geneIds);

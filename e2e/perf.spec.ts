@@ -6,6 +6,7 @@
 import { type Browser, devices, expect, type Page, test } from "@playwright/test";
 
 const MG = "ecoli-k12-mg1655";
+const SHAPES = "http://localhost:4175/shapes.html";
 const MANY = "http://localhost:4175/many-genes.html?strain=test-fictional-plasmid-strain";
 
 /** 回線の条件(Chrome の開発者ツールの値に近いもの) */
@@ -188,7 +189,22 @@ const SCENES = [
     emphasis: true,
   },
   { name: "遺伝子の視点(L2、遺伝子強調モード、周辺の遺伝子あり)", url: `/?strain=${MG}&gene=b0344`, emphasis: true },
+  // 体の形の型 段階 (2): 架空の弧菌・らせん菌(テスト専用ページ harness/shapes)
+  { name: "細菌一覧(L0、架空の弧菌・らせん菌を含む7株、テスト専用ページ)", url: SHAPES },
+  {
+    name: "株の視点(L1、架空の弧菌、40 ヒット、テスト専用ページ)",
+    url: SHAPES,
+    open: "test-fictional-shape-v1",
+    search: "v1g",
+  },
+  {
+    name: "株の視点(L1、架空のらせん菌、40 ヒット、テスト専用ページ)",
+    url: SHAPES,
+    open: "test-fictional-shape-s1",
+    search: "s1g",
+  },
 ] as {
+  open?: string;
   name: string;
   url: string;
   tags?: string[];
@@ -210,6 +226,23 @@ for (const [device, cpu, strict] of [
       await page.goto(scene.url);
       await expect(page.getByTestId("map")).toHaveAttribute("data-camera", /,/);
       await expect(page.getByTestId("map")).not.toHaveAttribute("data-animating", /.*/);
+      if (scene.open) {
+        // テスト専用ページには URL の株の指定がないので、体の環(data-track の最初の点)か体の真ん中を押して寄る
+        const li = page.locator(`li[data-strain="${scene.open}"]`);
+        const t = (await li.getAttribute("data-track")) ?? "";
+        let p: { x: number; y: number };
+        if (t) {
+          const [x, y] = t.split(";")[0]!.split(",").map(Number);
+          p = { x: x!, y: y! };
+        } else {
+          const [x, y, w, h] = ((await li.getAttribute("data-body")) ?? "").split(",").map(Number);
+          p = { x: x! + w! / 2, y: y! + h! / 2 };
+        }
+        if (device === "スマートフォン") await page.touchscreen.tap(p.x, p.y);
+        else await page.mouse.click(p.x, p.y);
+        await expect(page.getByTestId("map")).toHaveAttribute("data-focus", `strain:${scene.open}`);
+        await expect(page.getByTestId("map")).not.toHaveAttribute("data-animating", /.*/, { timeout: 5000 });
+      }
       if (scene.url.includes("gene=")) {
         // 周辺の遺伝子を読み終えて、灰色の名前が出るまで待つ
         await expect
