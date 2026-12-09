@@ -119,6 +119,17 @@
 ## 架空の10株のプレビュー(一時的。2026-12-07、同日外した)
 - ブランチのプレビューで `?demo=many` を付けると架空の10株になる形を入れ(4440545)、ユーザーがスマホとパソコンで確かめたあと、PROGRESS に書いた6段階の手順で外した。DESIGN.md 4.7 の例外の記録は「外した」に直した。折り返しの e2e(e2e/many-strains.spec.ts)と、架空のデータが配信物に入らない確認(check-dist)は元の形で残っている
 
+## 体の形の確かめのデモ(一時的。2026-12-09、段階 (2) の確認が終わったら外す)
+- ブランチのプレビューで `?demo=shapes`(または `#demo=shapes`)を付けると、架空の7株(tests/fixtures/shapes.json。弧菌3・らせん菌2・桿菌・球菌)になる。main と手元のビルドには入らない(`__DEMO_SHAPES__`)。
+- 外す手順(ユーザーが写真・プレビューで確かめたあと):
+  1. src/main.tsx の `__DEMO_SHAPES__` の分岐を消す
+  2. vite.config.ts・vite.harness.config.ts の `__DEMO_SHAPES__` と、src/vite-env.d.ts の宣言を消す。scripts/lib/demo.ts は使う所がなくなれば消す
+  3. harness/shapes-app.tsx の `demo` の引数(帯と版の表示)を消す。src/styles.css の `.demo-banner` を消す
+  4. scripts/check-dist.ts の `demo` の引数(入れるビルドで許す分)と、そのテスト(tests/check-dist.test.ts)を消す。入れないビルドで止める確かめ(部品・入口の文字)は残す
+  5. e2e/demo-off.spec.ts の `?demo=shapes` は残す(外れていることの確かめ)。テスト専用ページ harness/shapes.html と e2e/shapes.spec.ts は残す
+  6. DESIGN.md 4.7 の例外の記録を「外した」に直す。`npm test`・typecheck・lint・build・test:e2e
+- 将来の案(作らない): スマートフォン縦では、弧菌の体を 90° 回して縦に置き、画面の高さを使う(環が縦長になり、名前を積める辺が長くなる)。
+
 ## 次にやること(優先順)
 0. **体の形の型 段階 (1)「土台の一般化(見た目は変えない)」の実装を完了(2026-12-08)**。■ ユーザーが PR を作って確かめる(https://github.com/tikuwa01/ProjectC/compare/main...claude/pensive-ritchie-1a59go)。確かめどころ: BacDive の「記録なし」の読み方(`[]`)と、`bacdiveCellShape`・`npm run check-shapes` は私の案。次は段階 (2)「弧菌の型と体に沿う環」を plan mode で計画(docs/BODY_SHAPES_PLAN.md 8章)。
 0b. **P5-2 S. elongatus PCC 7942 を公開(2026-12-08、PR #25 でマージ済み)**: ユーザーが replicons の migration と部品 001〜026 を流した(18,524 / 129,284)。test:rls 203 項目合格、check-tags は replicons 10行と5株すべて OK(PCC 7942 は 2,776 遺伝子・47 タグ)。`available: true` にし、準備中の枠(placeholder-2)を外した。一覧は広い画面で1行5株、狭い画面で 3 + 2。準備中の枠の作りは残し、テストは架空の10株のデータ(s10)で確かめる。e2e 476 件合格、perf 57 場面合格。GO から付いた「胞子形成・発芽」3・「線毛・付着」1 はこのまま(2026-12-08 ユーザー決定)。■ 実機の確認。
