@@ -1,7 +1,21 @@
 // 環と細菌の配置(docs/DESIGN.md 2.6・4.1)。画面を使わない純粋な関数。
 // 寸法は下の定数にまとめる。T3 以降に見た目で調整する。
 
-import { BODY_SIZE, shapeType } from "./shapes";
+import {
+  closedLength,
+  fitCenterline,
+  lineHead,
+  lineLength,
+  loopAround,
+  minRadius,
+  pointAlong,
+  type Pt,
+  resampleClosed,
+  startAtOrigin,
+  tubeOutline,
+  unitCenterline,
+} from "./bodyShape";
+import { BODY_SIZE, HALO, shapeType } from "./shapes";
 import type { CellShape, Replicon, Strain } from "./types";
 import { isPresent } from "./types";
 
@@ -89,7 +103,14 @@ export interface BacteriumLayout {
   strainId: string;
   available: boolean;
   /** 体(角の丸い箱)。球菌は幅と高さが同じで、角の丸みが半分なので円になる */
-  body: Box & { cornerRadius: number; shape: CellShape };
+  body: Box & {
+    cornerRadius: number;
+    shape: CellShape;
+    /** 管の輪郭(ワールド座標の閉じた点の列。vibrio・spiral。なければ角の丸い箱) */
+    outline?: readonly Pt[];
+    /** 座布団(spiral): 環ごとの円。半径はワールド(環の半径 × HALO.factor)。画面ではさらに HALO.px を足す */
+    halo?: readonly { cx: number; cy: number; r: number }[];
+  };
   /** ワールド座標の環。準備中の枠は空 */
   rings: RingLayout[];
   /** 株の中の座標(染色体の半径 = 1)からワールドへの倍率 */
@@ -226,12 +247,104 @@ export function layoutList(strains: Strain[], maxPerRow: number = LIST_LAYOUT.ma
       cornerRadius: bodyHeight / 2,
       shape: shapes[i]!,
     };
-    if (!s.available) return { strainId: s.id, available: false, body, rings: [], scale: 0 };
+    const type = shapeType(shapes[i]!);
+    const fit = type.tube
+      ? fitCenterline(unitCenterline(shapes[i]!, s.appearance?.shapeParams), {
+          x,
+          y: top,
+          width: bodyWidth,
+          height: bodyHeight,
+        })
+      : null;
+    const fullBody: BacteriumLayout["body"] = fit ? { ...body, outline: tubeOutline(fit.line, fit.thickness) } : body;
+    if (!s.available) return { strainId: s.id, available: false, body: fullBody, rings: [], scale: 0 };
+    if (fit && type.ringMode === "body") {
+      const rings = bodyRings(s, fit.line, fit.thickness);
+      return { strainId: s.id, available: true, body: fullBody, rings, scale: fit.thickness };
+    }
     const inner = layoutStrain(s);
-    const scale = innerScale(shapes[i]!, inner.bounds.width, inner.bounds.height);
+    const scale = innerScale(shapes[i]!, inner.bounds.width, inner.bounds.height) * type.ringScale;
     const cx = x + bodyWidth / 2;
     const cy = top + bodyHeight / 2;
     const rings = inner.rings.map((r) => ({ ...r, cx: cx + r.cx * scale, cy: cy + r.cy * scale, r: r.r * scale }));
-    return { strainId: s.id, available: true, body, rings, scale };
+    const withHalo: BacteriumLayout["body"] = type.halo
+      ? { ...fullBody, halo: rings.map((r) => ({ cx: r.cx, cy: r.cy, r: r.r * HALO.factor })) }
+      : fullBody;
+    return { strainId: s.id, available: true, body: withHalo, rings, scale };
   });
+}
+
+/** 体に沿う環の寸法(docs/DESIGN.md 2.6「弧菌とらせん菌」。単位: 体の太さ = 1) */
+export const BODY_RING_LAYOUT = {
+  /** 体の縁から環の線までの余白(閉曲線は中心線から 太さ/2 − これ) */
+  padding: 0.14,
+  /** 閉曲線の幅の上限: 中心線のいちばん小さい曲がりの半径 × これ(内側の線がつぶれないように) */
+  curvatureShare: 0.85,
+  /** プラスミドの円の半径の上限(最大の比 0.4 のとき): 閉曲線の幅 × これ */
+  plasmidShare: 0.8,
+  /** プラスミドの並びが使ってよい中心線の長さの割合(超えるときは同じ割合で小さくする) */
+  plasmidLineShare: 0.4,
+  /** 閉曲線の点の数 */
+  points: 1440,
+} as const;
+
+/**
+ * 弧菌: 染色体は体に沿う閉曲線(原点は SPEC.md 4章の決まり、時計回り)、プラスミドと present: false の枠は
+ * 体の右の端の中、中心線の上に小さい円で並べる。閉曲線はその分(+ 端の丸みの分)短くして、円と離す
+ */
+export function bodyRings(strain: Strain, line: readonly Pt[], thickness: number): RingLayout[] {
+  const main = strain.replicons.find((r) => r.kind === "chromosome" && isPresent(r));
+  if (!main || !isPresent(main)) throw new Error(`株 ${strain.id}: present な染色体がありません`);
+  const others = strain.replicons.filter((r) => r !== main);
+  const { padding, curvatureShare, plasmidShare, plasmidLineShare, points } = BODY_RING_LAYOUT;
+  const { absentFrameRadius, plasmidMaxRadius } = STRAIN_LAYOUT;
+  const pad = thickness * padding;
+  // 閉曲線の幅(中心線から線まで)。中心線全体の曲がりで決めるので、短くしても変わらない
+  const d = Math.min(thickness / 2 - pad, curvatureShare * minRadius(line));
+  const total = lineLength(line);
+  let radii = others.map(
+    (r) =>
+      ((isPresent(r) ? plasmidRadius(r.length, main.length) : absentFrameRadius) / plasmidMaxRadius) * d * plasmidShare,
+  );
+  // 並びの長さ: 円の直径と、円の間・両側の余白
+  let need = radii.reduce((a, r) => a + r * 2 + pad, 0) + (others.length > 0 ? pad : 0);
+  if (need > total * plasmidLineShare) {
+    const f = (total * plasmidLineShare - pad * (others.length + 1)) / radii.reduce((a, r) => a + r * 2, 0);
+    radii = radii.map((r) => r * f);
+    need = total * plasmidLineShare;
+  }
+  // 閉曲線の端の丸み(半径 d)の分も短くする: 丸みの先と最初の円の間に、少なくとも pad の隙間が残る
+  const head = lineHead(line, total - need - (others.length > 0 ? d : 0));
+  const loop = startAtOrigin(resampleClosed(loopAround(head, d), points));
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const p of loop) {
+    minX = Math.min(minX, p.x);
+    maxX = Math.max(maxX, p.x);
+    minY = Math.min(minY, p.y);
+    maxY = Math.max(maxY, p.y);
+  }
+  const ring = (r: Replicon, cx: number, cy: number, radius: number): RingLayout => ({
+    repliconId: r.id,
+    kind: r.kind,
+    name: r.name,
+    present: r.present,
+    length: r.present ? r.length : null,
+    cx,
+    cy,
+    r: radius,
+  });
+  const rings: RingLayout[] = [
+    { ...ring(main, (minX + maxX) / 2, (minY + maxY) / 2, closedLength(loop) / (Math.PI * 2)), path: loop },
+  ];
+  let s = total - need + pad;
+  others.forEach((r, i) => {
+    const radius = radii[i]!;
+    const c = pointAlong(line, s + radius);
+    rings.push(ring(r, c.x, c.y, radius));
+    s += radius * 2 + pad;
+  });
+  return rings;
 }

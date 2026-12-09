@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { fictionalData, PLACEHOLDER, realData, realWithPlaceholder } from "./fixtures.test-util";
+import { distanceToClosed } from "./bodyShape";
+import { fictionalData, PLACEHOLDER, realData, realWithPlaceholder, shapesData } from "./fixtures.test-util";
 import {
+  BODY_RING_LAYOUT,
   LIST_LAYOUT,
   layoutList,
   layoutStrain,
@@ -293,5 +295,100 @@ describe("一覧の折り返し(P5-1)", () => {
     const center = (b: (typeof list)[number]) => b.body.x + b.body.width / 2;
     expect((center(list[4]!) + center(list[6]!)) / 2).toBeCloseTo(0);
     expect(list[4]!.body.y).toBeGreaterThan(list[3]!.body.y);
+  });
+});
+
+/** 点が多角形の中か(偶奇) */
+function inside(p: { x: number; y: number }, poly: readonly { x: number; y: number }[]): boolean {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i]!;
+    const b = poly[j]!;
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) c = !c;
+  }
+  return c;
+}
+
+describe("弧菌・らせん菌の配置(段階 (2)。docs/DESIGN.md 2.6)", () => {
+  const { strains } = shapesData();
+  const list = layoutList(strains);
+  const byId = new Map(list.map((b) => [b.strainId, b]));
+  const vibrios = list.filter((b) => b.body.shape === "vibrio");
+  const spirals = list.filter((b) => b.body.shape === "spiral");
+
+  it("今の5株(rod・coccus)は輪郭も座布団も持たない", () => {
+    for (const b of layoutList(realData().strains)) {
+      expect(b.body.outline).toBeUndefined();
+      expect(b.body.halo).toBeUndefined();
+      expect(b.rings.every((r) => r.path === undefined)).toBe(true);
+    }
+  });
+
+  it("弧菌の染色体は体に沿う閉曲線。r = 周の長さ ÷ 2π、原点は上側の真ん中、体の輪郭の中", () => {
+    expect(vibrios).toHaveLength(3);
+    for (const b of vibrios) {
+      const [chr] = b.rings;
+      expect(chr!.path).toBeDefined();
+      const path = chr!.path!;
+      expect(path.length).toBeGreaterThanOrEqual(BODY_RING_LAYOUT.points);
+      let per = 0;
+      for (let i = 0; i < path.length; i++)
+        per += Math.hypot(path[(i + 1) % path.length]!.x - path[i]!.x, path[(i + 1) % path.length]!.y - path[i]!.y);
+      expect(chr!.r).toBeCloseTo(per / (2 * Math.PI), 6);
+      expect(path.every((p) => inside(p, b.body.outline!))).toBe(true);
+      // 線から体の縁まで、少なくとも余白(太さ × 0.14)の 9 割
+      const pad = b.scale * BODY_RING_LAYOUT.padding;
+      expect(
+        Math.min(...path.filter((_, i) => i % 9 === 0).map((p) => distanceToClosed(p, b.body.outline!))),
+      ).toBeGreaterThan(pad * 0.9);
+      const xs = path.map((p) => p.x);
+      expect(path[0]!.x).toBeCloseTo((Math.min(...xs) + Math.max(...xs)) / 2, 6);
+    }
+  });
+
+  it("弧菌のプラスミドの円は体の中で、染色体の環の線と離れている(最小の距離 > 0)・円どうしも重ならない", () => {
+    for (const b of vibrios) {
+      const [chr, ...others] = b.rings;
+      for (const p of others) {
+        const gap = distanceToClosed({ x: p.cx, y: p.cy }, chr!.path!) - p.r;
+        expect(gap, `${b.strainId} ${p.repliconId}`).toBeGreaterThan(0);
+        // 隙間は余白(太さ × 0.14)の半分より広い
+        expect(gap).toBeGreaterThan(b.scale * BODY_RING_LAYOUT.padding * 0.5);
+        expect(inside({ x: p.cx, y: p.cy }, chr!.path!)).toBe(false);
+        expect(distanceToClosed({ x: p.cx, y: p.cy }, b.body.outline!)).toBeGreaterThan(p.r);
+      }
+      expect(noOverlap(others)).toBe(true);
+    }
+    // プラスミド4本の株でも体の中に収まる
+    expect(byId.get("test-fictional-shape-v3")!.rings).toHaveLength(5);
+  });
+
+  it("らせん菌は今の桿菌と同じ円の環 + 環ごとの座布団(半径 × 1.04)", () => {
+    expect(spirals).toHaveLength(2);
+    const rod = byId.get("test-fictional-shape-r1")!;
+    const s1 = byId.get("test-fictional-shape-s1")!;
+    expect(s1.body.outline).toBeDefined();
+    expect(s1.rings.every((r) => r.path === undefined)).toBe(true);
+    expect(s1.body.halo).toHaveLength(s1.rings.length);
+    s1.body.halo!.forEach((h, i) => {
+      expect(h.cx).toBe(s1.rings[i]!.cx);
+      expect(h.r).toBeCloseTo(s1.rings[i]!.r * 1.04, 9);
+    });
+    // 同じ大きさの体(幅 300)・同じ倍率の決まり: 染色体の大きさは、同じ並びの桿菌と同じ
+    expect(s1.body.width).toBe(rod.body.width);
+    const sameLayout = layoutStrain(strains.find((s) => s.id === "test-fictional-shape-s1")!);
+    expect(s1.rings[0]!.r).toBeCloseTo(sameLayout.rings[0]!.r * s1.scale, 9);
+  });
+
+  it("体の輪郭は体の箱の中、並びの位置(枠)は型によらない", () => {
+    for (const b of [...vibrios, ...spirals]) {
+      const xs = b.body.outline!.map((p) => p.x);
+      const ys = b.body.outline!.map((p) => p.y);
+      expect(Math.min(...xs)).toBeGreaterThanOrEqual(b.body.x - 1e-6);
+      expect(Math.max(...xs)).toBeLessThanOrEqual(b.body.x + b.body.width + 1e-6);
+      expect(Math.min(...ys)).toBeGreaterThanOrEqual(b.body.y - 1e-6);
+      expect(Math.max(...ys)).toBeLessThanOrEqual(b.body.y + b.body.height + 1e-6);
+      expect(b.body.width).toBe(LIST_LAYOUT.bodyWidth);
+    }
   });
 });

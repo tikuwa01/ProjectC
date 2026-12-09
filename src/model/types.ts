@@ -25,8 +25,23 @@ export interface Replicon {
 /** present な DNA 分子(長さが必ずある) */
 export type PresentReplicon = Replicon & { present: true; length: number };
 
-/** 細胞の形の型(SPEC.md 4章。P4 タスクA)。rod = 桿菌(カプセル形)、coccus = 球菌(円) */
-export type CellShape = "rod" | "coccus";
+/**
+ * 細胞の形の型(SPEC.md 4章。P4 タスクA、Q-32)。rod = 桿菌(カプセル形)、coccus = 球菌(円)、
+ * vibrio = 弧菌(曲がった管。環は体に沿う閉曲線)、spiral = らせん菌(波打つ管。環は円 + 座布団)
+ */
+export type CellShape = "rod" | "coccus" | "vibrio" | "spiral";
+
+/** 体の形の数値(任意。SPEC.md 7章)。vibrio は aspect・bend、spiral は aspect・waves・amplitude */
+export interface ShapeParams {
+  /** 体の長さ ÷ 太さ */
+  aspect?: number;
+  /** 弧菌の曲がり(度) */
+  bend?: number;
+  /** らせん菌の波の数 */
+  waves?: number;
+  /** らせん菌の波の高さ(体の太さが 1) */
+  amplitude?: number;
+}
 
 /** 菌の体の見た目(data/strains.json の appearance) */
 export interface Appearance {
@@ -36,6 +51,8 @@ export interface Appearance {
   stroke: string;
   /** BacDive の cell shape の語(任意。[] は BacDive に記録なし、ないときは BacDive を見ていない。Q-32) */
   bacdiveCellShape?: string[];
+  /** 体の形の数値(任意。vibrio・spiral だけ。ないときは型の既定) */
+  shapeParams?: ShapeParams;
 }
 
 export interface Strain {

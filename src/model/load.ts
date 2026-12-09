@@ -1,7 +1,18 @@
 // JSON を型に変換し、必須項目と値の範囲を確かめる(docs/DESIGN.md 2章・3章)。
 // 合わないときは、どのデータのどの項目かを書いたエラーにする。
 
-import type { Appearance, Check, DetailedGene, Gene, Position, Replicon, Strain } from "./types";
+import { SHAPE_PARAMS } from "./bodyShape";
+import type {
+  Appearance,
+  CellShape,
+  Check,
+  DetailedGene,
+  Gene,
+  Position,
+  Replicon,
+  ShapeParams,
+  Strain,
+} from "./types";
 import { isPresent } from "./types";
 
 export class DataError extends Error {
@@ -90,7 +101,8 @@ function parseAppearance(v: unknown, where: string): Appearance | null {
   if (v === undefined || v === null) return null;
   const o = obj(v, where);
   const shape = o.shape;
-  if (shape !== "rod" && shape !== "coccus") throw new DataError(`${where}.shape: rod か coccus が必要です`);
+  if (shape !== "rod" && shape !== "coccus" && shape !== "vibrio" && shape !== "spiral")
+    throw new DataError(`${where}.shape: rod・coccus・vibrio・spiral のどれかが必要です`);
   const color = (key: string) => {
     const c = str(o, key, where);
     if (!COLOR_RE.test(c)) throw new DataError(`${where}.${key}: #rrggbb(小文字)が必要です`);
@@ -103,12 +115,31 @@ function parseAppearance(v: unknown, where: string): Appearance | null {
   const terms = o.bacdiveCellShape;
   if (terms !== undefined && (!Array.isArray(terms) || !terms.every((t) => typeof t === "string" && t !== "")))
     throw new DataError(`${where}.bacdiveCellShape: 文字の配列が必要です`);
+  const shapeParams = parseShapeParams(o.shapeParams, shape, `${where}.shapeParams`);
   return {
     shape,
     fill: color("fill"),
     stroke: color("stroke"),
     ...(terms !== undefined ? { bacdiveCellShape: terms as string[] } : {}),
+    ...(shapeParams ? { shapeParams } : {}),
   };
+}
+
+/** shapeParams(任意。SPEC.md 7章): 型に合う名前だけ、範囲の中の数だけ受け付ける */
+function parseShapeParams(v: unknown, shape: CellShape, where: string): ShapeParams | undefined {
+  if (v === undefined) return undefined;
+  const o = obj(v, where);
+  const specs = SHAPE_PARAMS[shape];
+  if (!specs) throw new DataError(`${where}: ${shape} には書けません(vibrio・spiral だけ)`);
+  const out: ShapeParams = {};
+  for (const [key, value] of Object.entries(o)) {
+    const spec = specs[key as keyof ShapeParams];
+    if (!spec) throw new DataError(`${where}.${key}: ${shape} にはない名前です`);
+    if (typeof value !== "number" || !Number.isFinite(value) || value < spec.min || value > spec.max)
+      throw new DataError(`${where}.${key}: ${spec.min}〜${spec.max} の数が必要です`);
+    out[key as keyof ShapeParams] = value;
+  }
+  return out;
 }
 
 function parseStrain(v: unknown, where: string): Strain {

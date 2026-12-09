@@ -1,6 +1,6 @@
 // 体の形の型の表(Q-32 段階 (1)。docs/DESIGN.md 2.6・docs/BODY_SHAPES_PLAN.md 4.2・8章)。
 // 型ごとに、体の幅・環の置き方・飾りを1行で持つ。段階 (1) の行は rod と coccus(どちらも円の環。今までと同じ数)。
-// vibrio・spiral は段階 (2) で足す。
+// 段階 (2) で vibrio(体に沿う閉曲線の環)と spiral(円の環 + 座布団)を足した。
 
 import bacdiveTable from "../../data/bacdive-cell-shapes.json";
 import type { CellShape } from "./types";
@@ -27,16 +27,34 @@ export interface ShapeType {
    * 軽い縞(C)を試すときは、ここに足す
    */
   bodyDecor: (ctx: CanvasRenderingContext2D, body: BodyBoxPx) => void;
+  /**
+   * 環の配置の倍率(1 = 体に収まるいちばん大きい大きさ)。今はどの型も 1(SPEC.md Q-33: らせん菌の「羽」を
+   * 小さい環で直すかはユーザーが決める)。ringMode が circle の型だけに効く
+   */
+  ringScale: number;
+  /** 環ごとに体の色の座布団を敷く(らせん菌。半径 = 環の半径 × HALO.factor + HALO.px 画面) */
+  halo: boolean;
+  /** 体の輪郭を中心線の管で持つ(vibrio・spiral。rod・coccus は角の丸い箱のまま) */
+  tube: boolean;
 }
+
+/** 座布団の大きさ(docs/DESIGN.md 2.6。H3) */
+export const HALO = { factor: 1.04, px: 2 } as const;
 
 const noDecor = (): void => {};
 
 /** 一覧の体の寸法(layout.ts の LIST_LAYOUT と同じ数。循環を避けてここに置く) */
 export const BODY_SIZE = { rodWidth: 300, height: 180 } as const;
 
+function base(bodyWidth: number, ringMode: RingMode, innerFit: ShapeType["innerFit"]): ShapeType {
+  return { bodyWidth, ringMode, innerFit, bodyDecor: noDecor, ringScale: 1, halo: false, tube: false };
+}
+
 export const SHAPE_TYPES: Record<CellShape, ShapeType> = {
-  rod: { bodyWidth: BODY_SIZE.rodWidth, ringMode: "circle", innerFit: "box", bodyDecor: noDecor },
-  coccus: { bodyWidth: BODY_SIZE.height, ringMode: "circle", innerFit: "inscribed", bodyDecor: noDecor },
+  rod: base(BODY_SIZE.rodWidth, "circle", "box"),
+  coccus: base(BODY_SIZE.height, "circle", "inscribed"),
+  vibrio: { ...base(BODY_SIZE.rodWidth, "body", "box"), tube: true },
+  spiral: { ...base(BODY_SIZE.rodWidth, "circle", "box"), tube: true, halo: true },
 };
 
 export function shapeType(shape: CellShape): ShapeType {
