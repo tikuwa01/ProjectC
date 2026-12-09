@@ -94,6 +94,9 @@
   - 数: MG1655 dna-replication + dna-repair は OR 113 / AND 10、dna-replication + transport は AND 0(どれも e2e の中で索引から計算して照らす)
   - 確かめ: 画素の比較 57場面で差 0(main f5a7bf7 と)、e2e 506 合格・119 スキップ・失敗 0(新しい e2e/tag-mode.spec.ts を含む。既存は書き換えなし)、Vitest 51ファイル 486件、typecheck・lint・build 合格
   - perf: 前後(main f5a7bf7)を交互に3回、全部合格。新しい AND の場面はパソコン 描画 p95 1.0〜1.4 ms。基準を超えた2場面(AND を使わない)は測り直して基準内(docs/PERFORMANCE.md)
+- [x] 2026-12-09 **予定② 詳細パネルに持っている情報を出す**(main df5d938 から。SPEC.md 4章 F-03・Q-36): NCBI の産物名・EC・キーワード(Technical term を除く)・GO(種類ごとに5件まで、ID を小さな文字で、自動付与・証拠コードなしの一言)を、出典の印(UniProt / NCBI / GO)つきで出す。UniProt の名前がおうむ返し(「Sll7029 protein」など)なら NCBI の産物名を主に。「詳細はまだありません。」は行が1つもない遺伝子だけ、名前が hypothetical などだけなら「機能は未解明です」。初期データも番号で同じ詳細を読む(行はまだないので見た目は同じ)
+  - 数と再照合の見込み: docs/PANEL_DETAILS_REPORT.md(PCC 6803 は染色体 337・プラスミド 11 が候補1つ、共通の項目 14。再照合と提案 C(初期データ 40遺伝子の行)は作っていない)
+  - 確かめ: 画素の比較 57場面で差 0(main df5d938 と)、e2e 522 合格・119 スキップ・失敗 0(新しい e2e/gene-panel-details.spec.ts。annotations.acceptance の2本を新しい決まりに書き換え)、Vitest 51ファイル 491件、typecheck・lint・build 合格
 
 ## 作業中
 - **P5-2 黄色ブドウ球菌 NCTC 8325 の追加(2026-12-08、計画承認)**: docs/SAUREUS_PLAN.md の6章の順に進める。決定は決定ログ
@@ -137,7 +140,7 @@
 - 将来の案(作らない): スマートフォン縦では、弧菌の体を 90° 回して縦に置き、画面の高さを使う(環が縦長になり、名前を積める辺が長くなる)。
 
 ## 次にやること(優先順)
-0. **予定① タグの AND/OR 切り替えを完了(2026-12-09)**。■ ユーザーがプレビューと実機で確かめ、PR を作る(https://github.com/tikuwa01/ProjectC/compare/main...claude/pensive-ritchie-1a59go)。このあとの予定(1つずつ PR、ユーザーの指示で始める): ② 遺伝子パネルの詳細を増やす(PCC 6803 の「詳細はまだありません」) → ③ 体の形の型 段階 (3)(桿菌の体に沿う環、プラスミドの置き方。docs/BODY_SHAPES_PLAN.md 8章) → ④ お気に入りと個人のメモ。
+0. **予定② 詳細パネルに持っている情報を出すを完了(2026-12-09)**。■ ユーザーがプレビューで表示を確かめ、PR を作る(https://github.com/tikuwa01/ProjectC/compare/main...claude/pensive-ritchie-1a59go)。■ そのあとで、UniProt への再照合(docs/PANEL_DETAILS_REPORT.md 3章)と提案 C(4章)をするか決める(作るなら計画と件数を先に出し、OK を待つ。SQL はユーザーが「流して」と言うまで流さない)。予定①(タグの AND/OR)は PR #29 でマージ済み。このあとの予定(1つずつ PR、ユーザーの指示で始める): ③ 体の形の型 段階 (3)(桿菌の体に沿う環、プラスミドの置き方。docs/BODY_SHAPES_PLAN.md 8章) → ④ お気に入りと個人のメモ。
 0-. 体の形の型 段階 (2) は PR #28 でマージ済み(main f5a7bf7)。
 0a. 段階 (1)(2026-12-08)は PR #27 でマージ済み。
 0b. **P5-2 S. elongatus PCC 7942 を公開(2026-12-08、PR #25 でマージ済み)**: ユーザーが replicons の migration と部品 001〜026 を流した(18,524 / 129,284)。test:rls 203 項目合格、check-tags は replicons 10行と5株すべて OK(PCC 7942 は 2,776 遺伝子・47 タグ)。`available: true` にし、準備中の枠(placeholder-2)を外した。一覧は広い画面で1行5株、狭い画面で 3 + 2。準備中の枠の作りは残し、テストは架空の10株のデータ(s10)で確かめる。e2e 476 件合格、perf 57 場面合格。GO から付いた「胞子形成・発芽」3・「線毛・付着」1 はこのまま(2026-12-08 ユーザー決定)。■ 実機の確認。
