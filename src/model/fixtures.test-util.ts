@@ -44,7 +44,7 @@ export function fictionalData() {
   return { strain: strain!, genes, store };
 }
 
-/** 体の形の確かめ用の架空の7株(tests/fixtures/shapes.json。harness/shapes・?demo=shapes と同じ) */
+/** 体の形の確かめ用の架空の7株(tests/fixtures/shapes.json。harness/shapes と同じ) */
 export function shapesData() {
   const strains = parseStrains(shapesJson.strains);
   const genes = parseGenes(

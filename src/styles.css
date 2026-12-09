@@ -24,20 +24,6 @@ body,
   pointer-events: none;
 }
 
-/* 架空の体の形の7株(?demo=shapes、ブランチのプレビューだけ。段階 (2) の確認用・一時的) */
-.demo-banner {
-  position: fixed;
-  right: 8px;
-  bottom: calc(24px + env(safe-area-inset-bottom));
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: #b91c1c;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
-  pointer-events: none;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;

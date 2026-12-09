@@ -4,7 +4,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
-import { DEMO_CHUNK, DEMO_ENTRY_TEXT, isDemoBranch } from "./lib/demo.js";
 import { neighborsProblem } from "./lib/neighbors.js";
 import { tagIndexProblem } from "./lib/tagIndex.js";
 
@@ -35,9 +34,6 @@ export function hasServiceRoleJwt(content: string): boolean {
   return false;
 }
 
-/** 架空のデータの印の名前(デモの部品の中だけ許すときにも使う) */
-const FICTIONAL_LABEL_TEXT = "テスト専用の架空データ";
-
 /** 株によらない印 */
 export const MARKERS: Marker[] = [
   { label: "全遺伝子ファイル(ファイル名)", test: (p) => GENES_FILE_NAME.test(p) },
@@ -51,7 +47,7 @@ export const MARKERS: Marker[] = [
     label: "タグの索引のファイルに、許していない項目がある",
     test: (p, c) => isTagIndex(p) && tagIndexProblem(c) !== null,
   },
-  { label: FICTIONAL_LABEL_TEXT, test: (_p, c) => c.includes("test-fictional-") },
+  { label: "テスト専用の架空データ", test: (_p, c) => c.includes("test-fictional-") },
   // 保存先(Supabase)の秘密のキー。ブラウザに配るとすべてのデータを書き換えられる(SPEC.md 6章、DESIGN.md 5.1)
   // 「sb_secret_」の文字だけ(ライブラリやアプリの確かめる処理の中)は問題にしない。後ろにキーの本体が続くものだけ
   { label: "Supabase の秘密のキー(sb_secret_)", test: (_p, c) => /sb_secret_[A-Za-z0-9_-]{16,}/.test(c) },
@@ -131,29 +127,23 @@ async function listFiles(dir: string): Promise<string[]> {
   return files.flat();
 }
 
-/** デモ(架空の体の形の7株)を入れないビルドで見る印: デモの部品のファイルと、入口の分岐の文字 */
+/**
+ * 外した一時的なデモ(架空の体の形の7株、?demo=shapes。体の形の型 段階 (2) の確認用、2026-12-09 に外した。DESIGN.md 4.7)が
+ * 配信物に戻っていないことの確かめ: デモの部品のファイル(harness の shapes-app)と、入口の分岐の文字
+ */
 export const NO_DEMO_MARKER: Marker = {
-  label: "架空の体の形の7株のデモ(ブランチのプレビュー専用)",
-  test: (p, c) => DEMO_CHUNK.test(p) || c.includes(DEMO_ENTRY_TEXT),
+  label: "架空の体の形の7株のデモ(外したもの)",
+  test: (p, c) => /(^|\/)shapes-app-[\w-]+\.js$/.test(p) || c.includes("demo=shapes"),
 };
 
-export interface CheckOptions {
-  /**
-   * ブランチのプレビューのビルドで、架空の体の形の7株(?demo=shapes)を入れてよいか(段階 (2) の確認用・一時的。DESIGN.md 4.7)。
-   * true なら、架空のデータはデモの部品のファイルの中だけに許す。false(main・手元)なら、デモの部品があれば止める
-   */
-  demo?: boolean;
-}
-
-export async function checkDist(dir: string, markers?: Marker[], opts: CheckOptions = {}): Promise<Finding[]> {
+export async function checkDist(dir: string, markers?: Marker[]): Promise<Finding[]> {
   markers ??= [...MARKERS, ...(await geneMarkers()), ...(await annotationMarkers())];
-  if (!opts.demo) markers = [...markers, NO_DEMO_MARKER];
+  markers = [...markers, NO_DEMO_MARKER];
   const findings: Finding[] = [];
   for (const file of await listFiles(dir)) {
     const rel = relative(dir, file).split("\\").join("/");
     const content = await readFile(file, "latin1");
     for (const m of markers) {
-      if (opts.demo && m.label === FICTIONAL_LABEL_TEXT && DEMO_CHUNK.test(rel)) continue;
       if (m.test(rel, content)) findings.push({ file: rel, label: m.label });
     }
   }
@@ -162,10 +152,7 @@ export async function checkDist(dir: string, markers?: Marker[], opts: CheckOpti
 
 async function main(): Promise<number> {
   const dir = process.argv[2] ?? "dist";
-  // ブランチのプレビュー(claude/…)だけ、架空の体の形の7株のデモを許す。main・手元のビルドでは、入っていたら止める
-  const demo = isDemoBranch(process.env.WORKERS_CI_BRANCH);
-  console.error(`配信ファイルの確認: 架空の体の形の7株のデモを${demo ? "許す(ブランチのプレビュー)" : "許さない"}`);
-  const findings = await checkDist(dir, undefined, { demo });
+  const findings = await checkDist(dir);
   if (findings.length > 0) {
     console.error(`配信ファイルに、入れてはいけないデータが見つかりました(${dir}):`);
     for (const f of findings) console.error(`  - ${f.file}: ${f.label}`);

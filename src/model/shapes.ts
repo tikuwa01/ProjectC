@@ -28,8 +28,8 @@ export interface ShapeType {
    */
   bodyDecor: (ctx: CanvasRenderingContext2D, body: BodyBoxPx) => void;
   /**
-   * 環の配置の倍率(1 = 体に収まるいちばん大きい大きさ)。今はどの型も 1(SPEC.md Q-33: らせん菌の「羽」を
-   * 小さい環で直すかはユーザーが決める)。ringMode が circle の型だけに効く
+   * 環の配置の倍率(1 = 体に収まるいちばん大きい大きさ)。どの型も 1(SPEC.md Q-33: らせん菌も 1 倍のままと
+   * 決定。将来の調整用に残す)。ringMode が circle の型だけに効く
    */
   ringScale: number;
   /** 環ごとに体の色の座布団を敷く(らせん菌。半径 = 環の半径 × HALO.factor + HALO.px 画面) */
