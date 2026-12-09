@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { toAnnotation } from "./annotation";
+import {
+  type Annotation,
+  GO_SOURCE_NOTE,
+  isEchoName,
+  isHypotheticalName,
+  isUnknownFunction,
+  panelNames,
+  toAnnotation,
+} from "./annotation";
 
 const f = (field: string, value: unknown, extra: Record<string, unknown> = {}) => ({
   field,
@@ -37,6 +45,9 @@ describe("toAnnotation(全遺伝子の詳細の1遺伝子分)", () => {
       productNcbi: null,
       reviewed: null,
       sharedLoci: [],
+      ec: [],
+      keywords: [],
+      go: { P: [], F: [], C: [] },
       sources: [
         "Gene Ontology リリース 2026-11-01(取得 2026-12-10)",
         "UniProt P00722 リリース 2026_04(取得 2026-12-10)",
@@ -107,5 +118,83 @@ describe("toAnnotation(全遺伝子の詳細の1遺伝子分)", () => {
     const flagged = toAnnotation([f("uniprot_id", "P05648", { check: "flagged" }), f("protein_name_en", "X")]);
     expect(flagged?.uniprotId).toBeNull();
     expect(toAnnotation([f("uniprot_id", "P05648", { check: "flagged" })])).toBeNull();
+  });
+});
+
+describe("詳細パネルに出す項目(予定②。SPEC.md 4章 F-03・Q-36)", () => {
+  it("EC・キーワード(Technical term を除く)・GO(種類ごと)を読み、GO の出典に自動付与の一言を足す", () => {
+    const a = toAnnotation([
+      f("ec", ["3.6.4.-"]),
+      f("keywords", [
+        { id: "KW-0181", name: "Complete proteome", category: "Technical term" },
+        { id: "KW-1185", name: "Reference proteome", category: "Technical term" },
+        { id: "KW-0235", name: "DNA replication", category: "Biological process" },
+        { id: "KW-0067", name: "ATP-binding", category: "Ligand" },
+      ]),
+      f("go_ids", [
+        { id: "GO:0005737", term: "C:cytoplasm" },
+        { id: "GO:0006270", term: "P:DNA replication initiation" },
+        { id: "GO:0005524", term: "F:ATP binding" },
+        { id: "GO:0003688", term: "F:DNA replication origin binding" },
+        { id: "GO:1", term: "壊れた形" },
+      ]),
+    ]);
+    expect(a?.ec).toEqual(["3.6.4.-"]);
+    expect(a?.keywords).toEqual(["DNA replication", "ATP-binding"]);
+    expect(a?.go).toEqual({
+      P: [{ id: "GO:0006270", name: "DNA replication initiation" }],
+      F: [
+        { id: "GO:0005524", name: "ATP binding" },
+        { id: "GO:0003688", name: "DNA replication origin binding" },
+      ],
+      C: [{ id: "GO:0005737", name: "cytoplasm" }],
+    });
+    expect(a?.sources).toContain(`Gene Ontology(UniProt 2026_04 の項目に載っているもの。${GO_SOURCE_NOTE})`);
+  });
+
+  it("キーワードが Technical term だけなら、それだけでは空のまま", () => {
+    expect(
+      toAnnotation([f("keywords", [{ id: "KW-1185", name: "Reference proteome", category: "Technical term" }])]),
+    ).toBeNull();
+  });
+
+  it("おうむ返しの名前を見分ける(番号・遺伝子名と比べる)", () => {
+    expect(isEchoName("Sll7029 protein", "sll7029")).toBe(true);
+    expect(isEchoName("Uncharacterized protein YaaC", "BSU00080", "yaaC")).toBe(true);
+    expect(isEchoName("Protein FixA", "b0041", "fixA")).toBe(true);
+    expect(isEchoName("Uncharacterized protein", "SAOUHSC_00003")).toBe(true);
+    expect(isEchoName("Uncharacterized protein slr1128", "slr1128")).toBe(true);
+    expect(isEchoName("Chromosomal replication initiator protein DnaA", "BSU00010", "dnaA")).toBe(false);
+    expect(isEchoName("DUF948 domain-containing protein", "Synpcc7942_0006")).toBe(false);
+    expect(isHypotheticalName("hypothetical protein")).toBe(true);
+    expect(isHypotheticalName("Uma2 family endonuclease")).toBe(false);
+  });
+
+  it("おうむ返しなら NCBI の産物名を主にし、NCBI も hypothetical なら UniProt のまま。同じ文字なら1つだけ", () => {
+    expect(panelNames({ proteinName: "Slr1315 protein", productNcbi: "Uma2 family endonuclease" }, "slr1315")).toEqual({
+      primary: { text: "Uma2 family endonuclease", source: "NCBI" },
+      secondary: { text: "Slr1315 protein", source: "UniProt" },
+    });
+    expect(panelNames({ proteinName: "Slr0613 protein", productNcbi: "hypothetical protein" }, "slr0613")).toEqual({
+      primary: { text: "Slr0613 protein", source: "UniProt" },
+      secondary: { text: "hypothetical protein", source: "NCBI" },
+    });
+    expect(panelNames({ proteinName: "Transposase", productNcbi: "transposase" }, "ssl0426").secondary).toBeNull();
+    expect(panelNames({ proteinName: null, productNcbi: "tRNA-Leu" }, "b0001")).toEqual({
+      primary: { text: "tRNA-Leu", source: "NCBI" },
+      secondary: null,
+    });
+  });
+
+  it("機能は未解明: 名前が hypothetical などだけで、要約・GO・キーワード・EC がないとき", () => {
+    const base = toAnnotation([
+      f("protein_name_en", "Sll5006 protein"),
+      f("product_ncbi", "hypothetical protein", { source_db: "ncbi" }),
+    ]) as Annotation;
+    expect(isUnknownFunction(base, "sll5006")).toBe(true);
+    expect(isUnknownFunction({ ...base, keywords: ["Membrane"] }, "sll5006")).toBe(false);
+    expect(isUnknownFunction({ ...base, productNcbi: "HNH endonuclease" }, "sll5006")).toBe(false);
+    const ncbiOnly = toAnnotation([f("product_ncbi", "hypothetical protein", { source_db: "ncbi" })]) as Annotation;
+    expect(isUnknownFunction(ncbiOnly, "SGL_RS19675")).toBe(true);
   });
 });
