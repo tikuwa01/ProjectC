@@ -15,14 +15,31 @@ export function hitMustLimit(viewport: { width: number; height: number }): numbe
   return Math.min(HIT_NUMBER_LIMIT, Math.max(10, Math.round(Math.min(viewport.width, viewport.height) / 18)));
 }
 
-/** 選んだタグ(ID)のどれかを持つ遺伝子の id(または)。tagsOf は遺伝子のタグの ID */
+/** 複数のタグの組み合わせ(SPEC.md 4章 F-05): or = どれかを持つ(既定)、and = 全部を持つ */
+export type TagMode = "or" | "and";
+
+/**
+ * 選んだタグ(ID)に当てはまる遺伝子の id。or はどれかを持つ、and は全部を持つ(タグが1つならどちらも同じ)。
+ * tagsOf は遺伝子のタグの ID
+ */
 export function tagHitIds(
   genes: Iterable<Gene>,
   selected: ReadonlySet<string>,
   tagsOf: (g: Gene) => readonly string[],
+  mode: TagMode = "or",
 ): Set<string> {
   const out = new Set<string>();
   if (selected.size === 0) return out;
+  if (mode === "and" && selected.size > 1) {
+    for (const g of genes) {
+      const tags = tagsOf(g);
+      if (tags.length < selected.size) continue;
+      let n = 0;
+      for (const t of tags) if (selected.has(t)) n++;
+      if (n === selected.size) out.add(g.id);
+    }
+    return out;
+  }
   for (const g of genes) if (tagsOf(g).some((t) => selected.has(t))) out.add(g.id);
   return out;
 }
