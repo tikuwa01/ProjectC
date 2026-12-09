@@ -3,7 +3,7 @@
 
 import type { GeneStore } from "../model/geneStore";
 import type { BacteriumLayout, RingLayout } from "../model/layout";
-import type { Strain } from "../model/types";
+import type { PlacedGene, Strain } from "../model/types";
 import type { DisplayMode } from "./displayName";
 import {
   type DrawnLabel,
@@ -11,6 +11,8 @@ import {
   type DrawnNote,
   drawGeneLabel,
   drawGenes,
+  drawStar,
+  FAVORITE_COLORS,
   type GeneLabelCandidate,
   type GeneLabelPlacement,
 } from "./drawGenes";
@@ -55,7 +57,22 @@ export interface Scene {
   avoid?: readonly ScreenBox[];
   /** 一覧の倍率(一覧では株の中身を出さない。semantic.ts の listContentAlpha) */
   listK?: number;
+  /** お気に入り(F-11)。null・省略なら描かない(今までと同じ) */
+  favorites?: FavoriteScene | null;
 }
+
+/** 地図に描くお気に入り(F-11。SPEC.md 4章) */
+export interface FavoriteScene {
+  /** 位置の分かったお気に入りの遺伝子の id */
+  ids: ReadonlySet<string>;
+  /** 環ごとの、位置の分かったお気に入りの遺伝子 */
+  byRing: ReadonlyMap<string, readonly PlacedGene[]>;
+  /** 株ごとの件数(保存している件数。一覧のバッジ) */
+  countByStrain: ReadonlyMap<string, number>;
+}
+
+/** お気に入りの星の大きさ(外の半径 px): 環の半径の 15%、4〜7px */
+export const favoriteStarRadius = (ringPx: number) => Math.max(4, Math.min(7, ringPx * 0.15));
 
 /** 描いた結果のうち、画面の外(読み上げ・縮尺バー・テスト)へ伝えるもの */
 export interface SceneInfo {
@@ -69,6 +86,10 @@ export interface SceneInfo {
   marks: DrawnMark[];
   notes: DrawnNote[];
   scaleBar: (ScaleBar & { ringName: string; alpha: number; emphasized: boolean }) | null;
+  /** 描いたお気に入りの星(F-11。テスト・読み上げ用) */
+  favoriteStars?: { geneId: string; repliconId: string; x: number; y: number; r: number }[];
+  /** 描いた件数のバッジ(一覧) */
+  favoriteBadges?: { strainId: string; text: string; box: ScreenBox }[];
 }
 
 function fillOutline(ctx: CanvasRenderingContext2D, outline: Point[], rect: Rect, color: string): void {
@@ -194,6 +215,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
   /** 菌の体の画面の上の箱。株の名前は、ほかの菌の体にかからないように置く(一覧の折り返し。P5-1) */
   const bodyBoxes: Obstacle[] = [];
   const looks = new Map(scene.strains.map((s) => [s.id, s.appearance]));
+  const badges: NonNullable<SceneInfo["favoriteBadges"]> = [];
   for (const b of scene.bacteria) {
     const tl = worldToScreen(camera, { x: b.body.x, y: b.body.y });
     const w = b.body.width * camera.k;
@@ -215,6 +237,11 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
     // 座布団(らせん菌。体のあと・環の前。docs/DESIGN.md 2.6)
     if (b.body.halo) drawHalo(ctx, b.body.halo, camera, rect, fill, stroke);
     for (const ring of b.rings) drawRing(ctx, ring, camera, rect);
+    // お気に入りの件数のバッジ(F-11): 一覧の倍率だけ(株へ寄ると消える)。体の右上の角に重ねる
+    const favCount = scene.favorites?.countByStrain.get(b.strainId) ?? 0;
+    const badgeAlpha = scene.listK ? 1 - listContentAlpha(camera.k, scene.listK) : 0;
+    if (favCount > 0 && badgeAlpha > 0 && b.available && h >= STRAIN_NAME_MIN_BODY_PX)
+      badges.push(drawBadge(ctx, b.strainId, favCount, tl.x + w, tl.y, badgeAlpha));
 
     // 株名(L0 のラベル)。体の下に出す。体が小さすぎるとき(高さで見る。球菌は幅が狭いので、幅で見ると
     // 球菌だけ名前が消える。2026-12-08)と、大きく写って画面外のときは候補にしない。
@@ -274,6 +301,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
       display: scene.display,
       search: scene.search ?? null,
       searchActive: scene.searchActive ?? null,
+      favorites: scene.favorites?.ids ?? null,
     });
     // 縮尺バーの「見ている環」: 画面の中心に一番近い環(中心が環の中なら距離 0)
     for (const ring of b.rings) {
@@ -284,6 +312,16 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
       if (!viewing || dist < viewing.dist || (dist === viewing.dist && rPx > viewing.rPx))
         viewing = { ring, dist, rPx, alpha };
     }
+  }
+  // お気に入り(F-11): 星は一覧でも描く(SPEC.md 4章の例外)。星とバッジはラベルが避ける
+  if (scene.favorites && scene.favorites.byRing.size > 0) {
+    info.favoriteStars = drawFavoriteStars(ctx, scene.bacteria, scene.favorites, camera, viewport, rect);
+    for (const st of info.favoriteStars)
+      obstacles.push({ kind: "rect", x: st.x - st.r, y: st.y - st.r, width: st.r * 2, height: st.r * 2 });
+  }
+  if (badges.length > 0) {
+    info.favoriteBadges = badges;
+    for (const bd of badges) obstacles.push({ kind: "rect", ...bd.box });
   }
   placeLabels(ctx, nameCands, geneCands, obstacles, bodyBoxes, viewport, info);
 
@@ -381,6 +419,69 @@ function placeLabels(
       info.hiddenLabels.push({ ...c.label, text: first.value.text, box: first.box });
     }
   });
+}
+
+const BADGE_FONT = "600 12px system-ui, sans-serif";
+const BADGE_HEIGHT = 18;
+
+/** 件数のバッジ「★3」(体の右上の角 x,y に中心を寄せる) */
+function drawBadge(
+  ctx: CanvasRenderingContext2D,
+  strainId: string,
+  count: number,
+  x: number,
+  y: number,
+  alpha: number,
+): { strainId: string; text: string; box: ScreenBox } {
+  const text = `★${count}`;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.font = BADGE_FONT;
+  const width = Math.ceil(ctx.measureText(text).width) + 12;
+  const box = { x: x - width + 4, y: y - BADGE_HEIGHT / 2, width, height: BADGE_HEIGHT };
+  ctx.beginPath();
+  ctx.roundRect(box.x, box.y, box.width, box.height, BADGE_HEIGHT / 2);
+  ctx.fillStyle = FAVORITE_COLORS.badgeFill;
+  ctx.fill();
+  ctx.strokeStyle = FAVORITE_COLORS.stroke;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = FAVORITE_COLORS.stroke;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, box.x + box.width / 2, box.y + box.height / 2 + 0.5);
+  ctx.restore();
+  return { strainId, text, box };
+}
+
+/** お気に入りの星を環の線の上に描く(どの倍率でも。画面の外は描かない) */
+function drawFavoriteStars(
+  ctx: CanvasRenderingContext2D,
+  bacteria: readonly BacteriumLayout[],
+  fav: FavoriteScene,
+  camera: Camera,
+  viewport: Viewport,
+  rect: Rect,
+): NonNullable<SceneInfo["favoriteStars"]> {
+  const out: NonNullable<SceneInfo["favoriteStars"]> = [];
+  for (const b of bacteria)
+    for (const ring of b.rings) {
+      const list = fav.byRing.get(ring.repliconId);
+      if (!list || list.length === 0 || !ring.present || ring.length === null) continue;
+      if (!ringNearViewport(ring, camera, viewport)) continue;
+      const t = screenTrack(ring, camera);
+      const proj = projectionFor(ring);
+      const r = favoriteStarRadius(t.r);
+      for (const g of list) {
+        const a = proj.arcOf(g.position).mid;
+        const x = t.pointX(a, t.r);
+        const y = t.pointY(a, t.r);
+        if (x < rect.minX - r || x > rect.maxX + r || y < rect.minY - r || y > rect.maxY + r) continue;
+        drawStar(ctx, x, y, r);
+        out.push({ geneId: g.id, repliconId: ring.repliconId, x, y, r });
+      }
+    }
+  return out;
 }
 
 /** 環(と、その外側に置く帯・ラベル・注記の余白)が画面にかかるか */
