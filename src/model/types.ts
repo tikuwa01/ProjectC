@@ -34,6 +34,8 @@ export interface Appearance {
   /** 塗り・縁の色(#rrggbb) */
   fill: string;
   stroke: string;
+  /** BacDive の cell shape の語(任意。[] は BacDive に記録なし、ないときは BacDive を見ていない。Q-32) */
+  bacdiveCellShape?: string[];
 }
 
 export interface Strain {

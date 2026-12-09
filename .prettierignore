@@ -10,3 +10,4 @@ playwright-report/
 .wrangler/
 public/neighbors/
 public/tags/
+src/map/fixtures/ring-baseline.json

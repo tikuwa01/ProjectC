@@ -33,7 +33,7 @@ export function niceScaleBar(bpPerPx: number): ScaleBar {
   }
 }
 
-/** 環(長さ length bp、画面上の半径 radiusPx)の 1px あたりの塩基数 */
+/** 環(長さ length bp、画面上の半径 radiusPx。円でない環はトラックの r = 1ラジアンあたりの px)の 1px あたりの塩基数 */
 export function bpPerPx(length: number, radiusPx: number): number {
   return length / (Math.PI * 2 * radiusPx);
 }

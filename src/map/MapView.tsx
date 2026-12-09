@@ -41,7 +41,7 @@ import {
 } from "../model/projection";
 import type { Gene, Strain } from "../model/types";
 import { type Camera, type Point, screenToWorld, unionBoxes, worldToScreen, ZOOM_RANGE } from "./camera";
-import { ringOnScreen } from "./semantic";
+import { screenTrack, worldTrack } from "./track";
 import type { DrawnLabel, DrawnMark } from "./drawGenes";
 import { drawScene, type SceneInfo } from "./drawScene";
 import { GenePanel, panelInsets } from "./GenePanel";
@@ -53,7 +53,7 @@ import { type CandidateText, SearchBox, SEARCH_SHOW_LIMIT, tooManyText } from ".
 import { matchIds, searchGenes } from "../search/search";
 import { mergeInsets, revealShift } from "./reveal";
 import { insetsAvoiding, tooSmallWithPanel } from "./tagPanelInsets";
-import { bacteriumAt, labelAt, MARK_HIT_PAD, markAt } from "./hitTest";
+import { bacteriumAt, labelAt, MARK_HIT_PAD, markAt, markTrack } from "./hitTest";
 import { ringBpPerPx } from "./scaleBar";
 
 /** 文字を打つ場所(そこでは ← → を菌の移動に使わない) */
@@ -402,7 +402,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
             r.present &&
             r.length !== null &&
             ringBpPerPx({ length: r.length, repliconId: r.repliconId }, r.r * camera.k) <= NEIGHBORS_LOAD_BP_PER_PX &&
-            ringOnScreen(worldToScreen(camera, { x: r.cx, y: r.cy }), r.r * camera.k, size)
+            screenTrack(r, camera).onScreen(size)
           )
             neighbors.request(r.repliconId);
       // テストと読み上げ用: カメラと、各細菌の画面上の位置
@@ -531,11 +531,10 @@ export function MapView({ bacteria, strains, genes }: Props) {
       const ring = g?.position ? ringOf(g.repliconId) : undefined;
       if (!g?.position || !ring) return null;
       const arc = projectionFor(ring).arcOf(g.position);
-      const rPx = ring.r * camera.k;
-      const c = worldToScreen(camera, { x: ring.cx, y: ring.cy });
+      const t = screenTrack(ring, camera);
       return {
-        screen: { x: c.x + rPx * Math.sin(arc.mid), y: c.y - rPx * Math.cos(arc.mid) },
-        sizePx: rPx * (arc.end - arc.start),
+        screen: t.point(arc.mid, t.r),
+        sizePx: t.r * (arc.end - arc.start),
       };
     };
     /**
@@ -626,7 +625,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
         Math.max(fitK * ZOOM_RANGE.min, (camera.k * anchor.sizePx) / now.sizePx),
       );
       const arc = projectionFor(ring).arcOf(g.position!);
-      const world = { x: ring.cx + ring.r * Math.sin(arc.mid), y: ring.cy - ring.r * Math.cos(arc.mid) };
+      const world = worldTrack(ring).point(arc.mid, ring.r);
       setCamera({ k, x: anchor.screen.x - world.x * k, y: anchor.screen.y - world.y * k });
     };
     /** 行き先の変換の表で計算する(寄る先のカメラ。混ぜている途中でも、終わったときの位置へ寄る) */
@@ -661,7 +660,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
       }
       const mid = (m.a0 + m.a1) / 2;
       const r = (m.r0 + m.r1) / 2;
-      const p = { x: m.center.x + r * Math.sin(mid), y: m.center.y - r * Math.cos(mid) };
+      const p = markTrack(m).point(mid, r);
       ctx.save();
       ctx.globalAlpha = 1 - t;
       ctx.strokeStyle = "#2563eb";
@@ -1119,7 +1118,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
     /** 目盛りを押したときの下見のずらし: その遺伝子だけのラベルがあればそれで、なければ目盛りだけで見る */
     const revealMark = (m: DrawnMark) => {
       const mid = (m.a0 + m.a1) / 2;
-      const tick = { x: m.center.x + m.r1 * Math.sin(mid), y: m.center.y - m.r1 * Math.cos(mid) };
+      const tick = markTrack(m).point(mid, m.r1);
       const { dx, dy } = revealShift(
         tick,
         { x: tick.x, y: tick.y, width: 0, height: 0 },

@@ -17,6 +17,7 @@
     "tags": "tsx scripts/tag-index.ts",
     "role-tag-go": "NODE_USE_ENV_PROXY=1 tsx scripts/role-tag-go.ts",
     "check-tags": "NODE_USE_ENV_PROXY=1 tsx scripts/check-tags.ts",
+    "check-shapes": "tsx scripts/check-shapes.ts",
     "test:rls": "NODE_USE_ENV_PROXY=1 tsx scripts/test-rls.ts",
     "annotations": "NODE_USE_ENV_PROXY=1 tsx scripts/annotations.ts"
   },

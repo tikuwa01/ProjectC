@@ -1,0 +1,9 @@
+{
+  "description": "BacDive の cell shape の語と、体の形の型の対応(Q-32、2026-12-08 ユーザー決定。SPEC.md 7章)。vibrio・spiral は BacDive の語からは決めない(分類学・文献を根拠にする)。表にない語は npm run check-shapes が未知の語として警告する",
+  "terms": {
+    "rod-shaped": "rod",
+    "coccus-shaped": "coccus",
+    "oval-shaped": "coccus"
+  },
+  "provisional": ["oval-shaped"]
+}

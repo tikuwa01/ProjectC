@@ -84,6 +84,11 @@ export function requiredGapPx(a: LabelBox, b: LabelBox, angle: number): number {
   return Math.min(byHeight, byWidth) + LABEL_PAD_PX;
 }
 
+/** ラベルの向き: 法線の関数がなければ(円)位置そのもの */
+function orient(a: number, normalAngle: ((a: number) => number) | undefined): number {
+  return normalAngle ? normalAngle(a) : a;
+}
+
 /** 単調(広義増加)回帰: 2乗誤差が最小で、順番が逆転しない値(Pool Adjacent Violators) */
 export function isotonic(values: number[]): number[] {
   const blocks: { sum: number; n: number }[] = [];
@@ -103,10 +108,16 @@ export function isotonic(values: number[]): number[] {
  * ラベルの角度を決める。並び順を保ち、隣どうしが requiredGapPx 以上離れ、
  * もとの角度からのずれ(2乗の合計)が最小になる位置を返す。
  * @param angles もとの角度(角度の順に並んでいること)
- * @param radiusPx ラベルを置く円の半径
+ * @param radiusPx ラベルを置く円の半径(円でない環は、ラベルを置く線の1ラジアンあたりの px)
+ * @param normalAngle 位置 → ラベルの向き(外向きの法線の角度)。円は位置そのもの(省略時)
  * @returns 同じ順のラベルの角度([0, 2π))
  */
-export function layoutLabelAngles(angles: number[], boxes: LabelBox[], radiusPx: number): number[] {
+export function layoutLabelAngles(
+  angles: number[],
+  boxes: LabelBox[],
+  radiusPx: number,
+  normalAngle?: (a: number) => number,
+): number[] {
   const n = angles.length;
   if (n <= 1) return angles.map(normAngle);
   // 一周を、ラベルどうしが最も離れている所で切って、直線に並べ直す
@@ -129,11 +140,11 @@ export function layoutLabelAngles(angles: number[], boxes: LabelBox[], radiusPx:
     // 間隔はラベルの今の位置の向きで決める
     const d = Array.from(
       { length: n - 1 },
-      (_, i) => requiredGapPx(bx[i]!, bx[i + 1]!, (p[i]! + p[i + 1]!) / 2) / radiusPx,
+      (_, i) => requiredGapPx(bx[i]!, bx[i + 1]!, orient((p[i]! + p[i + 1]!) / 2, normalAngle)) / radiusPx,
     );
     const total = d.reduce((s, x) => s + x, 0);
     // 一周に収まらないほど多いときは、間隔を縮める(重なりは残る。P4 で調整)
-    const wrapGap = requiredGapPx(bx[n - 1]!, bx[0]!, p[n - 1]!) / radiusPx;
+    const wrapGap = requiredGapPx(bx[n - 1]!, bx[0]!, orient(p[n - 1]!, normalAngle)) / radiusPx;
     if (total + wrapGap > TAU) {
       const f = TAU / (total + wrapGap);
       for (let i = 0; i < d.length; i++) d[i]! *= f;
@@ -164,7 +175,19 @@ export interface ScreenBox {
  * ui は画面の部品(地図の上に重なるボタンなど)。引き出し線は部品の下に隠れるだけなので、線の判定には使わない
  */
 export type Obstacle =
-  ({ kind: "rect"; ui?: boolean } & ScreenBox) | { kind: "ring"; cx: number; cy: number; r0: number; r1: number };
+  | ({ kind: "rect"; ui?: boolean } & ScreenBox)
+  | { kind: "ring"; cx: number; cy: number; r0: number; r1: number }
+  | BandObstacle;
+
+/**
+ * 円でない環(体に沿う閉曲線。段階 (2) から)の帯。outer と inner は閉じた点の列(画面座標)で、
+ * 帯は outer の内側かつ inner の外側(inner が null なら outer の内側の全部)。src/map/track.ts の PathTrack.obstacle
+ */
+export interface BandObstacle {
+  kind: "band";
+  outer: readonly ScreenPoint[];
+  inner: readonly ScreenPoint[] | null;
+}
 
 /** 候補の置き方の1つ(箱と、それを選んだときに描くための値) */
 export interface Placement<T> {
@@ -261,8 +284,34 @@ export function boxHitsRing(b: ScreenBox, o: { cx: number; cy: number; r0: numbe
   return fx * fx + fy * fy >= o.r0 * o.r0;
 }
 
+/** 点が閉じた点の列の内側か(偶奇の規則) */
+export function pointInPolygon(p: ScreenPoint, poly: readonly ScreenPoint[]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i]!;
+    const b = poly[j]!;
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
+/** 閉じた点の列の辺が、矩形を横切るか */
+function polygonCrossesBox(poly: readonly ScreenPoint[], b: ScreenBox): boolean {
+  for (let i = 0; i < poly.length; i++) if (segmentHitsBox(poly[i]!, poly[(i + 1) % poly.length]!, b)) return true;
+  return false;
+}
+
+/** 矩形と帯が重なるか: 帯の縁が矩形を横切るか、矩形の中心が帯の中にあるか */
+export function boxHitsBand(b: ScreenBox, o: BandObstacle): boolean {
+  if (polygonCrossesBox(o.outer, b) || (o.inner && polygonCrossesBox(o.inner, b))) return true;
+  const c = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  return pointInPolygon(c, o.outer) && !(o.inner && pointInPolygon(c, o.inner));
+}
+
 export function boxHitsObstacle(b: ScreenBox, o: Obstacle): boolean {
-  return o.kind === "rect" ? boxesOverlap(b, o) : boxHitsRing(b, o);
+  if (o.kind === "rect") return boxesOverlap(b, o);
+  if (o.kind === "ring") return boxHitsRing(b, o);
+  return boxHitsBand(b, o);
 }
 
 /**

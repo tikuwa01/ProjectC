@@ -79,6 +79,9 @@
 - [x] 2026-12-08 P5-1b の PR #18 をマージ(main = 77c6a34)。ユーザーが本番で `?tags=dna-replication`(ヒット 42)と PCC 6803 の株の視点を確認
 - [x] 2026-12-08 小さな修正: 詳細パネルの青い「周辺の遺伝子」の札を外した(札は出どころの「手書きの説明」「自動収集」「訪問者の追加・未確認」だけ。SPEC 7章・DESIGN)。e2e の全体を流し直した
 - [x] 2026-12-08 **P5-2 の1株目、枯草菌 168 を完了**(PR #20、main 0827a22)。本番で dnaA の詳細まで確認、スマートフォンの実機確認も問題なし。色はばら、形は近縁株で確認、basic の詳細 4,518件(役割タグ・キーワード・GO)、replicons の行の手順を追加、画面の外の株を描かない perf の直し
+- [x] 2026-12-08 **体の形の型 段階 (1) 土台の一般化(見た目は変えない)**: 環をトラック(src/map/track.ts。円は今の式をそのまま包む CircleTrack、閉じた点の列の PathTrack)として扱う形に、描画・ラベル・当たり判定・ズームを置き換えた。型の表 src/model/shapes.ts(rod・coccus、`ringMode`・`innerFit`・何もしない `bodyDecor`)、appearance の `bacdiveCellShape` と data/bacdive-cell-shapes.json・`npm run check-shapes`(警告なし)。SPEC 4章・7章、DESIGN 2.6、ADDING_STRAINS
+  - 確かめ: 数の基準(src/map/fixtures/ring-baseline.json、直す前のコードで作成)と完全一致。画素の比較(scripts/compare-screens.ts、19場面 × 3画面 = 57)で差 0。e2e 476 合格・119 スキップ・失敗 0(リサイズの5本を含む。書き換えなし)。Vitest 48ファイル 438件、typecheck・lint・build 合格
+  - perf: 基準と前後の数は docs/PERFORMANCE.md。途中で小さな悪化(点の印にトラックを持たせる・オブジェクトの展開)を見つけて直した。PathTrack(長円)のラベル配置・当たり判定のテストは段階 (1) で足した
 
 ## 作業中
 - **P5-2 黄色ブドウ球菌 NCTC 8325 の追加(2026-12-08、計画承認)**: docs/SAUREUS_PLAN.md の6章の順に進める。決定は決定ログ
@@ -117,7 +120,7 @@
 - ブランチのプレビューで `?demo=many` を付けると架空の10株になる形を入れ(4440545)、ユーザーがスマホとパソコンで確かめたあと、PROGRESS に書いた6段階の手順で外した。DESIGN.md 4.7 の例外の記録は「外した」に直した。折り返しの e2e(e2e/many-strains.spec.ts)と、架空のデータが配信物に入らない確認(check-dist)は元の形で残っている
 
 ## 次にやること(優先順)
-0. **体の形の型(body shape)の計画: Q-32 はすべて決定(2026-12-08)**。計画は docs/BODY_SHAPES_PLAN.md(8章に3段階)。■ ユーザーが計画の文書だけの PR を確かめる(1.3 の「記録なしは BacDive だけでは決めない」の読み方と、`bacdiveCellShape`・`npm run check-shapes` は私の案)。次は段階 (1)「環を閉曲線 + 周の割合で扱う土台の一般化(見た目は変えない)」を plan mode で計画してから実装。
+0. **体の形の型 段階 (1)「土台の一般化(見た目は変えない)」の実装を完了(2026-12-08)**。■ ユーザーが PR を作って確かめる(https://github.com/tikuwa01/ProjectC/compare/main...claude/pensive-ritchie-1a59go)。確かめどころ: BacDive の「記録なし」の読み方(`[]`)と、`bacdiveCellShape`・`npm run check-shapes` は私の案。次は段階 (2)「弧菌の型と体に沿う環」を plan mode で計画(docs/BODY_SHAPES_PLAN.md 8章)。
 0b. **P5-2 S. elongatus PCC 7942 を公開(2026-12-08、PR #25 でマージ済み)**: ユーザーが replicons の migration と部品 001〜026 を流した(18,524 / 129,284)。test:rls 203 項目合格、check-tags は replicons 10行と5株すべて OK(PCC 7942 は 2,776 遺伝子・47 タグ)。`available: true` にし、準備中の枠(placeholder-2)を外した。一覧は広い画面で1行5株、狭い画面で 3 + 2。準備中の枠の作りは残し、テストは架空の10株のデータ(s10)で確かめる。e2e 476 件合格、perf 57 場面合格。GO から付いた「胞子形成・発芽」3・「線毛・付着」1 はこのまま(2026-12-08 ユーザー決定)。■ 実機の確認。
    - これで P5-2 の3株(枯草菌 168・黄色ブドウ球菌 NCTC 8325・S. elongatus PCC 7942)がそろった。次は P5-3(崩れた所の直しと、次の株か形の型か)をユーザーと決める。
    - 気づいたこと(保留): スマートフォン縦の PCC 7942「概日時計」で、左端の名前が「⑧ sa…」と短くなる(画面の端で短くする決まりどおり。sasA)。
