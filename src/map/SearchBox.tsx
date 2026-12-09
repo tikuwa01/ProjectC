@@ -257,6 +257,11 @@ export function SearchBox({
                   </span>
                   <span className="search-place">
                     {d.place}
+                    {h.memo && (
+                      <span className="search-memo" data-testid="search-memo">
+                        ★ メモに一致
+                      </span>
+                    )}
                     {outside?.(h.gene) && (
                       <span className="search-outside" data-testid="search-outside">
                         タグの外

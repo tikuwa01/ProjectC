@@ -98,12 +98,21 @@ body,
   margin-bottom: 2px;
 }
 
-/* 左上の0段目: 遺伝子強調モードの切り替え「通常 | 遺伝子強調」(F-10。DESIGN.md 4.6.6)。どの視点でも出す */
-.mode-row {
+/*
+ * 左上の0段目: 遺伝子強調モードの切り替え「通常 | 遺伝子強調」(F-10)と、その右の「★」(お気に入り。F-11)。
+ * DESIGN.md 4.6.6。どの視点でも出す
+ */
+.mode-bar {
   position: fixed;
   z-index: 20;
   top: calc(10px + env(safe-area-inset-top));
   left: calc(10px + env(safe-area-inset-left));
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.mode-row {
   display: flex;
   border: 1px solid #d1d5db;
   border-radius: 20px;
@@ -242,7 +251,8 @@ body,
 
 /* 役割タグの絞り込み(F-05。DESIGN.md 4.6.4 C)。ボタンは「戻る」の下、一覧はパソコンでは左の小窓 */
 .tag-button,
-.display-button {
+.display-button,
+.fav-only-button {
   min-height: 40px;
   padding: 8px 14px;
   border: 1px solid #d1d5db;
@@ -1234,4 +1244,252 @@ body,
   background: #f9fafb;
   font-size: 14px;
   cursor: pointer;
+}
+
+/* お気に入り(F-11)の「★」ボタン(0段目の右)。件数と、書き出していない変更の点 */
+.favorites-button {
+  position: relative;
+  min-width: 44px;
+  height: 44px;
+  margin-top: -2px;
+  padding: 0 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  color: #b45309;
+  font:
+    600 18px system-ui,
+    sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.favorites-button:hover,
+.favorites-button-open {
+  background: #fffbeb;
+}
+
+.favorites-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.favorites-count {
+  margin-left: 4px;
+  color: #92400e;
+  font-size: 13px;
+}
+
+.favorites-dirty {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #dc2626;
+}
+
+/* お気に入りの窓(タグの一覧と同じ場所・同じ大きさ) */
+.favorites-title {
+  flex: 1;
+  margin: 0;
+  font-size: calc(15 * var(--u));
+}
+
+.favorites-backup {
+  margin: 0 0 calc(8 * var(--u));
+  padding: calc(6 * var(--u)) calc(8 * var(--u));
+  border-radius: calc(8 * var(--u));
+  background: #fffbeb;
+  color: #78350f;
+  font-size: calc(12 * var(--u));
+  line-height: 1.5;
+}
+
+.favorites-actions {
+  display: flex;
+  gap: calc(8 * var(--u));
+  margin-bottom: calc(6 * var(--u));
+}
+
+.favorites-actions button,
+.favorites-remove {
+  min-height: calc(40 * var(--u));
+  padding: calc(4 * var(--u)) calc(12 * var(--u));
+  border: 1px solid #d1d5db;
+  border-radius: calc(20 * var(--u));
+  background: #fff;
+  color: #1f2937;
+  font: inherit;
+  cursor: pointer;
+}
+
+.favorites-actions button:disabled {
+  color: #9ca3af;
+  cursor: default;
+}
+
+.favorites-notice:empty {
+  display: none;
+}
+
+.favorites-notice {
+  margin-bottom: calc(6 * var(--u));
+  color: #1f2937;
+  font-size: calc(12 * var(--u));
+}
+
+.favorites-strain {
+  margin: calc(8 * var(--u)) 0 calc(4 * var(--u));
+  color: #4b5563;
+  font-size: calc(13 * var(--u));
+}
+
+.favorites-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.favorites-item {
+  display: flex;
+  gap: calc(6 * var(--u));
+  align-items: center;
+  border-top: 1px solid #f3f4f6;
+}
+
+.favorites-go {
+  flex: 1;
+  min-width: 0;
+  min-height: calc(44 * var(--u));
+  padding: calc(4 * var(--u)) calc(4 * var(--u));
+  border: none;
+  background: none;
+  color: #1f2937;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.favorites-go:hover {
+  background: #f9fafb;
+}
+
+.favorites-symbol {
+  font-style: italic;
+  font-weight: 600;
+}
+
+.favorites-locus {
+  margin-left: calc(6 * var(--u));
+  color: #6b7280;
+  font-size: calc(11 * var(--u));
+}
+
+.favorites-memo {
+  display: block;
+  overflow: hidden;
+  color: #4b5563;
+  font-size: calc(12 * var(--u));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * 詳細パネルの「☆」と「×」。
+ * ☆ は「×」の左に重ねて置き、見出しの文字の幅を変えない(お気に入り 0 件で、ほかの行の折り返しを変えないため)。
+ * 遺伝子名の行(高さ 35px)の横に収まるよう 36px にし、押せる所は ::after で 44px に広げる
+ */
+.gene-panel-actions {
+  position: relative;
+  flex: none;
+}
+
+.gene-panel-star {
+  position: absolute;
+  top: 0;
+  right: 48px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #d1d5db;
+  border-radius: 18px;
+  background: #fff;
+  color: #b45309;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.gene-panel-star::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
+/* ☆ があるときは、遺伝子名の行だけ ☆ の分を空ける(長い名前は折り返す) */
+.gene-panel-symbol-starred {
+  padding-right: 44px;
+  overflow-wrap: anywhere;
+}
+
+.gene-panel-star-on {
+  border-color: #f59e0b;
+  background: #fffbeb;
+}
+
+.gene-panel-star:focus-visible,
+.gene-panel-memo textarea:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* 自分だけのメモ(F-12) */
+.gene-panel-memo {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.gene-panel-memo-label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.gene-panel-memo textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 84px;
+  padding: 6px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font:
+    14px system-ui,
+    sans-serif;
+  resize: vertical;
+}
+
+.gene-panel-memo-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.gene-panel-memo-note {
+  margin: 4px 0 0;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.search-memo {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 11px;
 }
