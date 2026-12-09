@@ -50,8 +50,12 @@ describe("中心線(unitCenterline)", () => {
     for (let i = 2; i < line.length - 1; i++) if (Math.sign(line[i]!.y) !== Math.sign(line[i - 1]!.y)) flips++;
     expect(flips).toBe(3);
   });
-  it("rod・coccus は中心線を持たない", () => {
-    expect(() => unitCenterline("rod")).toThrow();
+  it("rod はまっすぐな中心線(長さ = 300/180 − 1。案4b の試し用。Q-37)、coccus は中心線を持たない", () => {
+    const line = unitCenterline("rod");
+    expect(line.every((p) => p.y === 0)).toBe(true);
+    expect(line.at(-1)!.x - line[0]!.x).toBeCloseTo(300 / 180 - 1, 9);
+    const { thickness } = fitCenterline(line, BOX);
+    expect(thickness).toBeCloseTo(180, 6);
     expect(() => unitCenterline("coccus")).toThrow();
   });
 });
