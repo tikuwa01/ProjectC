@@ -5,6 +5,7 @@ import pccJson from "../../data/genes_initial.synechocystis-pcc6803.json";
 import strainsJson from "../../data/strains.json";
 import manyStrains from "../../tests/fixtures/many-strains.json";
 import fictional from "../../tests/fixtures/strain-with-plasmids.json";
+import shapesJson from "../../tests/fixtures/shapes.json";
 import { createGeneStore } from "./geneStore";
 import { parseGenes, parseStrains } from "./load";
 
@@ -41,4 +42,15 @@ export function fictionalData() {
   const store = createGeneStore(strain!.replicons);
   store.add(genes);
   return { strain: strain!, genes, store };
+}
+
+/** 体の形の確かめ用の架空の7株(tests/fixtures/shapes.json。harness/shapes と同じ) */
+export function shapesData() {
+  const strains = parseStrains(shapesJson.strains);
+  const genes = parseGenes(
+    shapesJson.genes,
+    strains.flatMap((s) => s.replicons),
+    { idPrefix: "test:" },
+  );
+  return { strains, genes };
 }

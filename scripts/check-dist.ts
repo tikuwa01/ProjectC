@@ -127,8 +127,18 @@ async function listFiles(dir: string): Promise<string[]> {
   return files.flat();
 }
 
+/**
+ * 外した一時的なデモ(架空の体の形の7株、?demo=shapes。体の形の型 段階 (2) の確認用、2026-12-09 に外した。DESIGN.md 4.7)が
+ * 配信物に戻っていないことの確かめ: デモの部品のファイル(harness の shapes-app)と、入口の分岐の文字
+ */
+export const NO_DEMO_MARKER: Marker = {
+  label: "架空の体の形の7株のデモ(外したもの)",
+  test: (p, c) => /(^|\/)shapes-app-[\w-]+\.js$/.test(p) || c.includes("demo=shapes"),
+};
+
 export async function checkDist(dir: string, markers?: Marker[]): Promise<Finding[]> {
   markers ??= [...MARKERS, ...(await geneMarkers()), ...(await annotationMarkers())];
+  markers = [...markers, NO_DEMO_MARKER];
   const findings: Finding[] = [];
   for (const file of await listFiles(dir)) {
     const rel = relative(dir, file).split("\\").join("/");

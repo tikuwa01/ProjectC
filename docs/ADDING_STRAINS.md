@@ -12,7 +12,7 @@
 1. 形の照合(■): BacDive か文献で細胞の形を確かめ、`appearance.shape`・`shapeSource`・`shapeCheck` を書く。
    - BacDive を見たら、その cell shape の語を `appearance.bacdiveCellShape` に配列で写す(記録がなければ `[]`。文献だけなら書かない)。書いたら `npm run check-shapes` を走らせ、未知の語や型の食い違いの警告がないか見る(SPEC.md 7章)。
    - その株の項目で確かめたら `verified`。近縁の株(派生株など)の項目だけなら `related_strain` とし、`shapeSource` に「どの株で確かめたか」と「その株そのものは未照合」を書く。
-   - 型は `rod`・`coccus`(段階 (2) で `vibrio`・`spiral` を足す。docs/BODY_SHAPES_PLAN.md)。表にない形の株は、型を足すと決めるまで入れない。
+   - 型は `rod`・`coccus`・`vibrio`・`spiral`(docs/BODY_SHAPES_PLAN.md。vibrio・spiral は BacDive の語ではなく、分類学の記載と文献で決める)。弧菌・らせん菌は `appearance.shapeParams`(任意。SPEC.md 7章の範囲)で縦横比などを変えられる。書かなければ既定値。表にない形の株は、型を足すと決めるまで入れない。
 2. 色の候補(■): SPEC.md 4章の決め方で2〜3組。`src/map/bodyColors.test.ts` のコントラストの条件を通すものだけ。画面写真(パソコン・スマートフォン縦。一覧と、タグで絞った株の視点)でユーザーが選ぶ。色を決めるまでは `available: false`。
 
 ## 2. strains.json

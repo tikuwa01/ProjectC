@@ -77,6 +77,8 @@ const MESSAGE_Y = 200;
 export const FIRST_DRAW_MARK = "projectc:first-draw";
 export const DRAW_MEASURE = "projectc:draw";
 const DRAW_MEASURE_KEEP = 2000;
+/** data-track に出す点の間引き(体に沿う環の 1440 点 → 180 点) */
+const TRACK_ATTR_STEP = 8;
 /** 名前で探す1回の時間の印(性能の測定用) */
 export const SEARCH_MEASURE = "projectc:search";
 /** 注目点へのアニメーションの長さ(ms)。interpolateZoom のすすめる長さをこの範囲に収める(DESIGN.md 4.3) */
@@ -433,6 +435,17 @@ export function MapView({ bacteria, strains, genes }: Props) {
             return [r.repliconId, c.x, c.y, r.r * camera.k].join(",");
           })
           .join(";");
+        // 体に沿う環の画面の線(8点ごと。「x,y」を「;」でつなぐ)。円の環の株には出さない(段階 (2)。画面のテスト用)
+        const pathRing = b.rings.find((r) => r.path);
+        if (pathRing?.path) {
+          li.dataset.track = pathRing.path
+            .filter((_, k) => k % TRACK_ATTR_STEP === 0)
+            .map((q) => {
+              const p = worldToScreen(camera, q);
+              return `${p.x},${p.y}`;
+            })
+            .join(";");
+        }
       });
     };
     // 描いた結果を、縮尺バーと見えない一覧(読み上げ・テスト用)へ
@@ -481,6 +494,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
               ...(l.hit ? { hit: "true" } : {}),
               ...(l.focused ? { focused: "true" } : {}),
               ...(l.active ? { active: "true" } : {}),
+              // 引き出し線(体に沿う環のラベルだけ。「x,y」を「;」でつなぐ)
+              ...(l.leader ? { leader: l.leader.map((q) => `${q.x},${q.y}`).join(";") } : {}),
             },
           })),
           // 置けなくて地図に出さなかったラベル(読み上げ用には残す。押せない)

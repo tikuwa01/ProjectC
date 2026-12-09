@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkDist } from "../scripts/check-dist.js";
+import { checkDist, MARKERS } from "../scripts/check-dist.js";
 import { formatNeighbors } from "../scripts/lib/neighbors.js";
 import type { GeneratedGene } from "../scripts/lib/verify.js";
 
@@ -133,5 +133,17 @@ describe("checkDist: 全遺伝子の詳細(タスク5.5a)", () => {
       (await checkDist(await makeDist({ "assets/app.js": content }))).map((f) => f.label);
     expect(await labels(`const t=${JSON.stringify(fn)}`)).toContain("全遺伝子の詳細の原文(pilot-5.5a)");
     expect(await labels(`const t=${JSON.stringify(ja)}`)).toContain("全遺伝子の詳細の要約(pilot-5.5a)");
+  });
+});
+
+describe("外した架空の体の形の7株のデモ(?demo=shapes)が戻っていないこと", () => {
+  it("デモの部品のファイルと入口の文字があれば止める", async () => {
+    const dir = await makeDist({
+      "assets/shapes-app-AbC12.js": "x",
+      "assets/index-1.js": 'if(/demo=shapes/.test(s))import("./shapes-app-AbC12.js")',
+    });
+    const found = await checkDist(dir, MARKERS);
+    expect(found.map((f) => f.file).sort()).toEqual(["assets/index-1.js", "assets/shapes-app-AbC12.js"]);
+    expect(new Set(found.map((f) => f.label))).toEqual(new Set(["架空の体の形の7株のデモ(外したもの)"]));
   });
 });

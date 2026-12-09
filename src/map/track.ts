@@ -136,102 +136,143 @@ export class CircleTrack implements Track {
   }
 }
 
+/** PathTrack の点の列(ワールド座標で1回だけ作り、カメラを変えても使い回す) */
+interface PathData {
+  readonly xs: Float64Array;
+  readonly ys: Float64Array;
+  /** 点の法線(単位ベクトル。拡大・平行移動では変わらない) */
+  readonly nx: Float64Array;
+  readonly ny: Float64Array;
+  /** 点までの周の長さ(最後に全周の長さを足して n + 1 個) */
+  readonly s: Float64Array;
+  readonly length: number;
+  readonly box: Box;
+}
+
+function pathData(points: readonly Point[]): PathData {
+  const n = points.length;
+  if (n < 3) throw new Error("PathTrack: 点が3つ以上必要");
+  const xs = new Float64Array(n);
+  const ys = new Float64Array(n);
+  const s = new Float64Array(n + 1);
+  for (let i = 0; i < n; i++) {
+    xs[i] = points[i]!.x;
+    ys[i] = points[i]!.y;
+  }
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    s[i + 1] = s[i]! + Math.hypot(xs[j]! - xs[i]!, ys[j]! - ys[i]!);
+  }
+  // 辺の法線: 向き (dx, dy) に対して (dy, -dx)(時計回りの外向き)
+  const segNx = new Float64Array(n);
+  const segNy = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    const len = s[i + 1]! - s[i]! || 1;
+    segNx[i] = (ys[j]! - ys[i]!) / len;
+    segNy[i] = -(xs[j]! - xs[i]!) / len;
+  }
+  const nx = new Float64Array(n);
+  const ny = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const p = (i + n - 1) % n;
+    const x = segNx[p]! + segNx[i]!;
+    const y = segNy[p]! + segNy[i]!;
+    const len = Math.hypot(x, y) || 1;
+    nx[i] = x / len;
+    ny[i] = y / len;
+  }
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (let i = 0; i < n; i++) {
+    minX = Math.min(minX, xs[i]!);
+    maxX = Math.max(maxX, xs[i]!);
+    minY = Math.min(minY, ys[i]!);
+    maxY = Math.max(maxY, ys[i]!);
+  }
+  return { xs, ys, nx, ny, s, length: s[n]!, box: { x: minX, y: minY, width: maxX - minX, height: maxY - minY } };
+}
+
 /**
  * 閉じた点の列の環(原点 = 最初の点、画面の向き(y が下)で時計回り)。点の間は直線でつなぎ、
- * 法線は隣の辺の法線の平均を辺の上で補間する(高さを変えても角が尖らないように)
+ * 法線は隣の辺の法線の平均を辺の上で補間する(高さを変えても角が尖らないように)。
+ * 点の列はワールド座標のまま持ち、画面のトラックは倍率 k・ずれ (tx, ty) をその場でかける(withCamera。
+ * 毎コマ点の列を作り直さない。docs/DESIGN.md 2.6)
  */
 export class PathTrack implements Track {
   readonly kind = "path" as const;
   readonly r: number;
   readonly anchor: Point;
-  private readonly xs: Float64Array;
-  private readonly ys: Float64Array;
-  /** 点の法線(単位ベクトル) */
-  private readonly nx: Float64Array;
-  private readonly ny: Float64Array;
-  /** 点までの周の長さ(最後に全周の長さを足して n + 1 個) */
-  private readonly s: Float64Array;
-  private readonly length: number;
-  private readonly box: Box;
+  private readonly d: PathData;
   // pointX・pointY の計算の置き場(新しいオブジェクトを作らない)
   private ex = 0;
   private ey = 0;
+  // nearest の直前の答え(同じ点を何度も聞かれる。markDistance の繰り返し)
+  private lastPx = Number.NaN;
+  private lastPy = Number.NaN;
+  private lastA = 0;
+  private lastH = 0;
 
-  constructor(points: readonly Point[]) {
-    const n = points.length;
-    if (n < 3) throw new Error("PathTrack: 点が3つ以上必要");
-    this.xs = new Float64Array(n);
-    this.ys = new Float64Array(n);
-    this.s = new Float64Array(n + 1);
-    for (let i = 0; i < n; i++) {
-      this.xs[i] = points[i]!.x;
-      this.ys[i] = points[i]!.y;
-    }
-    for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n;
-      this.s[i + 1] = this.s[i]! + Math.hypot(this.xs[j]! - this.xs[i]!, this.ys[j]! - this.ys[i]!);
-    }
-    this.length = this.s[n]!;
-    this.r = this.length / TAU;
-    // 辺の法線: 向き (dx, dy) に対して (dy, -dx)(時計回りの外向き)
-    const segNx = new Float64Array(n);
-    const segNy = new Float64Array(n);
-    for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n;
-      const len = this.s[i + 1]! - this.s[i]! || 1;
-      segNx[i] = (this.ys[j]! - this.ys[i]!) / len;
-      segNy[i] = -(this.xs[j]! - this.xs[i]!) / len;
-    }
-    this.nx = new Float64Array(n);
-    this.ny = new Float64Array(n);
-    for (let i = 0; i < n; i++) {
-      const p = (i + n - 1) % n;
-      const x = segNx[p]! + segNx[i]!;
-      const y = segNy[p]! + segNy[i]!;
-      const len = Math.hypot(x, y) || 1;
-      this.nx[i] = x / len;
-      this.ny[i] = y / len;
-    }
-    let minX = Infinity;
-    let minY = Infinity;
-    let maxX = -Infinity;
-    let maxY = -Infinity;
-    for (let i = 0; i < n; i++) {
-      minX = Math.min(minX, this.xs[i]!);
-      maxX = Math.max(maxX, this.xs[i]!);
-      minY = Math.min(minY, this.ys[i]!);
-      maxY = Math.max(maxY, this.ys[i]!);
-    }
-    this.box = { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
-    this.anchor = { x: minX + this.box.width / 2, y: minY + this.box.height / 2 };
+  constructor(
+    points: readonly Point[] | PathData,
+    private readonly k = 1,
+    private readonly tx = 0,
+    private readonly ty = 0,
+  ) {
+    this.d = "xs" in points ? points : pathData(points);
+    this.r = (this.d.length * k) / TAU;
+    const b = this.d.box;
+    this.anchor = { x: (b.x + b.width / 2) * k + tx, y: (b.y + b.height / 2) * k + ty };
+  }
+
+  /** 同じ点の列に、カメラ(倍率 k・ずれ)をかけたトラック */
+  withCamera(camera: Camera): PathTrack {
+    return new PathTrack(this.d, camera.k * this.k, camera.x + this.tx * camera.k, camera.y + this.ty * camera.k);
   }
 
   private get n(): number {
-    return this.xs.length;
+    return this.d.xs.length;
+  }
+  private X(i: number): number {
+    return this.d.xs[i]! * this.k + this.tx;
+  }
+  private Y(i: number): number {
+    return this.d.ys[i]! * this.k + this.ty;
+  }
+  /** 点 i までの周の長さ(画面) */
+  private S(i: number): number {
+    return this.d.s[i]! * this.k;
+  }
+  private get len(): number {
+    return this.d.length * this.k;
   }
 
   /** 位置 a の辺の番号と、辺の中の割合 */
   private locate(a: number): { i: number; t: number } {
-    const target = (normAngle(a) / TAU) * this.length;
+    const s = this.d.s;
+    const target = (normAngle(a) / TAU) * this.d.length;
     let lo = 0;
     let hi = this.n - 1;
     while (lo < hi) {
       const mid = (lo + hi + 1) >> 1;
-      if (this.s[mid]! <= target) lo = mid;
+      if (s[mid]! <= target) lo = mid;
       else hi = mid - 1;
     }
-    const len = this.s[lo + 1]! - this.s[lo]!;
-    return { i: lo, t: len > 0 ? (target - this.s[lo]!) / len : 0 };
+    const len = s[lo + 1]! - s[lo]!;
+    return { i: lo, t: len > 0 ? (target - s[lo]!) / len : 0 };
   }
 
   /** 位置 a・高さ h の点を ex・ey に置く */
   private evaluate(a: number, h: number): void {
     const { i, t } = this.locate(a);
     const j = (i + 1) % this.n;
-    const bx = this.xs[i]! + (this.xs[j]! - this.xs[i]!) * t;
-    const by = this.ys[i]! + (this.ys[j]! - this.ys[i]!) * t;
-    let nx = this.nx[i]! + (this.nx[j]! - this.nx[i]!) * t;
-    let ny = this.ny[i]! + (this.ny[j]! - this.ny[i]!) * t;
+    const { nx: NX, ny: NY } = this.d;
+    const bx = this.X(i) + (this.X(j) - this.X(i)) * t;
+    const by = this.Y(i) + (this.Y(j) - this.Y(i)) * t;
+    let nx = NX[i]! + (NX[j]! - NX[i]!) * t;
+    let ny = NY[i]! + (NY[j]! - NY[i]!) * t;
     const len = Math.hypot(nx, ny) || 1;
     nx /= len;
     ny /= len;
@@ -255,32 +296,41 @@ export class PathTrack implements Track {
   normalAngle(a: number): number {
     const { i, t } = this.locate(a);
     const j = (i + 1) % this.n;
-    const nx = this.nx[i]! + (this.nx[j]! - this.nx[i]!) * t;
-    const ny = this.ny[i]! + (this.ny[j]! - this.ny[i]!) * t;
+    const { nx: NX, ny: NY } = this.d;
+    const nx = NX[i]! + (NX[j]! - NX[i]!) * t;
+    const ny = NY[i]! + (NY[j]! - NY[i]!) * t;
     return normAngle(Math.atan2(nx, -ny));
   }
   nearest(p: Point): { a: number; h: number } {
+    if (p.x === this.lastPx && p.y === this.lastPy) return { a: this.lastA, h: this.lastH };
+    const { nx: NX, ny: NY } = this.d;
     let best = Infinity;
     let bestS = 0;
     let bestSign = 1;
     for (let i = 0; i < this.n; i++) {
       const j = (i + 1) % this.n;
-      const dx = this.xs[j]! - this.xs[i]!;
-      const dy = this.ys[j]! - this.ys[i]!;
+      const x0 = this.X(i);
+      const y0 = this.Y(i);
+      const dx = this.X(j) - x0;
+      const dy = this.Y(j) - y0;
       const len2 = dx * dx + dy * dy;
-      const t = len2 > 0 ? Math.min(1, Math.max(0, ((p.x - this.xs[i]!) * dx + (p.y - this.ys[i]!) * dy) / len2)) : 0;
-      const qx = this.xs[i]! + dx * t;
-      const qy = this.ys[i]! + dy * t;
+      const t = len2 > 0 ? Math.min(1, Math.max(0, ((p.x - x0) * dx + (p.y - y0) * dy) / len2)) : 0;
+      const qx = x0 + dx * t;
+      const qy = y0 + dy * t;
       const d = Math.hypot(p.x - qx, p.y - qy);
       if (d < best) {
         best = d;
-        bestS = this.s[i]! + (this.s[i + 1]! - this.s[i]!) * t;
-        const nx = this.nx[i]! + (this.nx[j]! - this.nx[i]!) * t;
-        const ny = this.ny[i]! + (this.ny[j]! - this.ny[i]!) * t;
+        bestS = this.S(i) + (this.S(i + 1) - this.S(i)) * t;
+        const nx = NX[i]! + (NX[j]! - NX[i]!) * t;
+        const ny = NY[i]! + (NY[j]! - NY[i]!) * t;
         bestSign = (p.x - qx) * nx + (p.y - qy) * ny >= 0 ? 1 : -1;
       }
     }
-    return { a: normAngle((bestS / this.length) * TAU), h: this.r + bestSign * best };
+    this.lastPx = p.x;
+    this.lastPy = p.y;
+    this.lastA = normAngle((bestS / this.len) * TAU);
+    this.lastH = this.r + bestSign * best;
+    return { a: this.lastA, h: this.lastH };
   }
   angleAt(p: Point): number {
     return this.nearest(p).a;
@@ -292,7 +342,7 @@ export class PathTrack implements Track {
     const base = Math.floor(a0 / TAU) * TAU;
     for (let k = 0; base + k * TAU < a1; k++) {
       for (let i = 0; i < this.n; i++) {
-        const a = base + k * TAU + (this.s[i]! / this.length) * TAU;
+        const a = base + k * TAU + (this.d.s[i]! / this.d.length) * TAU;
         if (a > a0 && a < a1) out.push(a);
       }
     }
@@ -301,7 +351,7 @@ export class PathTrack implements Track {
   }
 
   outline(): Point[] {
-    return Array.from({ length: this.n }, (_, i) => ({ x: this.xs[i]!, y: this.ys[i]! }));
+    return Array.from({ length: this.n }, (_, i) => ({ x: this.X(i), y: this.Y(i) }));
   }
   runs(a0: number, a1: number): Point[][] {
     return [this.params(a0, a1).map((a) => this.point(a, this.r))];
@@ -329,7 +379,7 @@ export class PathTrack implements Track {
     return Math.hypot(radial, tangential);
   }
   visibleRange(viewport: Viewport, margin: number): AngleRange | null {
-    const r = this.box;
+    const r = this.bounds();
     const inside =
       r.x >= -margin &&
       r.y >= -margin &&
@@ -346,10 +396,10 @@ export class PathTrack implements Track {
     const hit: number[] = [];
     for (let i = 0; i < this.n; i++) {
       const j = (i + 1) % this.n;
-      const p = { x: this.xs[i]!, y: this.ys[i]! };
-      const q = { x: this.xs[j]!, y: this.ys[j]! };
+      const p = { x: this.X(i), y: this.Y(i) };
+      const q = { x: this.X(j), y: this.Y(j) };
       if (inBox(p, view) || inBox(q, view) || segmentHitsBox(p, q, view)) {
-        hit.push((this.s[i]! / this.length) * TAU, (this.s[i + 1]! / this.length) * TAU);
+        hit.push((this.d.s[i]! / this.d.length) * TAU, (this.d.s[i + 1]! / this.d.length) * TAU);
       }
     }
     if (hit.length === 0) return { from: 0, to: 0 };
@@ -367,16 +417,19 @@ export class PathTrack implements Track {
     return { from: sorted[(at + 1) % sorted.length]!, to: sorted[at]! };
   }
   onScreen(viewport: Viewport): boolean {
+    const b = this.bounds();
+    // 囲む箱が画面にかからなければ、線もかからない
+    if (b.x > viewport.width || b.y > viewport.height || b.x + b.width < 0 || b.y + b.height < 0) return false;
     const view = { x: 0, y: 0, width: viewport.width, height: viewport.height };
     for (let i = 0; i < this.n; i++) {
       const j = (i + 1) % this.n;
-      const p = { x: this.xs[i]!, y: this.ys[i]! };
-      if (inBox(p, view) || segmentHitsBox(p, { x: this.xs[j]!, y: this.ys[j]! }, view)) return true;
+      const p = { x: this.X(i), y: this.Y(i) };
+      if (inBox(p, view) || segmentHitsBox(p, { x: this.X(j), y: this.Y(j) }, view)) return true;
     }
     return false;
   }
   near(viewport: Viewport, reach: number): boolean {
-    const b = this.box;
+    const b = this.bounds();
     return (
       b.x + b.width + reach >= 0 &&
       b.x - reach <= viewport.width &&
@@ -387,16 +440,18 @@ export class PathTrack implements Track {
   /** 高さ h の線(閉じた点の列) */
   offset(h: number): Point[] {
     const off = h - this.r;
+    const { nx, ny } = this.d;
     return Array.from({ length: this.n }, (_, i) => ({
-      x: this.xs[i]! + off * this.nx[i]!,
-      y: this.ys[i]! + off * this.ny[i]!,
+      x: this.X(i) + off * nx[i]!,
+      y: this.Y(i) + off * ny[i]!,
     }));
   }
   obstacle(h0: number, h1: number): Obstacle {
     return { kind: "band", outer: this.offset(h1), inner: h0 > 0 ? this.offset(h0) : null };
   }
   bounds(): Box {
-    return { ...this.box };
+    const b = this.d.box;
+    return { x: b.x * this.k + this.tx, y: b.y * this.k + this.ty, width: b.width * this.k, height: b.height * this.k };
   }
 }
 
@@ -404,14 +459,26 @@ function inBox(p: Point, b: Box): boolean {
   return p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height;
 }
 
+/** 点の列ごとのワールドのトラック(配置を作り直すまで使い回す) */
+const pathTracks = new WeakMap<readonly Point[], PathTrack>();
+
+function worldPathTrack(path: readonly Point[]): PathTrack {
+  let t = pathTracks.get(path);
+  if (!t) {
+    t = new PathTrack(path);
+    pathTracks.set(path, t);
+  }
+  return t;
+}
+
 /** ワールド座標の環のトラック */
 export function worldTrack(ring: RingLayout): Track {
-  return ring.path ? new PathTrack(ring.path) : new CircleTrack(ring.cx, ring.cy, ring.r);
+  return ring.path ? worldPathTrack(ring.path) : new CircleTrack(ring.cx, ring.cy, ring.r);
 }
 
 /** 画面座標の環のトラック(円は今までと同じく、中心を worldToScreen で写し、半径を r × k にする) */
 export function screenTrack(ring: RingLayout, camera: Camera): Track {
-  if (ring.path) return new PathTrack(ring.path.map((p) => worldToScreen(camera, p)));
+  if (ring.path) return worldPathTrack(ring.path).withCamera(camera);
   const c = worldToScreen(camera, { x: ring.cx, y: ring.cy });
   return new CircleTrack(c.x, c.y, ring.r * camera.k);
 }

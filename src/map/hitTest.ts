@@ -3,6 +3,7 @@
 import type { BacteriumLayout, Box } from "../model/layout";
 import type { Point } from "./camera";
 import type { DrawnLabel, DrawnMark } from "./drawGenes";
+import { pointInPolygon } from "./labels";
 import { angleGap, CircleTrack, type Track } from "./track";
 
 /** ラベルの当たり判定の広さ: 左右に足す px と、最低の高さ(スマートフォンで押しやすいように) */
@@ -18,9 +19,15 @@ export function pointInCapsule(p: Point, body: Box): boolean {
   return Math.hypot(p.x - nx, p.y - cy) <= r;
 }
 
+/** 体の中か: 管の輪郭(弧菌・らせん菌)の多角形の中か、座布団(らせん菌)の円の中。ほかはカプセル形 */
+export function pointInBody(p: Point, body: BacteriumLayout["body"]): boolean {
+  if (!body.outline) return pointInCapsule(p, body);
+  return pointInPolygon(p, body.outline) || (body.halo ?? []).some((h) => Math.hypot(p.x - h.cx, p.y - h.cy) <= h.r);
+}
+
 /** ワールドの点が入っている細菌(なければ undefined) */
 export function bacteriumAt(list: BacteriumLayout[], world: Point): BacteriumLayout | undefined {
-  return list.find((b) => pointInCapsule(world, b.body));
+  return list.find((b) => pointInBody(world, b.body));
 }
 
 /** 画面の点にある、押せるラベル(重なるときは、ラベルの中心に一番近いもの。周辺の遺伝子だけのラベルは除く) */

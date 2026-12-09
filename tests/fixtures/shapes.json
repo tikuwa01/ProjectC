@@ -1,0 +1,2887 @@
+{
+  "note": "テスト専用の架空のデータ(体の形の型 段階 (2) の確かめ。harness/shapes と ?demo=shapes が同じものを使う)。株・遺伝子・位置はすべて架空。本物の配信物には入れない",
+  "strains": [
+    {
+      "id": "test-fictional-shape-v1",
+      "scientificName": "弧菌",
+      "strainName": "TEST-S1",
+      "displayName": "架空の弧菌 TEST-S1",
+      "shortName": "TEST-S1",
+      "displayOrder": 1,
+      "available": true,
+      "locusTagLabel": "テストの番号",
+      "appearance": {
+        "shape": "vibrio",
+        "shapeSource": "架空(テスト専用)",
+        "shapeCheck": "unchecked",
+        "fill": "#e0f2f1",
+        "stroke": "#0f766e"
+      },
+      "replicons": [
+        {
+          "id": "test-fictional-shape-v1:chr",
+          "kind": "chromosome",
+          "name": "染色体",
+          "length": 4000000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_2010.1"
+        },
+        {
+          "id": "test-fictional-shape-v1:p1",
+          "kind": "plasmid",
+          "name": "pF1a",
+          "length": 60000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_2011.1"
+        }
+      ]
+    },
+    {
+      "id": "test-fictional-shape-v2",
+      "scientificName": "太い弧菌",
+      "strainName": "TEST-S2",
+      "displayName": "架空の太い弧菌 TEST-S2",
+      "shortName": "TEST-S2",
+      "displayOrder": 2,
+      "available": true,
+      "locusTagLabel": "テストの番号",
+      "appearance": {
+        "shape": "vibrio",
+        "shapeSource": "架空(テスト専用)",
+        "shapeCheck": "unchecked",
+        "fill": "#e0f2f1",
+        "stroke": "#0f766e",
+        "shapeParams": {
+          "aspect": 3.4
+        }
+      },
+      "replicons": [
+        {
+          "id": "test-fictional-shape-v2:chr",
+          "kind": "chromosome",
+          "name": "染色体",
+          "length": 4000000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_2020.1"
+        }
+      ]
+    },
+    {
+      "id": "test-fictional-shape-s1",
+      "scientificName": "らせん菌",
+      "strainName": "TEST-S3",
+      "displayName": "架空のらせん菌 TEST-S3",
+      "shortName": "TEST-S3",
+      "displayOrder": 3,
+      "available": true,
+      "locusTagLabel": "テストの番号",
+      "appearance": {
+        "shape": "spiral",
+        "shapeSource": "架空(テスト専用)",
+        "shapeCheck": "unchecked",
+        "fill": "#fce7f3",
+        "stroke": "#be185d"
+      },
+      "replicons": [
+        {
+          "id": "test-fictional-shape-s1:chr",
+          "kind": "chromosome",
+          "name": "染色体",
+          "length": 4000000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_2030.1"
+        },
+        {
+          "id": "test-fictional-shape-s1:p1",
+          "kind": "plasmid",
+          "name": "pF3a",
+          "length": 40000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_2031.1"
+        },
+        {
+          "id": "test-fictional-shape-s1:p2",
+          "kind": "plasmid",
+          "name": "pF3b",
+          "length": 9000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_2032.1"
+        }
+      ]
+    },
+    {
+      "id": "test-fictional-shape-s2",
+      "scientificName": "波の少ないらせん菌",
+      "strainName": "TEST-S4",
+      "displayName": "架空の波の少ないらせん菌 TEST-S4",
+      "shortName": "TEST-S4",
+      "displayOrder": 4,
+      "available": true,
+      "locusTagLabel": "テストの番号",
+      "appearance": {
+        "shape": "spiral",
+        "shapeSource": "架空(テスト専用)",
+        "shapeCheck": "unchecked",
+        "fill": "#fce7f3",
+        "stroke": "#be185d",
+        "shapeParams": {
+          "waves": 1.5
+        }
+      },
+      "replicons": [
+        {
+          "id": "test-fictional-shape-s2:chr",
+          "kind": "chromosome",
+          "name": "染色体",
+          "length": 4000000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_2040.1"
+        },
+        {
+          "id": "test-fictional-shape-s2:p1",
+          "kind": "plasmid",
+          "name": "pF4a",
+          "length": 200000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_2041.1"
+        },
+        {
+          "id": "test-fictional-shape-s2:p2",
+          "kind": "plasmid",
+          "name": "pF4b",
+          "length": 80000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_2042.1"
+        },
+        {
+          "id": "test-fictional-shape-s2:p3",
+          "kind": "plasmid",
+          "name": "pF4c",
+          "length": 30000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_2043.1"
+        },
+        {
+          "id": "test-fictional-shape-s2:p4",
+          "kind": "plasmid",
+          "name": "pF4d",
+          "length": 8000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_2044.1"
+        }
+      ]
+    },
+    {
+      "id": "test-fictional-shape-v3",
+      "scientificName": "プラスミドの多い弧菌",
+      "strainName": "TEST-S5",
+      "displayName": "架空のプラスミドの多い弧菌 TEST-S5",
+      "shortName": "TEST-S5",
+      "displayOrder": 5,
+      "available": true,
+      "locusTagLabel": "テストの番号",
+      "appearance": {
+        "shape": "vibrio",
+        "shapeSource": "架空(テスト専用)",
+        "shapeCheck": "unchecked",
+        "fill": "#e0f2f1",
+        "stroke": "#0f766e"
+      },
+      "replicons": [
+        {
+          "id": "test-fictional-shape-v3:chr",
+          "kind": "chromosome",
+          "name": "染色体",
+          "length": 4000000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_2050.1"
+        },
+        {
+          "id": "test-fictional-shape-v3:p1",
+          "kind": "plasmid",
+          "name": "pF5a",
+          "length": 200000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_2051.1"
+        },
+        {
+          "id": "test-fictional-shape-v3:p2",
+          "kind": "plasmid",
+          "name": "pF5b",
+          "length": 80000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_2052.1"
+        },
+        {
+          "id": "test-fictional-shape-v3:p3",
+          "kind": "plasmid",
+          "name": "pF5c",
+          "length": 30000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_2053.1"
+        },
+        {
+          "id": "test-fictional-shape-v3:p4",
+          "kind": "plasmid",
+          "name": "pF5d",
+          "length": 8000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_2054.1"
+        }
+      ]
+    },
+    {
+      "id": "test-fictional-shape-r1",
+      "scientificName": "桿菌",
+      "strainName": "TEST-S6",
+      "displayName": "架空の桿菌 TEST-S6",
+      "shortName": "TEST-S6",
+      "displayOrder": 6,
+      "available": true,
+      "locusTagLabel": "テストの番号",
+      "appearance": {
+        "shape": "rod",
+        "shapeSource": "架空(テスト専用)",
+        "shapeCheck": "unchecked",
+        "fill": "#fbf1dc",
+        "stroke": "#a16207"
+      },
+      "replicons": [
+        {
+          "id": "test-fictional-shape-r1:chr",
+          "kind": "chromosome",
+          "name": "染色体",
+          "length": 4000000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_2060.1"
+        },
+        {
+          "id": "test-fictional-shape-r1:p1",
+          "kind": "plasmid",
+          "name": "pF6a",
+          "length": 60000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_2061.1"
+        }
+      ]
+    },
+    {
+      "id": "test-fictional-shape-c1",
+      "scientificName": "球菌",
+      "strainName": "TEST-S7",
+      "displayName": "架空の球菌 TEST-S7",
+      "shortName": "TEST-S7",
+      "displayOrder": 7,
+      "available": true,
+      "locusTagLabel": "テストの番号",
+      "appearance": {
+        "shape": "coccus",
+        "shapeSource": "架空(テスト専用)",
+        "shapeCheck": "unchecked",
+        "fill": "#ede9fe",
+        "stroke": "#6d28d9"
+      },
+      "replicons": [
+        {
+          "id": "test-fictional-shape-c1:chr",
+          "kind": "chromosome",
+          "name": "染色体",
+          "length": 4000000,
+          "circular": true,
+          "present": true,
+          "refSeqAccession": "TEST_2070.1"
+        }
+      ]
+    }
+  ],
+  "genes": [
+    {
+      "symbol": "v1g01",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_001",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 30809,
+        "end": 32009,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g02",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_002",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 39426,
+        "end": 40626,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g03",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_003",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 91506,
+        "end": 92706,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g04",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_004",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 410830,
+        "end": 412030,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g05",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_005",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 418963,
+        "end": 420163,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g06",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_006",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 548188,
+        "end": 549388,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g07",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_007",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 620036,
+        "end": 621236,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g08",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_008",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 910667,
+        "end": 911867,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g09",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_009",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 974743,
+        "end": 975943,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g10",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_010",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1197060,
+        "end": 1198260,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g11",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_011",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1223701,
+        "end": 1224901,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g12",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_012",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1326699,
+        "end": 1327899,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g13",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_013",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1332160,
+        "end": 1333360,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g14",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_014",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1368794,
+        "end": 1369994,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g15",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_015",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1575935,
+        "end": 1577135,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g16",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_016",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1705712,
+        "end": 1706912,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g17",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_017",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1731623,
+        "end": 1732823,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g18",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_018",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1785205,
+        "end": 1786405,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g19",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_019",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1844584,
+        "end": 1845784,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g20",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_020",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2204809,
+        "end": 2206009,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g21",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_021",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2230681,
+        "end": 2231881,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g22",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_022",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2254299,
+        "end": 2255499,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g23",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_023",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2337717,
+        "end": 2338917,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g24",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_024",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2388225,
+        "end": 2389425,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g25",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_025",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2533676,
+        "end": 2534876,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g26",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_026",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2767894,
+        "end": 2769094,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g27",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_027",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2887548,
+        "end": 2888748,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g28",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_028",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2937944,
+        "end": 2939144,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g29",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_029",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3096080,
+        "end": 3097280,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g30",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_030",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3158496,
+        "end": 3159696,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g31",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_031",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3231764,
+        "end": 3232964,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g32",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_032",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3273742,
+        "end": 3274942,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g33",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_033",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3338456,
+        "end": 3339656,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g34",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_034",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3617045,
+        "end": 3618245,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g35",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_035",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3620369,
+        "end": 3621569,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g36",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_036",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3650980,
+        "end": 3652180,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g37",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_037",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3862297,
+        "end": 3863497,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g38",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_038",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3880727,
+        "end": 3881927,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g39",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_039",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3910481,
+        "end": 3911681,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v1g40",
+      "repliconId": "test-fictional-shape-v1:chr",
+      "locusTag": "TSV1_040",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3971139,
+        "end": 3972339,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v2g01",
+      "repliconId": "test-fictional-shape-v2:chr",
+      "locusTag": "TSV2_001",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 30809,
+        "end": 32009,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v2g02",
+      "repliconId": "test-fictional-shape-v2:chr",
+      "locusTag": "TSV2_002",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 974743,
+        "end": 975943,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v2g03",
+      "repliconId": "test-fictional-shape-v2:chr",
+      "locusTag": "TSV2_003",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1731623,
+        "end": 1732823,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v2g04",
+      "repliconId": "test-fictional-shape-v2:chr",
+      "locusTag": "TSV2_004",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2533676,
+        "end": 2534876,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v2g05",
+      "repliconId": "test-fictional-shape-v2:chr",
+      "locusTag": "TSV2_005",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3338456,
+        "end": 3339656,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g01",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_001",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 30809,
+        "end": 32009,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g02",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_002",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 39426,
+        "end": 40626,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g03",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_003",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 91506,
+        "end": 92706,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g04",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_004",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 410830,
+        "end": 412030,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g05",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_005",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 418963,
+        "end": 420163,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g06",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_006",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 548188,
+        "end": 549388,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g07",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_007",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 620036,
+        "end": 621236,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g08",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_008",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 910667,
+        "end": 911867,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g09",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_009",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 974743,
+        "end": 975943,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g10",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_010",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1197060,
+        "end": 1198260,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g11",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_011",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1223701,
+        "end": 1224901,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g12",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_012",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1326699,
+        "end": 1327899,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g13",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_013",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1332160,
+        "end": 1333360,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g14",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_014",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1368794,
+        "end": 1369994,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g15",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_015",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1575935,
+        "end": 1577135,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g16",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_016",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1705712,
+        "end": 1706912,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g17",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_017",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1731623,
+        "end": 1732823,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g18",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_018",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1785205,
+        "end": 1786405,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g19",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_019",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1844584,
+        "end": 1845784,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g20",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_020",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2204809,
+        "end": 2206009,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g21",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_021",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2230681,
+        "end": 2231881,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g22",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_022",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2254299,
+        "end": 2255499,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g23",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_023",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2337717,
+        "end": 2338917,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g24",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_024",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2388225,
+        "end": 2389425,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g25",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_025",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2533676,
+        "end": 2534876,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g26",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_026",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2767894,
+        "end": 2769094,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g27",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_027",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2887548,
+        "end": 2888748,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g28",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_028",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2937944,
+        "end": 2939144,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g29",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_029",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3096080,
+        "end": 3097280,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g30",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_030",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3158496,
+        "end": 3159696,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g31",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_031",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3231764,
+        "end": 3232964,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g32",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_032",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3273742,
+        "end": 3274942,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g33",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_033",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3338456,
+        "end": 3339656,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g34",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_034",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3617045,
+        "end": 3618245,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g35",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_035",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3620369,
+        "end": 3621569,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g36",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_036",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3650980,
+        "end": 3652180,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g37",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_037",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3862297,
+        "end": 3863497,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g38",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_038",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3880727,
+        "end": 3881927,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g39",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_039",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3910481,
+        "end": 3911681,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s1g40",
+      "repliconId": "test-fictional-shape-s1:chr",
+      "locusTag": "TSS1_040",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3971139,
+        "end": 3972339,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s2g01",
+      "repliconId": "test-fictional-shape-s2:chr",
+      "locusTag": "TSS2_001",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 30809,
+        "end": 32009,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s2g02",
+      "repliconId": "test-fictional-shape-s2:chr",
+      "locusTag": "TSS2_002",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 974743,
+        "end": 975943,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s2g03",
+      "repliconId": "test-fictional-shape-s2:chr",
+      "locusTag": "TSS2_003",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1731623,
+        "end": 1732823,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s2g04",
+      "repliconId": "test-fictional-shape-s2:chr",
+      "locusTag": "TSS2_004",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2533676,
+        "end": 2534876,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "s2g05",
+      "repliconId": "test-fictional-shape-s2:chr",
+      "locusTag": "TSS2_005",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3338456,
+        "end": 3339656,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v3g01",
+      "repliconId": "test-fictional-shape-v3:chr",
+      "locusTag": "TSV3_001",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 30809,
+        "end": 32009,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v3g02",
+      "repliconId": "test-fictional-shape-v3:chr",
+      "locusTag": "TSV3_002",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 974743,
+        "end": 975943,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v3g03",
+      "repliconId": "test-fictional-shape-v3:chr",
+      "locusTag": "TSV3_003",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1731623,
+        "end": 1732823,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v3g04",
+      "repliconId": "test-fictional-shape-v3:chr",
+      "locusTag": "TSV3_004",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2533676,
+        "end": 2534876,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "v3g05",
+      "repliconId": "test-fictional-shape-v3:chr",
+      "locusTag": "TSV3_005",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3338456,
+        "end": 3339656,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g01",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_001",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 30809,
+        "end": 32009,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g02",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_002",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 39426,
+        "end": 40626,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g03",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_003",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 91506,
+        "end": 92706,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g04",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_004",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 410830,
+        "end": 412030,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g05",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_005",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 418963,
+        "end": 420163,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g06",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_006",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 548188,
+        "end": 549388,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g07",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_007",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 620036,
+        "end": 621236,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g08",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_008",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 910667,
+        "end": 911867,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g09",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_009",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 974743,
+        "end": 975943,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g10",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_010",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1197060,
+        "end": 1198260,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g11",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_011",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1223701,
+        "end": 1224901,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g12",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_012",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1326699,
+        "end": 1327899,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g13",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_013",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1332160,
+        "end": 1333360,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g14",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_014",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1368794,
+        "end": 1369994,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g15",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_015",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1575935,
+        "end": 1577135,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g16",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_016",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1705712,
+        "end": 1706912,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g17",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_017",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1731623,
+        "end": 1732823,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g18",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_018",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1785205,
+        "end": 1786405,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g19",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_019",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1844584,
+        "end": 1845784,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g20",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_020",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2204809,
+        "end": 2206009,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g21",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_021",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2230681,
+        "end": 2231881,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g22",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_022",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2254299,
+        "end": 2255499,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g23",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_023",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2337717,
+        "end": 2338917,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g24",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_024",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2388225,
+        "end": 2389425,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g25",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_025",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2533676,
+        "end": 2534876,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g26",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_026",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2767894,
+        "end": 2769094,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g27",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_027",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2887548,
+        "end": 2888748,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g28",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_028",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2937944,
+        "end": 2939144,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g29",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_029",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3096080,
+        "end": 3097280,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g30",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_030",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3158496,
+        "end": 3159696,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g31",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_031",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3231764,
+        "end": 3232964,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g32",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_032",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3273742,
+        "end": 3274942,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g33",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_033",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3338456,
+        "end": 3339656,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g34",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_034",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3617045,
+        "end": 3618245,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g35",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_035",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3620369,
+        "end": 3621569,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g36",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_036",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3650980,
+        "end": 3652180,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g37",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_037",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3862297,
+        "end": 3863497,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g38",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_038",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3880727,
+        "end": 3881927,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g39",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_039",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3910481,
+        "end": 3911681,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "r1g40",
+      "repliconId": "test-fictional-shape-r1:chr",
+      "locusTag": "TSR1_040",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3971139,
+        "end": 3972339,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "c1g01",
+      "repliconId": "test-fictional-shape-c1:chr",
+      "locusTag": "TSC1_001",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 30809,
+        "end": 32009,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "c1g02",
+      "repliconId": "test-fictional-shape-c1:chr",
+      "locusTag": "TSC1_002",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 974743,
+        "end": 975943,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "c1g03",
+      "repliconId": "test-fictional-shape-c1:chr",
+      "locusTag": "TSC1_003",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 1731623,
+        "end": 1732823,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "c1g04",
+      "repliconId": "test-fictional-shape-c1:chr",
+      "locusTag": "TSC1_004",
+      "proteinName": null,
+      "roleTags": [
+        "テスト",
+        "光合成"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 2533676,
+        "end": 2534876,
+        "strand": "+"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    },
+    {
+      "symbol": "c1g05",
+      "repliconId": "test-fictional-shape-c1:chr",
+      "locusTag": "TSC1_005",
+      "proteinName": null,
+      "roleTags": [
+        "テスト"
+      ],
+      "uniprotId": null,
+      "uniprotCheck": "unchecked",
+      "position": {
+        "start": 3338456,
+        "end": 3339656,
+        "strand": "-"
+      },
+      "positionCheck": "unchecked",
+      "origin": "initial"
+    }
+  ]
+}

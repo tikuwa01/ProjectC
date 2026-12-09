@@ -225,6 +225,17 @@ export interface LabelCandidateBase<T> {
    * (ほかのラベル・環の線とは重なってよい)。それもなければ出さない(ヒット。P5-1b の確認で変更)
    */
   fallback?: "force" | "clear";
+  /**
+   * 引き出し線の始まり(目盛りの外。折れ目の手前)。noLineCross のときだけ使う
+   */
+  leaderStart?: ScreenPoint;
+  /**
+   * 体に沿う環のラベル(段階 (2)。円の環の候補には付けない(今の置き方を変えない))。次の置き方も採らない:
+   * 引き出し線の全体(始まり → 折れ目 → ラベル)が、先に置いた引き出し線と交わる・先に置いた箱を横切る、
+   * 先に置いた引き出し線の全体が箱を横切る。どれも置けないときは、ヒット(fallback "clear")でも重ねて出さない
+   * (読み上げ用の一覧にだけ残す。注目中など "force" は今までどおり出す)
+   */
+  noLineCross?: boolean;
 }
 
 /** ラベルを画面の端から離す分(px) */
@@ -295,17 +306,97 @@ export function pointInPolygon(p: ScreenPoint, poly: readonly ScreenPoint[]): bo
   return inside;
 }
 
-/** 閉じた点の列の辺が、矩形を横切るか */
-function polygonCrossesBox(poly: readonly ScreenPoint[], b: ScreenBox): boolean {
-  for (let i = 0; i < poly.length; i++) if (segmentHitsBox(poly[i]!, poly[(i + 1) % poly.length]!, b)) return true;
+/** 帯の縁の点の列を CHUNK 辺ずつに分けた、ひとまとまりごとの囲む箱(minX, minY, maxX, maxY の順) */
+const CHUNK = 16;
+const chunkBoxes = new WeakMap<readonly ScreenPoint[], Float64Array>();
+function chunksOf(poly: readonly ScreenPoint[]): Float64Array {
+  let out = chunkBoxes.get(poly);
+  if (out) return out;
+  const n = poly.length;
+  const m = Math.ceil(n / CHUNK);
+  out = new Float64Array(m * 4);
+  for (let c = 0; c < m; c++) {
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    // 辺 i は点 i → 点 i+1(最後は最初の点へ戻る)
+    for (let i = c * CHUNK; i <= Math.min(n, (c + 1) * CHUNK); i++) {
+      const p = poly[i % n]!;
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.y > maxY) maxY = p.y;
+    }
+    out[c * 4] = minX;
+    out[c * 4 + 1] = minY;
+    out[c * 4 + 2] = maxX;
+    out[c * 4 + 3] = maxY;
+  }
+  chunkBoxes.set(poly, out);
+  return out;
+}
+
+/** 閉じた点の列の辺が、矩形を横切るか(箱にかからないまとまりを飛ばす。帯の縁は 1,440 点あるので) */
+function polygonCrossesBoxFast(poly: readonly ScreenPoint[], b: ScreenBox): boolean {
+  const ch = chunksOf(poly);
+  const n = poly.length;
+  for (let c = 0; c * 4 < ch.length; c++) {
+    if (ch[c * 4]! > b.x + b.width || ch[c * 4 + 2]! < b.x || ch[c * 4 + 1]! > b.y + b.height || ch[c * 4 + 3]! < b.y)
+      continue;
+    const end = Math.min(n, (c + 1) * CHUNK);
+    for (let i = c * CHUNK; i < end; i++) if (segmentHitsBox(poly[i]!, poly[(i + 1) % n]!, b)) return true;
+  }
   return false;
+}
+
+/** pointInPolygon と同じ答え(右へ伸ばした半直線と交わりうるまとまりだけ見る) */
+function pointInPolygonFast(p: ScreenPoint, poly: readonly ScreenPoint[]): boolean {
+  const ch = chunksOf(poly);
+  const n = poly.length;
+  let inside = false;
+  for (let c = 0; c * 4 < ch.length; c++) {
+    if (ch[c * 4 + 1]! > p.y || ch[c * 4 + 3]! < p.y || ch[c * 4 + 2]! < p.x) continue;
+    const end = Math.min(n, (c + 1) * CHUNK);
+    for (let i = c * CHUNK; i < end; i++) {
+      const a = poly[i]!;
+      const q = poly[(i + 1) % n]!;
+      if (a.y > p.y !== q.y > p.y && p.x < ((q.x - a.x) * (p.y - a.y)) / (q.y - a.y) + a.x) inside = !inside;
+    }
+  }
+  return inside;
 }
 
 /** 矩形と帯が重なるか: 帯の縁が矩形を横切るか、矩形の中心が帯の中にあるか */
 export function boxHitsBand(b: ScreenBox, o: BandObstacle): boolean {
-  if (polygonCrossesBox(o.outer, b) || (o.inner && polygonCrossesBox(o.inner, b))) return true;
+  if (polygonCrossesBoxFast(o.outer, b) || (o.inner && polygonCrossesBoxFast(o.inner, b))) return true;
   const c = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
-  return pointInPolygon(c, o.outer) && !(o.inner && pointInPolygon(c, o.inner));
+  return pointInPolygonFast(c, o.outer) && !(o.inner && pointInPolygonFast(c, o.inner));
+}
+
+/** 2つの線分が交わるか(端が触れるだけ・重なって並ぶだけは数えない) */
+export function segmentsCross(p1: ScreenPoint, p2: ScreenPoint, q1: ScreenPoint, q2: ScreenPoint): boolean {
+  const cross = (a: ScreenPoint, b: ScreenPoint, c: ScreenPoint) =>
+    (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+  const d1 = cross(q1, q2, p1);
+  const d2 = cross(q1, q2, p2);
+  const d3 = cross(p1, p2, q1);
+  const d4 = cross(p1, p2, q2);
+  const eps = 1e-9;
+  return ((d1 > eps && d2 < -eps) || (d1 < -eps && d2 > eps)) && ((d3 > eps && d4 < -eps) || (d3 < -eps && d4 > eps));
+}
+
+/** 折れ線が箱を横切るか(segmentHitsBox と同じく、縁に触れるだけは数えない) */
+export function polylineHitsBox(line: readonly ScreenPoint[], b: ScreenBox): boolean {
+  for (let i = 1; i < line.length; i++) if (segmentHitsBox(line[i - 1]!, line[i]!, b)) return true;
+  return false;
+}
+
+/** 2つの折れ線が交わるか */
+export function polylinesCross(a: readonly ScreenPoint[], b: readonly ScreenPoint[]): boolean {
+  for (let i = 1; i < a.length; i++)
+    for (let j = 1; j < b.length; j++) if (segmentsCross(a[i - 1]!, a[i]!, b[j - 1]!, b[j]!)) return true;
+  return false;
 }
 
 export function boxHitsObstacle(b: ScreenBox, o: Obstacle): boolean {
@@ -340,9 +431,22 @@ export function resolveLabels<T>(
   /** 線が、矩形の障害物を横切らない */
   const linesClear = (c: LabelCandidateBase<T>, opt: Placement<T>) =>
     !c.elbow || !opt.anchor || !lineRects.some((r) => segmentHitsBox(c.elbow!, opt.anchor!, r));
+  /** 置いたラベルの引き出し線の全体(始まり → 折れ目 → ラベル。noLineCross の判定だけに使う) */
+  const placedLeaders: ScreenPoint[][] = [];
+  const leaderOf = (c: LabelCandidateBase<T>, opt: Placement<T>): ScreenPoint[] =>
+    c.elbow && opt.anchor ? [...(c.leaderStart ? [c.leaderStart] : []), c.elbow, opt.anchor] : [];
   const place = (c: LabelCandidateBase<T>, opt: Placement<T>) => {
     placed.push(opt.box);
     if (c.elbow && opt.anchor) placedLines.push({ p: c.elbow, q: opt.anchor });
+    const leader = leaderOf(c, opt);
+    if (leader.length > 1) placedLeaders.push(leader);
+  };
+  const leadersClear = (c: LabelCandidateBase<T>, opt: Placement<T>) => {
+    if (!c.noLineCross) return true;
+    const leader = leaderOf(c, opt);
+    if (placedLeaders.some((l) => polylineHitsBox(l, opt.box))) return false;
+    if (leader.length < 2) return true;
+    return !placedLeaders.some((l) => polylinesCross(leader, l)) && !placed.some((b) => polylineHitsBox(leader, b));
   };
   const inside = (b: ScreenBox) =>
     b.x >= SCREEN_EDGE_PX &&
@@ -358,7 +462,8 @@ export function resolveLabels<T>(
     boxFits(opt) &&
     linesClear(c, opt) &&
     !(c.elbow && opt.anchor && placed.some((b) => segmentHitsBox(c.elbow!, opt.anchor!, b))) &&
-    !placedLines.some((l) => segmentHitsBox(l.p, l.q, opt.box));
+    !placedLines.some((l) => segmentHitsBox(l.p, l.q, opt.box)) &&
+    leadersClear(c, opt);
   // 大事さごとに、段 0 から順に場所を取る
   for (let start = 0; start < order.length;) {
     let end = start;
@@ -378,7 +483,8 @@ export function resolveLabels<T>(
     // どれも置けなかった大事な候補は、重なっても出す("clear" は画面の外・部品・注記の文字にかからない形だけ)
     for (const i of level) {
       const c = candidates[i]!;
-      if (out[i] || !c.must || !c.options[0]) continue;
+      // 体に沿う環のヒット("clear")は、重ねて出さない(注目中など "force" は今までどおり必ず出す)
+      if (out[i] || !c.must || !c.options[0] || (c.noLineCross && c.fallback === "clear")) continue;
       const opt =
         c.fallback === "clear"
           ? c.options.find((o) => inside(o.box) && !rects.some((ob) => boxHitsObstacle(o.box, ob)) && linesClear(c, o))
