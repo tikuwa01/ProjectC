@@ -1422,6 +1422,17 @@ body,
   cursor: pointer;
 }
 
+/* 「★だけ」は隣の「タグ」と同じ 40px の見た目のまま、押せる所を上下 2px 広げて 44px にする */
+.fav-only-button {
+  position: relative;
+}
+
+.fav-only-button::after {
+  content: "";
+  position: absolute;
+  inset: -3px -1px;
+}
+
 .gene-panel-star::after {
   content: "";
   position: absolute;

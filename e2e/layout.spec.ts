@@ -41,6 +41,9 @@ function overlaps(list: Awaited<ReturnType<typeof parts>>): string[] {
 
 const CONTROLS = [
   "emphasis-toggle",
+  // お気に入り(F-11。予定④): 0段目の「★」と、株の視点の「★だけ」(お気に入りがあるときだけ)
+  "favorites-button",
+  "fav-only",
   "back",
   "search-button",
   "tag-button",
@@ -89,6 +92,52 @@ for (const size of SIZES) {
       // 縮尺(スマートフォンではパネルの上へ動く)とビルド情報(小さな文字)は、パネルが上に重なってよい
       const withPanel = CONTROLS.filter((c) => c !== "scale-bar" && c !== "build-info");
       expect(overlaps(await parts(page, [...withPanel, "gene-panel"]))).toEqual([]);
+    });
+
+    test("お気に入りがあるとき: 「★」「★だけ」がほかの部品と重ならず、44px 以上で押せる。★ の窓は画面の中", async ({
+      page,
+    }) => {
+      const T = "2026-12-09T01:00:00.000Z";
+      const items = ["b0344", "b2699", "b3702"].map((locusTag) => ({
+        strainId: MG,
+        locusTag,
+        symbol: "",
+        addedAt: T,
+        updatedAt: T,
+        memo: "",
+      }));
+      await page.addInitScript((data) => localStorage.setItem("projectc.personal.v1", JSON.stringify(data)), {
+        version: 1,
+        lastExportAt: null,
+        dirty: true,
+        items,
+      });
+      await open(page, `/?strain=${MG}&tags=dna-replication`);
+      await settle(page);
+      await page.getByTestId("display-button").click();
+      await page.locator('.display-option[data-mode="protein"]').click();
+      await settle(page);
+      await expect(page.getByTestId("fav-only")).toBeVisible();
+      expect(overlaps(await parts(page, CONTROLS))).toEqual([]);
+      // 押せる所(::after で広げた分を足す)
+      for (const id of ["favorites-button", "fav-only"]) {
+        const hit = await page.getByTestId(id).evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          const a = getComputedStyle(el, "::after");
+          const grow = (v: string) => (a.content !== "none" && a.position === "absolute" ? -parseFloat(v) || 0 : 0);
+          return {
+            w: r.width + grow(a.left) + grow(a.right),
+            h: r.height + grow(a.top) + grow(a.bottom),
+          };
+        });
+        expect(Math.min(hit.w, hit.h), id).toBeGreaterThanOrEqual(44);
+      }
+      await page.getByTestId("favorites-button").click();
+      const p = (await page.getByTestId("favorites-panel").boundingBox())!;
+      expect(p.x).toBeGreaterThanOrEqual(0);
+      expect(p.y).toBeGreaterThanOrEqual(0);
+      expect(p.x + p.width).toBeLessThanOrEqual(size.width + 0.5);
+      expect(p.y + p.height).toBeLessThanOrEqual(size.height + 0.5);
     });
 
     test("遺伝子強調モード(F-10): 0段目と、縮尺の横の注記が、ほかの部品と重ならない", async ({ page }) => {

@@ -459,7 +459,10 @@ function MemoEditor({ memo, onSave }: { memo: string; onSave: (text: string) => 
         value={text}
         aria-describedby="gene-memo-count gene-memo-note"
         onChange={(e) => {
-          setText(clampMemo(e.target.value));
+          const next = clampMemo(e.target.value);
+          // すぐ離れても(描き直しの前でも)、打った文字を保存するよう、先に覚えておく
+          latest.current = { ...latest.current, text: next };
+          setText(next);
           setSaved(null);
           window.clearTimeout(timer.current);
           timer.current = window.setTimeout(save, MEMO_SAVE_DELAY_MS);
