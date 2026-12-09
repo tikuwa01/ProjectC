@@ -1431,7 +1431,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
   const panelAnnotationLoader = useMemo(() => {
     const cfg = supabaseConfig();
     const strainId = panelStrain?.id;
-    const tag = panelGene?.origin === "neighbor" ? panelGene.locusTag : null;
+    // 周辺の遺伝子と初期データ(番号がある遺伝子)で同じ詳細を読む。訪問者の追加は保存先が別(SPEC.md 4章 F-03)
+    const tag = panelGene && panelGene.origin !== "visitor" ? panelGene.locusTag : null;
     return cfg && strainId && tag ? () => fetchAnnotationRows(cfg, strainId, tag) : undefined;
   }, [panelGene, panelStrain]);
 

@@ -31,7 +31,8 @@ test.describe("全遺伝子の詳細の見せ方(タスク5.5a)", () => {
     await open(page, `/?strain=${MG}&gene=b0002`, { supabase: "own" });
     const sec = page.getByTestId("annotation");
     await expect(sec).toContainText("自動収集");
-    await expect(page.getByTestId("annotation-product")).toHaveText("NCBI の産物名: tRNA-Leu");
+    // 予定②(SPEC.md 4章 F-03): 名前に出典の印を付ける(「NCBI の産物名:」の見出しから変えた)
+    await expect(page.getByTestId("annotation-name")).toHaveText("tRNA-Leu NCBI");
     await expect(sec.locator(".gene-panel-chip")).toHaveCount(0);
     await expect(page.getByTestId("annotation-sources")).toContainText("NCBI RefSeq NC_000913.3");
     await expect(page.getByTestId("annotation-reviewed")).toHaveCount(0);
@@ -54,7 +55,10 @@ test.describe("全遺伝子の詳細の見せ方(タスク5.5a)", () => {
     await expect(chip).toHaveAttribute("title", /タグにできるキーワードや GO がありません/);
   });
 
-  test("名前と UniProt だけの詳細(P5): 名前・「詳細はまだありません。」・UniProt のリンク", async ({ page }) => {
+  // 予定②(SPEC.md 4章 F-03): 要約がないだけでは「詳細はまだありません。」を出さない(行が1つもない遺伝子だけ)
+  test("名前と UniProt だけの詳細(P5): 名前・UniProt のリンク。「詳細はまだありません。」は出さない", async ({
+    page,
+  }) => {
     await serveFields(page, [
       f("uniprot_id", "P05648"),
       f("uniprot_reviewed", true),
@@ -63,7 +67,7 @@ test.describe("全遺伝子の詳細の見せ方(タスク5.5a)", () => {
     await open(page, `/?strain=${MG}&gene=b0002`, { supabase: "own" });
     const sec = page.getByTestId("annotation");
     await expect(sec).toContainText("Chromosomal replication initiator protein DnaA");
-    await expect(page.getByTestId("annotation-no-summary")).toHaveText("詳細はまだありません。");
+    await expect(page.getByTestId("gene-panel")).not.toContainText("詳細はまだありません");
     await expect(page.getByTestId("gene-panel-neighbor-note")).toHaveCount(0);
     await expect(page.getByTestId("uniprot-link")).toHaveAttribute(
       "href",
