@@ -131,6 +131,11 @@ const SCENES = [
   // P5-1b: タグは全遺伝子の入口。少ない(番号つき・名前は重なっても出す)、多い(番号なし)、いちばん多い(未分類)
   { name: "株の視点(L1、MG1655、タグ「DNA複製」43件)", url: `/?strain=${MG}&tags=dna-replication` },
   { name: "株の視点(L1、MG1655、タグ「輸送」778件)", url: `/?strain=${MG}&tags=transport` },
+  // 予定①: タグ2つを「全部(AND)」で組み合わせる(OR なら 113件、AND で 10件)
+  {
+    name: "株の視点(L1、MG1655、タグ「DNA複製」「DNA修復」を全部(AND)で 10件)",
+    url: `/?strain=${MG}&tags=dna-replication,dna-repair&tagmode=and`,
+  },
   { name: "株の視点(L1、PCC 6803、タグ「未分類」2,106件)", url: "/?strain=synechocystis-pcc6803&tags=unclassified" },
   // P5-2(2026-12-08): 実際の株の1株目。未分類がいちばん多い株の1つ
   { name: "株の視点(L1、B. subtilis 168、タグ「未分類」1,625件)", url: "/?strain=bsubtilis-168&tags=unclassified" },

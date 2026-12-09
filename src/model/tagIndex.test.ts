@@ -5,11 +5,14 @@ import {
   TAG_VOCABULARY,
   tagIndexUrl,
   tagList,
+  tagModeFromQuery,
+  tagModeToQueryValue,
   tagsFromQuery,
   tagsOfGene,
   tagsToQueryValue,
   vocabularyFrom,
 } from "./tagIndex";
+import { tagHitIds } from "../filter/tagFilter";
 import type { Gene } from "./types";
 
 /** 本物の索引(MG1655)。読む関数が中身を変えないことも確かめるため、毎回写しを渡す */
@@ -130,5 +133,57 @@ describe("URL の tags", () => {
     expect(tagsFromQuery("?strain=x").size).toBe(0);
     expect(tagsToQueryValue(new Set(["transport", "dna-replication"]))).toBe("dna-replication,transport");
     expect(tagsToQueryValue(new Set())).toBeNull();
+  });
+});
+
+describe("URL の tagmode(SPEC.md 4章 F-05)", () => {
+  it("and だけが AND。ほかの値・なしは OR", () => {
+    expect(tagModeFromQuery("?tags=a,b&tagmode=and")).toBe("and");
+    expect(tagModeFromQuery("?tags=a,b&tagmode=AND")).toBe("or");
+    expect(tagModeFromQuery("?tags=a,b&tagmode=or")).toBe("or");
+    expect(tagModeFromQuery("?tags=a,b")).toBe("or");
+  });
+
+  it("書くのは AND でタグが2つ以上のときだけ", () => {
+    expect(tagModeToQueryValue("and", new Set(["a", "b"]))).toBe("and");
+    expect(tagModeToQueryValue("and", new Set(["a"]))).toBeNull();
+    expect(tagModeToQueryValue("and", new Set())).toBeNull();
+    expect(tagModeToQueryValue("or", new Set(["a", "b"]))).toBeNull();
+  });
+});
+
+describe("本物の索引で AND と OR(MG1655)", () => {
+  const index = parseTagIndex(real(), "ecoli-k12-mg1655")!;
+  const loci = [...index.byLocus.keys()];
+  const genes = loci.map(neighbor);
+  const tagsOf = (g: Gene) => tagsOfGene(g, index);
+  const raw = (mgTags as { tags: Record<string, string[]> }).tags;
+  const set = (id: string) => new Set(raw[id]);
+
+  it("dna-replication と dna-repair: 索引から別に数えた共通部分・和と同じ", () => {
+    const a = set("dna-replication");
+    const b = set("dna-repair");
+    const and = [...a].filter((l) => b.has(l)).length;
+    const or = new Set([...a, ...b]).size;
+    const sel = new Set(["dna-replication", "dna-repair"]);
+    expect(tagHitIds(genes, sel, tagsOf, "and").size).toBe(and);
+    expect(tagHitIds(genes, sel, tagsOf, "or").size).toBe(or);
+    expect(and).toBeLessThan(or);
+    expect(and).toBeGreaterThan(0);
+  });
+
+  it("dna-replication と transport: 索引で共通部分が0なら AND も0", () => {
+    const a = set("dna-replication");
+    const b = set("transport");
+    expect([...a].filter((l) => b.has(l)).length).toBe(0);
+    expect(tagHitIds(genes, new Set(["dna-replication", "transport"]), tagsOf, "and").size).toBe(0);
+  });
+
+  it("訪問者の遺伝子は自分のタグで、未分類も AND に入る", () => {
+    const v = (tags: string[], id: string) => ({ ...visitor(tags), id }) as Gene;
+    const g = [v(["DNA複製", "輸送"], "v1"), v(["DNA複製"], "v2"), v(["知らないタグ"], "v3")];
+    expect([...tagHitIds(g, new Set(["dna-replication", "transport"]), tagsOf, "and")]).toEqual(["v1"]);
+    expect([...tagHitIds(g, new Set(["unclassified", "transport"]), tagsOf, "and")]).toEqual([]);
+    expect([...tagHitIds(g, new Set(["unclassified"]), tagsOf, "and")]).toEqual(["v3"]);
   });
 });

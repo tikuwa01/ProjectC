@@ -130,6 +130,16 @@ export function tagsToQueryValue(selected: ReadonlySet<string>, vocab = TAG_VOCA
   return ids.length > 0 ? ids.join(",") : null;
 }
 
+/** URL の tagmode の値 → 組み合わせ(`and` だけが AND。ほかの値・なしは OR。SPEC.md 4章) */
+export function tagModeFromQuery(search: string): "or" | "and" {
+  return new URLSearchParams(search).get("tagmode") === "and" ? "and" : "or";
+}
+
+/** 組み合わせ → URL の tagmode の値。AND でタグが2つ以上のときだけ "and"(OR は既定なので付けない) */
+export function tagModeToQueryValue(mode: "or" | "and", selected: ReadonlySet<string>): string | null {
+  return mode === "and" && selected.size > 1 ? "and" : null;
+}
+
 export interface TagIndexLoader {
   get(strainId: string): StrainTagIndex | undefined;
   /** 読み終える(読めなかった)のを待つ。まだなら読み始める */

@@ -46,6 +46,46 @@ describe("タグのヒット(選んだタグのどれか)", () => {
   });
 });
 
+describe("タグの組み合わせ OR/AND(SPEC.md 4章 F-05)", () => {
+  const genes = [
+    gene("x", 1, 2, ["a", "b"]),
+    gene("y", 3, 4, ["a"]),
+    gene("z", 5, 6, ["b", "c"]),
+    gene("w", 7, 8, ["a", "b", "c"]),
+  ];
+  it("AND は選んだタグを全部持つものだけ。OR とは結果が違う", () => {
+    const sel = new Set(["a", "b"]);
+    expect([...tagHitIds(genes, sel, ownTags, "or")].sort()).toEqual(["w", "x", "y", "z"]);
+    expect([...tagHitIds(genes, sel, ownTags, "and")].sort()).toEqual(["w", "x"]);
+    expect([...tagHitIds(genes, new Set(["a", "b", "c"]), ownTags, "and")]).toEqual(["w"]);
+  });
+
+  it("既定は OR。タグが1つならどちらも同じ。何も選ばなければ空", () => {
+    expect(tagHitIds(genes, new Set(["a", "b"]), ownTags)).toEqual(
+      tagHitIds(genes, new Set(["a", "b"]), ownTags, "or"),
+    );
+    expect(tagHitIds(genes, new Set(["c"]), ownTags, "and")).toEqual(tagHitIds(genes, new Set(["c"]), ownTags, "or"));
+    expect(tagHitIds(genes, new Set(), ownTags, "and").size).toBe(0);
+  });
+
+  it("AND で全部を持つものがなければ空(0件)", () => {
+    expect(tagHitIds([gene("y", 3, 4, ["a"]), gene("z", 5, 6, ["c"])], new Set(["a", "c"]), ownTags, "and").size).toBe(
+      0,
+    );
+  });
+
+  it("本物の初期データ: 「ラクトース分解」と「細胞分裂」を全部持つ遺伝子はない", () => {
+    const sel = new Set(["ラクトース分解", "細胞分裂"]);
+    expect(tagHitIds(store.all(MG_CHR), sel, ownTags, "and").size).toBe(0);
+    expect(tagHitIds(store.all(MG_CHR), sel, ownTags, "or").size).toBe(4);
+  });
+
+  it("探す文字とは、AND でも「かつ」(isHit)", () => {
+    const tags = tagHitIds(genes, new Set(["a", "b"]), ownTags, "and");
+    expect(placedHits(genes, tags, new Set(["x", "y", "z"])).map((g) => g.id)).toEqual(["x"]);
+  });
+});
+
 describe("並び(DESIGN.md 4.6.3)", () => {
   it("MG1655 の「ラクトース分解」: 3個が並び順", () => {
     const ids = tagHitIds(store.all(MG_CHR), new Set(["ラクトース分解"]), ownTags);

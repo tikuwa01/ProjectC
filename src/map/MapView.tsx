@@ -15,7 +15,7 @@ import {
   sameFocus,
   strainOfGene,
 } from "../focus/focus";
-import { placedHits, tagHitIds } from "../filter/tagFilter";
+import { placedHits, tagHitIds, type TagMode } from "../filter/tagFilter";
 import { viewForGene, viewForGroup, viewForHits, viewForList, viewForStrain } from "../focus/viewFor";
 import { type ZoomOutMeasure, zoomOutStep } from "../focus/zoomOut";
 import type { GeneStore } from "../model/geneStore";
@@ -25,6 +25,8 @@ import {
   createTagIndexLoader,
   type TagCount,
   tagList as buildTagList,
+  tagModeFromQuery,
+  tagModeToQueryValue,
   tagsFromQuery,
   tagsOfGene,
   tagsToQueryValue,
@@ -68,6 +70,9 @@ function isTextInput(t: EventTarget | null): boolean {
 }
 
 export const NO_HITS_MESSAGE = "該当なし: この株には、選んだ条件の遺伝子がありません";
+/** タグの組み合わせが AND で、この株に全部を持つ遺伝子がないとき(SPEC.md 4章 F-05) */
+export const NO_HITS_AND_MESSAGE =
+  "該当なし: 選んだタグを全部持つ遺伝子は、この株にありません。タグを外すか「どれか」に切り替えてください";
 
 export const PLACEHOLDER_MESSAGE = "この細菌のデータは準備中です";
 const MESSAGE_MS = 2500;
@@ -134,15 +139,17 @@ export function MapView({ bacteria, strains, genes }: Props) {
   /** 下見中の遺伝子へ寄る(パネルの「この遺伝子へ寄る」) */
   const focusPreviewRef = useRef<() => void>(() => {});
   /** 役割タグの絞り込み(F-05)を地図へ伝える: 当てはまる遺伝子の id(null なら絞り込みなし)。fit ならヒットに合わせて寄る */
-  const filterRef = useRef<(ids: ReadonlySet<string> | null, fit: boolean) => void>(() => {});
-  /** 選んだタグを URL に入れる(P5-1b。履歴は増やさない) */
-  const tagUrlRef = useRef<(selected: ReadonlySet<string>) => void>(() => {});
+  const filterRef = useRef<(ids: ReadonlySet<string> | null, fit: boolean, andActive: boolean) => void>(() => {});
+  /** 選んだタグと組み合わせ(OR/AND)を URL に入れる(P5-1b。履歴は増やさない) */
+  const tagUrlRef = useRef<(selected: ReadonlySet<string>, mode: TagMode) => void>(() => {});
   /** その株のタグの索引と、周辺の遺伝子のファイルを読む(ヒットの位置が要るため) */
   const tagDataRef = useRef<(strainId: string) => Promise<void>>(() => Promise.resolve());
   /** タグの一覧が開いているか(Esc はまず一覧を閉じる) */
   const tagPanelRef = useRef({ open: false, close: () => {} });
   /** 選んだタグの ID。開いたときの URL の tags から(知らない ID は無視) */
   const [selectedTags, setSelectedTags] = useState<ReadonlySet<string>>(() => tagsFromQuery(window.location.search));
+  /** タグの組み合わせ(SPEC.md 4章 F-05。既定は OR)。開いたときの URL の tagmode から。ページを開いている間は覚えておく(Q-35) */
+  const [tagMode, setTagMode] = useState<TagMode>(() => tagModeFromQuery(window.location.search));
   const [tagPanelOpen, setTagPanelOpen] = useState(false);
   /** タグの索引・周辺の遺伝子を読んだら増やす(ヒットと件数を数え直す) */
   const [tagVersion, setTagVersion] = useState(0);
@@ -247,8 +254,15 @@ export function MapView({ bacteria, strains, genes }: Props) {
     let preview: string | null = null;
     /** 役割タグの絞り込み(F-05): 選んだタグに当てはまる遺伝子の id(null なら絞り込みなし)。注目点とは別に持つ */
     let filter: ReadonlySet<string> | null = null;
+    /** タグの組み合わせが AND で、タグが2つ以上か(0件の知らせの文を変える) */
+    let tagAndActive = false;
     /** URL の tags の値(P5-1b) */
     let tagParam: string | null = tagsToQueryValue(tagsFromQuery(window.location.search));
+    /** URL の tagmode の値(AND でタグが2つ以上のときだけ "and") */
+    let tagModeParam: string | null = tagModeToQueryValue(
+      tagModeFromQuery(window.location.search),
+      tagsFromQuery(window.location.search),
+    );
     /** 表示名(F-06)。表示の設定なので、注目点・URL とは別に持つ。変えてもカメラは動かさない */
     let display: DisplayMode = "symbol";
     /** 探す文字の絞り込み(F-08): 当てはまる id(多すぎて出さないときは空)。表示の設定 */
@@ -806,7 +820,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
     /** 注目点と、選んだタグ(P5-1b。一覧でも残す)の URL。tags の値は英字と - と , だけなので、そのまま入れる */
     const urlFor = (f: Focus) => {
       const q = focusToQuery(f, focusCtx);
-      const tags = tagParam ? `tags=${tagParam}` : "";
+      const tags = tagParam ? `tags=${tagParam}${tagModeParam ? `&tagmode=${tagModeParam}` : ""}` : "";
       const query = q && tags ? `${q}&${tags}` : q || (tags ? `?${tags}` : "");
       return `${window.location.pathname}${query}${window.location.hash}`;
     };
@@ -857,7 +871,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
         !tooManyOnMap &&
         strainHits(next.strainId).length === 0
       )
-        show({ x: size.width / 2, y: MESSAGE_Y }, NO_HITS_MESSAGE);
+        show({ x: size.width / 2, y: MESSAGE_Y }, noHitsText(next.strainId));
       // 遺伝子にフォーカスしたら(同じ遺伝子をもう一度押したときも)詳細パネルを開く。株・一覧では閉じる。下見は閉じる
       panelOpen = next.kind === "gene";
       preview = null;
@@ -937,6 +951,14 @@ export function MapView({ bacteria, strains, genes }: Props) {
         .map((ring) => ({ ring, hits: placedHits(genes.all(ring.repliconId), filter, search) }))
         .filter((x) => x.hits.length > 0);
     const strainHits = (strainId: string) => strainHitsByRing(strainId).flatMap((x) => x.hits);
+    /** 該当なしの文: AND でタグだけでも0件なら、タグを外すか OR にする案内(SPEC.md 4章 F-05) */
+    const noHitsText = (strainId: string) =>
+      tagAndActive &&
+      (bacteriumOf(strainId)?.rings ?? []).every(
+        (r) => !r.present || r.length === null || placedHits(genes.all(r.repliconId), filter, null).length === 0,
+      )
+        ? NO_HITS_AND_MESSAGE
+        : NO_HITS_MESSAGE;
     /**
      * 絞り込みを変えたとき(F-05。SPEC.md 4章): 株の視点なら、ヒットに合わせて寄る
      * (1本の環なら最小の弧、2本以上なら株の視点)。注目点と URL は変えない。遺伝子の視点ではカメラを動かさない。
@@ -958,14 +980,16 @@ export function MapView({ bacteria, strains, genes }: Props) {
       searchActive = id;
       schedule();
     };
-    filterRef.current = (ids, fit) => {
+    filterRef.current = (ids, fit, andActive) => {
       filter = ids;
+      tagAndActive = andActive;
       refreshEmphasis();
       schedule();
       if (fit) fitHits();
     };
-    tagUrlRef.current = (selected) => {
+    tagUrlRef.current = (selected, mode) => {
       tagParam = tagsToQueryValue(selected);
+      tagModeParam = tagModeToQueryValue(mode, selected);
       const url = urlFor(focus);
       if (url !== `${window.location.pathname}${window.location.search}${window.location.hash}`)
         window.history.replaceState(window.history.state, "", url);
@@ -982,7 +1006,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
         return;
       }
       const byRing = strainHitsByRing(focus.strainId);
-      if (byRing.length === 0) return show({ x: size.width / 2, y: MESSAGE_Y }, NO_HITS_MESSAGE);
+      if (byRing.length === 0) return show({ x: size.width / 2, y: MESSAGE_Y }, noHitsText(focus.strainId));
       if (focus.kind !== "strain") return;
       // 開いているタグの一覧に隠れない範囲に収める(F-05 の修正)。狭すぎるときは一覧を閉じて画面全体を使う
       let insets = tagPanelInsets();
@@ -1065,7 +1089,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
       skipCameraOnPop = false;
       go(queryToFocus(window.location.search, focusCtx).focus, "none", !keep);
       // 履歴の項目の URL は、積んだときのタグのまま。いまのタグに書き直す(タグは「戻る」でも残す)
-      tagUrlRef.current(tagsFromQuery(tagParam ? `?tags=${tagParam}` : ""));
+      // (tagmode は、タグが2つ以上の AND のときだけ値があるので、その値のまま書き直す)
+      tagUrlRef.current(tagsFromQuery(tagParam ? `?tags=${tagParam}` : ""), tagModeParam === "and" ? "and" : "or");
       if (keep) checkZoomOut();
     };
     const onKeyDown = (e: KeyboardEvent) => {
@@ -1269,7 +1294,12 @@ export function MapView({ bacteria, strains, genes }: Props) {
   const changeTags = (next: ReadonlySet<string>) => {
     setSelectedTags(next);
     tagFitPendingRef.current = true;
-    tagUrlRef.current(next);
+    tagUrlRef.current(next, tagMode);
+  };
+  const changeTagMode = (mode: TagMode) => {
+    setTagMode(mode);
+    tagFitPendingRef.current = true;
+    tagUrlRef.current(selectedTags, mode);
   };
   const viewStrain = focusUi.kind === "list" ? undefined : strains.find((s) => s.id === focusUi.strainId);
   const strainGenes = viewStrain ? viewStrain.replicons.flatMap((r) => (r.present ? genes.all(r.id) : [])) : [];
@@ -1302,6 +1332,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
         selectedTags,
       )
     : [];
+  /** タグの組み合わせが AND で効いているか(タグが2つ以上) */
+  const tagAndActive = tagMode === "and" && selectedTags.size > 1;
   /** 選んだタグに当てはまる遺伝子の id(全部の株。null なら絞り込みなし) */
   const tagHits = useMemo(() => {
     if (selectedTags.size === 0) return null;
@@ -1309,18 +1341,18 @@ export function MapView({ bacteria, strains, genes }: Props) {
     const all = strains
       .filter((s) => s.available)
       .flatMap((s) => s.replicons.filter((r) => r.present).flatMap((r) => genes.all(r.id)));
-    return tagHitIds(all, selectedTags, (g) => tagsOfGene(g, tagIndex.get(strainOf.get(g.repliconId) ?? "")));
+    return tagHitIds(all, selectedTags, (g) => tagsOfGene(g, tagIndex.get(strainOf.get(g.repliconId) ?? "")), tagMode);
     // tagVersion: 索引・周辺の遺伝子を読んだら数え直す。searchVersion: 訪問者の追加を読んだら
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedTags, strains, genes, tagIndex, tagVersion, searchVersion]);
+  }, [selectedTags, tagMode, strains, genes, tagIndex, tagVersion, searchVersion]);
   useEffect(() => {
     // 寄るのは、株の視点・遺伝子の視点で、その株の索引と周辺の遺伝子を読み終えてから(読む途中のヒットで寄らない)。
     // URL の tags で一覧を開いたときは、株へ移って読み終えたときに寄る
     const ready = tagStrainId !== null && tagReady.has(tagStrainId);
     const fit = tagFitPendingRef.current && ready;
     if (fit) tagFitPendingRef.current = false;
-    filterRef.current(tagHits, fit);
-  }, [tagHits, tagReady, tagStrainId]);
+    filterRef.current(tagHits, fit, tagAndActive);
+  }, [tagHits, tagReady, tagStrainId, tagAndActive]);
 
   const names = new Map(strains.map((s) => [s.id, s.displayName]));
   /** 探す元: 株の一覧の順・DNA 分子の順・ゲノム上の順(F-08)。周辺の遺伝子は読み終えたら入る */
@@ -1363,6 +1395,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
     searchFilterRef.current(searchShown, searchTooMany, fit);
   }, [searchShown, searchTooMany]);
   const hitCount = placedHits(strainGenes, tagHits, searchShown).length;
+  /** AND で、今見ている株にタグだけでも当てはまる遺伝子がない(索引を読み終えてから。一覧の中の案内) */
+  const tagAndEmpty = tagAndActive && !tagLoading && placedHits(strainGenes, tagHits, null).length === 0;
   /** 候補の行の「タグの外」: タグで絞り込み中に、タグのヒットでない遺伝子 */
   const outsideTags = tagHits ? (g: Gene) => !tagHits.has(g.id) : null;
   const clearSearch = () => {
@@ -1464,6 +1498,9 @@ export function MapView({ bacteria, strains, genes }: Props) {
             loading={tagLoading}
             selected={selectedTags}
             hitCount={hitCount}
+            mode={tagMode}
+            onModeChange={changeTagMode}
+            andEmpty={tagAndEmpty}
             open={tagPanelOpen}
             onOpenChange={setTagPanelOpen}
             onChange={changeTags}
@@ -1530,7 +1567,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
         {message && (
           <div
             key={message.key}
-            className="map-message"
+            className={`map-message${message.text === NO_HITS_AND_MESSAGE ? " map-message-long" : ""}`}
             data-testid="map-message"
             style={{
               left: Math.min(Math.max(message.x, 120), window.innerWidth - 120),

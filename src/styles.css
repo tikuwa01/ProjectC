@@ -48,6 +48,15 @@ body,
   pointer-events: none;
 }
 
+/* 長い知らせ(タグの AND で0件。SPEC.md 4章 F-05)だけ折り返す。ほかの知らせは今の1行のまま */
+.map-message-long {
+  width: max-content;
+  max-width: min(420px, calc(100vw - 24px));
+  box-sizing: border-box;
+  white-space: normal;
+  line-height: 1.5;
+}
+
 .scale-bar {
   position: fixed;
   left: 12px;
@@ -372,6 +381,48 @@ body,
 .tag-panel-clear:disabled {
   color: #9ca3af;
   cursor: default;
+}
+
+/* タグの組み合わせ OR/AND(SPEC.md 4章 F-05)。タグが2つ以上のときだけ出る2択 */
+.tag-mode {
+  display: flex;
+  gap: 0;
+  margin-bottom: calc(8 * var(--u));
+}
+
+.tag-mode-option {
+  flex: 1;
+  min-height: calc(32 * var(--u));
+  padding: calc(4 * var(--u)) calc(8 * var(--u));
+  border: 1px solid #d1d5db;
+  background: #fff;
+  color: #1f2937;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tag-mode-option:first-child {
+  border-radius: calc(16 * var(--u)) 0 0 calc(16 * var(--u));
+}
+
+.tag-mode-option:last-child {
+  border-left: none;
+  border-radius: 0 calc(16 * var(--u)) calc(16 * var(--u)) 0;
+}
+
+.tag-mode-option[aria-pressed="true"] {
+  border-color: #2563eb;
+  background: #dbeafe;
+  color: #1e3a8a;
+  font-weight: 600;
+}
+
+.tag-mode-option:last-child[aria-pressed="true"] {
+  border-left: 1px solid #2563eb;
+}
+
+.tag-and-empty {
+  color: #92400e;
 }
 
 .tag-list {
