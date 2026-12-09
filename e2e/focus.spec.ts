@@ -169,9 +169,9 @@ test.describe("履歴と「戻る」", () => {
   test("ダブルクリック・ダブルタップ: 何もない所では2倍、菌の上では2倍にせず株へ寄るだけ", async ({ page }) => {
     await open(page);
     const c0 = await camera(page);
-    // 何もない所(画面の上の端の近く)
+    // 何もない所(画面の右上の端の近く。上の真ん中は狭い画面で左上の0段目の「★」にかかる。予定④)
     const vp = page.viewportSize()!;
-    await pressTwice(page, { x: vp.width / 2, y: 12 });
+    await pressTwice(page, { x: vp.width - 16, y: 12 });
     await expect.poll(async () => (await camera(page)).k / c0.k).toBeCloseTo(2, 3);
     expect(await focus(page)).toBe("list");
 
