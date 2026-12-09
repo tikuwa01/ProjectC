@@ -19,9 +19,9 @@ import { niceScaleBar, ringBpPerPx, type ScaleBar } from "./scaleBar";
 import { l1Alpha, listContentAlpha } from "./semantic";
 import { type Camera, type Point, type Viewport, worldToScreen } from "./camera";
 import { projectionFor } from "../model/projection";
-import { shapeType } from "../model/shapes";
+import { HALO, shapeType } from "../model/shapes";
 import { screenTrack, type Track } from "./track";
-import { capsuleOutline, clipClosedPolyline, clipPolygon, clipRect, type Rect } from "./screenGeometry";
+import { capsuleOutline, circleOutline, clipClosedPolyline, clipPolygon, clipRect, type Rect } from "./screenGeometry";
 
 export const COLORS = {
   background: "#f9fafb",
@@ -100,6 +100,34 @@ function strokeOutline(
   ctx.stroke();
 }
 
+/** 管の輪郭(ワールド)を画面へ写す。体の箱が画面の外なら空(capsuleOutline と同じ) */
+function tubeOnScreen(outline: readonly Point[], camera: Camera, tl: Point, w: number, h: number, rect: Rect): Point[] {
+  if (tl.x + w < rect.minX || tl.x > rect.maxX || tl.y + h < rect.minY || tl.y > rect.maxY) return [];
+  return outline.map((p) => worldToScreen(camera, p));
+}
+
+/** 座布団: 環ごとの円(半径 = 環の半径 × HALO.factor + HALO.px)。塗りは体の色、縁は体の縁の色の薄い破線 */
+function drawHalo(
+  ctx: CanvasRenderingContext2D,
+  halo: readonly { cx: number; cy: number; r: number }[],
+  camera: Camera,
+  rect: Rect,
+  fill: string,
+  stroke: string,
+): void {
+  for (const hl of halo) {
+    const c = worldToScreen(camera, { x: hl.cx, y: hl.cy });
+    const outline = circleOutline(c.x, c.y, hl.r * camera.k + HALO.px, rect);
+    if (outline.length === 0) continue;
+    fillOutline(ctx, outline, rect, fill);
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.setLineDash([4, 4]);
+    strokeOutline(ctx, outline, rect, stroke, 1.5);
+    ctx.restore();
+  }
+}
+
 function drawRing(ctx: CanvasRenderingContext2D, ring: RingLayout, camera: Camera, rect: Rect): void {
   const t = screenTrack(ring, camera);
   const outline = t.outline(rect);
@@ -170,7 +198,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
     const tl = worldToScreen(camera, { x: b.body.x, y: b.body.y });
     const w = b.body.width * camera.k;
     const h = b.body.height * camera.k;
-    const outline = capsuleOutline(tl.x, tl.y, w, h, rect);
+    const outline = b.body.outline
+      ? tubeOnScreen(b.body.outline, camera, tl, w, h, rect)
+      : capsuleOutline(tl.x, tl.y, w, h, rect);
     bodyBoxes.push({ kind: "rect", x: tl.x, y: tl.y, width: w, height: h });
     // 体の色は株ごと(SPEC.md 4章。appearance がなければ既定の色)
     const look = looks.get(b.strainId);
@@ -182,6 +212,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
     strokeOutline(ctx, outline, rect, stroke, hovered ? 3.5 : 2);
     // 型ごとの飾り(体を塗ったあと・環を描く前。Q-32 D4。今はどの型も何も描かない)
     shapeType(b.body.shape).bodyDecor(ctx, { x: tl.x, y: tl.y, width: w, height: h });
+    // 座布団(らせん菌。体のあと・環の前。docs/DESIGN.md 2.6)
+    if (b.body.halo) drawHalo(ctx, b.body.halo, camera, rect, fill, stroke);
     for (const ring of b.rings) drawRing(ctx, ring, camera, rect);
 
     // 株名(L0 のラベル)。体の下に出す。体が小さすぎるとき(高さで見る。球菌は幅が狭いので、幅で見ると
@@ -247,9 +279,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
     for (const ring of b.rings) {
       if (!ring.present || ring.length === null) continue;
       const t = screenTrack(ring, camera);
-      const c = t.anchor;
       const rPx = t.r;
-      const dist = Math.max(0, Math.hypot(c.x - center.x, c.y - center.y) - rPx);
+      const dist = viewingDistance(t, center);
       if (!viewing || dist < viewing.dist || (dist === viewing.dist && rPx > viewing.rPx))
         viewing = { ring, dist, rPx, alpha };
     }
@@ -266,6 +297,15 @@ export function drawScene(ctx: CanvasRenderingContext2D, scene: Scene, camera: C
     };
   }
   return info;
+}
+
+/**
+ * 画面の中心から環までの距離(縮尺バーの「見ている環」。中が 0)。円は中心までの距離 − 半径(今まで)、
+ * 体に沿う環は線までの距離(囲む箱の中心は線から遠いので、中心からの距離では寄ったときに隣の環が選ばれる)
+ */
+export function viewingDistance(t: Track, center: Point): number {
+  if (t.kind === "circle") return Math.max(0, Math.hypot(t.anchor.x - center.x, t.anchor.y - center.y) - t.r);
+  return Math.max(0, t.nearest(center).h - t.r);
 }
 
 /** 株の名前の文字(L0) */

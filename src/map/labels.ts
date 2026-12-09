@@ -225,6 +225,15 @@ export interface LabelCandidateBase<T> {
    * (ほかのラベル・環の線とは重なってよい)。それもなければ出さない(ヒット。P5-1b の確認で変更)
    */
   fallback?: "force" | "clear";
+  /**
+   * 引き出し線の始まり(目盛りの外。折れ目の手前)。noLineCross のときだけ使う
+   */
+  leaderStart?: ScreenPoint;
+  /**
+   * 引き出し線(始まり → 折れ目 → ラベル)が、先に置いた引き出し線と交わる置き方も採らない(体に沿う環のラベル。
+   * 段階 (2)。円の環の候補には付けない(今の置き方を変えない))
+   */
+  noLineCross?: boolean;
 }
 
 /** ラベルを画面の端から離す分(px) */
@@ -308,6 +317,25 @@ export function boxHitsBand(b: ScreenBox, o: BandObstacle): boolean {
   return pointInPolygon(c, o.outer) && !(o.inner && pointInPolygon(c, o.inner));
 }
 
+/** 2つの線分が交わるか(端が触れるだけ・重なって並ぶだけは数えない) */
+export function segmentsCross(p1: ScreenPoint, p2: ScreenPoint, q1: ScreenPoint, q2: ScreenPoint): boolean {
+  const cross = (a: ScreenPoint, b: ScreenPoint, c: ScreenPoint) =>
+    (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+  const d1 = cross(q1, q2, p1);
+  const d2 = cross(q1, q2, p2);
+  const d3 = cross(p1, p2, q1);
+  const d4 = cross(p1, p2, q2);
+  const eps = 1e-9;
+  return ((d1 > eps && d2 < -eps) || (d1 < -eps && d2 > eps)) && ((d3 > eps && d4 < -eps) || (d3 < -eps && d4 > eps));
+}
+
+/** 2つの折れ線が交わるか */
+export function polylinesCross(a: readonly ScreenPoint[], b: readonly ScreenPoint[]): boolean {
+  for (let i = 1; i < a.length; i++)
+    for (let j = 1; j < b.length; j++) if (segmentsCross(a[i - 1]!, a[i]!, b[j - 1]!, b[j]!)) return true;
+  return false;
+}
+
 export function boxHitsObstacle(b: ScreenBox, o: Obstacle): boolean {
   if (o.kind === "rect") return boxesOverlap(b, o);
   if (o.kind === "ring") return boxHitsRing(b, o);
@@ -340,9 +368,20 @@ export function resolveLabels<T>(
   /** 線が、矩形の障害物を横切らない */
   const linesClear = (c: LabelCandidateBase<T>, opt: Placement<T>) =>
     !c.elbow || !opt.anchor || !lineRects.some((r) => segmentHitsBox(c.elbow!, opt.anchor!, r));
+  /** 置いたラベルの引き出し線の全体(始まり → 折れ目 → ラベル。noLineCross の判定だけに使う) */
+  const placedLeaders: ScreenPoint[][] = [];
+  const leaderOf = (c: LabelCandidateBase<T>, opt: Placement<T>): ScreenPoint[] =>
+    c.elbow && opt.anchor ? [...(c.leaderStart ? [c.leaderStart] : []), c.elbow, opt.anchor] : [];
   const place = (c: LabelCandidateBase<T>, opt: Placement<T>) => {
     placed.push(opt.box);
     if (c.elbow && opt.anchor) placedLines.push({ p: c.elbow, q: opt.anchor });
+    const leader = leaderOf(c, opt);
+    if (leader.length > 1) placedLeaders.push(leader);
+  };
+  const leadersClear = (c: LabelCandidateBase<T>, opt: Placement<T>) => {
+    if (!c.noLineCross) return true;
+    const leader = leaderOf(c, opt);
+    return leader.length < 2 || !placedLeaders.some((l) => polylinesCross(leader, l));
   };
   const inside = (b: ScreenBox) =>
     b.x >= SCREEN_EDGE_PX &&
@@ -358,7 +397,8 @@ export function resolveLabels<T>(
     boxFits(opt) &&
     linesClear(c, opt) &&
     !(c.elbow && opt.anchor && placed.some((b) => segmentHitsBox(c.elbow!, opt.anchor!, b))) &&
-    !placedLines.some((l) => segmentHitsBox(l.p, l.q, opt.box));
+    !placedLines.some((l) => segmentHitsBox(l.p, l.q, opt.box)) &&
+    leadersClear(c, opt);
   // 大事さごとに、段 0 から順に場所を取る
   for (let start = 0; start < order.length;) {
     let end = start;

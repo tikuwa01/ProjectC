@@ -104,6 +104,8 @@ export interface DrawnLabel {
   tick: Point;
   /** 画面の端で短くする前の幅(太字で測る)。下見で地図をずらす量を見積もるのに使う(SPEC.md 3章) */
   fullWidth: number;
+  /** 引き出し線(始まり → 折れ目 → ラベル。画面座標)。体に沿う環のラベルだけ(画面のテストの属性に使う) */
+  leader?: Point[];
 }
 
 /** 描いた目盛り・帯(押せる場所。P3 タスク3)。角度は環の中心から、12時を 0 に時計回り */
@@ -302,7 +304,15 @@ export interface GeneLabelPlacement {
   text: string;
   anchor: Point;
   right: boolean;
+  /**
+   * 体に沿う環で、外向きの法線がほぼ上下の所: ラベルを anchor の真上(1)・真下(-1)に中央寄せで置く
+   * (docs/DESIGN.md 2.6。円の環では使わない)
+   */
+  vert?: 1 | -1;
 }
+
+/** 体に沿う環で中央寄せにする所: 外向きの法線の |sin| がこれ未満(ほぼ上下) */
+export const CENTERED_LABEL_SIN = 0.5;
 
 /** 遺伝子のラベルの候補(第1段の結果。第2段 resolveLabels で置き方を選び、drawGeneLabel で描く) */
 export interface GeneLabelCandidate extends LabelCandidateBase<GeneLabelPlacement> {
@@ -405,8 +415,12 @@ function labelCandidates(
     R,
     t.kind === "circle" ? undefined : (a) => t.normalAngle(a),
   );
-  // 同じ大事さでは、画面の中心に近い環から(環の縁までの距離)
-  const ringDist = Math.max(0, Math.hypot(c.x - viewport.width / 2, c.y - viewport.height / 2) - rPx);
+  // 同じ大事さでは、画面の中心に近い環から(環の縁までの距離。体に沿う環は線までの距離)
+  const center = { x: viewport.width / 2, y: viewport.height / 2 };
+  const ringDist =
+    t.kind === "circle"
+      ? Math.max(0, Math.hypot(c.x - center.x, c.y - center.y) - rPx)
+      : Math.abs(t.nearest(center).h - rPx);
   const h = L1_STYLE.labelHeight;
 
   groups.forEach((g, i) => {
@@ -423,8 +437,18 @@ function labelCandidates(
     );
     const leaderStart = t.point(g.angle, rPx + outer + 2);
     const elbow = t.point(g.angle, rPx + L1_STYLE.leaderElbow);
+    const na = t.normalAngle(a);
+    const vert: 1 | -1 | null =
+      t.kind !== "circle" && Math.abs(Math.sin(na)) < CENTERED_LABEL_SIN ? (Math.cos(na) > 0 ? 1 : -1) : null;
     const boxAt = (text: string, width: number, off: number): Placement<GeneLabelPlacement> => {
       const anchor = t.point(a, R + off);
+      if (vert !== null) {
+        return {
+          box: { x: anchor.x - width / 2, y: vert === 1 ? anchor.y - h : anchor.y, width, height: h },
+          value: { text, anchor, right, vert },
+          anchor,
+        };
+      }
       return {
         box: { x: right ? anchor.x : anchor.x - width, y: anchor.y - h / 2, width, height: h },
         value: { text, anchor, right },
@@ -480,6 +504,7 @@ function labelCandidates(
       hovered: key === hoverKey || active,
       leaderStart,
       elbow,
+      ...(t.kind === "circle" ? {} : { noLineCross: true }),
       label: {
         repliconId: ring.repliconId,
         symbols: g.members.map((m) => m.symbol),
@@ -506,7 +531,7 @@ export function drawGeneLabel(
   cand: GeneLabelCandidate,
   placed: Placement<GeneLabelPlacement>,
 ): DrawnLabel {
-  const { text, anchor, right } = placed.value;
+  const { text, anchor, right, vert } = placed.value;
   ctx.save();
   ctx.globalAlpha = cand.alpha;
   ctx.strokeStyle = GENE_COLORS.leader;
@@ -526,15 +551,21 @@ export function drawGeneLabel(
         ? GENE_COLORS.label
         : GENE_COLORS.labelNeighbor;
   ctx.font = cand.hovered || focused ? `600 ${L1_STYLE.labelFont}` : L1_STYLE.labelFont;
-  ctx.textAlign = right ? "left" : "right";
   ctx.textBaseline = "middle";
-  ctx.fillText(text, right ? anchor.x + 3 : anchor.x - 3, anchor.y);
+  if (vert) {
+    ctx.textAlign = "center";
+    ctx.fillText(text, anchor.x, anchor.y - (vert * L1_STYLE.labelHeight) / 2);
+  } else {
+    ctx.textAlign = right ? "left" : "right";
+    ctx.fillText(text, right ? anchor.x + 3 : anchor.x - 3, anchor.y);
+  }
   ctx.restore();
   return {
     ...cand.label,
     text,
     box: placed.box,
     fullWidth: Math.max(cand.label.fullWidth, placed.box.width),
+    ...(cand.noLineCross ? { leader: [cand.leaderStart, cand.elbow, anchor] } : {}),
   };
 }
 
