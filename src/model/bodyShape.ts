@@ -1,6 +1,7 @@
 // 弧菌・らせん菌の体の形と、体に沿う環(体の形の型 段階 (2)。docs/DESIGN.md 2.6・docs/BODY_SHAPES_PLAN.md 2章・3.1)。
 // 画面を使わない純粋な関数。体は「中心線のまわりの太さ一定の管」。弧菌の染色体の環は、中心線のまわりの閉曲線。
 
+import { BODY_SIZE } from "./shapes";
 import type { CellShape, ShapeParams } from "./types";
 
 export interface Pt {
@@ -59,6 +60,14 @@ export function unitCenterline(shape: CellShape, p?: ShapeParams): Pt[] {
       pts.push({ x, y: amp * Math.sin((2 * Math.PI * waves * (x + len / 2)) / len) });
     }
     return pts;
+  }
+  if (shape === "rod") {
+    // 桿菌(案4b の試し用。Q-37): 体の幅 300・高さ 180 のカプセルの、まっすぐな中心線
+    const len = BODY_SIZE.rodWidth / BODY_SIZE.height - 1;
+    return [
+      { x: -len / 2, y: 0 },
+      { x: len / 2, y: 0 },
+    ];
   }
   throw new Error(`${shape} は中心線を持たない(今の式で描く)`);
 }

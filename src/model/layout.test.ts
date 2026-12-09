@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { distanceToClosed } from "./bodyShape";
+import { distanceToClosed, fitCenterline, tubeOutline, unitCenterline } from "./bodyShape";
 import { fictionalData, PLACEHOLDER, realData, realWithPlaceholder, shapesData } from "./fixtures.test-util";
 import {
   BODY_RING_LAYOUT,
+  bodyRings,
   LIST_LAYOUT,
   layoutList,
   layoutStrain,
@@ -12,6 +13,7 @@ import {
   type RingLayout,
   STRAIN_LAYOUT,
 } from "./layout";
+import type { ShapeParams, Strain } from "./types";
 
 function overlaps(a: RingLayout, b: RingLayout): boolean {
   return Math.hypot(a.cx - b.cx, a.cy - b.cy) < a.r + b.r;
@@ -390,5 +392,90 @@ describe("弧菌・らせん菌の配置(段階 (2)。docs/DESIGN.md 2.6)", () =
       expect(Math.max(...ys)).toBeLessThanOrEqual(b.body.y + b.body.height + 1e-6);
       expect(b.body.width).toBe(LIST_LAYOUT.bodyWidth);
     }
+  });
+});
+
+/** プラスミドの円と染色体の環の線の隙間(ワールド)。体に沿う環は閉曲線までの距離、円の環は中心どうしの距離から */
+function plasmidGap(chr: RingLayout, p: RingLayout): number {
+  return chr.path
+    ? distanceToClosed({ x: p.cx, y: p.cy }, chr.path) - p.r
+    : Math.hypot(p.cx - chr.cx, p.cy - chr.cy) - p.r - chr.r;
+}
+
+describe("プラスミドの置き場: どの型でも隙間 ≥ 染色体の環の r × 0.3(段階 (3)。SPEC.md 4章)", () => {
+  const BOX = { x: 0, y: 0, width: 300, height: 180 };
+  const v3 = shapesData().strains.find((s) => s.id === "test-fictional-shape-v3")!;
+  /** v3 のレプリコンを n 本のプラスミドまで使い、absent なら1本目を present: false にした株 */
+  const variant = (n: number, absent: boolean): Strain => ({
+    ...v3,
+    replicons: v3.replicons
+      .slice(0, n + 1)
+      .map((r, i) => (absent && i === 1 ? { ...r, present: false, length: null } : r)),
+  });
+  /** 体に沿う環を、型と数値を決めて直に作る(rod は案4b の試し。Q-37) */
+  const bodyCase = (shape: "vibrio" | "rod", strain: Strain, params?: ShapeParams) => {
+    const fit = fitCenterline(unitCenterline(shape, params), BOX);
+    return { fit, rings: bodyRings(strain, fit.line, fit.thickness) };
+  };
+  const check = (label: string, rings: RingLayout[], outline?: readonly { x: number; y: number }[]) => {
+    const [chr, ...others] = rings;
+    for (const p of others) {
+      expect(p.r, `${label} ${p.repliconId} 半径`).toBeGreaterThan(0);
+      expect(plasmidGap(chr!, p), `${label} ${p.repliconId} 隙間`).toBeGreaterThanOrEqual(
+        STRAIN_LAYOUT.columnGap * chr!.r - 1e-9,
+      );
+      if (outline) expect(distanceToClosed({ x: p.cx, y: p.cy }, outline), `${label} 体の中`).toBeGreaterThan(p.r);
+      if (chr!.path) expect(inside({ x: p.cx, y: p.cy }, chr!.path), `${label} 環の外`).toBe(false);
+    }
+    expect(noOverlap(others), `${label} 円どうし`).toBe(true);
+  };
+
+  it("本物の5株・架空の株(体の形の7株・プラスミド2本の株)の一覧の配置", () => {
+    for (const strains of [realData().strains, shapesData().strains, [fictionalData().strain]]) {
+      for (const b of layoutList(strains)) {
+        if (!b.available) continue;
+        // らせん菌(円の環 + 座布団)は、円が管の外に出るのが決まり(段階 (2))なので、体の中は体に沿う環だけ見る
+        check(b.strainId, b.rings, b.rings[0]!.path ? b.body.outline : undefined);
+      }
+    }
+  });
+
+  it("弧菌: 読み込みで許す数値の範囲(縦横比 × 曲がり × プラスミド 0〜4本 + present: false)。段階 (2) では縦横比 2.5・4本で半径がマイナスになった", () => {
+    for (const aspect of [2.5, 3, 3.5, 4.6, 6])
+      for (const bend of [30, 85, 140])
+        for (const n of [0, 1, 2, 4])
+          for (const absent of [false, true]) {
+            if (absent && n === 0) continue;
+            const { fit, rings } = bodyCase("vibrio", variant(n, absent), { aspect, bend });
+            check(`a${aspect} b${bend} n${n}${absent ? " absent" : ""}`, rings, tubeOutline(fit.line, fit.thickness));
+            expect(rings.slice(1).every((p) => p.r > 0)).toBe(true);
+          }
+  });
+
+  it("桿菌を体に沿わせた場合(案4b の試し): 本物の3株と架空の株で隙間・体の中。閉曲線は円の環より周が長い", () => {
+    const rods = [...realData().strains, ...shapesData().strains].filter((s) => s.appearance?.shape === "rod");
+    expect(rods.map((s) => s.id)).toEqual(
+      expect.arrayContaining(["ecoli-k12-mg1655", "bsubtilis-168", "synechococcus-pcc7942", "test-fictional-shape-r1"]),
+    );
+    const circleR = layoutList(realData().strains).find((b) => b.strainId === "ecoli-k12-mg1655")!.rings[0]!.r;
+    for (const s of rods) {
+      const { fit, rings } = bodyCase("rod", s);
+      const outline = tubeOutline(fit.line, fit.thickness);
+      check(s.id, rings, outline);
+      expect(rings[0]!.path!.every((p) => inside(p, outline))).toBe(true);
+      expect(rings[0]!.r).toBeGreaterThan(circleR);
+    }
+    // プラスミド4本でも入る(閉曲線を縮め、円を小さくする)
+    for (const absent of [false, true])
+      check(`rod 4本${absent ? " absent" : ""}`, bodyCase("rod", variant(4, absent)).rings);
+  });
+
+  it("プラスミドがない弧菌は、閉曲線が中心線全体を使う(段階 (2) と同じ)", () => {
+    const v2 = layoutList(shapesData().strains).find((b) => b.strainId === "test-fictional-shape-v2")!;
+    expect(v2.rings).toHaveLength(1);
+    const xs = v2.rings[0]!.path!.map((p) => p.x);
+    const pad = v2.scale * BODY_RING_LAYOUT.padding;
+    expect(Math.min(...xs) - v2.body.x).toBeCloseTo(pad, 0);
+    expect(v2.body.x + v2.body.width - Math.max(...xs)).toBeCloseTo(pad, 0);
   });
 });

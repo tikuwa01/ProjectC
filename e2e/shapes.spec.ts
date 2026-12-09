@@ -138,13 +138,6 @@ function innerWidth(t: P[]): number {
   return best;
 }
 
-/** 弧菌のプラスミドの円と、染色体の環の線の最小の距離(px) */
-async function plasmidGaps(page: Page, strain: string): Promise<number[]> {
-  const t = await track(page, strain);
-  const [, ...plasmids] = await rings(page, strain);
-  return plasmids.map((p) => distToClosed({ x: p.cx, y: p.cy }, t) - p.r);
-}
-
 test.describe("体の形の型 段階 (2): 弧菌・らせん菌(架空の7株)", () => {
   test("一覧: 7株の名前が出て、弧菌は体に沿う環・ほかは円。エラーなし", async ({ page }) => {
     const opened = await open(page, SHAPES);
@@ -160,20 +153,50 @@ test.describe("体の形の型 段階 (2): 弧菌・らせん菌(架空の7株)"
     expect(opened.errors).toEqual([]);
   });
 
-  test("弧菌のプラスミドの円は、染色体の環の線と離れている(一覧と株の視点)", async ({ page }) => {
-    await open(page, SHAPES);
-    await settle(page);
-    for (const v of ["v1", "v3"]) {
-      const gaps = await plasmidGaps(page, v);
-      expect(gaps.length, `一覧 ${v}`).toBeGreaterThan(0);
-      for (const g of gaps) expect(g, `一覧 ${v}`).toBeGreaterThan(0);
+  test("どの型でも、プラスミドの円と染色体の環の線の隙間 ≥ 環の半径 × 0.3(一覧と株の視点。段階 (3))", async ({
+    page,
+    isMobile,
+  }) => {
+    // 隙間に入るもの: 両方の環の外向きの目盛り(8px)と線の太さの半分(1 + 0.75px)。株の視点では目盛りが出るので、これより広いこと
+    const INTRUSION = 8 * 2 + 1 + 0.75;
+    const sizes = isMobile
+      ? [
+          { width: 390, height: 844 },
+          { width: 320, height: 568 },
+        ]
+      : [{ width: 1280, height: 800 }];
+    const measured: Record<string, number> = {};
+    for (const size of sizes) {
+      await page.setViewportSize(size);
+      for (const s of ["v1", "v3", "s1", "s2", "r1"]) {
+        for (const view of ["list", "strain"] as const) {
+          await open(page, SHAPES);
+          await settle(page);
+          if (view === "strain") await openStrain(page, s);
+          const [chr, ...plasmids] = await rings(page, s);
+          const t = await track(page, s);
+          expect(plasmids.length, s).toBeGreaterThan(0);
+          for (const p of plasmids) {
+            const gap =
+              t.length > 0
+                ? distToClosed({ x: p.cx, y: p.cy }, t) - p.r
+                : Math.hypot(p.cx - chr!.cx, p.cy - chr!.cy) - p.r - chr!.r;
+            const label = `${size.width} ${view} ${s} ${p.id}`;
+            measured[label] = Math.round((gap / chr!.r) * 1000) / 1000;
+            // 体に沿う環の線は 8 点ごとの折れ線なので、少しの誤差を許す
+            expect(gap, label).toBeGreaterThan(chr!.r * 0.3 * 0.97);
+            // 目盛りが濃さ 0.5 以上で出る(環の半径 60px 以上)なら、目盛りと線が隙間の中で触れない。
+            // それより小さい環(スマートフォンのプラスミド4本の弧菌など)は、触れうる場面として数を記録する
+            if (view === "strain") {
+              measured[`${label} 環の半径px`] = Math.round(chr!.r * 10) / 10;
+              measured[`${label} 隙間px`] = Math.round(gap * 10) / 10;
+              if (chr!.r >= 60) expect(gap, label).toBeGreaterThan(INTRUSION);
+            }
+          }
+        }
+      }
     }
-    for (const v of ["v1", "v3"]) {
-      await open(page, SHAPES);
-      await settle(page);
-      await openStrain(page, v);
-      for (const g of await plasmidGaps(page, v)) expect(g, `株の視点 ${v}`).toBeGreaterThan(0.5);
-    }
+    test.info().annotations.push({ type: "測定(隙間 ÷ 環の半径)", description: JSON.stringify(measured) });
   });
 
   test("弧菌の株の視点: 環の内側の幅、40 ヒットのラベルの数と重なり・交差 0", async ({ page, isMobile }) => {
@@ -194,7 +217,9 @@ test.describe("体の形の型 段階 (2): 弧菌・らせん菌(架空の7株)"
     });
     // パソコンは 40 ヒットすべてが「重なっても出す」数の内だが、体に沿う環では重ねて出さない(重なり・交差 0 を優先。
     // 2026-12-09 ユーザーの追加の条件)。くぼみの側で置けない名前は、読み上げ用の一覧にだけ残る(測定 37)
-    expect(shown).toBeGreaterThanOrEqual(isMobile ? 19 : 37);
+    // スマートフォン縦は段階 (2) の 19 から 17 に減った(段階 (3) でプラスミドとの隙間を環の半径 × 0.3 に広げ、
+    // 閉曲線が短くなったため。重なり・交差 0 は同じ。docs/BODY_SHAPES_PLAN.md 8章 段階 (3))
+    expect(shown).toBeGreaterThanOrEqual(isMobile ? 17 : 37);
     expect(problems).toMatchObject({ boxOverlap: 0, leaderOverBox: 0, leaderCross: 0 });
     expect(problems.pathLabels).toBe(problems.labels);
     expect(opened.errors).toEqual([]);
