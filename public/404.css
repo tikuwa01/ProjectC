@@ -1,0 +1,21 @@
+/* 404 ページ(public/404.html)。CSP の style-src 'self' に合わせて、別のファイルに置く */
+html,
+body {
+  margin: 0;
+  background: #f9fafb;
+  color: #1f2937;
+  font-family: system-ui, sans-serif;
+}
+main {
+  max-width: 560px;
+  margin: 15vh auto 0;
+  padding: 0 20px;
+  text-align: center;
+  line-height: 1.6;
+}
+h1 {
+  font-size: 22px;
+}
+a {
+  color: #1d4ed8;
+}

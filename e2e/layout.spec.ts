@@ -419,3 +419,48 @@ test.describe("一覧を開いたまま幅を変えても、全株が画面に�
     expect((await camera(page))[2]).toBeCloseTo(k, 6);
   });
 });
+
+// 右下の行(「このサイトについて」「出典とライセンス」・版)は、1行のまま、縮尺やほかの部品と重ならない(2026-12-10 公開の準備)。
+// 版の文字はビルドで変わるので、本番の長さ(「main @ 1234567」)に置き換えて測る。
+for (const size of [
+  { width: 320, height: 568 },
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+]) {
+  test.describe(`右下の行(${size.width}×${size.height})`, () => {
+    test.use({ reducedMotion: "reduce", viewport: size });
+    test.beforeEach(() => {
+      test.skip(test.info().project.name !== "desktop", "大きさを指定するので、パソコンの設定だけで流す");
+    });
+
+    const check = async (page: Page, where: string) => {
+      await settle(page);
+      await page.getByTestId("build-info").evaluate((el) => {
+        const last = el.lastChild;
+        if (last && last.nodeType === Node.TEXT_NODE) last.textContent = "main @ 1234567";
+      });
+      const info = (await page.getByTestId("build-info").boundingBox())!;
+      const line = await page.getByTestId("credits-open").evaluate((el) => el.getBoundingClientRect().height);
+      // 折り返さない(行の高さはリンク1つ分)
+      expect(info.height, `${where}: 折り返し`).toBeLessThanOrEqual(line + 1);
+      expect(info.x, `${where}: 左にはみ出さない`).toBeGreaterThanOrEqual(0);
+      expect(overlaps(await parts(page, CONTROLS)), where).toEqual([]);
+      // 縮尺は L 字の線だけでも確かめる
+      expect(
+        overlaps(await parts(page, ["build-info", "scale-bar-vertical", "scale-bar-horizontal"])),
+        `${where}: 縮尺`,
+      ).toEqual([]);
+    };
+
+    test("一覧・株の視点(タグ)・遺伝子の視点", async ({ page }) => {
+      await open(page);
+      await check(page, "一覧");
+      await open(page, `/?strain=${MG}&tags=dna-replication`);
+      await check(page, "株の視点");
+      await open(page, `/?strain=${SYN}`);
+      await check(page, "PCC 6803 の株の視点");
+      await open(page, `/?strain=${MG}&gene=b2231`);
+      await check(page, "遺伝子の視点");
+    });
+  });
+}

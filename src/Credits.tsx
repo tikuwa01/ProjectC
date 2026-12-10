@@ -1,7 +1,10 @@
-// 出典とライセンス(docs/DATA_SOURCES.md 3章、SPEC.md 7章)。画面の右下のリンクから開く。
+// 出典とライセンス(docs/DATA_SOURCES.md 3章、SPEC.md 7章)、このサイトについて・窓口(SPEC.md 6章 Q-43)、プライバシー(Q-44)。
+// 画面の右下のリンクから開く。窓口は右下の行に足すと狭い画面で縮尺と重なるため、この窓の最初に置く(2026-12-10 ユーザー決定)。
 // 文言は DATA_SOURCES.md のとおり。UniProt の免責は原文(英語)をそのまま載せる(rest.uniprot.org/help/license、2024-12-18)。
 
 import { useRef } from "react";
+
+export const ISSUES_URL = "https://github.com/tikuwa01/ProjectC/issues";
 
 const UNIPROT_RELEASE = "2026_04";
 
@@ -29,6 +32,22 @@ export function Credits() {
       >
         <div className="credits-body">
           <h2 id="credits-title">出典とライセンス</h2>
+
+          <h3 data-testid="about">このサイトについて・連絡先</h3>
+          <p>
+            細菌の環状DNAとプラスミドに、地図のようにズームインして、遺伝子とタンパク質を探せるビューアです。今は見るだけのサイトです。
+          </p>
+          <p>
+            誤りに気づいたときや要望は、GitHub の Issues に書いてください:{" "}
+            <a href={ISSUES_URL} target="_blank" rel="noreferrer" data-testid="about-issues">
+              github.com/tikuwa01/ProjectC/issues
+            </a>
+          </p>
+          <p data-testid="about-account-note">
+            書き込むには GitHub のアカウントが要ります。書いた内容とアカウント名は、誰でも見られる形で公開されます。
+          </p>
+
+          <h3>データの出典</h3>
           <p>
             灰色の遺伝子の詳細(自動収集・未確認)は、次のデータベースの内容を写し、要約したものです。このサイトが正しさを確かめたものではありません。日本語の要約は自動で作ったもの(加工あり)で、詳細パネルの「原文を見る」で元の文と比べられます。
           </p>
@@ -120,6 +139,42 @@ export function Credits() {
               <a href="https://www.ncbi.nlm.nih.gov/home/about/policies/" target="_blank" rel="noreferrer">
                 NCBI Website and Data Usage Policies and Disclaimers
               </a>
+            </li>
+          </ul>
+
+          <h3>BacDive</h3>
+          <ul>
+            <li>
+              作った人: DSMZ(Leibniz Institute DSMZ)。株の体の形の型(桿菌・球菌など)を決めるときに、BacDive
+              の細胞の形の語(rod-shaped・coccus-shaped など)で照合しました。弧菌・らせん菌の型は、BacDive
+              の語だけでは決めず、分類学・文献を根拠にしています。
+            </li>
+            <li>
+              ライセンス:{" "}
+              <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
+                CC BY 4.0
+              </a>
+            </li>
+            <li>
+              元へのリンク:{" "}
+              <a href="https://bacdive.dsmz.de/about" target="_blank" rel="noreferrer">
+                bacdive.dsmz.de/about
+              </a>
+            </li>
+          </ul>
+          <p className="credits-cite">
+            引用: Schober et al. &quot;BacDive in 2025: the core database for prokaryotic strain data&quot;. Nucleic
+            Acids Res. (2025). doi:10.1093/nar/gkae959
+          </p>
+
+          <h3 data-testid="credits-privacy">プライバシー</h3>
+          <ul>
+            <li>
+              お気に入りとメモは、このブラウザ(localStorage)だけに保存します。サイトの外へは送りません。ブラウザのデータを消すと失われます。
+            </li>
+            <li>Cookie と、アクセス解析は使っていません。</li>
+            <li>
+              配信の Cloudflare と、データの保存先の Supabase は、通信の記録(IP アドレスなど)を持つことがあります。
             </li>
           </ul>
 

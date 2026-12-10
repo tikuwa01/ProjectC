@@ -1,0 +1,12 @@
+# 配信のヘッダ(SPEC.md 6章 Q-42、docs/RELEASE_CHECKLIST.md)。Cloudflare Workers の静的アセットが読む(このファイル自体は配らない)。
+# connect-src の Supabase の URL は .env.production と同じにする(tests/headers.test.ts で確かめる)。
+# タスク6で Turnstile を入れるときは、script-src・frame-src・connect-src に https://challenges.cloudflare.com を足す。
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://mlrgchgsxgggczcugvsd.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# ハッシュ付きのファイルだけ長くキャッシュする(ほかは既定の max-age=0, must-revalidate のまま。同じ見出しを2つの規則に書くと値がつながるので、ここにだけ書く)
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

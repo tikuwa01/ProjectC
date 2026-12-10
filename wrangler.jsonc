@@ -5,6 +5,8 @@
   // npm run build の出力(配信ファイルの確認を通ったもの)だけを公開する
   "assets": {
     "directory": "./dist",
+    // 知らないパスは public/404.html を 404 で返す(SPEC.md 6章 Q-45。アプリの URL はクエリだけなので、ほかは変わらない)
+    "not_found_handling": "404-page",
   },
   // 本番の workers.dev のURLと、ブランチごとのプレビューのURLを有効にする(省略時の警告を消すため明示)
   "workers_dev": true,

@@ -6,25 +6,26 @@
 - 時期: **必須**(公開に必須) / **あると良い** / **公開後**(公開後でよい)
 - この文書を作った作業では、アプリのコード・配信の設定(wrangler.jsonc)・ワークフローは変えていない。足したのは、テスト(e2e/supabase-down.spec.ts)と文書だけ。アプリが変わっていないことは、画素の比較(scripts/compare-screens.ts、main 3de51b1 と今のビルド)の 57 場面すべてが同じことで確かめた。変える案には「どの場面がどう変わるか」を書き、決まってから別の作業で入れる。
 - 本番の URL は `https://projectc.<サブドメイン>.workers.dev`(docs/PREVIEW.md)。
+- **2026-12-10 更新(公開に必須の作業)**: ユーザーが Q-21・Q-40〜Q-45 を決め(Q-46 は公開後、タスク6の前)、必須の A1・A2 と、A3・A5、決まった Q をまとめて入れた。下の表の状態はこの作業のあとのもの。A4・A6 は公開後の候補として残した。
 
 ## 0. まとめ
 
 | 区分 | 必須 | あると良い | 公開後 |
 |---|---|---|---|
-| 済み | 12 | 0 | 0 |
-| 要作業 | 2(A1 BacDive の表示、A2 窓口の置き場) | 4(A3〜A6) | 1(A7) |
-| 判断が要る | 6(Q-21・Q-40・Q-42・Q-43・Q-44・Q-45) | 1(Q-41) | 1(Q-46) |
+| 済み | 20(A1・A2 と Q-21・Q-40・Q-42〜Q-45 を足した) | 3(A3・A5・Q-41) | 0 |
+| 要作業 | 0 | 0 | 3(A4・A6・A7) |
+| 判断が要る | 0 | 0 | 1(Q-46。タスク6の前) |
 
-要作業の一覧(どれも、決まってから別の作業で入れる):
+要作業の一覧(A1・A2・A3・A5 は 2026-12-10 に入れた。A4・A6・A7 は公開後):
 
 | 番号 | 中身 | 時期 | 変わる場面 |
 |---|---|---|---|
-| A1 | 「出典とライセンス」に BacDive(CC BY 4.0)の節を足す | 必須 | 右下の「出典とライセンス」の窓に節が1つ増える。地図は変わらない |
-| A2 | Q-43 で決めた窓口(説明とリンク)を置く | 必須 | Q-43 の案による(下の 4節) |
-| A3 | Firefox で「探す」を Esc で閉じると、探す文字が消える(札が出ない) | あると良い | Firefox だけ。直すと、Chrome と同じく Esc で閉じても文字と札が残る |
-| A4 | 初期データにない遺伝子の URL は、保存先が答えないとき、パネルが開くまで 7.5〜8.6 秒待つ | あると良い | 保存先が止まっているときだけ。直すと、すぐパネルが開く(訪問者の追加は、読めたら足す) |
-| A5 | 細かい読み上げの直し(下部の版の文字のコントラスト、UniProt のリンクの名前、「探す」の候補の灰色の文字 4.44:1) | あると良い | 版の文字が少し濃くなる・候補の灰色が少し濃くなる。リンクの見た目は変わらない |
-| A6 | 遅い 3G(スマートフォン相当)で最初の表示が 7.4〜7.7 秒(仕様の「一般的な回線で3秒以内」は 4G で満たす) | あると良い | 直すなら、最初に読む JS を小さくする(見た目は変わらない) |
+| A1 | 「出典とライセンス」に BacDive(CC BY 4.0)の節を足す | 必須 → **済み** | 「出典とライセンス」の窓に節が1つ増えた。地図は変わらない |
+| A2 | Q-43 で決めた窓口(説明とリンク)を置く | 必須 → **済み** | 「出典とライセンス」の窓の最初の節「このサイトについて・連絡先」(下の 4節) |
+| A3 | Firefox で「探す」を Esc で閉じると、探す文字が消える(札が出ない) | あると良い → **済み** | 入力欄の Esc で Firefox の既定の動き(中身を消す)を止めた。前回 Firefox で落ちた 11 件のうち {FF_PASS} 件が通るようになった(6.1) |
+| A4 | 初期データにない遺伝子の URL は、保存先が答えないとき、パネルが開くまで 7.5〜8.6 秒待つ | **公開後** | 入れなかった理由: 待ち時間を短くするだけでは、遅い回線(遅い 3G は往復 2 秒、事前確認と本体で 4 往復以上)で誤って「読めませんでした」になる。503 の待ちは supabase-js のやり直しから来る。代わりの小さい案(約 10 行): URL の遺伝子は、周辺の遺伝子のファイルで見つかればすぐ開き、見つからないときだけ訪問者の追加を待つ |
+| A5 | 細かい読み上げの直し(下部の版の文字のコントラスト、UniProt のリンクの名前、「探す」の候補の灰色の文字) | あると良い → **済み** | 右下の行と「探す」の候補の灰色を `#4b5563` に。5株の実際の背景で測った(6.2)。UniProt のリンクの名前は見える文字で始まる(見た目は変わらない) |
+| A6 | 遅い 3G(スマートフォン相当)で最初の表示が 7.4〜7.7 秒(仕様の「一般的な回線で3秒以内」は 4G で満たす) | **公開後** | 直すなら、最初に読む JS を小さくする(見た目は変わらない) |
 | A7 | WebKit(Safari)・Firefox の e2e の落ち方を、実機の確かめ(6節の手順表)で仕分ける | 公開後 | なし(確かめだけ) |
 
 ## 1. 公開の形
@@ -33,10 +34,10 @@
 |---|---|---|---|---|
 | 公開先と本番のブランチ | 済み | 必須 | Cloudflare Workers の静的アセット。main への push で本番が更新される(docs/PREVIEW.md)。check-run「Workers Builds: projectc」が 3de51b1 で成功 | — |
 | 配信の設定 | 済み | 必須 | wrangler.jsonc は `assets.directory ./dist`・`workers_dev`・`preview_urls` だけ。Worker のスクリプトはない(静的アセットの要求は無料・無制限。公式 [1]) | — |
-| サイトの名前・説明文 | 判断が要る | 必須 | `<title>` は「細菌ゲノム・プラスミド探索ビューア(仮)」。`<meta name="description">` はない | Q-40 |
-| 独自ドメイン | 判断が要る | あると良い | 今は workers.dev だけ | Q-41 |
-| セキュリティのヘッダ | 判断が要る | 必須 | 本番の応答(`curl -sI`)に CSP・X-Content-Type-Options・Referrer-Policy はない。`_headers` がない | Q-42 |
-| プレビューの URL が検索に出ないこと | 判断が要る | あると良い | プレビュー(`<名前>-projectc.<サブドメイン>.workers.dev`)も公開されている。公式 [2] は `_headers` で `X-Robots-Tag: noindex` を付ける例を出している | Q-42 に含める |
+| サイトの名前・説明文 | **済み** | 必須 | `<title>` は「細菌ゲノム・プラスミド探索ビューア」。`<meta name="description">` と OGP の説明は「細菌の環状DNAとプラスミドに地図のようにズームインして、遺伝子とタンパク質を探せるビューアです。大腸菌 K-12 MG1655 など5株を収録。」 | Q-40 |
+| 独自ドメイン | **済み(workers.dev のまま)** | あると良い | 今は workers.dev だけ。**独自ドメインにしたら、index.html の `og:url`・`og:image`(絶対 URL で本番の workers.dev を書いている)と README の URL を直す** | Q-41 |
+| セキュリティのヘッダ | **済み** | 必須 | public/_headers: CSP(`default-src 'self'`、connect-src は自分と Supabase だけ、`frame-ancestors 'none'` など)・`X-Content-Type-Options: nosniff`・`Referrer-Policy: strict-origin-when-cross-origin`・`Permissions-Policy`。`/assets/*` だけ長いキャッシュ。単体テスト tests/headers.test.ts(connect-src が .env.production の URL と同じ、規則の数と行の長さの上限)。本番と同じ値のビルドに同じヘッダを付けて、Chromium・Firefox・WebKit で一覧・遺伝子のパネル(詳細の読み込み)・タグ・探す・お気に入りの書き出し・出典とライセンスの窓・404 を開き、**CSP の違反 0、コンソールのエラー 0**(3つとも)。CSP が効いていることは、わざと style 属性とスクリプトを足して、3つとも違反として止まることで確かめた。**タスク6で Turnstile を入れるときは、script-src・frame-src・connect-src に `https://challenges.cloudflare.com` を足す**(public/_headers のコメントにも書いた) | Q-42 |
+| プレビューの URL が検索に出ないこと | 公開後(入れていない) | あると良い | プレビュー(`<名前>-projectc.<サブドメイン>.workers.dev`)も公開されている。公式 [2] は `_headers` で `X-Robots-Tag: noindex` を付ける例を出している | Q-42 に含める |
 
 ## 2. Supabase が止まっている・壊れているとき
 
@@ -65,7 +66,7 @@
 - GitHub Actions の定期実行は、public のリポジトリで60日活動がないと止まる。「In a public repository, scheduled workflows are automatically disabled when no repository activity has occurred in 60 days.」(docs.github.com … events-that-trigger-workflows)。
 - 失敗の知らせ: 「Notifications for scheduled workflows are sent to the user who initially created the workflow.」(docs.github.com … notifications-for-workflow-runs)。メールか web かは、本人の通知の設定による。最短の間隔は 5 分。
 
-推奨は SPEC.md 10章 Q-21 に書いた。
+**決定(Q-21)**: Free のまま、GitHub Actions で毎日1回読む(.github/workflows/supabase-ping.yml)。確かめ方は 8節。
 
 ### 2.3 転送量(egress)と読み込みの重さ
 
@@ -108,36 +109,36 @@
 **(d) キャッシュの設定**
 
 - 今の本番: どのファイルも `cache-control: public, max-age=0, must-revalidate`(ETag で確かめ直す。公式 [2] の既定と同じ)。ハッシュ付きの assets も毎回確かめ直している。
-- 案(Q-42 に含める): `/assets/*` だけ `Cache-Control: public, max-age=31536000, immutable`。index.html・`/tags/*`・`/neighbors/*` は既定のまま(毎回確かめ直すので、更新にすぐ追従する)。公式 [2] の注意: 同じ見出しを2つの規則で付けると値がつながって矛盾するので、`/assets/*` 以外には Cache-Control を書かない。
+- **入れた(Q-42)**: `/assets/*` だけ `Cache-Control: public, max-age=31536000, immutable`。index.html・`/tags/*`・`/neighbors/*` は既定のまま(毎回確かめ直すので、更新にすぐ追従する)。公式 [2] の注意: 同じ見出しを2つの規則で付けると値がつながって矛盾するので、`/assets/*` 以外には Cache-Control を書かない。
 
 ## 3. 出典・ライセンス・プライバシー
 
 | 項目 | 状態 | 時期 | 根拠 | Q |
 |---|---|---|---|---|
 | NCBI・UniProt・GO の表示 | 済み | 必須 | src/Credits.tsx に節がある(右下「出典とライセンス」) | — |
-| BacDive の表示 | **要作業(A1)** | 必須 | 体の形の語(src/model/shapes.ts、data/bacdive-cell-shapes.json)に使っているが、Credits に節がない。公式: 「This work is licensed under a Creative Commons Attribution 4.0 International License.」、論文の引用を求めている(「BacDive in 2025: the core database for prokaryotic strain data」Nucleic Acids Research, database issue 2025)(bacdive.dsmz.de/about) | — |
+| BacDive の表示 | **済み(A1)** | 必須 | 体の形の語(src/model/shapes.ts、data/bacdive-cell-shapes.json)に使っているが、Credits に節がない。公式: 「This work is licensed under a Creative Commons Attribution 4.0 International License.」、論文の引用を求めている(「BacDive in 2025: the core database for prokaryotic strain data」Nucleic Acids Research, database issue 2025)(bacdive.dsmz.de/about) | — |
 | お気に入り・メモの保存先 | 済み | 必須 | localStorage だけ。外へ送らないことは e2e/favorites.spec.ts が全通信を記録して確かめている | — |
 | Cookie・解析 | 済み | 必須 | src に Cookie・解析の呼び出しはない。外への通信は自分と Supabase だけ(e2e と、2.3 の計測で確かめた) | — |
-| 通信の記録(IP など) | 判断が要る | 必須 | Cloudflare: Workers Logs は新しい Worker で既定で有効、保存は最長 7 日、「Logs can retain client IP addresses in headers such as cf-connecting-ip」(developers.cloudflare.com/workers/observability/logs/workers-logs/)。wrangler.jsonc に observability の設定はない(静的アセットだけの要求が記録されるかは未確認)。Supabase も API の記録を持つ(egress のページで「API Gateway events」の記録に触れている) | Q-44 |
-| プライバシーの説明 | 判断が要る | 必須 | 画面に説明がない | Q-44 |
+| 通信の記録(IP など) | **済み(説明に書いた)** | 必須 | Cloudflare: Workers Logs は新しい Worker で既定で有効、保存は最長 7 日、「Logs can retain client IP addresses in headers such as cf-connecting-ip」(developers.cloudflare.com/workers/observability/logs/workers-logs/)。wrangler.jsonc に observability の設定はない(静的アセットだけの要求が記録されるかは未確認)。Supabase も API の記録を持つ(egress のページで「API Gateway events」の記録に触れている) | Q-44 |
+| プライバシーの説明 | **済み** | 必須 | 「出典とライセンス」の窓に「プライバシー」の節: お気に入りとメモはこのブラウザ(localStorage)だけで外へ送らない、Cookie と解析は使わない、Cloudflare と Supabase は通信の記録(IP アドレスなど)を持ちうる | Q-44 |
 
 ## 4. 窓口
 
 | 項目 | 状態 | 時期 | 根拠 | Q |
 |---|---|---|---|---|
-| 連絡・誤りの窓口 | 判断が要る | 必須 | Q-23(メールや外部のフォームは使わない)。v1 は閲覧のみで「誤りを知らせる」(タスク6)はまだない。リポジトリは public で Issues は有効 | Q-43 |
+| 連絡・誤りの窓口 | **済み** | 必須 | 「出典とライセンス」の窓の最初の節「このサイトについて・連絡先」: 説明・GitHub Issues へのリンク(新しいタブ)・「書き込むには GitHub のアカウントが要ります。書いた内容とアカウント名は、誰でも見られる形で公開されます。」。はじめは右下に別のリンク「このサイトについて」を足したが、右下の行が 184px → 293px に広がり、幅 412px 以下の株の視点で縮尺と重なった(e2e/layout.spec.ts)。写真で案を比べ、ユーザーが窓の中に置く案を選んだ(2026-12-10) | Q-43 |
 
 ## 5. 見た目の基本
 
 | 項目 | 状態 | 時期 | 根拠 | Q |
 |---|---|---|---|---|
-| タイトル | 判断が要る | 必須 | 「(仮)」付き | Q-40 |
-| description | 判断が要る | 必須 | ない | Q-45 |
-| favicon | 判断が要る | あると良い | `/favicon.ico` は 404 | Q-45 |
-| OGP(共有したときの見え方) | 判断が要る | あると良い | ない | Q-45 |
-| robots.txt | 判断が要る | あると良い | 本番の `/robots.txt` は 200 で 1,248 バイト。Cloudflare が付ける「content signals」の説明のコメントだけで、規則はない(自分では置いていない) | Q-45 |
-| 404 ページ | 判断が要る | あると良い | 知らないパスは 404 で本文は空(真っ白)。公式: `not_found_handling: "404-page"` で一番近い 404.html を 404 で返す(developers.cloudflare.com/workers/static-assets/routing/static-site-generation/)。変えると wrangler.jsonc も変わる | Q-45 |
-| README(公開向け) | 判断が要る | あると良い | リポジトリの直下に README がない | Q-45 |
+| タイトル | **済み** | 必須 | 「(仮)」を外した | Q-40 |
+| description | **済み** | 必須 | 1節のとおり | Q-45 |
+| favicon | **済み** | あると良い | 自分で描いた SVG(assets-src/icon.svg)から favicon.svg・favicon.ico(32px)・apple-touch-icon.png(180px)を作る(scripts/make-icons.ts) | Q-45 |
+| OGP(共有したときの見え方) | **済み** | あると良い | og:title・og:description・og:image(og.png、1200×630、自分で描いた絵で文字なし)・twitter:card。og:image は絶対 URL(1節の独自ドメインの注意) | Q-45 |
+| robots.txt | **済み** | あると良い | public/robots.txt(全部許可、サイトマップなし)。それまでの本番の `/robots.txt` は Cloudflare が付けたもので、以下は調べたときの記録 | 本番の `/robots.txt` は 200 で 1,248 バイト。Cloudflare が付ける「content signals」の説明のコメントだけで、規則はない(自分では置いていない) | Q-45 |
+| 404 ページ | **済み** | あると良い | public/404.html(自分の CSS だけ、トップへのリンク、noindex)と wrangler.jsonc の `not_found_handling: "404-page"`。以下は調べたときの記録 | 知らないパスは 404 で本文は空(真っ白)。公式: `not_found_handling: "404-page"` で一番近い 404.html を 404 で返す(developers.cloudflare.com/workers/static-assets/routing/static-site-generation/)。変えると wrangler.jsonc も変わる | Q-45 |
+| README(公開向け) | **済み** | あると良い | README.md: 何のサイトか・収録した株・データの出典・連絡先・プライバシー・動かし方 | Q-45 |
 
 ## 6. 品質
 
@@ -153,16 +154,18 @@
 | WebKit(iPhone) | 143 | 29 | 23 件はテストの道具の制限(タッチを CDP で送る・`mouse.wheel` が使えない。Chromium 専用の手段)。smoke(同上)。5 件は名前の置き場の違い・タイミング |
 
 - 判断: 公開を止める不具合は見つからなかった。A3(Firefox の Esc)は直すと良い。ほかは実機の手順表(6.3)で確かめる(A7)。
+- **2026-12-10 A3 を直したあと**: 前回 Firefox で落ちた 11 件を、同じ一時の設定(Firefox)で流し直した。{FF_DETAIL}
 
 ### 6.2 使いやすさ(axe-core 4.14.1、本番、パソコンとスマートフォン縦の 8 場面)
 
 | 指摘 | 重さ | 中身 | 扱い |
 |---|---|---|---|
-| color-contrast | serious | 右下の版の文字(`#9ca3af` on 白、2.53:1)。「探す」の候補を選んだ行の灰色の文字(`#6b7280` on `#eff6ff`、4.44:1) | A5(あると良い) |
-| label-content-name-mismatch | serious | 詳細パネルの UniProt のリンクで、見える文字が読み上げの名前に入っていない | A5 |
+| color-contrast | serious | 右下の版の文字(`#9ca3af` on 白、2.53:1)。「探す」の候補を選んだ行の灰色の文字(`#6b7280` on `#eff6ff`、4.44:1) | **済み(A5)**。下の表 |
+| label-content-name-mismatch | serious | 詳細パネルの UniProt のリンクで、見える文字が読み上げの名前に入っていない | **済み(A5)**。名前を「P00722 立体構造を見る(UniProt、新しいタブ)」の形に |
 | landmark-one-main・page-has-heading-one・region | moderate | `<main>` と見出し1がない、部品がランドマークの外 | 地図が全面の作りなので、今は記録だけ |
 | 「出典とライセンス」の窓 | — | 指摘なし | — |
 
+{CONTRAST}
 - キャンバスの中(地図の絵)は axe では調べられない。地図の上の遺伝子は、読み上げ用の一覧(`ul[aria-label="地図の上の遺伝子"]`)がある。
 - 今の e2e が確かめているキーボード操作: Esc(24 か所。窓を閉じる順番・戻る)、← →(隣の菌)、Enter(候補を選ぶ)、Tab、「/」(探すを開く)。読み上げ: aria-pressed・aria-label・role を使う確かめが 11 のファイルにある。
 
@@ -178,12 +181,17 @@
 | 4 | 寄る動きの途中で触る | そこで止まり、勝手に動かない | | | | | |
 | 5 | 「タグ」→「ラクトース分解」 | lacZ などの名前が出る | | | | | |
 | 6 | 遺伝子の名前を押す | 寄って、詳細パネルが開く | | | | | |
-| 7 | 「探す」→ lac と入力 → Esc(パソコン) | 窓が閉じ、「lac」の札が残る(Firefox は今は消える: A3) | | | | | |
+| 7 | 「探す」→ lac と入力 → Esc(パソコン) | 窓が閉じ、「lac」の札が残る(Firefox も。A3 を直した) | | | | | |
 | 8 | 詳細パネルの ☆ → メモを書く → 再読み込み | ★ とメモが残る | | | | | |
 | 9 | ブラウザの「戻る」 | 一つ前の視点に戻る | | | | | |
 | 10 | 「次の菌」 | 隣の菌へ移る | | | | | |
-| 11 | 右下「出典とライセンス」 | 窓が開き、閉じられる | | | | | |
-| 12 | 画面を横向きにする(スマートフォン) | 崩れない | | | | | |
+| 11 | 右下「出典とライセンス」 | 窓が開き、最初に「このサイトについて・連絡先」、下に BacDive と「プライバシー」の節がある。閉じるボタン・Esc・外側を押すと閉じ、地図は動かない | | | | | |
+| 12 | 11 の窓の Issues のリンク | 新しいタブで GitHub の Issues が開く | | | | | |
+| 13 | 画面を横向きにする(スマートフォン) | 崩れない | | | | | |
+| 14 | ブラウザのタブ | 題が「細菌ゲノム・プラスミド探索ビューア」(「(仮)」なし)で、桿菌の絵のアイコンが出る | | | | | |
+| 15 | ホーム画面に追加(スマートフォン) | 桿菌の絵のアイコン | | | | | |
+| 16 | 本番の URL のあとに `/nai` を付けて開く | 「ページが見つかりません」とトップへのリンク(真っ白にならない) | | | | | |
+| 17 | 本番の URL を SNS やチャットに貼る | 題・説明・絵のカードが出る(出ない場所もある) | | | | | |
 
 ## 7. 安全
 
@@ -201,7 +209,7 @@
 | 項目 | 状態 | 時期 | 根拠・手順 | Q |
 |---|---|---|---|---|
 | ロールバック | 済み(手順あり) | 必須 | Cloudflare のダッシュボードの Deployments で、前の版の「Rollback」(docs/PREVIEW.md)。公式: 最近の 100 版まで、30 日より古い版は消えることがある。戻している間に開かれていたページが新しい版の assets を読みに来ることがある(developers.cloudflare.com/workers/configuration/versions-and-deployments/rollbacks/)。データベースはロールバックで戻らない | — |
-| 監視 | 判断が要る | 必須 | 今はない。Q-21 の毎日の疎通(GitHub Actions)が失敗したらメールが届く形を勧める | Q-21 |
+| 監視 | **済み(毎日の疎通)** | 必須 | .github/workflows/supabase-ping.yml: 毎日 03:23 UTC(日本時間 12:23)と手動。.env.production の URL と公開用のキー(`sb_publishable_` で始まらなければ止まる)で replicons を1行読み、1件の配列でなければ失敗。失敗すると GitHub から知らせが届く(ワークフローを作った人へ)。手元で同じ問い合わせを流して合格を確かめた。**止まらないかの確かめ**: ① Actions の画面で「Supabase ping」を手で1回動かし、緑になる ② 1〜2週間、毎日緑が続く ③ Supabase のダッシュボードでプロジェクトが止まって(paused)いない ④ public のリポジトリは60日活動がないと定期実行が止まるので、2か月に1度は Actions の画面を見る(止まっていたら「Enable workflow」) | Q-21 |
 | バックアップ | 判断が要る | 公開後 | v1 は閲覧のみ。初期データと全遺伝子の詳細はリポジトリから作り直せる。訪問者の追加(タスク6)は作り直せないので、タスク6の前に決める | Q-46 |
 
 ## 出典(公式のページ。どれも 2026-12-10 に読んだ)

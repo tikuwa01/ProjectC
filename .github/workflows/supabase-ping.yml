@@ -1,0 +1,39 @@
+# Supabase の毎日の疎通(SPEC.md 6章 Q-21、docs/RELEASE_CHECKLIST.md 8節)。
+# Free のプロジェクトは、使われないと1週間ほどで止まる。1日1回、公開用のキーで1件だけ読んで、止まらないようにする。
+# 失敗したら、このジョブは失敗で終わる(GitHub からの知らせが監視になる)。
+# 使うのは .env.production の公開の値(URL と sb_publishable_…)だけ。秘密のキーは使わないし、書かない。
+# 注意: public のリポジトリでは、60日活動がないと定期実行が止まる(GitHub の決まり)。
+name: Supabase の疎通
+
+on:
+  schedule:
+    # 毎日 03:23 UTC(日本時間 12:23)
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .env.production
+          sparse-checkout-cone-mode: false
+      - name: 公開用のキーで1件読む
+        run: |
+          set -euo pipefail
+          url=$(grep -E '^VITE_SUPABASE_URL=' .env.production | cut -d= -f2- | tr -d '[:space:]')
+          key=$(grep -E '^VITE_SUPABASE_PUBLISHABLE_KEY=' .env.production | cut -d= -f2- | tr -d '[:space:]')
+          case "$key" in
+            sb_publishable_*) ;;
+            *) echo "公開用のキー(sb_publishable_…)ではないので止めます"; exit 1 ;;
+          esac
+          body=$(curl --fail --silent --show-error --max-time 30 --retry 2 --retry-delay 10 \
+            -H "apikey: $key" -H "Authorization: Bearer $key" \
+            "$url/rest/v1/replicons?select=replicon_id&limit=1")
+          echo "答え: $body"
+          echo "$body" | jq -e 'type == "array" and length == 1' > /dev/null
