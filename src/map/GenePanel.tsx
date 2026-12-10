@@ -1,7 +1,7 @@
 // 遺伝子の詳細パネル(F-03。DESIGN.md 4.6.3)。パソコンは右、スマートフォンは下に、滑って出る(Q-16)。
 // × で閉じても、カメラと URL は変えない(DESIGN.md 4.3)。
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   type Annotation,
   GO_ASPECTS,
@@ -14,6 +14,7 @@ import {
 } from "../model/annotation";
 import { spanLength } from "../model/geometry";
 import type { Gene, Replicon } from "../model/types";
+import { clampMemo, MEMO_LIMIT, memoLength } from "../personal/favorites";
 
 /** パネルの大きさ(styles.css と同じ値)。遺伝子の視点は、パネルが覆う分を除いた部分の中心に置く */
 export const PANEL = {
@@ -64,7 +65,21 @@ interface Props {
   onFocus?: () => void;
   /** 周辺の遺伝子の詳細(全遺伝子の詳細。SPEC.md 7章)を保存先から読む。保存先がなければ渡さない */
   loadAnnotation?: () => Promise<unknown[]>;
+  /** お気に入りと自分だけのメモ(F-11・F-12。ブラウザだけに保存) */
+  favorite?: FavoriteControl;
 }
+
+/** 詳細パネルのお気に入りとメモ(F-11・F-12) */
+export interface FavoriteControl {
+  /** お気に入りにできるか(遺伝子の番号がある遺伝子だけ。訪問者の追加は今は対象外。Q-38) */
+  eligible: boolean;
+  on: boolean;
+  memo: string;
+  onToggle: () => void;
+  onMemo: (text: string) => void;
+}
+
+export const FAVORITE_INELIGIBLE_NOTE = "訪問者の追加は、承認された遺伝子だけお気に入りにできます(準備中)。";
 
 /** 追加された日時(例「2026-12-05 14:03」。見ている人の時刻で) */
 export function createdText(iso: string | null | undefined): string | null {
@@ -284,7 +299,7 @@ export function symbolSourceNote(gene: Pick<Gene, "symbolSource">): string | nul
   return gene.symbolSource === "uniprot" ? "名前は UniProt から(NCBI に遺伝子名がないため)" : null;
 }
 
-export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus, loadAnnotation }: Props) {
+export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus, loadAnnotation, favorite }: Props) {
   const detailed = gene.origin !== "neighbor" ? gene : null;
   const visitor = gene.origin === "visitor" ? gene : null;
   const pos = positionText(gene, replicon);
@@ -305,7 +320,9 @@ export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus, loa
     <aside className="gene-panel" data-testid="gene-panel" data-map-avoid aria-label={`遺伝子 ${gene.symbol} の詳細`}>
       <div className="gene-panel-head">
         <div>
-          <h2 className="gene-panel-symbol">{gene.symbol}</h2>
+          <h2 className={`gene-panel-symbol${favorite?.eligible ? " gene-panel-symbol-starred" : ""}`}>
+            {gene.symbol}
+          </h2>
           {detailed?.proteinName && <p className="gene-panel-protein">{detailed.proteinName}</p>}
           {detailed?.alias && <p className="gene-panel-alias">通称 {detailed.alias}</p>}
           {symbolSourceNote(gene) && (
@@ -314,15 +331,31 @@ export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus, loa
             </p>
           )}
         </div>
-        <button
-          type="button"
-          className="gene-panel-close"
-          data-testid="gene-panel-close"
-          aria-label="詳細を閉じる"
-          onClick={onClose}
-        >
-          ×
-        </button>
+        <div className="gene-panel-actions">
+          {favorite?.eligible && (
+            <button
+              type="button"
+              className={`gene-panel-star${favorite.on ? " gene-panel-star-on" : ""}`}
+              data-testid="gene-panel-star"
+              data-personal-ui
+              aria-pressed={favorite.on}
+              aria-label={favorite.on ? `${gene.symbol} をお気に入りから外す` : `${gene.symbol} をお気に入りに追加`}
+              title={favorite.on ? "お気に入りから外す" : "お気に入りに追加"}
+              onClick={favorite.onToggle}
+            >
+              {favorite.on ? "★" : "☆"}
+            </button>
+          )}
+          <button
+            type="button"
+            className="gene-panel-close"
+            data-testid="gene-panel-close"
+            aria-label="詳細を閉じる"
+            onClick={onClose}
+          >
+            ×
+          </button>
+        </div>
       </div>
       {onFocus && (
         <button type="button" className="gene-panel-focus" data-testid="gene-panel-focus" onClick={onFocus}>
@@ -379,6 +412,77 @@ export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus, loa
           </div>
         )}
       </dl>
+      {favorite && !favorite.eligible && (
+        <p className="gene-panel-note" data-testid="gene-panel-star-note">
+          {FAVORITE_INELIGIBLE_NOTE}
+        </p>
+      )}
+      {favorite?.eligible && favorite.on && <MemoEditor memo={favorite.memo} onSave={favorite.onMemo} />}
     </aside>
   );
 }
+
+/** 自分だけのメモ(F-12): 打つのをやめて 0.5 秒後と、欄を離れたときに保存する */
+function MemoEditor({ memo, onSave }: { memo: string; onSave: (text: string) => void }) {
+  const [text, setText] = useState(memo);
+  const [saved, setSaved] = useState<string | null>(null);
+  const timer = useRef(0);
+  const latest = useRef({ text, onSave, memo });
+  useEffect(() => {
+    latest.current = { text, onSave, memo };
+  });
+  // 別のタブ・読み込みで変わったら、打っていない間だけ合わせる
+  useEffect(() => {
+    if (timer.current === 0) setText(memo);
+  }, [memo]);
+  const save = () => {
+    window.clearTimeout(timer.current);
+    timer.current = 0;
+    const { text: t, onSave: f, memo: m } = latest.current;
+    if (t !== m) {
+      f(t);
+      setSaved("保存しました(このブラウザだけ)");
+    }
+  };
+  // パネルを閉じる・別の遺伝子へ移るときも保存する
+  useEffect(() => () => save(), []);
+  const n = memoLength(text);
+  return (
+    <div className="gene-panel-memo" data-testid="gene-panel-memo" data-personal-ui>
+      <label htmlFor="gene-memo" className="gene-panel-memo-label">
+        自分だけのメモ(このブラウザに保存)
+      </label>
+      <textarea
+        id="gene-memo"
+        data-testid="gene-memo"
+        rows={4}
+        value={text}
+        aria-describedby="gene-memo-count gene-memo-note"
+        onChange={(e) => {
+          const next = clampMemo(e.target.value);
+          // すぐ離れても(描き直しの前でも)、打った文字を保存するよう、先に覚えておく
+          latest.current = { ...latest.current, text: next };
+          setText(next);
+          setSaved(null);
+          window.clearTimeout(timer.current);
+          timer.current = window.setTimeout(save, MEMO_SAVE_DELAY_MS);
+        }}
+        onBlur={save}
+      />
+      <div className="gene-panel-memo-foot">
+        <span id="gene-memo-count" data-testid="gene-memo-count">
+          {n.toLocaleString("en-US")} / {MEMO_LIMIT.toLocaleString("en-US")} 文字
+        </span>
+        <span role="status" aria-live="polite" data-testid="gene-memo-saved">
+          {saved}
+        </span>
+      </div>
+      <p id="gene-memo-note" className="gene-panel-memo-note">
+        外へは送りません。ブラウザのデータを消すと失われるので、「★」の窓から書き出してください。
+      </p>
+    </div>
+  );
+}
+
+/** メモを保存するまでの待ち(打つのをやめてから) */
+export const MEMO_SAVE_DELAY_MS = 500;

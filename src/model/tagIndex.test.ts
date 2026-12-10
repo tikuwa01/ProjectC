@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import mgTags from "../../public/tags/ecoli-k12-mg1655.json";
 import {
+  FAVORITES_TAG,
   parseTagIndex,
   TAG_VOCABULARY,
   tagIndexUrl,
@@ -11,6 +12,7 @@ import {
   tagsOfGene,
   tagsToQueryValue,
   vocabularyFrom,
+  withFavoritesTag,
 } from "./tagIndex";
 import { tagHitIds } from "../filter/tagFilter";
 import type { Gene } from "./types";
@@ -185,5 +187,38 @@ describe("本物の索引で AND と OR(MG1655)", () => {
     expect([...tagHitIds(g, new Set(["dna-replication", "transport"]), tagsOf, "and")]).toEqual(["v1"]);
     expect([...tagHitIds(g, new Set(["unclassified", "transport"]), tagsOf, "and")]).toEqual([]);
     expect([...tagHitIds(g, new Set(["unclassified"]), tagsOf, "and")]).toEqual(["v3"]);
+  });
+});
+
+describe("「お気に入り」タグ(F-11)", () => {
+  const index = parseTagIndex(real(), "ecoli-k12-mg1655")!;
+  const raw = (mgTags as { tags: Record<string, string[]> }).tags;
+  const repl = raw["dna-replication"]!;
+  const genes = [...index.byLocus.keys()].map(neighbor);
+  // お気に入り: DNA 複製の遺伝子2つと、そうでない遺伝子1つ
+  const other = [...index.byLocus.keys()].find((l) => !repl.includes(l))!;
+  const fav = new Set([`ncbi:${repl[0]}`, `ncbi:${repl[1]}`, `ncbi:${other}`]);
+  // MapView と同じ足し方: 遺伝子のタグに、お気に入りなら favorites を足す
+  const tagsOf = (g: Gene) => (fav.has(g.id) ? [...tagsOfGene(g, index), FAVORITES_TAG.id] : tagsOfGene(g, index));
+
+  it("URL の tags=favorites を読み、書くときは先頭に置く", () => {
+    expect([...tagsFromQuery("?tags=favorites,transport")]).toEqual(["favorites", "transport"]);
+    expect(tagsToQueryValue(new Set(["transport", "favorites"]))).toBe("favorites,transport");
+    expect(tagsToQueryValue(new Set(["favorites"]))).toBe("favorites");
+  });
+
+  it("一覧: 件数 0 なら出さず、選んでいれば 0 でも出す。出すときはいちばん上", () => {
+    const list = tagList(index, [], new Set());
+    expect(withFavoritesTag(list, 0, new Set())).toBe(list);
+    expect(withFavoritesTag(list, 0, new Set(["favorites"]))[0]).toEqual({ ...FAVORITES_TAG, count: 0 });
+    expect(withFavoritesTag(list, 3, new Set())[0]).toEqual({ ...FAVORITES_TAG, count: 3 });
+  });
+
+  it("OR と AND はほかのタグと同じ", () => {
+    expect(tagHitIds(genes, new Set(["favorites"]), tagsOf, "or")).toEqual(fav);
+    const and = tagHitIds(genes, new Set(["favorites", "dna-replication"]), tagsOf, "and");
+    expect([...and].sort()).toEqual([`ncbi:${repl[0]}`, `ncbi:${repl[1]}`].sort());
+    const or = tagHitIds(genes, new Set(["favorites", "dna-replication"]), tagsOf, "or");
+    expect(or.size).toBe(new Set(repl).size + 1);
   });
 });

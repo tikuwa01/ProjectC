@@ -12,13 +12,24 @@ export function normalize(text: string): string {
 }
 
 /** 並びの順位(小さいほど上) */
-export const RANK = { exact: 0, symbolPrefix: 1, otherPrefix: 2, contains: 3 } as const;
+export const RANK = { exact: 0, symbolPrefix: 1, otherPrefix: 2, contains: 3, memo: 4 } as const;
 
 export interface SearchHit {
   gene: Gene;
   rank: number;
-  /** 合った項目の文字(候補の行で強調する。正規化する前の文字) */
+  /** 合った項目の文字(候補の行で強調する。正規化する前の文字)。メモに合ったときは空(本文は出さない) */
   matched: string;
+  /** 自分のメモ(F-12)に合った(名前などには合わない)。候補に「メモに一致」とだけ出す(Q-39) */
+  memo?: true;
+}
+
+/** 遺伝子の id → 正規化したメモ(F-12。お気に入りのメモだけ。normalizeMemos で作る) */
+export type MemoIndex = ReadonlyMap<string, string>;
+
+export function normalizeMemos(memos: Iterable<readonly [string, string]>): MemoIndex {
+  const out = new Map<string, string>();
+  for (const [id, text] of memos) if (text.trim() !== "") out.set(id, normalize(text));
+  return out;
 }
 
 export interface SearchResult {
@@ -45,8 +56,15 @@ function keysOf(g: Gene) {
   return k;
 }
 
-/** 1つの遺伝子の順位(合わなければ null) */
-export function rankGene(g: Gene, q: string): SearchHit | null {
+/** 1つの遺伝子の順位(合わなければ null)。名前などに合わず、メモに合えば順位 memo */
+export function rankGene(g: Gene, q: string, memos?: MemoIndex): SearchHit | null {
+  const hit = rankFields(g, q);
+  if (hit || !memos) return hit;
+  const m = memos.get(g.id);
+  return m !== undefined && m.includes(q) ? { gene: g, rank: RANK.memo, matched: "", memo: true } : null;
+}
+
+function rankFields(g: Gene, q: string): SearchHit | null {
   const k = keysOf(g);
   if (k.symbol === q) return { gene: g, rank: RANK.exact, matched: g.symbol };
   if (k.symbol.startsWith(q)) return { gene: g, rank: RANK.symbolPrefix, matched: g.symbol };
@@ -61,7 +79,12 @@ export function rankGene(g: Gene, q: string): SearchHit | null {
  * 探す。genes は並べたい順(株の一覧の順・DNA 分子の順・ゲノム上の順)で渡す。
  * 並びは、順位 → 渡した順(遺伝子の種類では分けない。P5-1b)。同じ遺伝子は1回だけ
  */
-export function searchGenes(genes: Iterable<Gene>, query: string, limit = SEARCH_LIMIT): SearchResult {
+export function searchGenes(
+  genes: Iterable<Gene>,
+  query: string,
+  limit = SEARCH_LIMIT,
+  memos?: MemoIndex,
+): SearchResult {
   const q = normalize(query);
   if (q === "") return { hits: [], total: 0 };
   const found: { hit: SearchHit; order: number }[] = [];
@@ -71,7 +94,7 @@ export function searchGenes(genes: Iterable<Gene>, query: string, limit = SEARCH
     order++;
     if (seen.has(g.id)) continue;
     seen.add(g.id);
-    const hit = rankGene(g, q);
+    const hit = rankGene(g, q, memos);
     if (hit) found.push({ hit, order });
   }
   found.sort((a, b) => a.hit.rank - b.hit.rank || a.order - b.order);
@@ -79,11 +102,11 @@ export function searchGenes(genes: Iterable<Gene>, query: string, limit = SEARCH
 }
 
 /** 探す文字に当てはまる遺伝子の id を全部(F-08 の絞り込み。比べ方は searchGenes と同じ)。空の入力は null */
-export function matchIds(genes: Iterable<Gene>, query: string): Set<string> | null {
+export function matchIds(genes: Iterable<Gene>, query: string, memos?: MemoIndex): Set<string> | null {
   const q = normalize(query);
   if (q === "") return null;
   const ids = new Set<string>();
-  for (const g of genes) if (!ids.has(g.id) && rankGene(g, q)) ids.add(g.id);
+  for (const g of genes) if (!ids.has(g.id) && rankGene(g, q, memos)) ids.add(g.id);
   return ids;
 }
 

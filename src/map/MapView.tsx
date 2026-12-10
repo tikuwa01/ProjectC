@@ -23,6 +23,7 @@ import { type BacteriumLayout, slotBox } from "../model/layout";
 import { createNeighborLoader, NEIGHBORS_LOAD_BP_PER_PX } from "../model/neighbors";
 import {
   createTagIndexLoader,
+  FAVORITES_TAG,
   type TagCount,
   tagList as buildTagList,
   tagModeFromQuery,
@@ -30,6 +31,7 @@ import {
   tagsFromQuery,
   tagsOfGene,
   tagsToQueryValue,
+  withFavoritesTag,
 } from "../model/tagIndex";
 import { fetchAnnotationRows, fetchVisitorRows, supabaseConfig } from "../model/supabase";
 import { parseVisitorRows } from "../model/visitor";
@@ -41,18 +43,35 @@ import {
   setProjections,
   uniformProjection,
 } from "../model/projection";
-import type { Gene, Strain } from "../model/types";
+import type { Gene, PlacedGene, Strain } from "../model/types";
 import { type Camera, type Point, screenToWorld, unionBoxes, worldToScreen, ZOOM_RANGE } from "./camera";
 import { screenTrack, worldTrack } from "./track";
 import type { DrawnLabel, DrawnMark } from "./drawGenes";
-import { drawScene, type SceneInfo } from "./drawScene";
-import { GenePanel, panelInsets } from "./GenePanel";
+import { drawScene, type FavoriteScene, type SceneInfo } from "./drawScene";
+import { type FavoriteControl, GenePanel, panelInsets } from "./GenePanel";
+import { FAVORITES_PANEL_ID, FavoritesButton, FavoritesPanel } from "./FavoritesPanel";
+import {
+  addFavorite,
+  countByStrain,
+  EMPTY as EMPTY_PERSONAL,
+  exportDocument,
+  exportFileName,
+  type Favorite,
+  favoriteKey,
+  importDocument,
+  IMPORT_MAX_BYTES,
+  markExported,
+  type PersonalData,
+  removeFavorite,
+  setMemo,
+} from "../personal/favorites";
+import { usePersonal } from "../personal/usePersonal";
 import { TAG_PANEL_ID, TagFilter } from "./TagFilter";
 import { type DisplayMode, labelText } from "./displayName";
 import { DisplayNameSwitch } from "./DisplayNameSwitch";
 import { EmphasisToggle } from "./EmphasisToggle";
 import { type CandidateText, SearchBox, SEARCH_SHOW_LIMIT, tooManyText } from "./SearchBox";
-import { matchIds, searchGenes } from "../search/search";
+import { matchIds, normalizeMemos, SEARCH_LIMIT, searchGenes } from "../search/search";
 import { mergeInsets, revealShift } from "./reveal";
 import { insetsAvoiding, tooSmallWithPanel } from "./tagPanelInsets";
 import { bacteriumAt, labelAt, MARK_HIT_PAD, markAt, markTrack } from "./hitTest";
@@ -215,6 +234,15 @@ export function MapView({ bacteria, strains, genes }: Props) {
   const [panelGene, setPanelGene] = useState<Gene | null>(null);
   /** 詳細パネルが下見(株の視点で1回押した遺伝子。注目点ではない)か */
   const [panelPreview, setPanelPreview] = useState(false);
+  /** お気に入りと自分だけのメモ(F-11・F-12)。ブラウザだけに保存 */
+  const { data: personal, problem: personalProblem, store: personalStore } = usePersonal();
+  /** お気に入りを地図へ伝える */
+  const favoritesRef = useRef<(d: PersonalData) => void>(() => {});
+  const [favPanelOpen, setFavPanelOpen] = useState(false);
+  const favPanelRef = useRef({ open: false, close: () => {} });
+  const [favNotice, setFavNotice] = useState<string | null>(null);
+  /** 「★だけ」を押す前のタグ(もう一度押すと戻す) */
+  const favOnlyPrevRef = useRef<ReadonlySet<string> | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -288,6 +316,26 @@ export function MapView({ bacteria, strains, genes }: Props) {
     } | null = null;
     const allRings = bacteria.flatMap((b) => b.rings).filter((r) => r.present && r.length !== null);
     canvas.dataset.emphasis = "off";
+    /** お気に入り(F-11): 保存しているものと、地図に描く形(周辺の遺伝子を読んだら作り直す) */
+    let favData: PersonalData = EMPTY_PERSONAL;
+    let favScene: FavoriteScene | null = null;
+    let favStale = true;
+    const repliconSets = new Map(strains.map((st) => [st.id, new Set(st.replicons.map((r) => r.id))] as const));
+    const buildFavScene = (): FavoriteScene | null => {
+      if (favData.items.size === 0) return null;
+      const ids = new Set<string>();
+      const byRing = new Map<string, PlacedGene[]>();
+      for (const f of favData.items.values()) {
+        const set = repliconSets.get(f.strainId);
+        const g = set ? genes.findByLocusTag(f.locusTag, set) : undefined;
+        if (!g || !g.position || g.origin === "visitor") continue;
+        ids.add(g.id);
+        const list = byRing.get(g.repliconId) ?? [];
+        list.push(g as PlacedGene);
+        byRing.set(g.repliconId, list);
+      }
+      return { ids, byRing, countByStrain: countByStrain(favData) };
+    };
     // 周辺の遺伝子(Q-13): 寄ったときに1回だけ読む。読めたら描き直す
     const neighbors = createNeighborLoader(
       strains.flatMap((s) => s.replicons),
@@ -296,11 +344,25 @@ export function MapView({ bacteria, strains, genes }: Props) {
         base: import.meta.env.BASE_URL,
         fetch: (url) => fetch(url),
         onLoaded: () => {
+          favStale = true;
           schedule();
           setTagVersion((v) => v + 1);
         },
       },
     );
+    /** お気に入りのある株の周辺の遺伝子を読む(位置が要るため。0 件なら読まない。最初に描いたあと) */
+    const loadFavNeighbors = () => {
+      const wanted = new Set([...favData.items.values()].map((f) => f.strainId));
+      for (const st of strains)
+        if (wanted.has(st.id)) for (const r of st.replicons) if (r.present) void neighbors.ensure(r.id);
+    };
+    favoritesRef.current = (d) => {
+      if (d === favData) return;
+      favData = d;
+      favStale = true;
+      if (firstDrawn) loadFavNeighbors();
+      schedule();
+    };
     tagDataRef.current = (strainId) => {
       const s = strains.find((x) => x.id === strainId);
       return Promise.all([tagIndex.ensure(strainId), ...(s?.replicons ?? []).map((r) => neighbors.ensure(r.id))]).then(
@@ -375,6 +437,10 @@ export function MapView({ bacteria, strains, genes }: Props) {
       // 下見中の遺伝子も、注目中と同じく目立たせる(太字・目盛りの色。絞り込み中も残す)
       const focusGeneId = focus.kind === "gene" ? focus.geneId : preview;
       stepBlend();
+      if (favStale) {
+        favScene = buildFavScene();
+        favStale = false;
+      }
       const t0 = performance.now();
       info = drawScene(
         ctx,
@@ -391,6 +457,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
           avoid: avoidRects(),
           // 一覧では株の中身を出さない(2株以上のとき。1株だけの一覧は、株の視点とほぼ同じ倍率になるため)
           listK: bacteria.length >= 2 ? fitK : undefined,
+          favorites: favScene,
         },
         camera,
         size,
@@ -403,6 +470,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
         firstDrawn = true;
         performance.mark(FIRST_DRAW_MARK);
         window.setTimeout(loadVisitors, 0);
+        loadFavNeighbors();
       }
       drawPulse(ctx);
       publish(info);
@@ -508,6 +576,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
               ...(l.hit ? { hit: "true" } : {}),
               ...(l.focused ? { focused: "true" } : {}),
               ...(l.active ? { active: "true" } : {}),
+              ...(favScene && l.geneIds.some((id) => favScene!.ids.has(id)) ? { favorite: "true" } : {}),
               // 引き出し線(体に沿う環のラベルだけ。「x,y」を「;」でつなぐ)
               ...(l.leader ? { leader: l.leader.map((q) => `${q.x},${q.y}`).join(";") } : {}),
             },
@@ -527,6 +596,25 @@ export function MapView({ bacteria, strains, genes }: Props) {
           ...info.notes.map((n) => ({
             text: n.text,
             data: { kind: n.kind, replicon: n.repliconId, pos: [n.x, n.y].join(",") },
+          })),
+          // お気に入りの星(F-11。一覧でも描く)と一覧の件数のバッジ
+          ...(info.favoriteStars ?? []).map((st) => ({
+            text: `★お気に入り ${genes.findById(st.geneId)?.symbol ?? ""}`,
+            data: {
+              kind: "favorite",
+              gene: st.geneId,
+              replicon: st.repliconId,
+              box: [st.x - st.r, st.y - st.r, st.r * 2, st.r * 2].join(","),
+            },
+          })),
+          ...(info.favoriteBadges ?? []).map((bd) => ({
+            text: `お気に入り ${bd.text.replace("★", "")} 件`,
+            data: {
+              kind: "favorite-badge",
+              strain: bd.strainId,
+              text: bd.text,
+              box: [bd.box.x, bd.box.y, bd.box.width, bd.box.height].join(","),
+            },
           })),
         ];
         while (ul.children.length > items.length) ul.lastElementChild!.remove();
@@ -935,7 +1023,10 @@ export function MapView({ bacteria, strains, genes }: Props) {
     };
     /** 開いているタグの一覧が、地図(キャンバス)を覆う分 */
     const tagPanelInsets = () => {
-      const panel = tagPanelRef.current.open ? document.getElementById(TAG_PANEL_ID) : null;
+      // お気に入りの窓も同じ場所に出る(片方だけ開く)
+      const panel =
+        (tagPanelRef.current.open ? document.getElementById(TAG_PANEL_ID) : null) ??
+        (favPanelRef.current.open ? document.getElementById(FAVORITES_PANEL_ID) : null);
       if (!panel) return {};
       const p = panel.getBoundingClientRect();
       const c = canvas.getBoundingClientRect();
@@ -1096,9 +1187,10 @@ export function MapView({ bacteria, strains, genes }: Props) {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         // タグの一覧が開いていれば、まず閉じる
-        // 「探す」の窓 → 名前の選択肢 → タグの一覧 → 遺伝子の下見 → 「戻る」の順(DESIGN.md 4.6.6)
+        // 「探す」の窓 → 名前の選択肢 → お気に入りの窓 → タグの一覧 → 遺伝子の下見 → 「戻る」の順(DESIGN.md 4.6.6)
         if (searchRef.current.open) searchRef.current.close();
         else if (displayMenuRef.current.open) displayMenuRef.current.close();
+        else if (favPanelRef.current.open) favPanelRef.current.close();
         else if (tagPanelRef.current.open) tagPanelRef.current.close();
         else if (!closePreview()) back();
       } else if (e.key === "/" && !e.altKey && !e.ctrlKey && !e.metaKey && !isTextInput(e.target)) {
@@ -1265,6 +1357,10 @@ export function MapView({ bacteria, strains, genes }: Props) {
   useEffect(() => {
     if (canvasRef.current) canvasRef.current.dataset.visitors = visitorStatus;
   }, [visitorStatus]);
+  // お気に入り(F-11)を地図へ(地図を作ったあと。保存が変わるたび)
+  useEffect(() => {
+    favoritesRef.current(personal);
+  }, [personal, bacteria, strains, genes, tagIndex]);
 
   searchQueryRef.current = searchQuery;
   /** 窓を閉じる。候補を選ばずに閉じ、文字が開いたときから変わっていれば、タグを変えたときと同じく寄る */
@@ -1274,11 +1370,12 @@ export function MapView({ bacteria, strains, genes }: Props) {
   };
   searchRef.current = { open: searchOpen, close: () => closeSearch(false) };
   tagPanelRef.current = { open: tagPanelOpen && focusUi.kind !== "list", close: () => setTagPanelOpen(false) };
+  favPanelRef.current = { open: favPanelOpen, close: () => setFavPanelOpen(false) };
   // タグの一覧・名前の選択肢を開け閉めしたら、描いた後の部品の矩形でラベルを置き直す
   // (開いたままのシートにヒットの名前が重ならないように。P5-1b の確認で分かった)
   useEffect(() => {
     redrawRef.current();
-  }, [tagPanelOpen, displayMenuOpen]);
+  }, [tagPanelOpen, displayMenuOpen, favPanelOpen]);
   displayMenuRef.current = {
     open: displayMenuOpen && focusUi.kind !== "list",
     close: () => setDisplayMenuOpen(false),
@@ -1325,10 +1422,18 @@ export function MapView({ bacteria, strains, genes }: Props) {
   }, [tagsWanted, tagStrainId, strains]);
   /** 今見ている株のタグの索引を読んでいる途中か */
   const tagLoading = tagsWanted && tagStrainId !== null && !tagReady.has(tagStrainId);
+  /** お気に入り(F-11): 株ごとの件数と、キーの集まり */
+  const favCounts = useMemo(() => countByStrain(personal), [personal]);
+  const favKeys = useMemo(() => new Set(personal.items.keys()), [personal]);
+  const favCountHere = viewStrain ? (favCounts.get(viewStrain.id) ?? 0) : 0;
   const tagList: TagCount[] = viewStrain
-    ? buildTagList(
-        tagIndex.get(viewStrain.id),
-        strainGenes.filter((g) => g.origin === "visitor"),
+    ? withFavoritesTag(
+        buildTagList(
+          tagIndex.get(viewStrain.id),
+          strainGenes.filter((g) => g.origin === "visitor"),
+          selectedTags,
+        ),
+        favCountHere,
         selectedTags,
       )
     : [];
@@ -1341,10 +1446,19 @@ export function MapView({ bacteria, strains, genes }: Props) {
     const all = strains
       .filter((s) => s.available)
       .flatMap((s) => s.replicons.filter((r) => r.present).flatMap((r) => genes.all(r.id)));
-    return tagHitIds(all, selectedTags, (g) => tagsOfGene(g, tagIndex.get(strainOf.get(g.repliconId) ?? "")), tagMode);
+    // 「お気に入り」タグ(F-11): ほかのタグと同じ決まり。訪問者の追加は今は対象外(Q-38)
+    const favTag = selectedTags.has(FAVORITES_TAG.id);
+    const tagsOf = (g: Gene) => {
+      const sid = strainOf.get(g.repliconId) ?? "";
+      const base = tagsOfGene(g, tagIndex.get(sid));
+      return favTag && g.origin !== "visitor" && g.locusTag && favKeys.has(favoriteKey(sid, g.locusTag))
+        ? [...base, FAVORITES_TAG.id]
+        : base;
+    };
+    return tagHitIds(all, selectedTags, tagsOf, tagMode);
     // tagVersion: 索引・周辺の遺伝子を読んだら数え直す。searchVersion: 訪問者の追加を読んだら
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedTags, tagMode, strains, genes, tagIndex, tagVersion, searchVersion]);
+  }, [selectedTags, tagMode, strains, genes, tagIndex, tagVersion, searchVersion, favKeys]);
   useEffect(() => {
     // 寄るのは、株の視点・遺伝子の視点で、その株の索引と周辺の遺伝子を読み終えてから(読む途中のヒットで寄らない)。
     // URL の tags で一覧を開いたときは、株へ移って読み終えたときに寄る
@@ -1355,6 +1469,19 @@ export function MapView({ bacteria, strains, genes }: Props) {
   }, [tagHits, tagReady, tagStrainId, tagAndActive]);
 
   const names = new Map(strains.map((s) => [s.id, s.displayName]));
+  /** 自分のメモ(F-12。Q-39): 遺伝子の id → 正規化したメモ。周辺の遺伝子を読んだら作り直す */
+  const memoIndex = useMemo(() => {
+    const sets = new Map(strains.map((st) => [st.id, new Set(st.replicons.map((r) => r.id))] as const));
+    const pairs: [string, string][] = [];
+    for (const f of personal.items.values()) {
+      if (f.memo.trim() === "") continue;
+      const set = sets.get(f.strainId);
+      const g = set ? genes.findByLocusTag(f.locusTag, set) : undefined;
+      if (g && g.origin !== "visitor") pairs.push([g.id, f.memo]);
+    }
+    return pairs.length > 0 ? normalizeMemos(pairs) : undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [personal, strains, genes, searchVersion, tagVersion]);
   /** 探す元: 株の一覧の順・DNA 分子の順・ゲノム上の順(F-08)。周辺の遺伝子は読み終えたら入る */
   const runSearch = useCallback(
     (q: string) => {
@@ -1365,12 +1492,14 @@ export function MapView({ bacteria, strains, genes }: Props) {
           .sort((a, b) => a.displayOrder - b.displayOrder)
           .flatMap((s) => s.replicons.filter((r) => r.present).flatMap((r) => genes.all(r.id))),
         q,
+        SEARCH_LIMIT,
+        memoIndex,
       );
       // 性能の測定用(npm run perf。docs/PERFORMANCE.md)
       if (q.trim() !== "") performance.measure(SEARCH_MEASURE, { start: t0, end: performance.now() });
       return result;
     },
-    [strains, genes],
+    [strains, genes, memoIndex],
   );
   // 探す文字の絞り込み(F-08): 当てはまるもの(2株)。周辺の遺伝子を読み終えたら計算し直す
   const searchPool = useMemo(
@@ -1381,7 +1510,10 @@ export function MapView({ bacteria, strains, genes }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [strains, genes, searchVersion],
   );
-  const searchMatches = useMemo(() => matchIds(searchPool, searchQuery), [searchPool, searchQuery]);
+  const searchMatches = useMemo(
+    () => matchIds(searchPool, searchQuery, memoIndex),
+    [searchPool, searchQuery, memoIndex],
+  );
   /** タグと合わせたヒットの数(2株の合計) */
   const searchTotal = searchMatches ? placedHits(searchPool, tagHits, searchMatches).length : 0;
   const searchTooMany = !!searchMatches && searchTotal > SEARCH_SHOW_LIMIT && searchForced !== searchQuery;
@@ -1436,9 +1568,137 @@ export function MapView({ bacteria, strains, genes }: Props) {
     return cfg && strainId && tag ? () => fetchAnnotationRows(cfg, strainId, tag) : undefined;
   }, [panelGene, panelStrain]);
 
+  // ---- お気に入りと自分だけのメモ(F-11・F-12)。保存はブラウザだけ ----
+  const nowIso = () => new Date().toISOString();
+  const favoriteControl: FavoriteControl | undefined = (() => {
+    if (!panelGene || !panelStrain) return undefined;
+    const eligible = panelGene.origin !== "visitor" && !!panelGene.locusTag;
+    const key = eligible ? favoriteKey(panelStrain.id, panelGene.locusTag!) : "";
+    const fav = eligible ? personal.items.get(key) : undefined;
+    return {
+      eligible,
+      on: !!fav,
+      memo: fav?.memo ?? "",
+      onToggle: () => {
+        if (!eligible) return;
+        const cur = personalStore.get().items.get(key);
+        if (cur) {
+          if (
+            cur.memo.trim() !== "" &&
+            !window.confirm(`${panelGene.symbol} のメモも消えます。お気に入りから外しますか?`)
+          )
+            return;
+          personalStore.update((d) => removeFavorite(d, key));
+        } else
+          personalStore.update((d) =>
+            addFavorite(
+              d,
+              { strainId: panelStrain.id, locusTag: panelGene.locusTag!, symbol: panelGene.symbol },
+              nowIso(),
+            ),
+          );
+      },
+      onMemo: (text) => {
+        personalStore.update((d) => setMemo(d, key, text, nowIso()));
+      },
+    };
+  })();
+  const removeFavoriteItem = (f: Favorite) => {
+    const key = favoriteKey(f.strainId, f.locusTag);
+    if (
+      f.memo.trim() !== "" &&
+      !window.confirm(`${f.symbol || f.locusTag} のメモも消えます。お気に入りから外しますか?`)
+    )
+      return;
+    personalStore.update((d) => removeFavorite(d, key));
+    setFavNotice(`${f.symbol || f.locusTag} をお気に入りから外しました`);
+  };
+  const goFavorite = (f: Favorite) => {
+    setFavPanelOpen(false);
+    const set = new Set(strains.find((st) => st.id === f.strainId)?.replicons.map((r) => r.id) ?? []);
+    void tagDataRef.current(f.strainId).then(() => {
+      const g = genes.findByLocusTag(f.locusTag, set);
+      if (g) chooseRef.current(g);
+    });
+  };
+  const exportFavorites = () => {
+    const now = new Date();
+    const text = exportDocument(personalStore.get(), now.toISOString());
+    const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = exportFileName(now);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    personalStore.update((d) => markExported(d, now.toISOString()));
+    setFavNotice(`書き出しました(${personalStore.get().items.size} 件。ファイル ${exportFileName(now)})`);
+  };
+  const importFavorites = (file: File) => {
+    if (file.size > IMPORT_MAX_BYTES) {
+      setFavNotice("ファイルが大きすぎます(2 MB まで)。");
+      return;
+    }
+    void file.text().then((text) => {
+      const r = importDocument(personalStore.get(), text, file.size);
+      if ("error" in r) {
+        setFavNotice(
+          r.error === "newer-version"
+            ? "新しい版のファイルで、読めませんでした。"
+            : "このサイトで書き出したお気に入りのファイルではないため、読めませんでした。",
+        );
+        return;
+      }
+      if (!personalStore.update(() => r.data)) return;
+      setFavNotice(
+        `読み込みました: 追加 ${r.added} 件・更新 ${r.updated} 件・同じ ${r.same} 件${r.skipped > 0 ? `・読めない行 ${r.skipped} 件` : ""}`,
+      );
+    });
+  };
+  /** 「★だけ」(SPEC.md 4章): タグを「お気に入り」だけにする近道。もう一度押すと押す前のタグに戻す */
+  const favOnly = selectedTags.size === 1 && selectedTags.has(FAVORITES_TAG.id);
+  const toggleFavOnly = () => {
+    if (favOnly) {
+      const prev = favOnlyPrevRef.current;
+      favOnlyPrevRef.current = null;
+      changeTags(prev && !(prev.size === 1 && prev.has(FAVORITES_TAG.id)) ? prev : new Set());
+    } else {
+      favOnlyPrevRef.current = selectedTags;
+      changeTags(new Set([FAVORITES_TAG.id]));
+    }
+  };
+  const changeFavPanelOpen = (open: boolean) => {
+    setFavPanelOpen(open);
+    if (open) {
+      setTagPanelOpen(false);
+      setFavNotice(null);
+    }
+  };
+
   return (
     <>
-      <EmphasisToggle emphasized={emphasized} onChange={changeEmphasis} />
+      <div className="mode-bar">
+        <EmphasisToggle emphasized={emphasized} onChange={changeEmphasis} />
+        <FavoritesButton
+          count={personal.items.size}
+          dirty={personal.dirty && personal.items.size > 0}
+          open={favPanelOpen}
+          onOpenChange={changeFavPanelOpen}
+        />
+      </div>
+      <FavoritesPanel
+        data={personal}
+        problem={personalProblem}
+        strains={strains}
+        open={favPanelOpen}
+        onOpenChange={changeFavPanelOpen}
+        onGo={goFavorite}
+        onRemove={removeFavoriteItem}
+        onExport={exportFavorites}
+        onImport={importFavorites}
+        notice={favNotice}
+      />
       <div className={`top-row${strainNav ? " top-row-with-nav" : ""}`}>
         {focusUi.kind !== "list" && (
           <button
@@ -1503,7 +1763,10 @@ export function MapView({ bacteria, strains, genes }: Props) {
             onModeChange={changeTagMode}
             andEmpty={tagAndEmpty}
             open={tagPanelOpen}
-            onOpenChange={setTagPanelOpen}
+            onOpenChange={(open) => {
+              setTagPanelOpen(open);
+              if (open) setFavPanelOpen(false);
+            }}
             onChange={changeTags}
           />
           <DisplayNameSwitch
@@ -1512,6 +1775,20 @@ export function MapView({ bacteria, strains, genes }: Props) {
             onOpenChange={setDisplayMenuOpen}
             onChange={changeDisplay}
           />
+          {focusUi.kind === "strain" && favCountHere > 0 && (
+            <button
+              type="button"
+              className={`fav-only-button${favOnly ? " tag-button-active" : ""}`}
+              data-testid="fav-only"
+              data-personal-ui
+              data-map-avoid
+              aria-pressed={favOnly}
+              title="お気に入りだけを表示(「お気に入り」タグだけを選ぶ)"
+              onClick={toggleFavOnly}
+            >
+              ★だけ
+            </button>
+          )}
           <span
             ref={hintNarrowRef}
             className="gene-hint gene-hint-narrow"
@@ -1529,6 +1806,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
           <li key={b.strainId} data-strain={b.strainId}>
             {names.get(b.strainId)}
             {b.available ? "" : `(${PLACEHOLDER_MESSAGE})`}
+            {(favCounts.get(b.strainId) ?? 0) > 0 ? `(お気に入り ${favCounts.get(b.strainId)} 件)` : ""}
           </li>
         ))}
       </ul>
@@ -1549,6 +1827,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
           onClose={() => closePanelRef.current()}
           onFocus={panelPreview ? () => focusPreviewRef.current() : undefined}
           loadAnnotation={panelAnnotationLoader}
+          favorite={favoriteControl}
         />
       )}
       {searchTooMany && !searchOpen && (

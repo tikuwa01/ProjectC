@@ -292,7 +292,7 @@ export const LABEL_OFFSETS_PX = [0, 12, 24, 36, 48, 60] as const;
  * 文字にかかる形は採らない。P5-1b)。
  * 遺伝子の種類(初期データ・周辺・訪問者)では特別扱いしない(初期データを少し先にする決まりは P5-1b でやめた)
  */
-export const LABEL_PRIORITY = { unnamed: 1, named: 2, hit: 4, active: 5, focused: 6 } as const;
+export const LABEL_PRIORITY = { unnamed: 1, named: 2, favorite: 3, hit: 4, active: 5, focused: 6 } as const;
 
 /** 遺伝子名があるか(名前のない遺伝子は、遺伝子名の代わりに遺伝子の番号が入っている) */
 export function hasGeneName(g: Gene): boolean {
@@ -364,6 +364,7 @@ function labelCandidates(
   activeGeneId: string | null,
   hitIds: ReadonlySet<string> | null,
   hitsMust: boolean,
+  favIds: ReadonlySet<string> | null = null,
 ) {
   const c = t.anchor;
   const rPx = t.r;
@@ -505,9 +506,11 @@ function labelCandidates(
         ? LABEL_PRIORITY.active
         : g.hit
           ? LABEL_PRIORITY.hit
-          : g.members.some((m) => hasGeneName(m.item))
-            ? LABEL_PRIORITY.named
-            : LABEL_PRIORITY.unnamed;
+          : favIds && g.members.some((m) => favIds.has(m.item.id))
+            ? LABEL_PRIORITY.favorite
+            : g.members.some((m) => hasGeneName(m.item))
+              ? LABEL_PRIORITY.named
+              : LABEL_PRIORITY.unnamed;
     out.push({
       kind: "gene",
       priority,
@@ -733,6 +736,11 @@ export interface GeneDrawOptions {
   search?: ReadonlySet<string> | null;
   /** 「探す」で選んでいる候補(マウスを乗せていなければ、乗せたときと同じ見た目にする) */
   searchActive?: string | null;
+  /**
+   * お気に入りの遺伝子の id(F-11)。絞り込みがないときは、寄っていなくても目盛りと名前を出す(大事さは favorite)。
+   * 星は drawScene が描く
+   */
+  favorites?: ReadonlySet<string> | null;
 }
 
 /**
@@ -757,6 +765,7 @@ export function drawGenes(
   const search = options.search ?? null;
   const filter = options.filter ?? null;
   const display = options.display ?? "symbol";
+  const favs = options.favorites && options.favorites.size > 0 ? options.favorites : null;
   const hovering = !!hoverLabel || !!options.hoverGene;
   const activeGeneId = !hovering ? (options.searchActive ?? null) : null;
   if (alpha <= 0) return;
@@ -788,10 +797,13 @@ export function drawGenes(
     const neighbors = !filter && !search && showsNeighbors({ length: ring.length, repliconId: ring.repliconId }, rPx);
     // 遺伝子強調モード(F-10): 周辺の遺伝子は、遺伝子と同じ倍率に近い所だけ(強く縮めた区間の中は詰まりすぎる)
     // (絞り込み中はヒットと注目中だけなので、どれも描く)
+    // お気に入り(F-11): 絞り込みがなければ、寄っていなくても描く
+    const favShown = favs && !filter && !search ? favs : null;
     const list = visibleGenes(genes, ring, t, viewport).filter(
       (g) =>
-        shouldDraw(g, { focusGeneId, filter, search, neighbors }) &&
-        (filter || search || g.id === focusGeneId || !g.position || proj.magnifiedAt(g.position.start)),
+        favShown?.has(g.id) ||
+        (shouldDraw(g, { focusGeneId, filter, search, neighbors }) &&
+          (filter || search || g.id === focusGeneId || !g.position || proj.magnifiedAt(g.position.start))),
     );
     const hits = ringHitsOf.get(ring.repliconId) ?? null;
     const hitIds = hits ? new Set(hits.hits.map((g) => g.id)) : null;
@@ -825,7 +837,30 @@ export function drawGenes(
       activeGeneId,
       hitIds,
       hitsMust,
+      favShown,
     );
   }
   ctx.restore();
+}
+
+/** お気に入りの星(F-11)の色 */
+export const FAVORITE_COLORS = { fill: "#f59e0b", stroke: "#92400e", badgeFill: "#fffbeb" } as const;
+
+/** 五角の星を描く(中心 x,y、外の半径 r) */
+export function drawStar(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const rr = i % 2 === 0 ? r : r * 0.45;
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const px = x + rr * Math.cos(a);
+    const py = y + rr * Math.sin(a);
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = FAVORITE_COLORS.fill;
+  ctx.fill();
+  ctx.strokeStyle = FAVORITE_COLORS.stroke;
+  ctx.lineWidth = 1;
+  ctx.stroke();
 }

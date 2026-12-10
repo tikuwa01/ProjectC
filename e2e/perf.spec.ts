@@ -3,6 +3,7 @@
 // - パン・ズームのなめらかさ: 毎コマ動かしながら、コマの間隔と1回の描画の時間(projectc:draw)
 // 結果は表にして出力する。目安(パソコンの値)を満たさなければ失敗にする。スマートフォン相当の値は記録だけ。
 
+import { readFileSync } from "node:fs";
 import { type Browser, devices, expect, type Page, test } from "@playwright/test";
 
 const MG = "ecoli-k12-mg1655";
@@ -21,6 +22,13 @@ const DEVICES = {
 } as const;
 
 const rows: string[][] = [];
+
+/** MG1655 の遺伝子から、環の全体に散らばる n 個(タグの索引の locus tag を並べて等間隔に取る) */
+function favoriteLoci(n: number): string[] {
+  const tags = (JSON.parse(readFileSync(`public/tags/${MG}.json`, "utf8")) as { tags: Record<string, string[]> }).tags;
+  const loci = [...new Set(Object.values(tags).flat())].filter((l) => /^b\d{4}$/.test(l)).sort();
+  return Array.from({ length: n }, (_, i) => loci[Math.floor((i * loci.length) / n)]!);
+}
 
 async function newPage(
   browser: Browser,
@@ -208,9 +216,14 @@ const SCENES = [
     open: "test-fictional-shape-s1",
     search: "s1g",
   },
+  // お気に入り 20 件(F-11。予定④): 一覧の星・バッジと、株の視点の星と名前
+  { name: "細菌一覧(L0、お気に入り 20 件の星とバッジ)", url: "/", favorites: 20 },
+  { name: "株の視点(L1、MG1655、お気に入り 20 件の星と名前)", url: `/?strain=${MG}`, favorites: 20 },
 ] as {
   open?: string;
   name: string;
+  /** その数のお気に入り(MG1655 の遺伝子を環に散らして)を入れてから開く */
+  favorites?: number;
   url: string;
   tags?: string[];
   display?: string;
@@ -228,6 +241,23 @@ for (const [device, cpu, strict] of [
     test(`なめらかさ: ${scene.name}、${device}、CPU 1/${cpu}`, async ({ browser }) => {
       const { page, close } = await newPage(browser, device, { cpu });
       await page.emulateMedia({ reducedMotion: "reduce" });
+      if (scene.favorites) {
+        const T = "2026-12-09T01:00:00.000Z";
+        const items = favoriteLoci(scene.favorites).map((locusTag) => ({
+          strainId: MG,
+          locusTag,
+          symbol: "",
+          addedAt: T,
+          updatedAt: T,
+          memo: "",
+        }));
+        await page.addInitScript((data) => localStorage.setItem("projectc.personal.v1", JSON.stringify(data)), {
+          version: 1,
+          lastExportAt: null,
+          dirty: true,
+          items,
+        });
+      }
       await page.goto(scene.url);
       await expect(page.getByTestId("map")).toHaveAttribute("data-camera", /,/);
       await expect(page.getByTestId("map")).not.toHaveAttribute("data-animating", /.*/);
@@ -247,6 +277,12 @@ for (const [device, cpu, strict] of [
         else await page.mouse.click(p.x, p.y);
         await expect(page.getByTestId("map")).toHaveAttribute("data-focus", `strain:${scene.open}`);
         await expect(page.getByTestId("map")).not.toHaveAttribute("data-animating", /.*/, { timeout: 5000 });
+      }
+      if (scene.favorites) {
+        // お気に入りの位置(周辺の遺伝子のファイル)を読み終えて、星が全部出るまで待つ
+        await expect
+          .poll(() => page.locator('[data-testid="gene-labels"] li[data-kind="favorite"]').count())
+          .toBe(scene.favorites);
       }
       if (scene.url.includes("gene=")) {
         // 周辺の遺伝子を読み終えて、灰色の名前が出るまで待つ

@@ -6,6 +6,7 @@
 //      VITE_SUPABASE_URL=https://supabase.e2e.invalid VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_e2e npx vite build --outDir <dir>
 //      (直す前は git worktree などで前のコードを取り出して、同じようにビルドする)
 //   2. npx tsx scripts/compare-screens.ts --before <直す前の dir> --after <直した後の dir> [--out <画像の dir>] [--only <場面の名前の一部>]
+//      [--hide <CSS セレクター>](撮る前に、その部品を見えなくし、data 属性の比べからも除く。新しく足した部品を除いて比べるとき。予定④)
 // 違いがあれば、その場面の before/after/diff の PNG を --out に書き、終了コード 1 で終わる。
 
 import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
@@ -24,6 +25,7 @@ const beforeDir = arg("before");
 const afterDir = arg("after");
 const outDir = resolve(arg("out") ?? "compare-screens-out");
 const only = arg("only");
+const hide = arg("hide");
 if (!beforeDir || !afterDir) {
   console.error("--before <dir> と --after <dir> が必要です(使い方はこのファイルの頭)");
   process.exit(2);
@@ -122,18 +124,22 @@ const VIEWPORTS: { name: string; options: BrowserContextOptions }[] = [
 
 /** data 属性のある要素をすべて(地図のカメラ・体・環・ラベルの一覧など)。属性は名前の順 */
 function readAttrs(page: Page): Promise<string> {
-  return page.evaluate(() =>
-    [...document.querySelectorAll("*")]
-      .map((el) => {
-        // 属性の並びは要素を使い回すと変わるので、名前の順にする
-        const data = [...el.attributes]
-          .filter((a) => a.name.startsWith("data-") || a.name === "aria-label")
-          .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-        if (data.length === 0) return "";
-        return `${el.tagName.toLowerCase()} ${data.map((a) => `${a.name}=${JSON.stringify(a.value)}`).join(" ")}`;
-      })
-      .filter((s) => s !== "")
-      .join("\n"),
+  return page.evaluate(
+    (hidden) =>
+      [...document.querySelectorAll("*")]
+        .map((el) => {
+          // --hide で見えなくした部品(と、その中)は data 属性の比べからも除く
+          if (hidden && el.closest(hidden)) return "";
+          // 属性の並びは要素を使い回すと変わるので、名前の順にする
+          const data = [...el.attributes]
+            .filter((a) => a.name.startsWith("data-") || a.name === "aria-label")
+            .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+          if (data.length === 0) return "";
+          return `${el.tagName.toLowerCase()} ${data.map((a) => `${a.name}=${JSON.stringify(a.value)}`).join(" ")}`;
+        })
+        .filter((s) => s !== "")
+        .join("\n"),
+    hide ?? "",
   );
 }
 
@@ -181,6 +187,7 @@ async function shoot(browser: Browser, base: string, vp: BrowserContextOptions, 
     await scene.act(page);
     await settle(page);
   }
+  if (hide) await page.addStyleTag({ content: `${hide} { visibility: hidden !important; }` });
   const png = await page.screenshot({ animations: "disabled", caret: "hide" });
   const attrs = await readAttrs(page);
   await context.close();

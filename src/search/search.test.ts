@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { realData } from "../model/fixtures.test-util";
 import type { Gene, NeighborGene } from "../model/types";
-import { matchIds, normalize, RANK, searchGenes, splitMatch } from "./search";
+import { matchIds, normalize, normalizeMemos, RANK, searchGenes, splitMatch } from "./search";
 
 const { strains, store: genes } = realData();
 /** 株の一覧の順・DNA 分子の順・ゲノム上の順 */
@@ -102,5 +102,29 @@ describe("matchIds(F-08 の絞り込み)", () => {
     expect(matchIds(all(many), "yzz")!.size).toBe(30);
     expect(matchIds(all(), "  ")).toBeNull();
     expect([...matchIds(all(), "lacz")!]).toHaveLength(1);
+  });
+});
+
+describe("メモに当てる(F-12・Q-39)", () => {
+  const lacZ = all().find((g) => g.symbol === "lacZ")!;
+  const memos = normalizeMemos([[lacZ.id, "実験ノート p.12: ＩＰＴＧで誘導"]]);
+
+  it("名前などに合わず、メモに合えば最後の順位で、本文は返さない", () => {
+    const r = searchGenes(all(), "iptg", undefined, memos);
+    expect(r.hits.map((h) => h.gene.id)).toEqual([lacZ.id]);
+    expect(r.hits[0]).toMatchObject({ rank: RANK.memo, matched: "", memo: true });
+  });
+
+  it("名前に合う遺伝子は名前の順位のまま(メモの印を付けない)", () => {
+    const m = normalizeMemos([[lacZ.id, "lacz のメモ"]]);
+    const h = searchGenes(all(), "lacz", undefined, m).hits[0]!;
+    expect(h.rank).toBe(RANK.exact);
+    expect(h.memo).toBeUndefined();
+  });
+
+  it("絞り込みにも入る。メモがなければ今までどおり", () => {
+    expect(matchIds(all(), "ノート", memos)).toEqual(new Set([lacZ.id]));
+    expect(matchIds(all(), "ノート")).toEqual(new Set());
+    expect(normalizeMemos([[lacZ.id, "  "]]).size).toBe(0);
   });
 });

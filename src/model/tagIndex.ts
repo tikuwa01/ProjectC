@@ -117,16 +117,31 @@ export function tagList(
     .sort((a, b) => last(a.id) - last(b.id) || b.count - a.count || a.name.localeCompare(b.name, "ja"));
 }
 
+/**
+ * 「お気に入り」タグ(F-11。SPEC.md 4章): 語彙の外の特別なタグ。当てはまるのは、開いた人のブラウザに保存した
+ * お気に入り(中身は URL に入らない)。ほかのタグと同じ決まり(OR/AND・URL・探すと「かつ」)
+ */
+export const FAVORITES_TAG: TagInfo = { id: "favorites", name: "★ お気に入り" };
+
+/** タグの一覧のいちばん上に「お気に入り」を足す(件数 0 なら出さない。選んでいれば件数 0 でも出す) */
+export function withFavoritesTag(list: TagCount[], count: number, selected: ReadonlySet<string>): TagCount[] {
+  if (count === 0 && !selected.has(FAVORITES_TAG.id)) return list;
+  return [{ ...FAVORITES_TAG, count }, ...list];
+}
+
 /** URL の tags の値 → 選んだタグ(知らない ID は無視。SPEC.md 4章) */
 export function tagsFromQuery(search: string, vocab = TAG_VOCABULARY): Set<string> {
   const raw = new URLSearchParams(search).get("tags");
   if (!raw) return new Set();
-  return new Set(raw.split(",").filter((id) => vocab.byId.has(id)));
+  return new Set(raw.split(",").filter((id) => id === FAVORITES_TAG.id || vocab.byId.has(id)));
 }
 
-/** 選んだタグ → URL の tags の値(対応表の並び。空なら null) */
+/** 選んだタグ → URL の tags の値(「お気に入り」を先に、あとは対応表の並び。空なら null) */
 export function tagsToQueryValue(selected: ReadonlySet<string>, vocab = TAG_VOCABULARY): string | null {
-  const ids = vocab.tags.filter((t) => selected.has(t.id)).map((t) => t.id);
+  const ids = [
+    ...(selected.has(FAVORITES_TAG.id) ? [FAVORITES_TAG.id] : []),
+    ...vocab.tags.filter((t) => selected.has(t.id)).map((t) => t.id),
+  ];
   return ids.length > 0 ? ids.join(",") : null;
 }
 
