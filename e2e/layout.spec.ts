@@ -420,7 +420,7 @@ test.describe("一覧を開いたまま幅を変えても、全株が画面に�
   });
 });
 
-// 右下の行(「このサイトについて」「出典とライセンス」・版)は、1行のまま、縮尺やほかの部品と重ならない(2026-12-10 公開の準備)。
+// 右下の行(「出典とライセンス」・版)は、1行のまま、縮尺やほかの部品と重ならない(2026-12-10 公開の準備)。
 // 版の文字はビルドで変わるので、本番の長さ(「main @ 1234567」)に置き換えて測る。
 for (const size of [
   { width: 320, height: 568 },
@@ -459,8 +459,10 @@ for (const size of [
       await check(page, "株の視点");
       await open(page, `/?strain=${SYN}`);
       await check(page, "PCC 6803 の株の視点");
+      // 遺伝子の視点(詳細パネルが開いている間)は、右下の行を隠す(2026-12-14。パネルの文字に重なるため)
       await open(page, `/?strain=${MG}&gene=b2231`);
-      await check(page, "遺伝子の視点");
+      await settle(page);
+      await expect(page.getByTestId("build-info")).toBeHidden();
     });
   });
 }
