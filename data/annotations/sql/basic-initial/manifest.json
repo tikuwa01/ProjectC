@@ -1,0 +1,40 @@
+{
+  "note": "scripts/annotations.ts sql --batch basic-initial が作った。手で直さない。files を index の順に流し、各ファイルの最後の表(遺伝子の累計・項目の累計)を expected と比べる。どのファイルも何度流しても同じ結果",
+  "title": "全遺伝子の詳細 basic-initial(名前・UniProt・役割タグ)",
+  "maxBytes": 200000,
+  "before": {
+    "ref": null,
+    "genes": 18524,
+    "fields": 129284,
+    "note": "流す前の本番の表には、ほかのバッチ(basic-bsubtilis-168.01 〜 pilot-5.5a、95 個)がコミット済みの annotations.json のとおり入っているとした。このバッチの分は、流す前は表にないとした。expected はここから順に流した場合の値"
+  },
+  "sources": [
+    {
+      "batch": "basic-initial.01",
+      "annotationsSha256": "7cfca3d57d812f6cc3d10cd17963bfddccc62653f23303310cf72ea9d4c792dd",
+      "genes": 40,
+      "fields": 300
+    }
+  ],
+  "files": [
+    {
+      "index": 1,
+      "file": "001.sql",
+      "batches": [
+        "basic-initial.01"
+      ],
+      "bytes": 105653,
+      "sha256": "802e92331e2dec984e79472169b16eea5b469b7ecca0c79991c609f29ede95de",
+      "expected": {
+        "genes": 18564,
+        "fields": 129584
+      }
+    }
+  ],
+  "totals": {
+    "files": 1,
+    "bytes": 105653,
+    "genes": 18564,
+    "fields": 129584
+  }
+}

@@ -148,7 +148,10 @@ function AnnotationSection({
   state: AnnotationState;
   locusTag: string;
   symbol: string;
-  /** 手書きの説明がある遺伝子: 読み込み中・行なし・読めないの文は出さない(SPEC.md 4章 F-03) */
+  /**
+   * 手書きの説明がある遺伝子(初期データ): 読み込み中・行なし・読めないの文は出さない。
+   * 手書きと重なる「自動収集」の札・役割タグ・名前の行・機能未詳の注記も出さず、EC・キーワード・GO・出典だけを足す(SPEC.md 4章 F-03、提案 C の案1)
+   */
   quiet: boolean;
 }) {
   if (typeof state !== "object") {
@@ -171,36 +174,38 @@ function AnnotationSection({
   const goCount = state.go.P.length + state.go.F.length + state.go.C.length;
   return (
     <section className="gene-panel-annotation" data-testid="annotation">
-      <p className="gene-panel-chips">
-        <span className="gene-panel-badge gene-panel-badge-auto">自動収集</span>
-        {keywordTags.map((t) => (
-          <span key={t} className="gene-panel-chip" title={t === UNCLASSIFIED_TAG ? UNCLASSIFIED_TITLE : undefined}>
-            {t}
-          </span>
-        ))}
-        {state.goTags.map((t) => (
-          <span
-            key={`go-${t}`}
-            className="gene-panel-chip gene-panel-chip-go"
-            data-testid="annotation-go-tag"
-            title={GO_TAG_TITLE}
-          >
-            {t}
-            <sup className="gene-panel-chip-go-mark">GO から</sup>
-          </span>
-        ))}
-      </p>
-      {state.goTags.length > 0 && (
+      {!quiet && (
+        <p className="gene-panel-chips">
+          <span className="gene-panel-badge gene-panel-badge-auto">自動収集</span>
+          {keywordTags.map((t) => (
+            <span key={t} className="gene-panel-chip" title={t === UNCLASSIFIED_TAG ? UNCLASSIFIED_TITLE : undefined}>
+              {t}
+            </span>
+          ))}
+          {state.goTags.map((t) => (
+            <span
+              key={`go-${t}`}
+              className="gene-panel-chip gene-panel-chip-go"
+              data-testid="annotation-go-tag"
+              title={GO_TAG_TITLE}
+            >
+              {t}
+              <sup className="gene-panel-chip-go-mark">GO から</sup>
+            </span>
+          ))}
+        </p>
+      )}
+      {!quiet && state.goTags.length > 0 && (
         <p className="gene-panel-note" data-testid="annotation-go-note">
           「GO から」の印は、UniProt の GO から付けたタグです(キーワードからではありません)。
         </p>
       )}
-      {names.primary && (
+      {!quiet && names.primary && (
         <p className="gene-panel-protein" data-testid="annotation-name">
           {names.primary.text} <SourceMark source={names.primary.source} />
         </p>
       )}
-      {names.secondary && (
+      {!quiet && names.secondary && (
         <p className="gene-panel-alt-name" data-testid="annotation-alt-name">
           {names.secondary.source === "NCBI" ? "NCBI の名前" : "UniProt の名前"}: {names.secondary.text}{" "}
           <SourceMark source={names.secondary.source} />
@@ -223,7 +228,7 @@ function AnnotationSection({
           <p lang="en">{state.functionEn}</p>
         </details>
       )}
-      {isUnknownFunction(state, locusTag, symbol) && (
+      {!quiet && isUnknownFunction(state, locusTag, symbol) && (
         <p className="gene-panel-note" data-testid="annotation-unknown">
           {UNKNOWN_FUNCTION_NOTE}
         </p>
@@ -367,8 +372,8 @@ export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus, loa
           この遺伝子は、位置・向き・名前だけを載せています(説明・タンパク質名・UniProt はありません)。
         </p>
       )}
-      {annotation && (
-        <AnnotationSection state={annotation} locusTag={gene.locusTag ?? ""} symbol={gene.symbol} quiet={!!detailed} />
+      {annotation && !detailed && (
+        <AnnotationSection state={annotation} locusTag={gene.locusTag ?? ""} symbol={gene.symbol} quiet={false} />
       )}
       {detailed && (
         <div className="gene-panel-chips">
@@ -412,6 +417,10 @@ export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus, loa
           </div>
         )}
       </dl>
+      {/* 手書きの説明がある遺伝子は、詳細の欄を手書きの説明の下に足す(SPEC.md 4章 F-03) */}
+      {annotation && detailed && (
+        <AnnotationSection state={annotation} locusTag={gene.locusTag ?? ""} symbol={gene.symbol} quiet />
+      )}
       {favorite && !favorite.eligible && (
         <p className="gene-panel-note" data-testid="gene-panel-star-note">
           {FAVORITE_INELIGIBLE_NOTE}
