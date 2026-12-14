@@ -1186,6 +1186,8 @@ export function MapView({ bacteria, strains, genes }: Props) {
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        // 「このサイトについて」「出典とライセンス」の窓(<dialog>)が開いていれば、ブラウザが窓だけを閉じる。地図は動かさない
+        if (document.querySelector("dialog[open]")) return;
         // タグの一覧が開いていれば、まず閉じる
         // 「探す」の窓 → 名前の選択肢 → お気に入りの窓 → タグの一覧 → 遺伝子の下見 → 「戻る」の順(DESIGN.md 4.6.6)
         if (searchRef.current.open) searchRef.current.close();

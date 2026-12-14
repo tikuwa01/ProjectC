@@ -8,7 +8,7 @@ test("ページが開き、キャンバスが画面いっぱいに出る", async
   page.on("pageerror", (e) => errors.push(e.message));
 
   await page.goto("/");
-  await expect(page).toHaveTitle("細菌ゲノム・プラスミド探索ビューア(仮)");
+  await expect(page).toHaveTitle("細菌ゲノム・プラスミド探索ビューア");
 
   const canvas = page.getByTestId("map");
   await expect(canvas).toBeVisible();

@@ -404,7 +404,7 @@ export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus, loa
                 href={uniprotStructureUrl(uniprotId)}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`UniProt ${uniprotId} の立体構造(新しいタブ)`}
+                aria-label={`${uniprotId} 立体構造を見る(UniProt、新しいタブ)`}
               >
                 {uniprotId} 立体構造を見る ↗
               </a>

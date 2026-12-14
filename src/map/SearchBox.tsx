@@ -134,6 +134,9 @@ export function SearchBox({
   };
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     const n = result.hits.length;
+    // Esc で窓を閉じるのは MapView(ウィンドウの keydown)。Firefox は type="search" の欄で Esc を押すと中身を消すので、
+    // その既定の動きだけ止める(探す文字は閉じたあとも札として残す。F-08)
+    if (e.key === "Escape") e.preventDefault();
     if (e.key === "ArrowDown" && n > 0) {
       e.preventDefault();
       setActive((a) => (a + 1) % n);
