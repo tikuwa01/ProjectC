@@ -4,6 +4,8 @@
 //   plan-full 5.5b: 残りの全遺伝子を200件ずつのバッチに分ける → data/annotations/full-5.5b.NN/sample.json(--batch 不要)
 //   plan-basic --strain <株の id>: 新しい株の全遺伝子を basic(名前・UniProt・役割タグ。要約なし)の200件ずつのバッチに
 //             → data/annotations/basic-<株の id>.NN/sample.json(DESIGN.md 7.12)
+//   plan-initial 初期データの遺伝子を basic の1バッチに(UniProt の番号が初期データと全件一致を確かめる)
+//             → data/annotations/basic-initial.01/sample.json(提案 C。DESIGN.md 7.12)
 //   retag     コミット済みの annotations.json のキーワード・GO から、今の対応表で role_tags を作り直す(通信も .cache も不要)
 //   fetch     UniProt から詳細を取る → .cache/uniprot/<バッチ>.json(--offline なら取らない)
 //   keywords  取った項目のキーワード・GO の数(対応表の下書き用)→ 標準出力
@@ -18,6 +20,7 @@
 // 取り方の決まりは docs/DATA_SOURCES.md 4章(順番に、間をあけて、429 は待ってやり直す)。
 
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -349,6 +352,53 @@ async function cmdPlanBasic(strainId: string) {
     await writeFile(join(batchDir(batch), "sample.json"), json(doc));
   }
   console.log(`${strainId}: 対象 ${targets.length} 件を ${n} バッチに分けた(除外 ${excluded.size} 件)`);
+}
+
+/** 初期データの詳細のバッチ(提案 C。DESIGN.md 7.12)。basic と同じ作りで、名前は basic-initial.01 */
+const INITIAL_BATCH = `${basicPrefix("initial")}.01`;
+
+async function cmdPlanInitial() {
+  const reviewed = await reviewedMap();
+  const { genes } = await loadGenes();
+  const initial = await initialKeys();
+  // 手書きの初期データの UniProt の番号(株の id/番号 → 番号)。取り込みの照合で付いた番号と同じかを確かめる
+  const curated = new Map<string, string | null>();
+  for (const name of (await readdir("data")).sort()) {
+    const strainId = initialFileStrainId(name);
+    if (!strainId) continue;
+    const doc = await readJson<{ genes: { locusTag: string; uniprotId: string | null }[] }>(join("data", name));
+    for (const g of doc.genes) curated.set(`${strainId}/${g.locusTag}`, g.uniprotId ?? null);
+  }
+  const targets: Selected[] = [];
+  const problems: string[] = [];
+  for (const g of genes) {
+    if (!initial.has(key(g))) continue;
+    const c = toCandidate(g, reviewed);
+    if (!c) {
+      problems.push(`${key(g)}: 照合の状態が使えない(${g.uniprotCheck ?? "なし"})`);
+      continue;
+    }
+    const hand = curated.get(key(g)) ?? null;
+    if (c.uniprotId !== hand)
+      problems.push(`${key(g)}: 取り込みの UniProt ${c.uniprotId ?? "なし"} ≠ 初期データ ${hand ?? "なし"}`);
+    targets.push({ ...c, stratum: g.plasmid ? "プラスミド" : "染色体" });
+  }
+  const missing = [...initial].filter((k) => !targets.some((t) => key(t) === k));
+  for (const k of missing) problems.push(`${k}: 全遺伝子の一覧に見つからない`);
+  if (problems.length > 0) throw new Error(`初期データの照合で止めました:\n${problems.join("\n")}`);
+  if (existsSync(batchDir(INITIAL_BATCH))) throw new Error(`${INITIAL_BATCH} がもうあります。作り直すなら消してから`);
+  const doc: SampleDoc = {
+    batch: INITIAL_BATCH,
+    mode: "basic",
+    seed: 0,
+    note: `初期データの遺伝子の basic(名前・UniProt・役割タグ。要約なし。提案 C)。scripts/annotations.ts plan-initial が、data/genes_initial*.json の ${targets.length} 遺伝子を「株 → DNA 分子 → 位置」の順に並べた。UniProt の番号は、取り込みの照合の番号と初期データの番号が全件一致することを確かめた。手で直さない`,
+    strata: [],
+    excluded: [],
+    genes: targets,
+  };
+  await mkdir(batchDir(INITIAL_BATCH), { recursive: true });
+  await writeFile(join(batchDir(INITIAL_BATCH), "sample.json"), json(doc));
+  console.log(`初期データ: ${targets.length} 件を ${INITIAL_BATCH} にした(UniProt の番号は全件一致)`);
 }
 
 async function cmdFetch(batch: string, offline: boolean) {
@@ -1054,13 +1104,14 @@ async function main() {
     if (!Number.isInteger(maxBytes) || maxBytes < 10_000) throw new Error("--max-bytes は 10000 以上の整数");
     return cmdSqlRetag(values.base, maxBytes);
   }
+  if (step === "plan-initial") return cmdPlanInitial();
   if (step === "plan-basic") {
     if (!values.strain) throw new Error("使い方: npm run annotations -- plan-basic --strain <株の id>");
     return cmdPlanBasic(values.strain);
   }
   if (!step || !batch || !/^[a-z0-9.-]+$/.test(batch)) {
     throw new Error(
-      "使い方: npm run annotations -- <select|plan-full|plan-basic|fetch|keywords|build|check|retag|sql> --batch <バッチ> [--offline] [--max-bytes <バイト>] [--before-ref <コミット>]",
+      "使い方: npm run annotations -- <select|plan-full|plan-basic|plan-initial|fetch|keywords|build|check|retag|sql> --batch <バッチ> [--offline] [--max-bytes <バイト>] [--before-ref <コミット>]",
     );
   }
   switch (step) {

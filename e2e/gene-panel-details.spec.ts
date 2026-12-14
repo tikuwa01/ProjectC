@@ -158,9 +158,25 @@ test.describe("詳細パネルに持っている情報を出す(予定②)", () 
     await expect(page.getByTestId("annotation-status")).toHaveCount(0);
     await expect(page.getByTestId("annotation")).toHaveCount(0);
     await page.unrouteAll();
-    await openGene(page, MG, "b0344", realRows(MG, "b0002"));
+    // 行があるとき(提案 C、2026-12-14: 初期データ40遺伝子にも basic の行を入れた。案1)
+    await openGene(page, MG, "b0344", realRows(MG, "b0344"));
     await expect(page.getByTestId("gene-panel-origin")).toHaveText("手書きの説明");
+    await expect(page.getByTestId("annotation-ec")).toContainText("3.2.1.23");
+    await expect(page.getByTestId("annotation-keywords")).toBeVisible();
     await expect(page.getByTestId("annotation-go")).toBeVisible();
+    await expect(page.getByTestId("annotation-sources")).toBeVisible();
+    // 手書きと重なるもの(自動収集の札・役割タグ・名前の行)は出さない
+    const section = page.getByTestId("annotation");
+    await expect(section.locator(".gene-panel-badge, .gene-panel-chip")).toHaveCount(0);
+    await expect(page.getByTestId("annotation-name")).toHaveCount(0);
+    await expect(page.getByTestId("annotation-alt-name")).toHaveCount(0);
+    await expect(page.getByTestId("annotation-unknown")).toHaveCount(0);
+    // 詳細の欄は、手書きの説明(タグ・説明などの行)の下(並び順で確かめる。スマートフォンではパネルが滑って出るので位置は測らない)
+    const after = await section.evaluate((el) => {
+      const rows = document.querySelector(".gene-panel-rows");
+      return !!rows && (rows.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    });
+    expect(after).toBe(true);
   });
 
   test("320px: パネルの中が横にはみ出さず、GO の ID が見える", async ({ page }) => {
