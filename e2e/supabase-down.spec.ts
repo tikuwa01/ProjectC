@@ -72,10 +72,11 @@ test.describe("保存先が止まっている・壊れているとき(公開前�
       const t0 = Date.now();
       await open(page, `/?strain=${MG}&gene=b0002`, { supabase: "own" });
       const panel = page.getByTestId("gene-panel");
-      // b0002 は初期データにない(周辺の遺伝子)。URL の遺伝子を探し直す前に訪問者の追加を読み終えるのを待つので、
-      // 保存先が答えないときは、パネルが開くまで待たされる(docs/RELEASE_CHECKLIST.md 2節に記録)
-      await expect(panel).toBeVisible({ timeout: 40_000 });
+      // b0002 は初期データにない(周辺の遺伝子)。周辺の遺伝子のファイルで見つかるので、保存先が答えなくても
+      // 訪問者の追加を待たずにすぐ開く(A4、2026-12-14。前は答えが来ないと 8.6 秒待った)
+      await expect(panel).toBeVisible();
       test.info().annotations.push({ type: "パネルまで", description: `${Date.now() - t0} ms` });
+      expect(Date.now() - t0, "パネルまでの時間").toBeLessThan(6_000);
       await expect(panel.locator(".gene-panel-symbol")).toHaveText("thrA");
       await expect(page.getByTestId("annotation-status")).toHaveText("詳細を読めませんでした。", { timeout: 20_000 });
       // お気に入り(このブラウザだけに保存。保存先とは関係ない)
