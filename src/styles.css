@@ -26,6 +26,11 @@ body,
   pointer-events: none;
 }
 
+/* 詳細パネルが開いている間は隠す。パネルをスクロールすると文字に重なるため(SPEC.md 7章、2026-12-14) */
+.panel-open .build-info {
+  display: none;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -505,8 +510,8 @@ body,
   position: fixed;
   box-sizing: border-box;
   overflow-y: auto;
-  /* 下は右下のビルド情報(.build-info)の分(約24px)を足し、下まで送るとリンクの行がビルド情報にかからない */
-  padding: 16px 18px calc(40px + env(safe-area-inset-bottom));
+  /* 右下のビルド情報(.build-info)はパネルが開いている間は隠すので、下の余白は上と同じ */
+  padding: 16px 18px calc(16px + env(safe-area-inset-bottom));
   background: #fff;
   color: #1f2937;
   box-shadow: 0 0 12px rgba(0, 0, 0, 0.15);

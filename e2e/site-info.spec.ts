@@ -62,3 +62,16 @@ test("404 のページ: 見出しとトップへのリンク", async ({ page }) 
   await expect(page.getByTestId("notfound-home")).toHaveAttribute("href", "/");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
+
+test("詳細パネルが開いている間は右下の行(出典とライセンス・版)を隠し、閉じると戻す", async ({ page }) => {
+  // パネルをスクロールすると文字に重なるため(SPEC.md 7章、2026-12-14 ユーザー決定)
+  const opened = await open(page, "/?strain=ecoli-k12-mg1655&gene=b2231");
+  await expect(page.getByTestId("gene-panel")).toBeVisible();
+  await expect(page.getByTestId("build-info")).toBeHidden();
+
+  await page.getByTestId("gene-panel-close").click();
+  await expect(page.getByTestId("gene-panel")).toBeHidden();
+  await expect(page.getByTestId("build-info")).toBeVisible();
+  await expect(page.getByTestId("credits-open")).toBeVisible();
+  expect(opened.errors).toEqual([]);
+});
