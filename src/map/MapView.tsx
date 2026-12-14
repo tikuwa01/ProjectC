@@ -974,20 +974,29 @@ export function MapView({ bacteria, strains, genes }: Props) {
 
     /**
      * URL の遺伝子が初期データになかったとき: その株の周辺の遺伝子のファイルを読んでから探し直す(SPEC.md 7章)。
-     * 見つかれば寄り(URL はその株でよく使う番号に直す。履歴は増やさない)、なければ「見つかりませんでした」
+     * 見つかれば寄り(URL はその株でよく使う番号に直す。履歴は増やさない)、なければ「見つかりませんでした」。
+     * 周辺の遺伝子で見つかればすぐ開き、見つからないときだけ訪問者の追加を読み終えるのを待つ
+     * (保存先が答えないときに 8 秒待たせないため。docs/RELEASE_CHECKLIST.md A4)
      */
     const resolveMissingGene = () => {
       const start = focus;
       const strain = start.kind === "list" ? undefined : strains.find((s) => s.id === start.strainId);
       const notFound = () => show({ x: size.width / 2, y: MESSAGE_Y }, GENE_NOT_FOUND_MESSAGE);
       if (!strain) return notFound();
-      // 訪問者の追加分(URL は id)も、読み終えるのを待ってから探し直す
-      void Promise.all([...strain.replicons.map((r) => neighbors.ensure(r.id)), visitorsReady]).then(() => {
-        // 待っている間に、ほかへ移っていたら何もしない
-        if (!sameFocus(focus, start)) return;
+      /** 探し直す。見つかれば寄って true。待っている間にほかへ移っていたら何もせず true */
+      const retry = () => {
+        if (!sameFocus(focus, start)) return true;
         const again = queryToFocus(initialSearch, focusCtx);
-        if (again.geneNotFound) notFound();
-        else go(again.focus, "replace");
+        if (again.geneNotFound) return false;
+        go(again.focus, "replace");
+        return true;
+      };
+      void Promise.all(strain.replicons.map((r) => neighbors.ensure(r.id))).then(() => {
+        if (retry()) return;
+        // 訪問者の追加分(URL は id)は、読み終えるのを待ってからもう一度探す
+        void visitorsReady.then(() => {
+          if (!retry()) notFound();
+        });
       });
     };
 
