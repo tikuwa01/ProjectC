@@ -228,7 +228,8 @@ async function submit(request: Request, env: Env, url: URL): Promise<Response> {
   if (sub.kind === "gene") {
     const dup = duplicateOf(sub.gene, known.names);
     if (dup) return fail("duplicate", 409, { duplicate: { symbol: dup } });
-  } else if (!known.loci.has(sub.note.locusTag)) {
+  } else if (sub.note.visitorGeneId === "" && !known.loci.has(sub.note.locusTag)) {
+    // 訪問者の遺伝子が宛先のときは、データベースの関数が確かめる(Q-54)
     return fail("unknown_gene", 400);
   }
 
@@ -255,6 +256,8 @@ async function submit(request: Request, env: Env, url: URL): Promise<Response> {
       return fail("duplicate", 409, { duplicate: { id: typeof r.id === "string" ? r.id : undefined } });
     case "invalid":
       return fail("invalid", 400);
+    case "unknown_gene":
+      return fail("unknown_gene", 400);
     case "token":
       return fail("not_ready", 503);
     default:

@@ -115,6 +115,9 @@ async function main() {
     hiddenNoteRows !== null && hiddenNoteRows.length === 0,
     `${hiddenNotes.status}`,
   );
+  // 補足の宛先に訪問者の遺伝子の列がある(Q-54。古い版の SQL のままなら 400)
+  const vgCol = await rest("visitor_notes?select=visitor_gene_id&limit=1");
+  record("補足に訪問者の遺伝子の宛先(visitor_gene_id)の列がある", vgCol.status === 200, `${vgCol.status}`);
   // 3. 書けない(追加・編集・削除)
   await mustRefuse("visitor_genes に追加できない", "visitor_genes", { method: "POST", body: JSON.stringify(ROW) });
   await mustRefuse("visitor_genes を隠す印ごと追加できない", "visitor_genes", {

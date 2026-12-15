@@ -161,9 +161,9 @@ describe("/api/submit", () => {
     expect((await call(big)).status).toBe(413);
   });
 
-  it("補足: 宛先は株の番号のある遺伝子だけ", async () => {
+  it("補足: 宛先は株の番号のある遺伝子か、訪問者の遺伝子", async () => {
     const calls = mockFetch({ rpc: () => ({ ok: true, id: "22222222-2222-4222-8222-222222222222" }) });
-    const note = { strainId: "ecoli-k12-mg1655", locusTag: "b0001", note: "メモ", sourceNote: "" };
+    const note = { strainId: "ecoli-k12-mg1655", locusTag: "b0001", visitorGeneId: "", note: "メモ", sourceNote: "" };
     const ok = await call(post({ kind: "note", note, turnstileToken: "tok" }));
     expect(ok.body).toMatchObject({ ok: true, dryRun: false });
     expect(calls.find((c) => c.url.includes("/rpc/submit_visitor_note"))!.body).toMatchObject({
@@ -171,6 +171,21 @@ describe("/api/submit", () => {
     });
     const bad = await call(post({ kind: "note", note: { ...note, locusTag: "b9999x" }, turnstileToken: "tok" }));
     expect(bad).toMatchObject({ status: 400, body: { code: "unknown_gene" } });
+  });
+
+  it("補足: 訪問者の遺伝子への補足は、番号の照合をせず関数に任せる(Q-54)", async () => {
+    const vg = "1d871d9e-7c73-4fea-8b0b-841d0bf407c1";
+    const note = { strainId: "ecoli-k12-mg1655", locusTag: "", visitorGeneId: vg, note: "メモ", sourceNote: "" };
+    const calls = mockFetch({ rpc: () => ({ ok: true, id: "22222222-2222-4222-8222-222222222222" }) });
+    const ok = await call(post({ kind: "note", note, turnstileToken: "tok" }));
+    expect(ok.body).toMatchObject({ ok: true, dryRun: false });
+    expect(calls.find((c) => c.url.includes("/rpc/submit_visitor_note"))!.body).toMatchObject({
+      p_note: { locus_tag: null, visitor_gene_id: vg },
+    });
+    vi.unstubAllGlobals();
+    mockFetch({ rpc: () => ({ ok: false, code: "unknown_gene" }) });
+    const gone = await call(post({ kind: "note", note, turnstileToken: "tok" }));
+    expect(gone).toMatchObject({ status: 400, body: { code: "unknown_gene" } });
   });
 
   it("関数の答え(上限・訪問者の遺伝子との重なり・合言葉の違い・関数がない)を伝える", async () => {

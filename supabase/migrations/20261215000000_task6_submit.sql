@@ -28,12 +28,13 @@ create index if not exists submit_log_created on private.submit_log (created_at)
 create index if not exists submit_log_ip on private.submit_log (ip_hash, created_at);
 
 -- ---------------------------------------------------------------------------
--- 2. 補足(Q-07・Q-54。宛先は番号のある遺伝子だけ)
+-- 2. 補足(Q-07・Q-54)。宛先は、番号のある遺伝子(locus_tag)か、訪問者の追加した遺伝子(visitor_gene_id)のどちらか1つ
 -- ---------------------------------------------------------------------------
 create table if not exists public.visitor_notes (
   id uuid primary key default gen_random_uuid(),
   strain_id text not null,
-  locus_tag text not null,
+  locus_tag text,
+  visitor_gene_id uuid references public.visitor_genes (id) on delete cascade,
   note text not null,
   source_note text,
   hidden boolean not null default false,
@@ -44,7 +45,14 @@ create table if not exists public.visitor_notes (
   -- リンクは出典の欄だけに許す(Q-02)
   constraint note_no_links check (note !~* '(https?://|www\.)')
 );
+-- (この SQL の前の版を流したあとでも同じ形になるように、列と制約を足し直す。2026-12-15 Q-54 の変更)
+alter table public.visitor_notes add column if not exists visitor_gene_id uuid
+  references public.visitor_genes (id) on delete cascade;
+alter table public.visitor_notes alter column locus_tag drop not null;
+alter table public.visitor_notes drop constraint if exists one_target;
+alter table public.visitor_notes add constraint one_target check ((locus_tag is null) <> (visitor_gene_id is null));
 create index if not exists visitor_notes_gene on public.visitor_notes (strain_id, locus_tag) where not hidden;
+create index if not exists visitor_notes_visitor_gene on public.visitor_notes (visitor_gene_id) where not hidden;
 
 alter table public.visitor_notes enable row level security;
 drop policy if exists "visitor_notes: 隠していない行を読める" on public.visitor_notes;
@@ -180,6 +188,8 @@ declare
   v_code text;
   v_id uuid;
   v_strain text := private.clean(p_note, 'strain_id');
+  v_vg_text text := private.clean(p_note, 'visitor_gene_id');
+  v_vg uuid;
 begin
   if not private.token_ok(p_token) then
     return jsonb_build_object('ok', false, 'code', 'token');
@@ -195,12 +205,22 @@ begin
   if not exists (select 1 from public.replicons r where r.strain_id = v_strain) then
     return jsonb_build_object('ok', false, 'code', 'invalid');
   end if;
+  -- 訪問者の遺伝子が宛先なら、同じ株の隠していない行があること(Q-54)
+  if v_vg_text is not null then
+    if v_vg_text !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+      return jsonb_build_object('ok', false, 'code', 'invalid');
+    end if;
+    v_vg := v_vg_text::uuid;
+    if not exists (select 1 from public.visitor_genes g where g.id = v_vg and g.strain_id = v_strain and not g.hidden) then
+      return jsonb_build_object('ok', false, 'code', 'unknown_gene');
+    end if;
+  end if;
   begin
-    insert into public.visitor_notes (strain_id, locus_tag, note, source_note)
-    values (v_strain, private.clean(p_note, 'locus_tag'), private.clean(p_note, 'note'),
+    insert into public.visitor_notes (strain_id, locus_tag, visitor_gene_id, note, source_note)
+    values (v_strain, private.clean(p_note, 'locus_tag'), v_vg, private.clean(p_note, 'note'),
       private.clean(p_note, 'source_note'))
     returning id into v_id;
-  exception when check_violation or not_null_violation then
+  exception when check_violation or not_null_violation or foreign_key_violation then
     return jsonb_build_object('ok', false, 'code', 'invalid');
   end;
   insert into private.submit_log (ip_hash, kind) values (p_ip_hash, 'note');

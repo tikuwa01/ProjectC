@@ -1606,10 +1606,12 @@ export function MapView({ bacteria, strains, genes }: Props) {
     const cfg = supabaseConfig();
     const strainId = panelStrain?.id;
     const g = panelGene;
-    if (!cfg || !strainId || !g || g.origin === "visitor" || !g.locusTag) return undefined;
-    const tag = g.locusTag;
+    if (!cfg || !strainId || !g) return undefined;
+    // 宛先は番号のある遺伝子か、訪問者の追加した遺伝子(Q-54)
+    const target = g.origin === "visitor" ? { visitorGeneId: g.id } : g.locusTag ? { locusTag: g.locusTag } : null;
+    if (!target) return undefined;
     return {
-      load: () => fetchVisitorNotes(cfg, strainId, tag).then(parseVisitorNotes),
+      load: () => fetchVisitorNotes(cfg, strainId, target).then(parseVisitorNotes),
       version: notesVersion,
       onWrite: () => {
         ensureNeighborsAllRef.current();

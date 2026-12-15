@@ -234,6 +234,17 @@ export function SubmitDialog(props: Props) {
   const canSend = !!status?.ready && !status.siteFull && !!token && !sending;
   const strain = available.find((s) => s.id === gene.strainId);
 
+  // 重なった遺伝子に補足を書く窓へ移る(Q-54。番号のある遺伝子にも訪問者の遺伝子にも)
+  const writeNoteTo = (g: Gene) => {
+    const st = strainOf(g);
+    if (!st) return;
+    setErrors([]);
+    setMessage(null);
+    setDup(null);
+    setStep({ kind: "note", gene: g, strainId: st.id });
+  };
+  const onWriteNote = dup && canWriteNote(dup) && strainOf(dup) ? writeNoteTo : null;
+
   const send = async () => {
     setMessage(null);
     setDup(null);
@@ -250,7 +261,7 @@ export function SubmitDialog(props: Props) {
         }
       }
     } else if (step.kind === "note") {
-      const draft: NoteDraft = { strainId: step.strainId, locusTag: step.gene.locusTag ?? "", ...note };
+      const draft: NoteDraft = { strainId: step.strainId, ...noteTargetOf(step.gene), ...note };
       const errs = validateNote(draft, ctx);
       setErrors(errs);
       if (errs.length > 0) return setMessage("入力に直すところがあります");
@@ -262,7 +273,7 @@ export function SubmitDialog(props: Props) {
         ? { kind: "gene", gene, turnstileToken: token }
         : {
             kind: "note",
-            note: { strainId: step.strainId, locusTag: step.gene.locusTag, ...note },
+            note: { strainId: step.strainId, ...noteTargetOf(step.gene), ...note },
             turnstileToken: token,
           };
     const r = await postSubmission(body);
@@ -340,7 +351,7 @@ export function SubmitDialog(props: Props) {
                 {result.hits.slice(0, 20).map((h) => {
                   const d = describe(h.gene);
                   const s = strainOf(h.gene);
-                  const canNote = h.gene.origin !== "visitor" && !!h.gene.locusTag && !!s;
+                  const canNote = canWriteNote(h.gene) && !!s;
                   return (
                     <li key={h.gene.id} className="submit-hit" data-gene={h.gene.id}>
                       <span className="search-symbol">{h.gene.symbol}</span>
@@ -371,9 +382,7 @@ export function SubmitDialog(props: Props) {
               </ul>
             )}
             {result && result.total === 0 && <p data-testid="submit-no-hits">見つかりませんでした。</p>}
-            <p className="submit-hint">
-              訪問者の追加した遺伝子には、今は補足を書けません。番号のある遺伝子にだけ書けます。
-            </p>
+            <p className="submit-hint">訪問者の追加した遺伝子にも、補足を書けます。</p>
             <div className="submit-actions">
               <button
                 type="button"
@@ -400,7 +409,8 @@ export function SubmitDialog(props: Props) {
             noValidate
           >
             <p data-testid="submit-note-target">
-              宛先: <strong>{step.gene.symbol}</strong>({step.gene.locusTag}、{describe(step.gene).place})
+              宛先: <strong>{step.gene.symbol}</strong>(
+              {step.gene.origin === "visitor" ? "訪問者の追加" : step.gene.locusTag}、{describe(step.gene).place})
             </p>
             <Field
               id="note"
@@ -434,7 +444,17 @@ export function SubmitDialog(props: Props) {
               />
             </Field>
             <SendArea
-              {...{ status, setToken, resetKey, canSend, sending, message, dup, onShowGene: props.onShowGene }}
+              {...{
+                status,
+                setToken,
+                resetKey,
+                canSend,
+                sending,
+                message,
+                dup,
+                onShowGene: props.onShowGene,
+                onWriteNote,
+              }}
             />
           </form>
         )}
@@ -629,7 +649,17 @@ export function SubmitDialog(props: Props) {
               />
             </Field>
             <SendArea
-              {...{ status, setToken, resetKey, canSend, sending, message, dup, onShowGene: props.onShowGene }}
+              {...{
+                status,
+                setToken,
+                resetKey,
+                canSend,
+                sending,
+                message,
+                dup,
+                onShowGene: props.onShowGene,
+                onWriteNote,
+              }}
             />
           </form>
         )}
@@ -687,6 +717,18 @@ const toInt = (s: string): number | null => {
   return /^\d{1,9}$/.test(t) ? Number(t) : null;
 };
 
+/** 補足を書ける遺伝子か(番号のある遺伝子と、訪問者の追加した遺伝子。Q-54) */
+function canWriteNote(g: Gene): boolean {
+  return g.origin === "visitor" ? g.id !== "" : !!g.locusTag;
+}
+
+/** 補足の宛先(どちらか1つ。使わない方は "") */
+function noteTargetOf(g: Gene): { locusTag: string; visitorGeneId: string } {
+  return g.origin === "visitor"
+    ? { locusTag: "", visitorGeneId: g.id }
+    : { locusTag: g.locusTag ?? "", visitorGeneId: "" };
+}
+
 function SendArea({
   status,
   setToken,
@@ -696,6 +738,7 @@ function SendArea({
   message,
   dup,
   onShowGene,
+  onWriteNote,
 }: {
   status: SubmitStatus | null;
   setToken: (t: string | null) => void;
@@ -705,6 +748,8 @@ function SendArea({
   message: string | null;
   dup: Gene | null;
   onShowGene: (g: Gene) => void;
+  /** 重なった遺伝子に補足を書く窓へ移る。書けない遺伝子なら null */
+  onWriteNote: ((g: Gene) => void) | null;
 }) {
   return (
     <div className="submit-send">
@@ -724,6 +769,16 @@ function SendArea({
           onClick={() => onShowGene(dup)}
         >
           {dup.symbol} を見る
+        </button>
+      )}
+      {dup && onWriteNote && (
+        <button
+          type="button"
+          className="submit-secondary"
+          data-testid="submit-dup-note"
+          onClick={() => onWriteNote(dup)}
+        >
+          {dup.symbol} に補足を書く
         </button>
       )}
       <button type="submit" className="submit-primary" data-testid="submit-send" disabled={!canSend}>

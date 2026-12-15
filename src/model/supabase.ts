@@ -64,14 +64,16 @@ export async function fetchAnnotationRows(cfg: SupabaseConfig, strainId: string,
   return data ?? [];
 }
 
+/** 補足の宛先: 番号のある遺伝子か、訪問者の追加した遺伝子(Q-54) */
+export type NoteTarget = { locusTag: string } | { visitorGeneId: string };
+
 /** 訪問者の補足(タスク6-1。隠していない行。RLS で絞られる)を、1遺伝子分、古い順に読む */
-export async function fetchVisitorNotes(cfg: SupabaseConfig, strainId: string, locusTag: string): Promise<unknown[]> {
+export async function fetchVisitorNotes(cfg: SupabaseConfig, strainId: string, target: NoteTarget): Promise<unknown[]> {
   const sb = await getClient(cfg);
-  const { data, error } = await sb
-    .from("visitor_notes")
-    .select("id,note,source_note,created_at")
-    .eq("strain_id", strainId)
-    .eq("locus_tag", locusTag)
+  const base = sb.from("visitor_notes").select("id,note,source_note,created_at").eq("strain_id", strainId);
+  const { data, error } = await (
+    "locusTag" in target ? base.eq("locus_tag", target.locusTag) : base.eq("visitor_gene_id", target.visitorGeneId)
+  )
     .order("created_at", { ascending: true })
     .abortSignal(AbortSignal.timeout(READ_TIMEOUT_MS));
   if (error) throw new Error(error.message);
