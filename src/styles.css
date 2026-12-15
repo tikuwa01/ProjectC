@@ -1513,3 +1513,241 @@ body,
   color: #92400e;
   font-size: 11px;
 }
+
+/* 遺伝子を追加・補足する(タスク6-1。SPEC.md 6章)。窓は「出典とライセンス」と同じ作り(.credits) */
+.search-add {
+  display: block;
+  margin: 8px 4px 0;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: #1d4ed8;
+  font:
+    13px system-ui,
+    sans-serif;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.submit-dialog input:not([type="checkbox"]),
+.submit-dialog select,
+.submit-dialog textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.submit-dialog textarea {
+  resize: vertical;
+}
+
+.submit-field {
+  margin: 10px 0 0;
+  padding: 0;
+  border: none;
+}
+
+.submit-field > label,
+.submit-field > legend {
+  display: block;
+  margin-bottom: 2px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.submit-required {
+  margin-left: 6px;
+  color: #b91c1c;
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.submit-hint {
+  margin: 2px 0 0;
+  color: #4b5563;
+  font-size: 12px;
+}
+
+.submit-error {
+  margin: 4px 0 0;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+.submit-banner {
+  margin: 4px 0 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #fef3c7;
+  color: #78350f;
+  font-size: 13px;
+}
+
+.submit-banner-preview {
+  background: #e0f2fe;
+  color: #0c4a6e;
+}
+
+.submit-position {
+  display: grid;
+  grid-template-columns: 1fr 1fr 7em;
+  gap: 8px;
+}
+
+.submit-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  max-height: 160px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+}
+
+.submit-tag {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.submit-tag-on {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.submit-hits {
+  margin: 8px 0 0;
+  padding: 0;
+  max-height: 240px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.submit-hit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  padding: 6px 4px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.submit-hit > button {
+  margin-left: auto;
+}
+
+.submit-hit > button,
+.submit-secondary {
+  padding: 4px 10px;
+  border: 1px solid #93c5fd;
+  border-radius: 6px;
+  background: #fff;
+  color: #1d4ed8;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.submit-send {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 14px;
+}
+
+.submit-turnstile {
+  width: 100%;
+  min-height: 65px;
+}
+
+.submit-primary {
+  min-height: 36px;
+  padding: 6px 20px;
+  border: none;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.submit-primary:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+.submit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.submit-actions .credits-close {
+  margin-top: 0;
+  margin-left: auto;
+}
+
+.submit-privacy {
+  margin-top: 14px;
+}
+
+/* 詳細パネルの訪問者の補足 */
+.gene-panel-notes {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.gene-panel-notes-title {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.gene-panel-notes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gene-panel-note-item {
+  margin-bottom: 8px;
+}
+
+.gene-panel-note-date {
+  margin-left: 6px;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.gene-panel-note-text {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.gene-panel-note-source {
+  margin: 2px 0 0;
+  color: #4b5563;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.gene-panel-write {
+  padding: 4px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #f9fafb;
+  font-size: 13px;
+  cursor: pointer;
+}

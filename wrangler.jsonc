@@ -2,11 +2,25 @@
 {
   "name": "projectc",
   "compatibility_date": "2026-12-04",
+  // 訪問者の送り口(タスク6-1。docs/DESIGN.md 5.3)。/api/* だけ Worker を先に通し、ほかは静的アセットのまま
+  "main": "worker/index.ts",
   // npm run build の出力(配信ファイルの確認を通ったもの)だけを公開する
   "assets": {
     "directory": "./dist",
     // 知らないパスは public/404.html を 404 で返す(SPEC.md 6章 Q-45。アプリの URL はクエリだけなので、ほかは変わらない)
     "not_found_handling": "404-page",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+  },
+  // 公開してよい値だけ。秘密(TURNSTILE_SECRET_KEY・SUBMIT_TOKEN)は Cloudflare の画面で入れる(リポジトリに書かない)
+  // SUPABASE_* は .env.production と同じ(tests/worker-config.test.ts で確かめる)
+  "vars": {
+    "SUPABASE_URL": "https://mlrgchgsxgggczcugvsd.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_bd64cV3uU9-KBlK5WJfVIw_QG0Tj4wW",
+    // 書いてよいホスト(本番)。ほかのホスト(ブランチのプレビュー)は試し送信だけ
+    "WRITE_HOST": "projectc.tikuwaman-www.workers.dev",
+    // Turnstile のサイトキー(公開してよい値)。空のうちは「準備中」
+    "TURNSTILE_SITE_KEY": "",
   },
   // 本番の workers.dev のURLと、ブランチごとのプレビューのURLを有効にする(省略時の警告を消すため明示)
   "workers_dev": true,

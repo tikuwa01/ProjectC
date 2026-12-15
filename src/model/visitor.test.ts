@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseStrains } from "./load";
 import strainsJson from "../../data/strains.json";
-import { parseVisitorRows } from "./visitor";
+import { parseVisitorNotes, parseVisitorRows } from "./visitor";
 
 const replicons = parseStrains(strainsJson).flatMap((s) => s.replicons);
 const ID = "3f8c2a1e-5b6d-4c7e-8f90-123456789abc";
@@ -74,5 +74,24 @@ describe("parseVisitorRows", () => {
 
   it("配列でなければ空", () => {
     expect(parseVisitorRows({ error: 1 }, replicons)).toEqual({ genes: [], skipped: 0 });
+  });
+});
+
+describe("parseVisitorNotes", () => {
+  it("形の合う行だけを補足にする", () => {
+    const rows = [
+      {
+        id: "11111111-1111-4111-8111-111111111111",
+        note: "メモ",
+        source_note: null,
+        created_at: "2026-12-15T00:00:00Z",
+      },
+      { id: "x", note: "id が違う" },
+      { id: "22222222-2222-4222-8222-222222222222", note: "  " },
+    ];
+    expect(parseVisitorNotes(rows)).toEqual([
+      { id: "11111111-1111-4111-8111-111111111111", note: "メモ", sourceNote: null, createdAt: "2026-12-15T00:00:00Z" },
+    ]);
+    expect(parseVisitorNotes(null)).toEqual([]);
   });
 });

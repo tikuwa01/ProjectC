@@ -63,3 +63,17 @@ export async function fetchAnnotationRows(cfg: SupabaseConfig, strainId: string,
   if (error) throw new Error(error.message);
   return data ?? [];
 }
+
+/** 訪問者の補足(タスク6-1。隠していない行。RLS で絞られる)を、1遺伝子分、古い順に読む */
+export async function fetchVisitorNotes(cfg: SupabaseConfig, strainId: string, locusTag: string): Promise<unknown[]> {
+  const sb = await getClient(cfg);
+  const { data, error } = await sb
+    .from("visitor_notes")
+    .select("id,note,source_note,created_at")
+    .eq("strain_id", strainId)
+    .eq("locus_tag", locusTag)
+    .order("created_at", { ascending: true })
+    .abortSignal(AbortSignal.timeout(READ_TIMEOUT_MS));
+  if (error) throw new Error(error.message);
+  return data ?? [];
+}

@@ -49,6 +49,8 @@ interface Props {
   onForce: () => void;
   /** タグのせいで地図に出ない遺伝子か(候補の行に「タグの外」)。タグで絞り込んでいなければ null */
   outside: ((gene: Gene) => boolean) | null;
+  /** 「遺伝子を追加・補足する」(タスク6-1)。渡さなければ出さない */
+  onAddGene?: () => void;
 }
 
 function Highlight({ text, query }: { text: string; query: string }) {
@@ -93,6 +95,7 @@ export function SearchBox({
   tooMany,
   onForce,
   outside,
+  onAddGene,
 }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -289,6 +292,17 @@ export function SearchBox({
               {query.trim() !== "" && hereCount !== null && result.total > 0 && `(この菌 ${hereCount} 件)`}
               {loading && "(周辺の遺伝子を読み込み中…)"}
             </p>
+          )}
+          {onAddGene && (
+            <button
+              type="button"
+              className="search-add"
+              data-testid="search-add"
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={onAddGene}
+            >
+              遺伝子を追加・補足する
+            </button>
           )}
           {query.trim() !== "" && tooMany && (
             <p className="search-status search-too-many" data-testid="search-too-many-status">

@@ -44,7 +44,7 @@ const ROW = {
 
 async function main() {
   // 1. 読める
-  for (const table of ["visitor_genes", "replicons", "gene_annotations", "gene_annotation_fields"]) {
+  for (const table of ["visitor_genes", "visitor_notes", "replicons", "gene_annotations", "gene_annotation_fields"]) {
     const res = await rest(`${table}?select=*&limit=1`);
     record(`${table} を読める`, res.status === 200, `${res.status}`);
   }
@@ -108,6 +108,13 @@ async function main() {
   const hidden = await rest("visitor_genes?select=id&hidden=eq.true");
   const hiddenRows = hidden.status === 200 ? ((await hidden.json()) as unknown[]) : null;
   record("隠した行(hidden = true)は見えない", hiddenRows !== null && hiddenRows.length === 0, `${hidden.status}`);
+  const hiddenNotes = await rest("visitor_notes?select=id&hidden=eq.true");
+  const hiddenNoteRows = hiddenNotes.status === 200 ? ((await hiddenNotes.json()) as unknown[]) : null;
+  record(
+    "隠した補足(hidden = true)は見えない",
+    hiddenNoteRows !== null && hiddenNoteRows.length === 0,
+    `${hiddenNotes.status}`,
+  );
   // 3. 書けない(追加・編集・削除)
   await mustRefuse("visitor_genes に追加できない", "visitor_genes", { method: "POST", body: JSON.stringify(ROW) });
   await mustRefuse("visitor_genes を隠す印ごと追加できない", "visitor_genes", {
@@ -135,6 +142,48 @@ async function main() {
   await mustRefuse("gene_annotation_fields を削除できない", "gene_annotation_fields?field=neq.__none__", {
     method: "DELETE",
   });
+
+  await mustRefuse("visitor_notes に追加できない", "visitor_notes", {
+    method: "POST",
+    body: JSON.stringify({ strain_id: "ecoli-k12-mg1655", locus_tag: "b0344", note: "rls" }),
+  });
+  await mustRefuse("visitor_notes を隠せない", "visitor_notes?note=neq.__none__", {
+    method: "PATCH",
+    body: JSON.stringify({ hidden: true }),
+  });
+  await mustRefuse("visitor_notes を削除できない", "visitor_notes?note=neq.__none__", { method: "DELETE" });
+  // 4. 書く関数(タスク6-1、DESIGN.md 5.3)は、合言葉が違えば何もしない。合言葉の作り直しや回数の記録は外から呼べない
+  const rpc = async (fn: string, body: unknown) => {
+    const res = await rest(`rpc/${fn}`, { method: "POST", body: JSON.stringify(body) });
+    return { status: res.status, body: await res.text() };
+  };
+  const ip = "0".repeat(64);
+  const wrongGene = await rpc("submit_visitor_gene", { p_token: "rls-wrong", p_ip_hash: ip, p_gene: ROW });
+  record(
+    "合言葉が違うと遺伝子を追加できない",
+    wrongGene.status === 200 && /"code"\s*:\s*"token"/.test(wrongGene.body),
+    `${wrongGene.status} ${wrongGene.body.slice(0, 120)}`,
+  );
+  const wrongNote = await rpc("submit_visitor_note", {
+    p_token: "rls-wrong",
+    p_ip_hash: ip,
+    p_note: { strain_id: "ecoli-k12-mg1655", locus_tag: "b0344", note: "rls" },
+  });
+  record(
+    "合言葉が違うと補足を追加できない",
+    wrongNote.status === 200 && /"code"\s*:\s*"token"/.test(wrongNote.body),
+    `${wrongNote.status} ${wrongNote.body.slice(0, 120)}`,
+  );
+  const status = await rpc("submit_status", { p_token: "rls-wrong" });
+  record(
+    "受付の様子は、合言葉が違えば token_ok: false だけ",
+    status.status === 200 && /"token_ok"\s*:\s*false/.test(status.body) && !status.body.includes("site_full"),
+    `${status.status} ${status.body.slice(0, 120)}`,
+  );
+  for (const fn of ["issue_submit_token", "limit_code", "token_ok"]) {
+    const r = await rpc(fn, {});
+    record(`${fn} は外から呼べない`, r.status >= 400, `${r.status}`);
+  }
 
   for (const r of results) console.log(`${r.ok ? "○" : "×"} ${r.name}(${r.detail})`);
   const failed = results.filter((r) => !r.ok);
