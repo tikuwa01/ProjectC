@@ -14,6 +14,7 @@ import {
 } from "../model/annotation";
 import { spanLength } from "../model/geometry";
 import type { Gene, Replicon } from "../model/types";
+import type { VisitorNote } from "../model/visitor";
 import { clampMemo, MEMO_LIMIT, memoLength } from "../personal/favorites";
 
 /** パネルの大きさ(styles.css と同じ値)。遺伝子の視点は、パネルが覆う分を除いた部分の中心に置く */
@@ -67,6 +68,18 @@ interface Props {
   loadAnnotation?: () => Promise<unknown[]>;
   /** お気に入りと自分だけのメモ(F-11・F-12。ブラウザだけに保存) */
   favorite?: FavoriteControl;
+  /** 訪問者の補足(タスク6-1。番号のある遺伝子だけ)。保存先がなければ渡さない */
+  notes?: NotesControl;
+}
+
+/** 詳細パネルの訪問者の補足(SPEC.md 6章 Q-07) */
+export interface NotesControl {
+  /** 補足を読む(パネルを開いたとき・送ったあと) */
+  load: () => Promise<VisitorNote[]>;
+  /** 読み直すたびに増える */
+  version: number;
+  /** 「補足を書く」 */
+  onWrite: () => void;
 }
 
 /** 詳細パネルのお気に入りとメモ(F-11・F-12) */
@@ -304,7 +317,7 @@ export function symbolSourceNote(gene: Pick<Gene, "symbolSource">): string | nul
   return gene.symbolSource === "uniprot" ? "名前は UniProt から(NCBI に遺伝子名がないため)" : null;
 }
 
-export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus, loadAnnotation, favorite }: Props) {
+export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus, loadAnnotation, favorite, notes }: Props) {
   const detailed = gene.origin !== "neighbor" ? gene : null;
   const visitor = gene.origin === "visitor" ? gene : null;
   const pos = positionText(gene, replicon);
@@ -421,6 +434,7 @@ export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus, loa
       {annotation && detailed && (
         <AnnotationSection state={annotation} locusTag={gene.locusTag ?? ""} symbol={gene.symbol} quiet />
       )}
+      {notes && <NotesSection control={notes} />}
       {favorite && !favorite.eligible && (
         <p className="gene-panel-note" data-testid="gene-panel-star-note">
           {FAVORITE_INELIGIBLE_NOTE}
@@ -428,6 +442,45 @@ export function GenePanel({ gene, replicon, locusTagLabel, onClose, onFocus, loa
       )}
       {favorite?.eligible && favorite.on && <MemoEditor memo={favorite.memo} onSave={favorite.onMemo} />}
     </aside>
+  );
+}
+
+/** 訪問者の補足(タスク6-1)。なければ「補足を書く」だけ */
+function NotesSection({ control }: { control: NotesControl }) {
+  const { load, version, onWrite } = control;
+  const [state, setState] = useState<VisitorNote[] | "loading" | "error">("loading");
+  useEffect(() => {
+    let alive = true;
+    load().then(
+      (n) => alive && setState(n),
+      () => alive && setState("error"),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [load, version]);
+  return (
+    <section className="gene-panel-notes" data-testid="gene-panel-notes" aria-label="訪問者の補足">
+      {Array.isArray(state) && state.length > 0 && (
+        <>
+          <h3 className="gene-panel-notes-title">訪問者の補足</h3>
+          <ul>
+            {state.map((n) => (
+              <li key={n.id} className="gene-panel-note-item" data-testid="gene-panel-note-item">
+                <span className="gene-panel-badge gene-panel-badge-visitor">訪問者の補足・未確認</span>
+                {createdText(n.createdAt) && <span className="gene-panel-note-date">{createdText(n.createdAt)}</span>}
+                <p className="gene-panel-note-text">{n.note}</p>
+                {n.sourceNote && <p className="gene-panel-note-source">出典: {n.sourceNote}</p>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {state === "error" && <p className="gene-panel-note">訪問者の補足を読めませんでした</p>}
+      <button type="button" className="gene-panel-write" data-testid="gene-panel-write" onClick={onWrite}>
+        補足を書く
+      </button>
+    </section>
   );
 }
 

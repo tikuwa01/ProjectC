@@ -464,7 +464,7 @@ MG1655 はプラスミドを持たないので、実データだけではプラ�
 | 操作 | 公開用キー(訪問者) | 管理者 | 実現方法 |
 |---|---|---|---|
 | 読む(SELECT) | できる(`hidden = false` の行だけ) | できる | 隠していない行を読めるポリシー(Q-02 の決定、2026-12-05) |
-| 追加(INSERT) | **できない**(関数経由だけ) | できる | 公開用のキーには追加のポリシーを作らない。追加は Supabase の関数(Edge Function)が、Turnstile と回数の上限を確かめてから書く(タスク6。Q-02 の決定) |
+| 追加(INSERT) | **できない**(関数経由だけ) | できる | 公開用のキーには追加のポリシーを作らない。追加は Cloudflare Worker(`/api/submit`)が Turnstile を確かめ、Supabase の書く関数(security definer)を合言葉つきで呼ぶ。関数が回数の上限と中身を確かめてから書く(タスク6-1。5.3) |
 | 編集(UPDATE) | **できない** | できる | 訪問者向けのポリシーを作らない(RLS では、ポリシーがない操作は拒否される) |
 | 削除(DELETE) | **できない** | できる | 同上 |
 
@@ -485,6 +485,24 @@ RLS では足りないこと:
 - 公開用キーで、`origin: "initial"` や `verified` を付けた追加、編集、削除が、すべて失敗すること。
 
 
+
+### 5.3 訪問者の送り方(タスク6-1、2026-12-15。SPEC.md 6章・Q-53〜Q-55)
+```
+フォーム(src/map/SubmitDialog.tsx)
+  → POST /api/submit(worker/index.ts。wrangler.jsonc の run_worker_first で /api/* だけ Worker を先に通す)
+    1. 形と中身を確かめる(src/model/submission.ts。フォームと共有)
+    2. Turnstile の siteverify(秘密 TURNSTILE_SECRET_KEY)
+    3. 本番のホスト(WRITE_HOST)でなければ、ここで「試し送信」として返す(プレビューは書かない)
+    4. Supabase の rpc(submit_visitor_gene / submit_visitor_note)を公開用のキーで呼ぶ。引数に合言葉(秘密 SUBMIT_TOKEN)と、接続元を崩した値(HMAC-SHA256(合言葉, IP))
+  → 関数(supabase/migrations/20261215000000_task6_submit.sql)
+    合言葉の SHA-256 が private.submit_token と一致 → 古い記録(2日)を消す → 回数 → 中身 → 書く → 記録
+```
+- 表: `visitor_notes`(株・遺伝子の番号・メモ・出典・hidden・作った日時。読めるのは hidden = false だけ)。`private.submit_log`(崩した接続元・種類・日時。外からは読めない)。`private.submit_token`(合言葉の SHA-256。SQL を流したときに一度だけ合言葉そのものを表に出す)
+- 回数: 1人あたり直近1時間に5件・日本時間のその日に20件。サイト全体で、その日の新しい遺伝子と補足の合計が200件。超えたら関数は `limit_ip` / `limit_site` で断る。`GET /api/status` はその日の受付の可否(関数 submit_status)とプレビューかを返す
+- 中身: タグは data/role-tag-map.json の語彙の名前(未分類を除く)で1〜3個(表の制約も1〜3に狭める)。新しい遺伝子は位置が必須。名前・別名・番号が、同じ株の初期データ・周辺の遺伝子・訪問者の遺伝子と重なれば断る。初期データと周辺の遺伝子の重なりはフォームと Worker で確かめ(data/genes_initial*.json と public/neighbors/ の番号と名前。大文字と小文字は区別しない)、訪問者の遺伝子の重なりは関数で確かめる(`duplicate`)
+- 補足の宛先: 番号(locus_tag)のある遺伝子だけ(Q-54)。宛先の番号がその株の初期データか周辺の遺伝子(配っている public/neighbors/ のファイル。Worker は ASSETS から読む)にあることを Worker が確かめる。関数は番号の形(1〜40字の英数字と `_`・`.`・`-`)だけを確かめる
+- 秘密の値は2つだけで、ユーザーが Cloudflare の画面で入れる: TURNSTILE_SECRET_KEY、SUBMIT_TOKEN。Supabase の秘密のキーは使わない(Q-53)。Turnstile のサイトキー(公開してよい)は .env.production の VITE_TURNSTILE_SITE_KEY
+- 準備中: 秘密の値がない、または関数がない(SQL をまだ流していない)ときは、`/api/status` が `ready: false` を返し、フォームは「準備中」とだけ出す
 
 ### 5.2 全遺伝子の詳細の器(P3 タスク5で作り、タスク5.5で中身を入れる)
 方針は SPEC.md 7章「全遺伝子の詳細」。取り込み元の利用条件は docs/DATA_SOURCES.md。

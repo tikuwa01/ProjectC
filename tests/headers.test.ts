@@ -31,7 +31,9 @@ describe("public/_headers", () => {
     expect(all.get("permissions-policy")).toContain("camera=()");
     const csp = all.get("content-security-policy")!;
     expect(csp).toContain("frame-ancestors 'none'");
-    expect(csp).toContain("script-src 'self';");
+    // 自分と、Turnstile(タスク6-1)の Cloudflare だけ
+    expect(csp).toContain("script-src 'self' https://challenges.cloudflare.com;");
+    expect(csp).toContain("frame-src https://challenges.cloudflare.com;");
     expect(csp).not.toContain("unsafe-");
   });
 

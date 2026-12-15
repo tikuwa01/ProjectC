@@ -33,8 +33,11 @@ import {
   tagsToQueryValue,
   withFavoritesTag,
 } from "../model/tagIndex";
-import { fetchAnnotationRows, fetchVisitorRows, supabaseConfig } from "../model/supabase";
-import { parseVisitorRows } from "../model/visitor";
+import { fetchAnnotationRows, fetchVisitorNotes, fetchVisitorRows, supabaseConfig } from "../model/supabase";
+import { parseVisitorNotes, parseVisitorRows } from "../model/visitor";
+import { nameKey, UNCLASSIFIED_TAG } from "../model/submission";
+import { TAG_VOCABULARY } from "../model/tagIndex";
+import { SubmitDialog, type SubmitTarget } from "./SubmitDialog";
 import { type EmphasisInput, emphasisProjections, sameEmphasis } from "../model/emphasis";
 import {
   blendProjection,
@@ -200,6 +203,10 @@ export function MapView({ bacteria, strains, genes }: Props) {
   /** 名前で探す(F-08) */
   const searchRef = useRef({ open: false, close: () => {} });
   const openSearchRef = useRef<() => void>(() => {});
+  /** 周辺の遺伝子のファイルをまとめて読む(「探す」と送信の窓) */
+  const ensureNeighborsAllRef = useRef<() => void>(() => {});
+  /** 訪問者の遺伝子を読み直す(送ったあと。タスク6-1) */
+  const reloadVisitorsRef = useRef<() => void>(() => {});
   const chooseRef = useRef<(g: Gene) => void>(() => {});
   /**
    * 探す文字の絞り込みを地図へ伝える(F-08): 当てはまる id(多すぎて出さないときは空、なければ null)。
@@ -222,6 +229,11 @@ export function MapView({ bacteria, strains, genes }: Props) {
   /** × で解除したあと、地図へ伝えるときに寄る */
   const fitPendingRef = useRef(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  /** 遺伝子を追加・補足する窓(タスク6-1)。閉じていれば null */
+  const [submitTarget, setSubmitTarget] = useState<SubmitTarget | null>(null);
+  const [submitKey, setSubmitKey] = useState(0);
+  /** 訪問者の補足を読み直すたびに増える */
+  const [notesVersion, setNotesVersion] = useState(0);
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchVersion, setSearchVersion] = useState(0);
   /** 訪問者の遺伝子(F-09 前半)を読んだ結果。保存先がない(環境変数なし)ときは "none" */
@@ -377,7 +389,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
     const visitorConfig = supabaseConfig();
     const loadVisitors = () => {
       if (!visitorConfig) return visitorsLoaded();
-      fetchVisitorRows(visitorConfig)
+      void fetchVisitorRows(visitorConfig)
         .then((rows) => {
           if (disposed) return;
           const parsed = parseVisitorRows(
@@ -397,6 +409,7 @@ export function MapView({ bacteria, strains, genes }: Props) {
         })
         .finally(() => visitorsLoaded());
     };
+    reloadVisitorsRef.current = loadVisitors;
 
     /**
      * 地図の上に重なる画面の部品(data-map-avoid)の矩形。キャンバスの座標で(DESIGN.md 4.6.6 の決まり7)。
@@ -1158,15 +1171,19 @@ export function MapView({ bacteria, strains, genes }: Props) {
     };
     /** 「探す」を初めて開いたら、周辺の遺伝子のファイルをまとめて読む */
     let neighborsAll: Promise<void> | null = null;
-    openSearchRef.current = () => {
-      setSearchOpen(true);
-      queryAtOpenRef.current = searchQueryRef.current;
+    const ensureNeighborsAll = () => {
       if (neighborsAll) return;
       setSearchLoading(true);
       neighborsAll = neighbors.ensureAll().then(() => {
         setSearchLoading(false);
         setSearchVersion((v) => v + 1);
       });
+    };
+    ensureNeighborsAllRef.current = ensureNeighborsAll;
+    openSearchRef.current = () => {
+      setSearchOpen(true);
+      queryAtOpenRef.current = searchQueryRef.current;
+      ensureNeighborsAll();
     };
     /** 画面の「戻る」ボタンと Esc: ブラウザの「戻る」と同じ。積んだ履歴がなければ、親へ置き換える */
     const back = () => {
@@ -1579,6 +1596,41 @@ export function MapView({ bacteria, strains, genes }: Props) {
     return cfg && strainId && tag ? () => fetchAnnotationRows(cfg, strainId, tag) : undefined;
   }, [panelGene, panelStrain]);
 
+  // ---- 遺伝子を追加・補足する(タスク6-1。SPEC.md 6章) ----
+  const openSubmit = (target: SubmitTarget) => {
+    ensureNeighborsAllRef.current();
+    setSubmitKey((k) => k + 1);
+    setSubmitTarget(target);
+  };
+  const notesControl = useMemo(() => {
+    const cfg = supabaseConfig();
+    const strainId = panelStrain?.id;
+    const g = panelGene;
+    if (!cfg || !strainId || !g || g.origin === "visitor" || !g.locusTag) return undefined;
+    const tag = g.locusTag;
+    return {
+      load: () => fetchVisitorNotes(cfg, strainId, tag).then(parseVisitorNotes),
+      version: notesVersion,
+      onWrite: () => {
+        ensureNeighborsAllRef.current();
+        setSubmitKey((k) => k + 1);
+        setSubmitTarget({ mode: "note", gene: g, strainId });
+      },
+    };
+  }, [panelGene, panelStrain, notesVersion]);
+  /** 株の既にある遺伝子の名前・別名・番号(送る前の重なりの確かめ。読み終えた周辺の遺伝子と訪問者の遺伝子を含む) */
+  const knownNames = (strainId: string) => {
+    const out = new Map<string, Gene>();
+    const st = strains.find((x) => x.id === strainId);
+    for (const r of st?.replicons.filter((x) => x.present) ?? [])
+      for (const g of genes.all(r.id)) {
+        const names = [g.symbol, g.locusTag, ...g.synonyms, g.origin !== "neighbor" ? g.alias : null];
+        for (const n of names) if (n && nameKey(n) !== "" && !out.has(nameKey(n))) out.set(nameKey(n), g);
+      }
+    return out;
+  };
+  const submitTags = useMemo(() => TAG_VOCABULARY.tags.map((t) => t.name).filter((n) => n !== UNCLASSIFIED_TAG), []);
+
   // ---- お気に入りと自分だけのメモ(F-11・F-12)。保存はブラウザだけ ----
   const nowIso = () => new Date().toISOString();
   const favoriteControl: FavoriteControl | undefined = (() => {
@@ -1738,6 +1790,10 @@ export function MapView({ bacteria, strains, genes }: Props) {
           tooMany={searchTooMany}
           onForce={() => setSearchForced(searchQuery)}
           outside={outsideTags}
+          onAddGene={() => {
+            closeSearch(false);
+            openSubmit({ mode: "find", query: searchQuery });
+          }}
           here={focusUi.kind === "list" ? null : (g: Gene) => strainOfGene(g, strains)?.id === focusUi.strainId}
         />
         {/* 株の視点の手がかり(P5-1b。SPEC.md 4章)。出す・隠すは描くときに決める */}
@@ -1839,6 +1895,29 @@ export function MapView({ bacteria, strains, genes }: Props) {
           onFocus={panelPreview ? () => focusPreviewRef.current() : undefined}
           loadAnnotation={panelAnnotationLoader}
           favorite={favoriteControl}
+          notes={notesControl}
+        />
+      )}
+      {submitTarget && (
+        <SubmitDialog
+          key={submitKey}
+          target={submitTarget}
+          onClose={() => setSubmitTarget(null)}
+          strains={strains}
+          defaultStrainId={focusUi.kind === "list" ? null : focusUi.strainId}
+          search={runSearch}
+          describe={describeCandidate}
+          version={searchVersion}
+          loading={searchLoading}
+          strainOf={(g) => strainOfGene(g, strains)}
+          knownNames={knownNames}
+          tags={submitTags}
+          onShowGene={(g) => {
+            setSubmitTarget(null);
+            chooseRef.current(g);
+          }}
+          onSubmitted={(what) => (what === "gene" ? reloadVisitorsRef.current() : setNotesVersion((v) => v + 1))}
+          findGene={(id) => genes.findById(id) ?? null}
         />
       )}
       {searchTooMany && !searchOpen && (

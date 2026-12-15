@@ -63,3 +63,24 @@ export function parseVisitorRows(rows: unknown, replicons: Replicon[]): { genes:
   }
   return { genes, skipped };
 }
+
+/** 訪問者の補足(タスク6-1。SPEC.md 6章 Q-07)。照合していないので、いつも「未確認」 */
+export interface VisitorNote {
+  id: string;
+  note: string;
+  sourceNote: string | null;
+  createdAt: string | null;
+}
+
+/** 行 → 補足。形の合わない行は捨てる */
+export function parseVisitorNotes(rows: unknown): VisitorNote[] {
+  const out: VisitorNote[] = [];
+  for (const v of Array.isArray(rows) ? (rows as unknown[]) : []) {
+    const o = typeof v === "object" && v !== null ? (v as Record<string, unknown>) : null;
+    const id = o && typeof o.id === "string" && UUID.test(o.id) ? o.id : null;
+    const note = o ? text(o.note) : null;
+    if (!o || !id || !note) continue;
+    out.push({ id, note, sourceNote: text(o.source_note), createdAt: text(o.created_at) });
+  }
+  return out;
+}

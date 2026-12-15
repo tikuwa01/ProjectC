@@ -13,6 +13,6 @@ export default defineConfig({
     __BUILD_INFO__: JSON.stringify(`${branch} @ ${commit}`),
   },
   test: {
-    include: ["tests/**/*.test.ts", "src/**/*.test.ts"],
+    include: ["tests/**/*.test.ts", "src/**/*.test.ts", "worker/**/*.test.ts"],
   },
 });
