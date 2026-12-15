@@ -8,6 +8,7 @@ import {
   type SubmissionContext,
   validateGene,
   validateNote,
+  noteRow,
 } from "./submission";
 
 const ctx: SubmissionContext = {
@@ -77,13 +78,27 @@ describe("validateGene", () => {
 });
 
 describe("validateNote", () => {
-  const note = { strainId: "s1", locusTag: "b0344", note: "メモ", sourceNote: "" };
+  const note = { strainId: "s1", locusTag: "b0344", visitorGeneId: "", note: "メモ", sourceNote: "" };
   it("メモは必須で1000字まで・リンク不可", () => {
     expect(validateNote(note, ctx)).toEqual([]);
     expect(validateNote({ ...note, note: " " }, ctx).map((e) => e.field)).toEqual(["note"]);
     expect(validateNote({ ...note, note: "a".repeat(1001) }, ctx).map((e) => e.field)).toEqual(["note"]);
     expect(validateNote({ ...note, note: "http://x" }, ctx).map((e) => e.field)).toEqual(["note"]);
     expect(validateNote({ ...note, locusTag: "b 1" }, ctx).map((e) => e.field)).toEqual(["locusTag"]);
+  });
+  it("宛先は番号のある遺伝子か訪問者の遺伝子の id のどちらか1つ(Q-54)", () => {
+    const vg = "1D871D9E-7C73-4FEA-8B0B-841D0BF407C1";
+    expect(validateNote({ ...note, locusTag: "", visitorGeneId: vg }, ctx)).toEqual([]);
+    expect(validateNote({ ...note, visitorGeneId: vg }, ctx).map((e) => e.field)).toEqual(["locusTag"]);
+    expect(validateNote({ ...note, locusTag: "" }, ctx).map((e) => e.field)).toEqual(["locusTag"]);
+    expect(validateNote({ ...note, locusTag: "", visitorGeneId: "zzz" }, ctx).map((e) => e.field)).toEqual([
+      "locusTag",
+    ]);
+    expect(noteRow({ ...note, locusTag: "", visitorGeneId: vg })).toMatchObject({
+      locus_tag: null,
+      visitor_gene_id: vg.toLowerCase(),
+    });
+    expect(noteRow(note)).toMatchObject({ locus_tag: "b0344", visitor_gene_id: null });
   });
 });
 

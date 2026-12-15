@@ -140,6 +140,11 @@
   - 確かめ: `npm test` 554件(Worker 15件・確かめのコード 10件・補足の読み込みを追加)、型チェック(Worker 用の tsconfig を2つ追加)・lint・ビルド(漏れの確認)、`npx wrangler deploy --dry-run` で Worker が束ねられること(83 KiB)、`wrangler dev` で `/api/status`・`/api/submit`(準備中)・静的ファイル・404 が想定どおり、全 e2e 601件(新しい e2e/submit.spec.ts 24件。省略128件)、本番と同じ CSP で窓と Turnstile(偽物)を開いてコンソールのエラー 0
   - 既存テストの書き換え: tests/headers.test.ts の script-src の確かめ(Turnstile の分を足した形に)
   - `npm run test:rls` に visitor_notes と書く関数の確かめを足した(SQL を流すまでは、その分が不合格になる)
+- [x] 2026-12-15 **Q-54 の変更: 訪問者の追加した遺伝子にも補足を書ける**(ユーザーの依頼。新しい遺伝子の名前が重なったら断るのは今のまま)。
+  - SQL(同じ `supabase/migrations/20261215000000_task6_submit.sql` を直した。前の版を流したあとでも、この版をそのまま流せば同じ形になる): visitor_notes に `visitor_gene_id`(訪問者の遺伝子の id。遺伝子を消すと補足も消える)を足し、宛先は `locus_tag` か `visitor_gene_id` のどちらか1つ(制約 one_target)。書く関数は、訪問者の遺伝子が同じ株にあって隠れていないことを確かめ、違えば `unknown_gene`。手元の PostgreSQL 16 で、前の版からの上書き・新しく作る場合・書ける/隠した/ない/別の株/形が違う/両方/どちらもなし・遺伝子を消すと補足も消えることを確かめた
+  - 画面: 探す窓で訪問者の遺伝子にも「補足を書く」、詳細パネルの補足の欄と「補足を書く」も訪問者の遺伝子に出す、名前が重なったときに「(名前) に補足を書く」で補足の窓へ移れる
+  - 確かめ: `npm test` 556件、型チェック・lint・ビルド、全 e2e 601件(省略128件)。`npm run test:rls` に visitor_gene_id の列の確かめを足した
+  - 既存テストの書き換え: e2e/submit.spec.ts の「訪問者の遺伝子には補足を書けない」を「訪問者の遺伝子にも補足を書ける」に(仕様の変更のため)。送る中身の確かめに `visitorGeneId: ""` が増えた(同じファイルの補足のテスト1件、worker・submission の単体テスト)
 
 ## 作業中
 - **P5-2 黄色ブドウ球菌 NCTC 8325 の追加(2026-12-08、計画承認)**: docs/SAUREUS_PLAN.md の6章の順に進める。決定は決定ログ

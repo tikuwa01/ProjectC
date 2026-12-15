@@ -33,7 +33,9 @@ export interface GeneDraft {
 
 export interface NoteDraft {
   strainId: string;
+  /** 宛先は locusTag(番号のある遺伝子)か visitorGeneId(訪問者の追加した遺伝子)のどちらか1つ。使わない方は ""(Q-54) */
   locusTag: string;
+  visitorGeneId: string;
   note: string;
   sourceNote: string;
 }
@@ -58,6 +60,7 @@ export interface SubmissionContext {
 const UNIPROT = /^([OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2})$/;
 const LINK = /(https?:\/\/|www\.)/i;
 const LOCUS = /^[A-Za-z0-9_.-]{1,40}$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // 改行とタブ以外の制御文字
 // eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
@@ -101,7 +104,13 @@ export function parseSubmission(body: unknown): Submission | null {
     return {
       kind: "note",
       turnstileToken,
-      note: { strainId: str(n.strainId), locusTag: str(n.locusTag), note: str(n.note), sourceNote: str(n.sourceNote) },
+      note: {
+        strainId: str(n.strainId),
+        locusTag: str(n.locusTag),
+        visitorGeneId: str(n.visitorGeneId),
+        note: str(n.note),
+        sourceNote: str(n.sourceNote),
+      },
     };
   }
   return null;
@@ -165,7 +174,9 @@ export function validateGene(g: GeneDraft, ctx: SubmissionContext): FieldError[]
 export function validateNote(n: NoteDraft, ctx: SubmissionContext): FieldError[] {
   const errors: FieldError[] = [];
   if (ctx.replicons(n.strainId).length === 0) errors.push({ field: "strainId", message: "株がありません" });
-  if (!LOCUS.test(n.locusTag)) errors.push({ field: "locusTag", message: "遺伝子を選んでください" });
+  const byLocus = n.locusTag !== "" && n.visitorGeneId === "" && LOCUS.test(n.locusTag);
+  const byVisitor = n.locusTag === "" && UUID.test(n.visitorGeneId);
+  if (!byLocus && !byVisitor) errors.push({ field: "locusTag", message: "遺伝子を選んでください" });
   text(errors, "note", n.note, LIMITS.note, { required: true, multiline: true });
   text(errors, "sourceNote", n.sourceNote, LIMITS.sourceNote, { links: true, multiline: true });
   return errors;
@@ -193,7 +204,8 @@ export function geneRow(g: GeneDraft): Record<string, unknown> {
 export function noteRow(n: NoteDraft): Record<string, unknown> {
   return {
     strain_id: n.strainId,
-    locus_tag: n.locusTag,
+    locus_tag: n.visitorGeneId === "" ? n.locusTag : null,
+    visitor_gene_id: n.visitorGeneId === "" ? null : n.visitorGeneId.toLowerCase(),
     note: tidy(n.note),
     source_note: tidy(n.sourceNote) === "" ? null : tidy(n.sourceNote),
   };

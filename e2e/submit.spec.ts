@@ -105,7 +105,13 @@ test.describe("遺伝子を追加・補足する(タスク6-1)", () => {
     expect(posts).toEqual([
       {
         kind: "note",
-        note: { strainId: MG, locusTag: "b0344", note: "補足のテスト", sourceNote: "https://example.org/paper" },
+        note: {
+          strainId: MG,
+          locusTag: "b0344",
+          visitorGeneId: "",
+          note: "補足のテスト",
+          sourceNote: "https://example.org/paper",
+        },
         turnstileToken: "fake-token",
       },
     ]);
@@ -180,6 +186,7 @@ test.describe("遺伝子を追加・補足する(タスク6-1)", () => {
     await d.getByTestId("submit-alias").fill("b0344");
     await d.getByTestId("submit-send").click();
     await expect(d.getByTestId("submit-message")).toContainText("lacZ");
+    await expect(d.getByTestId("submit-dup-note")).toContainText("lacZ に補足を書く");
     await d.getByTestId("submit-dup-show").click();
     await expect(dialog(page)).toHaveCount(0);
     await expect.poll(() => page.getByTestId("map").getAttribute("data-focus")).toBe("gene:init:lacZ");
@@ -251,39 +258,70 @@ test.describe("遺伝子を追加・補足する(タスク6-1)", () => {
     await expect(dialog(page).getByTestId("submit-preview")).toBeVisible();
   });
 
-  test("訪問者の遺伝子には補足を書けない(「補足を書く」を出さない)", async ({ page }) => {
-    await serve(page);
-    await page.route(`${E2E_SUPABASE}/**`, (r) =>
-      r.fulfill({
-        json: r.request().url().includes("/visitor_genes")
-          ? [
-              {
-                id: NEW_ID,
-                strain_id: MG,
-                replicon_id: `${MG}:chr`,
-                symbol: "visQ",
-                protein_name: null,
-                alias: null,
-                role_tags: ["輸送"],
-                description: null,
-                uniprot_id: null,
-                pos_start: 1000,
-                pos_end: 2000,
-                strand: "+",
-                source_note: null,
-                created_at: "2026-12-15T00:00:00Z",
-              },
-            ]
-          : [],
-      }),
-    );
-    await open(page, `/?strain=${MG}&gene=${NEW_ID}`, { supabase: "own" });
-    await expect(page.getByTestId("gene-panel")).toBeVisible();
-    await expect(page.getByTestId("gene-panel-write")).toHaveCount(0);
+  // Q-54(2026-12-15 変更): 訪問者の追加した遺伝子にも補足を書ける。もとは「書けない」を確かめるテストだった
+  test("訪問者の遺伝子にも補足を書ける(探す・詳細パネル・名前が重なったとき)", async ({ page }) => {
+    const posts = await serve(page, {
+      submit: (b) =>
+        b.kind === "gene"
+          ? { status: 409, json: { ok: false, code: "duplicate", duplicate: { id: NEW_ID } } }
+          : { status: 200, json: { ok: true, id: "9c1b2c3d-4e5f-4a6b-8c7d-0123456789ab", dryRun: false } },
+    });
+    const VIS = {
+      id: NEW_ID,
+      strain_id: MG,
+      replicon_id: `${MG}:chr`,
+      symbol: "visQ",
+      protein_name: null,
+      alias: null,
+      role_tags: ["輸送"],
+      description: null,
+      uniprot_id: null,
+      pos_start: 1000,
+      pos_end: 2000,
+      strand: "+",
+      source_note: null,
+      created_at: "2026-12-15T00:00:00Z",
+    };
+    const noteUrls: string[] = [];
+    await page.route(`${E2E_SUPABASE}/**`, (r) => {
+      const url = r.request().url();
+      if (url.includes("/visitor_notes")) noteUrls.push(url);
+      return r.fulfill({ json: url.includes("/visitor_genes") ? [VIS] : url.includes("/visitor_notes") ? [NOTE] : [] });
+    });
+    const { errors } = await open(page, `/?strain=${MG}&gene=${NEW_ID}`, { supabase: "own" });
+    // 詳細パネル: 訪問者の遺伝子の補足を、その id で読む
+    const notes = page.getByTestId("gene-panel-notes");
+    await expect(notes.getByTestId("gene-panel-note-item")).toHaveCount(1);
+    expect(noteUrls.some((u) => u.includes(`visitor_gene_id=eq.${NEW_ID}`) && !u.includes("locus_tag"))).toBe(true);
+    await notes.getByTestId("gene-panel-write").click();
+    const d = dialog(page);
+    await expect(d.getByTestId("submit-note-target")).toContainText("visQ");
+    await expect(d.getByTestId("submit-note-target")).toContainText("訪問者の追加");
+    await d.getByTestId("submit-note").fill("訪問者の遺伝子への補足");
+    await d.getByTestId("submit-send").click();
+    await expect(d.getByTestId("submit-done")).toContainText("送りました");
+    expect(posts[0]).toEqual({
+      kind: "note",
+      note: { strainId: MG, locusTag: "", visitorGeneId: NEW_ID, note: "訪問者の遺伝子への補足", sourceNote: "" },
+      turnstileToken: "fake-token",
+    });
+    await d.getByTestId("submit-close").click();
+
+    // 探す: 訪問者の遺伝子にも「補足を書く」が出る
     await openFromSearch(page, "visQ");
     const hit = dialog(page).locator(`.submit-hit[data-gene="${NEW_ID}"]`);
     await expect(hit).toContainText("訪問者の追加");
-    await expect(hit.getByTestId("submit-choose")).toHaveCount(0);
+    await expect(hit.getByTestId("submit-choose")).toBeVisible();
+
+    // 名前が重なったとき(新しい遺伝子は断る): その遺伝子に補足を書く窓へ移れる
+    await dialog(page).getByTestId("submit-new").click();
+    await fillNewGene(page, "VISQ");
+    await dialog(page).getByTestId("submit-send").click();
+    await expect(dialog(page).getByTestId("submit-message")).toContainText("visQ");
+    await dialog(page).getByTestId("submit-dup-note").click();
+    await expect(dialog(page).getByTestId("submit-note-target")).toContainText("visQ");
+    expect(posts.filter((p) => p.kind === "gene")).toEqual([]);
+    expect(errors).toEqual([]);
   });
 
   test("窓は画面の幅に収まる(横にはみ出さない。幅 320px でも)", async ({ page }) => {
